@@ -26,7 +26,9 @@
     "createdDate": "Created Date",
     "note": "Note",
     "createdBy": "Created By",
-    "action": "Action"
+    "action": "Action",
+    "male": "Male",
+    "female": "Female"
   },
   "sidebar": {
     "menu": "Menu",

@@ -127,7 +127,7 @@ const Patient = () => {
             color: params.value === 'male' ? 'info.main' : 'error.main',
           }}
         >
-          {params.value}
+          {params.value === 'male' ? t('common.male') : t('common.female')}
         </Typography>
       ),
     },

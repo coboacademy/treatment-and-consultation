@@ -47,7 +47,7 @@ export default function Login({
               borderRadius: 2,
             }}
           />
-          <Typography variant="h5">Welcome back</Typography>
+          <Typography variant="h5">Welcome</Typography>
         </Stack>
         {status && <Alert severity="info">{status}</Alert>}
         <Box component="form" onSubmit={submit}>
