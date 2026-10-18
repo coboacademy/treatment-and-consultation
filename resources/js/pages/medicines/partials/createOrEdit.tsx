@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
+import Autocomplete from '@/components/form/autocomplete';
 import {
   IMedicine,
   IMedicineFormData,
@@ -10,14 +11,10 @@ import { IUnit } from '@/interfaces/IUnit';
 import { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
-import { DialogActions, DialogContent, Grid, Box, Button } from '@mui/material';
+import { DialogActions, DialogContent, Grid, Box, Button, InputAdornment } from '@mui/material';
 import { useModal } from '@/components/modal';
 import { useTranslation } from 'react-i18next';
-
-interface CategoryOption {
-  value: number;
-  label: string;
-}
+import { IOption } from '@/interfaces/IOption';
 
 interface MedicineFormProps {
   medicine?: IMedicine;
@@ -28,7 +25,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
   const { t } = useTranslation();
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [categories, setCategories] = useState<IOption<number>[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const { toast } = useToast();
   const { control, handleSubmit } = useForm<IMedicineFormData>({
@@ -104,7 +101,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Input
@@ -136,7 +133,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Select
+            <Autocomplete
               control={control}
               name="unit_id"
               label={t('medicines.unit')}
@@ -160,6 +157,11 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
               name="unit_price"
               label={t('medicines.unitPrice')}
               rules={{ required: t('common.required') }}
+              slotProps={{
+                input: {
+                  startAdornment: <InputAdornment position="start">$</InputAdornment>
+                }
+              }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>

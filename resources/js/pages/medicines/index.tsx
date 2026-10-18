@@ -133,7 +133,7 @@ const Medicine = () => {
     },
     {
       field: 'created_at',
-      headerName: t('medicines.columnCreated'),
+      headerName: t('common.createdDate'),
       flex: 1,
       minWidth: 160,
       valueGetter: (_value, row: IMedicine) => formatDate(row.created_at),
@@ -175,12 +175,7 @@ const Medicine = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Box>
-            <Typography variant="h5">{t('medicines.title')}</Typography>
-            <Typography variant="body1" color="textSecondary">
-              {t('medicines.subtitle')}
-            </Typography>
-          </Box>
+          <Typography variant="h5">{t('medicines.title')}</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -190,6 +185,7 @@ const Medicine = () => {
             }}
           >
             <SearchBar
+              sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('medicines.searchPlaceholder')}

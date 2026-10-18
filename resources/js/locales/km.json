@@ -71,7 +71,7 @@
   },
   "medicines": {
     "title": "ថ្នាំ",
-    "new": "ថ្នាំថ្មី",
+    "new": "បន្ថែមថ្នាំថ្មី",
     "searchPlaceholder": "ស្វែងរកថ្នាំ",
     "deleteMessage": "តើលុបថ្នាំនេះមែនឬទេ?",
     "editAction": "កែប្រែ {{name}}",
