@@ -30,7 +30,11 @@
     "male": "Male",
     "female": "Female",
     "name": "Name",
-    "description": "Description"
+    "description": "Description",
+    "unit": "Unit",
+    "price": "Price",
+    "unitPrice": "Unit Price",
+    "type": "Type"
   },
   "sidebar": {
     "menu": "Menu",

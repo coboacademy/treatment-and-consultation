@@ -114,7 +114,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
   const columns: GridColDef[] = [
     {
       field: 'vaccine.name',
-      headerName: t('vaccines.vaccineName'),
+      headerName: t('vaccines.name'),
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IPatientVaccination) =>

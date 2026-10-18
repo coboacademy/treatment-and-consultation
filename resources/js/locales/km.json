@@ -30,7 +30,11 @@
     "male": "ប្រុស",
     "female": "ស្រី",
     "name": "ឈ្មោះ",
-    "description": "ការពិពណ៌នា"
+    "description": "ការពិពណ៌នា",
+    "unit": "ឯកតា",
+    "price": "តម្លៃ",
+    "unitPrice": "តម្លៃក្នុងមួយឯកតា",
+    "type": "ប្រភេទ"
   },
   "sidebar": {
     "menu": "ម៉ឺនុយ",
@@ -525,7 +529,7 @@
     "ageValueYear": "{{value}} ឆ្នាំ",
     "ageValueMonth": "{{value}} ខែ",
     "ageValueDay": "{{value}} ថ្ងៃ",
-    "name": "ឈ្មោះ",
+    "name": "ឈ្មោះវ៉ាក់សាំង",
     "namePlaceholder": "បញ្ចូលឈ្មោះវ៉ាក់សាំង",
     "nameRequired": "សូមបញ្ចូលឈ្មោះវ៉ាក់សាំង",
     "nameMinLength": "ឈ្មោះត្រូវមានយ៉ាងតិច ២ តួអក្សរ",

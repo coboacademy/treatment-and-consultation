@@ -189,7 +189,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="body2">
+        <Typography>
           {t('patients.paraClinic.subtitle')}
         </Typography>
         <Button

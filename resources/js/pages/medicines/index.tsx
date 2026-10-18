@@ -83,8 +83,8 @@ const Medicine = () => {
   };
 
   const columns: GridColDef[] = [
-    { field: 'name', headerName: t('medicines.columnName'), flex: 1, minWidth: 150 },
-    { field: 'type', headerName: t('medicines.columnType'), flex: 1, minWidth: 120 },
+    { field: 'name', headerName: t('common.name'), flex: 1, minWidth: 150 },
+    { field: 'type', headerName: t('common.type'), flex: 1, minWidth: 120 },
     {
       field: 'category',
       headerName: t('medicines.columnCategory'),
@@ -100,7 +100,7 @@ const Medicine = () => {
     },
     {
       field: 'unit',
-      headerName: t('medicines.columnUnit'),
+      headerName: t('common.unit'),
       flex: 1,
       minWidth: 100,
       valueGetter: (_value, row: IMedicine) => row.unit?.name ?? null,
@@ -119,7 +119,7 @@ const Medicine = () => {
     },
     {
       field: 'unit_price',
-      headerName: t('medicines.columnUnitPrice'),
+      headerName: t('common.unitPrice'),
       flex: 1,
       minWidth: 120,
       valueGetter: (_value, row: IMedicine) =>
@@ -141,7 +141,7 @@ const Medicine = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('medicines.columnActions'),
+      headerName: t('common.action'),
       width: 120,
       getActions: (params) => [
         <GridActionsCellItem

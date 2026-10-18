@@ -278,7 +278,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography>
           {t('patients.attachment.subtitle')}
         </Typography>
         <Button

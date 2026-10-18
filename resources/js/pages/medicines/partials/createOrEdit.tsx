@@ -107,7 +107,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Input
               control={control}
               name="name"
-              label={t('medicines.name')}
+              label={t('common.name')}
               rules={{ required: t('common.required') }}
             />
           </Grid>
@@ -115,7 +115,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Select
               control={control}
               name="type"
-              label={t('medicines.type')}
+              label={t('common.type')}
               options={MEDICINE_TYPES.map((option) => ({
                 ...option,
                 label: t(option.label),
@@ -136,7 +136,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Autocomplete
               control={control}
               name="unit_id"
-              label={t('medicines.unit')}
+              label={t('common.unit')}
               options={units.map((unit) => ({
                 value: unit.id,
                 label: unit.name,
@@ -155,7 +155,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Input
               control={control}
               name="unit_price"
-              label={t('medicines.unitPrice')}
+              label={t('common.unitPrice')}
               rules={{ required: t('common.required') }}
               slotProps={{
                 input: {
@@ -168,7 +168,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Input
               control={control}
               name="description"
-              label={t('medicines.description')}
+              label={t('common.description')}
             />
           </Grid>
         </Grid>

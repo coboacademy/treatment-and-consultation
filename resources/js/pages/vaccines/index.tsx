@@ -101,21 +101,21 @@ const Vaccine = () => {
   const columns: GridColDef<IVaccine>[] = [
     {
       field: 'name',
-      headerName: t('vaccines.columnName'),
+      headerName: t('common.name'),
       flex: 1,
       minWidth: 180,
       sortable: false,
     },
     {
       field: 'description',
-      headerName: t('vaccines.columnDescription'),
+      headerName: t('common.description'),
       flex: 2,
       minWidth: 240,
       sortable: false,
     },
     {
       field: 'created_at',
-      headerName: t('vaccines.columnCreated'),
+      headerName: t('common.createdDate'),
       width: 200,
       sortable: false,
       renderCell: (params) => formatCreatedDateTime(params.row.created_at),
@@ -123,7 +123,7 @@ const Vaccine = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('vaccines.columnActions'),
+      headerName: t('common.action'),
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem
@@ -151,7 +151,7 @@ const Vaccine = () => {
 
   return (
     <>
-      <Head title={t('vaccines.title')} />
+      <Head title={t('vaccines.list.title')} />
       <Box
         sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
@@ -162,7 +162,7 @@ const Vaccine = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{t('vaccines.heading')}</Typography>
+          <Typography variant="h5">{t('vaccines.list.title')}</Typography>
           <Box
             sx={{
               display: 'flex',
