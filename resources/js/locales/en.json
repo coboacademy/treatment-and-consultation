@@ -28,7 +28,9 @@
     "createdBy": "Created By",
     "action": "Action",
     "male": "Male",
-    "female": "Female"
+    "female": "Female",
+    "name": "Name",
+    "description": "Description"
   },
   "sidebar": {
     "menu": "Menu",
@@ -68,8 +70,10 @@
     "deleted": "Category deleted."
   },
   "medicines": {
+    "list": {
+      "title": "Medicine List"
+    },
     "title": "Medicines",
-    "subtitle": "Manage your clinic medicines",
     "new": "New Medicine",
     "searchPlaceholder": "Search medicine",
     "deleteMessage": "Delete this medicine?",
@@ -504,10 +508,10 @@
     }
   },
   "vaccines": {
-    "heading": "Vaccine Management",
-    "title": "Vaccines",
+    "list": {
+      "title": "Vaccine List"
+    },
     "new": "New Vaccine",
-    "vaccineName": "Vaccine name",
     "dose": "Dose",
     "administeredDate": "Administered Date",
     "editTitle": "Edit {{name}}",

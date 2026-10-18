@@ -28,7 +28,9 @@
     "createdBy": "អ្នកបង្កើត",
     "action": "សកម្មភាព",
     "male": "ប្រុស",
-    "female": "ស្រី"
+    "female": "ស្រី",
+    "name": "ឈ្មោះ",
+    "description": "ការពិពណ៌នា"
   },
   "sidebar": {
     "menu": "ម៉ឺនុយ",
@@ -69,7 +71,6 @@
   },
   "medicines": {
     "title": "ថ្នាំ",
-    "subtitle": "គ្រប់គ្រងថ្នាំរបស់គ្លីនិកអ្នក",
     "new": "ថ្នាំថ្មី",
     "searchPlaceholder": "ស្វែងរកថ្នាំ",
     "deleteMessage": "តើលុបថ្នាំនេះមែនឬទេ?",
@@ -504,10 +505,11 @@
     }
   },
   "vaccines": {
-    "heading": "ការគ្រប់គ្រងវ៉ាក់សាំង",
+    "list": {
+      "title": "បញ្ជីវ៉ាក់សាំង"
+    },
     "title": "វ៉ាក់សាំង",
     "new": "បន្ថែមវ៉ាក់សាំង",
-    "vaccineName": "ឈ្មោះវ៉ាក់សាំង",
     "dose": "ដូស",
     "administeredDate": "ថ្ងៃចាក់វ៉ាក់សាំង",
     "editTitle": "កែប្រែ {{name}}",
