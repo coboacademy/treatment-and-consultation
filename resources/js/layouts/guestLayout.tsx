@@ -28,8 +28,7 @@ const GuestLayout = ({ children }: Props) => {
           maxWidth: 448,
           p: 4,
           borderRadius: 4,
-          boxShadow:
-            '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06), 0 16px 48px rgba(0,0,0,0.04)'
+          boxShadow: '0px 20px 50px -10px rgba(0, 0, 0, 0.2)',
         }}
       >
         {children}
