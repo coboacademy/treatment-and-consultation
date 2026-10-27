@@ -108,18 +108,11 @@ const AdministrationHistoryDialog = ({
                         : ''}
                     </Box>
                     <Box sx={{ fontSize: 13, color: '#475569', minWidth: 130 }}>
-                      {formatCreatedDateTime(admin.scheduled_at)}
+                      {formatCreatedDateTime(
+                        admin.administered_at ?? admin.scheduled_at,
+                      )}
                     </Box>
                     <DoseStatusBadge administration={admin} />
-                    {admin.administered_at && (
-                      <Box sx={{ fontSize: 12, color: '#94a3b8' }}>
-                        at{' '}
-                        {new Date(admin.administered_at).toLocaleTimeString(
-                          'en-US',
-                          { hour: '2-digit', minute: '2-digit', hour12: false },
-                        )}
-                      </Box>
-                    )}
                   </Box>
                   <Box
                     sx={{

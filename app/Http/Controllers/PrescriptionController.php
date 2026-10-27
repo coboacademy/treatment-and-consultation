@@ -7,6 +7,7 @@ use App\Http\Requests\UpdatePrescriptionRequest;
 use App\Models\Medicine;
 use App\Models\Patient;
 use App\Models\Prescription;
+use App\Models\Visit;
 
 class PrescriptionController extends Controller
 {
@@ -14,6 +15,12 @@ class PrescriptionController extends Controller
     {
         $validated = $request->validated();
         $items = $validated['items'];
+
+        abort_if(
+            Visit::findOrFail($validated['visit_id'])->status === 'closed',
+            403,
+            'Cannot modify prescriptions for a closed visit.'
+        );
 
         // Fill unit from medicine if not provided
         foreach ($items as &$item) {
@@ -38,6 +45,13 @@ class PrescriptionController extends Controller
     {
         $validated = $request->validated();
         $items = $validated['items'];
+
+        abort_if(
+            $prescription->visit()->where('status', 'closed')->exists()
+                || Visit::findOrFail($validated['visit_id'])->status === 'closed',
+            403,
+            'Cannot modify prescriptions for a closed visit.'
+        );
 
         // Fill unit from medicine if not provided
         foreach ($items as &$item) {

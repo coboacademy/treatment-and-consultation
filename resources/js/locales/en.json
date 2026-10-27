@@ -323,7 +323,8 @@
       "title": "Prescriptions",
       "treatingPhysician": "Treating Physician",
       "updated": "Prescription updated.",
-      "usage": "Usage"
+      "usage": "Usage",
+      "visitClosed": "This visit is closed. Prescriptions can no longer be edited."
     },
     "shared": {
       "action": {

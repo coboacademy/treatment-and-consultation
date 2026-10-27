@@ -64,6 +64,7 @@ class MedicationAdministrationController extends Controller
 
         $medicationAdministration->update([
             'status' => 'missed',
+            'administered_at' => now(),
             'reason' => $request->reason,
             'note' => $request->note,
         ]);
@@ -93,6 +94,7 @@ class MedicationAdministrationController extends Controller
 
         $medicationAdministration->update([
             'status' => 'refused',
+            'administered_at' => now(),
             'reason' => $request->reason,
             'note' => $request->note,
         ]);

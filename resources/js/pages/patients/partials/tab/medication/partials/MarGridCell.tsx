@@ -79,7 +79,11 @@ const MarGridCell = ({
   const tooltipParts: string[] = [];
   if (administration.administration_no != null)
     tooltipParts.push(`#${administration.administration_no}`);
-  tooltipParts.push(formatCreatedDateTime(administration.scheduled_at));
+  tooltipParts.push(
+    formatCreatedDateTime(
+      administration.administered_at ?? administration.scheduled_at,
+    ),
+  );
   if (administration.status === 'provided' && administration.administered_by) {
     tooltipParts.push(
       t('patients.shared.by', { name: administration.administered_by }),

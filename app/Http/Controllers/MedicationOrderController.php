@@ -103,6 +103,7 @@ class MedicationOrderController extends Controller
             ->where('status', 'pending')
             ->update([
                 'status' => 'cancelled',
+                'administered_at' => now(),
             ]);
 
         return back()->with('success', 'patients.medicationOrders.stopped');

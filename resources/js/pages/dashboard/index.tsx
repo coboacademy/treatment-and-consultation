@@ -1,11 +1,18 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { IDashboardVaccinationAlert } from '@/interfaces/IPatientVaccination';
-import { AlertTriangle, Clock, Syringe, CheckCircle2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Clock,
+  Syringe,
+  CheckCircle2,
+  Users,
+} from 'lucide-react';
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 
 const Dashboard = () => {
-  const { vaccinationDueAlerts } = usePage<{
+  const { vaccinationDueAlerts, patientCount } = usePage<{
     vaccinationDueAlerts: IDashboardVaccinationAlert[];
+    patientCount: number;
   }>().props;
   const overdue = vaccinationDueAlerts.filter((a) => a.is_overdue);
   const upcoming = vaccinationDueAlerts.filter((a) => !a.is_overdue);
@@ -19,6 +26,45 @@ const Dashboard = () => {
         <Typography variant="body2" color="primary" sx={{ mb: 3 }}>
           Overview of your clinic
         </Typography>
+        <Paper
+          component={Link as React.ElementType}
+          href="/patients"
+          variant="outlined"
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 2,
+            p: 2,
+            pr: 4,
+            mb: 3,
+            borderRadius: 2,
+            textDecoration: 'none',
+            '&:hover': { bgcolor: 'primary.50' },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 48,
+              height: 48,
+              borderRadius: 2,
+              bgcolor: 'primary.50',
+              color: 'primary.main',
+            }}
+          >
+            <Users size={24} />
+          </Box>
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+              {patientCount}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Total Patients
+            </Typography>
+          </Box>
+        </Paper>
         <Paper variant="outlined" sx={{ overflow: 'hidden', borderRadius: 2 }}>
           <Stack
             direction="row"

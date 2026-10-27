@@ -53,6 +53,7 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard/index', [
             'vaccinationDueAlerts' => $dueAlerts,
+            'patientCount' => Patient::count(),
         ]);
     }
 }

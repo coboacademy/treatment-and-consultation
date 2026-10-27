@@ -41,7 +41,10 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   const { openModal, closeModal } = useModal();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState(!prescription);
+  const isVisitClosed = selectedVisit?.status === 'closed';
+  const [isEditing, setIsEditing] = useState(
+    !prescription && !isVisitClosed,
+  );
   const [openPrint, setOpenPrint] = useState(false);
   const { medicines, medicationRoutes, medicineInstructions, consultationDiagnoses } = usePage<{
     medicines: { id: number; name: string; unit_id?: number | null; unit?: { id: number; name: string } | null; dosage?: string | null }[];
@@ -101,8 +104,8 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   }, [prescriptionItems, reset]);
 
   useEffect(() => {
-    setIsEditing(!prescription);
-  }, [prescription, selectedVisit?.id]);
+    setIsEditing(!prescription && !isVisitClosed);
+  }, [prescription, selectedVisit?.id, isVisitClosed]);
 
   const availableMedicineOptions = useMemo(() => {
     const existingMedicineIds = new Set(
@@ -163,7 +166,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   };
 
   const savePrescription = () => {
-    if (!selectedVisit || fields.length === 0) {
+    if (!selectedVisit || isVisitClosed || fields.length === 0) {
       return;
     }
 
@@ -251,16 +254,20 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
             mb: 3,
           }}
         >
-          {t('patients.prescription.emptyDescription')}
+          {isVisitClosed
+            ? t('patients.prescription.visitClosed')
+            : t('patients.prescription.emptyDescription')}
         </Typography>
 
-        <Button
-          variant="contained"
-          onClick={openAddModal}
-          startIcon={<Plus size={16} />}
-        >
-          {t('patients.prescription.start')}
-        </Button>
+        {!isVisitClosed && (
+          <Button
+            variant="contained"
+            onClick={openAddModal}
+            startIcon={<Plus size={16} />}
+          >
+            {t('patients.prescription.start')}
+          </Button>
+        )}
       </Box>
     );
   }
@@ -339,13 +346,15 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   >
                     {t('patients.prescription.print')}
                   </Button>
-                  <Button
-                    variant="contained"
-                    startIcon={<Pencil size={16} />}
-                    onClick={() => setIsEditing(true)}
-                  >
-                    {t('common.edit')}
-                  </Button>
+                  {!isVisitClosed && (
+                    <Button
+                      variant="contained"
+                      startIcon={<Pencil size={16} />}
+                      onClick={() => setIsEditing(true)}
+                    >
+                      {t('common.edit')}
+                    </Button>
+                  )}
                 </Box>
               ) : (
                 <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>

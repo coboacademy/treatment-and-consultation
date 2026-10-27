@@ -70,7 +70,9 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
             : ''}
         </Box>
         <Box sx={{ fontSize: 13, color: '#64748b', minWidth: 140 }}>
-          {formatCreatedDateTime(administration.scheduled_at)}
+          {formatCreatedDateTime(
+            administration.administered_at ?? administration.scheduled_at,
+          )}
         </Box>
         <DoseStatusBadge administration={administration} />
         {administration.status === 'provided' &&
