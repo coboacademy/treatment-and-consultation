@@ -2,7 +2,7 @@ import { Box, DialogActions, DialogContent, Grid, Button } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import Input from '@/components/form/input';
 import NumberInput from '@/components/form/number';
-import Select from '@/components/form/select';
+import Autocomplete from '@/components/form/autocomplete';
 import {
   IMedicationOrder,
   IMedicationOrderFormData,
@@ -124,7 +124,7 @@ const MarForm = ({
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
-            <Select
+            <Autocomplete
               label={t('patients.shared.form.medicine')}
               control={control}
               name="medicine_id"
@@ -133,7 +133,7 @@ const MarForm = ({
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Select
+            <Autocomplete
               label={t('patients.shared.form.route')}
               control={control}
               name="route_id"
@@ -145,7 +145,7 @@ const MarForm = ({
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Select
+            <Autocomplete
               label={t('patients.shared.form.interval')}
               control={control}
               name="interval"
