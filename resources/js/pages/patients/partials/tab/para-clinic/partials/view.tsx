@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Chip, DialogContent, Stack, CircularProgress } from '@mui/material';
+import { Chip, DialogContent, Stack, CircularProgress, Typography } from '@mui/material';
 import { useToast } from '@/components/toast';
 import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
 import { useTranslation } from 'react-i18next';
@@ -86,44 +86,44 @@ const ParaClinicView = ({ requestId }: Props) => {
           sx={{ fontWeight: 500, alignSelf: 'flex-start' }}
         />
 
-        <p className="text-base font-semibold">
+        <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 600 }}>
           {t('patients.shared.form.generalInformation')}
-        </p>
+        </Typography>
 
         <div className="space-y-3">
           <div className="border-b border-gray-200 pb-2">
-            <p className="text-xs text-gray-500">
+            <Typography component="h4" variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
               {t('patients.paraClinic.requestDateTime')}
-            </p>
+            </Typography>
             <p className="text-sm text-gray-900">{data.request_date || '—'}</p>
           </div>
 
           <div className="border-b border-gray-200 pb-2">
-            <p className="text-xs text-gray-500">
+            <Typography component="h4" variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
               {t('patients.shared.form.diagnosis')}
-            </p>
+            </Typography>
             <p className="text-sm text-gray-900">{data.provisional_diagnosis || '—'}</p>
           </div>
 
           <div className="border-b border-gray-200 pb-2">
-            <p className="text-xs text-gray-500">
+            <Typography component="h4" variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
               {t('patients.paraClinic.clinicalReason')}
-            </p>
+            </Typography>
             <p className="text-sm text-gray-900">{data.clinical_reason || '—'}</p>
           </div>
 
           <div className="border-b border-gray-200 pb-2">
-            <p className="text-xs text-gray-500">
+            <Typography component="h4" variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
               {t('patients.shared.form.notes')}
-            </p>
+            </Typography>
             <p className="text-sm text-gray-900">{data.notes || '—'}</p>
           </div>
         </div>
 
         <div>
-          <p className="text-xs text-gray-500 mb-1.5">
+          <Typography component="h4" variant="caption" sx={{ display: 'block', mb: 1.5, color: 'text.secondary', fontWeight: 600 }}>
             {t('patients.paraClinic.diagnosticTests')}
-          </p>
+          </Typography>
           {tests.length > 0 ? (
             <Stack spacing={1}>
               {tests.map((test) => (
@@ -143,9 +143,9 @@ const ParaClinicView = ({ requestId }: Props) => {
           )}
         </div>
 
-        <p className="text-base font-semibold pt-1 border-t border-gray-200">
+        <Typography component="h3" variant="subtitle1" sx={{ pt: 1, borderTop: 1, borderColor: 'divider', fontWeight: 600 }}>
           {t('patients.shared.form.total', { amount: totalFee.toFixed(2) })}
-        </p>
+        </Typography>
       </Stack>
     </DialogContent>
   );

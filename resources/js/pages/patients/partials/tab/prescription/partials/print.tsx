@@ -104,7 +104,7 @@ const Print = ({
             })}
           />
           <PatientField
-            label={t('patients.prescription.gender')}
+            label={t('common.gender')}
             value={
               patient.gender === 'male'
                 ? t('patients.form.male')
