@@ -108,38 +108,40 @@ const CreateConsultation = ({
           </Box>
         </Box>
 
-        <Box sx={{ p: 4, flex: 1, overflowY: 'auto' }}>
-          <Paper variant="outlined" sx={{ p: 3 }}>
-            <Box component="form" onSubmit={onSubmit} noValidate>
-              <ConsultationForm control={control} />
-              <Box
-                sx={{
-                  mt: 3,
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  gap: 1.5,
-                  pt: 2,
-                }}
-              >
-                <Button
-                  type="button"
-                  variant="outlined"
-                  onClick={() =>
-                    router.visit(`/patients/${patient.id}?tab=consultation`)
-                  }
+        <Box sx={{ flex: 1, overflowY: 'auto' }}>
+          <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
+            <Paper variant="outlined" sx={{ p: 3 }}>
+              <Box component="form" onSubmit={onSubmit} noValidate>
+                <ConsultationForm control={control} />
+                <Box
+                  sx={{
+                    mt: 3,
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: 1.5,
+                    pt: 2,
+                  }}
                 >
-                  {t('common.cancel')}
-                </Button>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={isProcessing}
-                >
-                  {t('common.create')}
-                </Button>
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    onClick={() =>
+                      router.visit(`/patients/${patient.id}?tab=consultation`)
+                    }
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    disabled={isProcessing}
+                  >
+                    {t('common.create')}
+                  </Button>
+                </Box>
               </Box>
-            </Box>
-          </Paper>
+            </Paper>
+          </Box>
         </Box>
       </Box>
     </>
