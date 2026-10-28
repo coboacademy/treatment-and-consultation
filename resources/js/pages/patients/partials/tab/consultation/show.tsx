@@ -1,9 +1,11 @@
 import { Head, router } from '@inertiajs/react';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Pencil } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConsultationForm from './partials/ConsultationForm';
+import ConsultationSummary from './partials/ConsultationSummary';
+import { useModal } from '@/components/modal';
 import type {
   IConsultation,
   IConsultationFormData,
@@ -19,6 +21,7 @@ const ShowConsultation = ({
   consultation: IConsultation;
 }) => {
   const { t } = useTranslation();
+  const { openModal } = useModal();
   const { control, reset } = useForm<IConsultationFormData>();
 
   useEffect(() => {
@@ -59,6 +62,14 @@ const ShowConsultation = ({
       fee: consultation.fee,
     });
   }, [consultation, reset]);
+
+  const handleViewSummary = () => {
+    openModal({
+      title: t('patients.consultation.summary'),
+      content: <ConsultationSummary control={control} />,
+      config: { maxWidth: 'sm' },
+    });
+  };
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -103,22 +114,33 @@ const ShowConsultation = ({
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<Pencil size={16} />}
-          onClick={() =>
-            router.visit(
-              `/patients/${patient.id}/consultations/${consultation.id}/edit`,
-            )
-          }
-        >
-          {t('common.edit')}
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Button
+            variant="outlined"
+            startIcon={<ClipboardList size={16} />}
+            onClick={handleViewSummary}
+          >
+            {t('patients.consultation.summary')}
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<Pencil size={16} />}
+            onClick={() =>
+              router.visit(
+                `/patients/${patient.id}/consultations/${consultation.id}/edit`,
+              )
+            }
+          >
+            {t('common.edit')}
+          </Button>
+        </Box>
       </Box>
-      <Box sx={{ p: { xs: 2, md: 4 }, flex: 1, overflowY: 'auto' }}>
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <ConsultationForm control={control} viewOnly />
-        </Paper>
+      <Box sx={{ flex: 1, overflowY: 'auto' }}>
+        <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
+          <Paper variant="outlined" sx={{ p: 3 }}>
+            <ConsultationForm control={control} viewOnly />
+          </Paper>
+        </Box>
       </Box>
     </Box>
   );

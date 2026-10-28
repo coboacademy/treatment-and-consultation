@@ -157,7 +157,8 @@
       "detailsTitle": "Consultation Details",
       "editConsultation": "Edit Consultation",
       "newConsultation": "New Consultation",
-      "patient": "Patient"
+      "patient": "Patient",
+      "summary": "Summary"
     },
     "form": {
       "address": "Address",
