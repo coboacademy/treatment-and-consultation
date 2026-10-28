@@ -22,6 +22,7 @@
   },
   "common": {
     "action": "Action",
+    "age": "Age",
     "cancel": "Cancel",
     "close": "Close",
     "confirm": "Confirm",
@@ -36,6 +37,7 @@
     "edit": "Edit",
     "emptyDescription": "Get started by creating a new entry.",
     "female": "Female",
+    "gender": "Gender",
     "logout": "Logout",
     "male": "Male",
     "month": "Month",
@@ -44,6 +46,7 @@
     "noResults": "No results found",
     "note": "Note",
     "pageOf": "Page {{current}} of {{total}}",
+    "phone": "Phone",
     "previous": "Previous",
     "price": "Price",
     "required": "This field is required",
@@ -55,7 +58,8 @@
     "unit": "Unit",
     "unitPrice": "Unit Price",
     "user": "User",
-    "year": "Year"
+    "year": "Year",
+    "years": "Years"
   },
   "medicines": {
     "category": "Category",
@@ -164,7 +168,6 @@
       "district": "District",
       "female": "Female",
       "firstName": "First Name",
-      "gender": "Gender",
       "khmerFirstName": "Khmer First Name",
       "khmerLastName": "Khmer Last Name",
       "lastName": "Last Name",
@@ -298,7 +301,6 @@
       "emptyTitle": "No Prescription",
       "evening": "Evening",
       "fullName": "Full Name",
-      "gender": "Gender",
       "instruction": "Instruction",
       "invalidItem": "Each medicine must have a medicine and unit selected.",
       "khmerName": "Khmer Name",

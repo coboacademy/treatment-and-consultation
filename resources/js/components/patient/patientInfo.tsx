@@ -82,7 +82,7 @@ const PatientInfo = ({ patient, compact = false, latestWeight }: Props) => {
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
             <InfoItem
-              label={t('patients.form.gender')}
+              label={t('common.gender')}
               value={<Gender gender={patient.gender} />}
             />
           </Grid>

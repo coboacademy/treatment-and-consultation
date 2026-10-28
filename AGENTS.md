@@ -133,6 +133,11 @@ Use the MUI MCP tools whenever a task relates to MUI / MUI X components, props, 
 ## Agent Delegation
 - **UX/UI tasks**: Delegate to `.commandcode/agents/premium-eco-design-system.md`
 
+## Translation
+- When you implement translation make sure to work with `km.json` and `en.json`.
+- Both `km.json` and `en.json`, its translation key must be exact same. its value can be different.
+- `km.json` translation value must use good khmer dataset and khmer-likes accent.
+
 ## Obsidian
 
 path prefix `Clinic System` in obsidian vault

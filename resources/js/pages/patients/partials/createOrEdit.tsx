@@ -286,7 +286,7 @@ const PatientForm = ({ patient }: Props) => {
             <Select
               control={control}
               name="gender"
-              label={t('patients.form.gender')}
+              label={t('common.gender')}
               rules={{ required: t('common.required') }}
               options={[
                 { value: 'male', label: t('patients.form.male') },
