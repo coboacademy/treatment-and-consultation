@@ -72,7 +72,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
     openModal({
       title: t('patients.vaccination.cardTitle'),
       content: <VaccineCard patient={patient} cardData={vaccineCard} />,
-      config: { maxWidth: '3xl' },
+      config: { maxWidth: '4xl' },
     });
   };
 
