@@ -22,6 +22,7 @@
   },
   "common": {
     "action": "សកម្មភាព",
+    "age": "អាយុ",
     "cancel": "បោះបង់",
     "close": "បិទ",
     "confirm": "បញ្ជាក់",
@@ -36,6 +37,7 @@
     "edit": "កែប្រែ",
     "emptyDescription": "ចាប់ផ្តើមដោយបង្កើតបញ្ជីថ្មី",
     "female": "ស្រី",
+    "gender": "ភេទ",
     "logout": "ចាកចេញ",
     "male": "ប្រុស",
     "month": "ខែ",
@@ -44,6 +46,7 @@
     "noResults": "មិនមានលទ្ធផល",
     "note": "កំណត់ចំណាំ",
     "pageOf": "ទំព័រ {{current}} នៃ {{total}}",
+    "phone": "ទូរស័ព្ទ",
     "previous": "មុន",
     "price": "តម្លៃ",
     "required": "ចន្លោះនេះទាមទារការបំពេញ",
@@ -55,7 +58,8 @@
     "unit": "ឯកតា",
     "unitPrice": "តម្លៃក្នុងមួយឯកតា",
     "user": "អ្នកប្រើប្រាស់",
-    "year": "ឆ្នាំ"
+    "year": "ឆ្នាំ",
+    "years": "ឆ្នាំ"
   },
   "medicines": {
     "category": "ប្រភេទចំណាត់ថ្នាក់",
@@ -161,7 +165,6 @@
       "district": "ស្រុក/ខណ្ឌ",
       "female": "ស្រី",
       "firstName": "នាម",
-      "gender": "ភេទ",
       "khmerFirstName": "នាមខ្មែរ",
       "khmerLastName": "គោត្តនាមខ្មែរ",
       "lastName": "គោត្តនាម",
@@ -295,7 +298,6 @@
       "emptyTitle": "គ្មានវេជ្ជបញ្ជា",
       "evening": "ល្ងាច",
       "fullName": "ឈ្មោះពេញ",
-      "gender": "ភេទ",
       "instruction": "ការណែនាំ",
       "invalidItem": "ថ្នាំនីមួយៗត្រូវតែមានថ្នាំ និងឯកតាដែលបានជ្រើសរើស។",
       "khmerName": "ឈ្មោះខ្មែរ",
