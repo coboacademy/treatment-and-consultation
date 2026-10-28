@@ -1,0 +1,1 @@
+### Hello I am a developer and I want to contribute to this project. I have some questions about the development environment and how to set it up. Can you provide me with some guidance on how to get started?
