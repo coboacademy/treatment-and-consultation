@@ -397,7 +397,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                 value: `${patient.khmer_first_name} ${patient.khmer_last_name}`,
               },
               {
-                label: t('patients.prescription.gender'),
+                label: t('common.gender'),
                 value: patient.gender,
               },
               {
