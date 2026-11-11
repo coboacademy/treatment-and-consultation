@@ -1,11 +1,11 @@
 import { router, usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
-  DeleteOutlined as Trash2,
   Add as Plus,
   Visibility as Eye,
   Edit as Pencil,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
 import {
   DataGrid,
@@ -175,7 +175,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.paraClinic.deleteRequest')}
           onClick={() => handleDelete(params.row as IParaClinicRequest)}
           showInMenu={false}

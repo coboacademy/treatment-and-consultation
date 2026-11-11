@@ -4,7 +4,8 @@ import DoseRule from '@/pages/vaccines/partials/doseRule';
 import type { Control } from 'react-hook-form';
 import { IVaccineFormData } from '@/interfaces/IVaccine';
 import { IUnit } from '@/interfaces/IUnit';
-import { ArrowForward as MoveRight, Delete as Trash } from '@mui/icons-material';
+import { ArrowForward as MoveRight } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -76,7 +77,7 @@ const AgeRule = ({
           {t('vaccines.ageRuleHeader', { index: ageRuleIndex + 1 })}
         </Typography>
         <IconButton color="default" onClick={onRemove}>
-          <Trash sx={{ fontSize: 16, color: 'white' }} />
+          <DeleteIcon sx={{ fontSize: 16, color: 'white' }} />
         </IconButton>
       </Box>
       <Stack sx={{ border: 1, borderTop: 0, borderColor: 'divider', p: 2 }}>

@@ -1,7 +1,8 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Edit as Pencil, DeleteOutlined as Trash2, Add as Plus } from '@mui/icons-material';
+import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import CategoryForm from './partials/createOrEdit';
 import { ICategory } from '@/interfaces/ICategory';
 import {
@@ -89,14 +90,14 @@ const Category = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('categories.editAction', { name: params.row.name })}
           onClick={() => handleEdit(params.row as ICategory)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('categories.deleteAction', { name: params.row.name })}
           onClick={() => handleDelete(params.row as ICategory)}
           showInMenu={false}

@@ -1,7 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Edit as Pencil, DeleteOutlined as Trash2, Add as Plus } from '@mui/icons-material';
+import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { ISurveillance } from '@/interfaces/ISurveillance';
 import {
   DataGrid,
@@ -185,7 +186,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.surveillance.deleteAction')}
           onClick={() => handleDelete(params.row as ISurveillance)}
           showInMenu={false}

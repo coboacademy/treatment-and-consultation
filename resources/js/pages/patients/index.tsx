@@ -3,10 +3,10 @@ import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
   Edit as Pencil,
-  DeleteOutlined as Trash2,
   Add as Plus,
   Visibility as Eye,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import PatientForm from './partials/createOrEdit';
 import { IPatient } from '@/interfaces/IPatient';
 import {
@@ -163,7 +163,7 @@ const Patient = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
+          icon={<Eye sx={{ color: 'text.secondary' }} />}
           label={t('patients.list.viewAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}
@@ -172,7 +172,7 @@ const Patient = () => {
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('patients.list.editAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}
@@ -181,7 +181,7 @@ const Patient = () => {
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.list.deleteAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}

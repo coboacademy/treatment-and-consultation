@@ -2,10 +2,10 @@ import { router, usePage, Link as InertiaLink } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
   Edit as Pencil,
-  DeleteOutlined as Trash2,
   Add as Plus,
   Visibility as Eye,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { IConsultation } from '@/interfaces/IConsultation';
 import {
   DataGrid,
@@ -146,7 +146,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.consultation.actionDelete')}
           onClick={() => handleDelete(params.row as IConsultation)}
           showInMenu={false}

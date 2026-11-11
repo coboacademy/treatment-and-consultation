@@ -3,8 +3,8 @@ import {
   Visibility as Eye,
   Edit as Pencil,
   Add as Plus,
-  DeleteOutlined as Trash2,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Box,
@@ -272,7 +272,7 @@ const Appointment = () => {
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
           label="Delete appointment"
           onClick={() => handleDelete(params.row as IAppointment)}
           showInMenu={false}

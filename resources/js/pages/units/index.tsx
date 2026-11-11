@@ -1,7 +1,8 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Edit as Pencil, DeleteOutlined as Trash2, Add as Plus } from '@mui/icons-material';
+import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import UnitForm from './partials/createOrEdit';
 import { IUnit } from '@/interfaces/IUnit';
 import {
@@ -87,14 +88,14 @@ const Unit = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={`Edit ${params.row.name}`}
           onClick={() => handleEdit(params.row as IUnit)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={`Delete ${params.row.name}`}
           onClick={() => handleDelete(params.row as IUnit)}
           showInMenu={false}

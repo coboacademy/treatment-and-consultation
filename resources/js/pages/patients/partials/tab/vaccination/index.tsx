@@ -2,11 +2,11 @@ import { Box, Button, Typography } from '@mui/material';
 import { usePage, router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
-  DeleteOutlined as Trash2,
   Add as Plus,
   Badge as IdCard,
   Edit as Pencil,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import VaccinationForm from './partials/vaccinationForm';
 import VaccineCard from '../VaccineCard';
 import { IPatient } from '@/interfaces/IPatient';
@@ -179,21 +179,21 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`card-${params.id}`}
-          icon={<IdCard sx={{ fontSize: 16, color: '#64748b' }} />}
+          icon={<IdCard sx={{ color: 'text.secondary' }} />}
           label={t('patients.vaccination.showCardAction')}
           onClick={handleShowCard}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('patients.vaccination.editAction')}
           onClick={() => handleEdit(params.row as IPatientVaccination)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.vaccination.deleteAction')}
           onClick={() => handleDelete(params.row as IPatientVaccination)}
           showInMenu={false}

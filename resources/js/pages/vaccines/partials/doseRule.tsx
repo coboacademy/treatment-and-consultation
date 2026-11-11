@@ -1,7 +1,8 @@
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import ValueWithUnit from './valueWithUnit';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Add as Plus, Delete as Trash } from '@mui/icons-material';
+import { Add as Plus } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { IVaccineFormData } from '@/interfaces/IVaccine';
 import { IUnit } from '@/interfaces/IUnit';
 import { useTranslation } from 'react-i18next';
@@ -123,7 +124,7 @@ const DoseRow = ({ control, doseRuleIndex, ageRuleIndex, onRemove, units }: Dose
           selectionRules={{ required: t('common.selectUnit') }}
         />
         <IconButton onClick={onRemove} color='error'>
-          <Trash sx={{ fontSize: 16 }} />
+          <DeleteIcon sx={{ fontSize: 16 }} />
         </IconButton>
       </Box>
     </Box>

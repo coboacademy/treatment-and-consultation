@@ -15,7 +15,6 @@ import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import Modal from '@/components/modal/modal';
 import {
-  DeleteOutlined as Trash2,
   Description as FileText,
   Image,
   InsertDriveFile as File,
@@ -23,6 +22,7 @@ import {
   Add as Plus,
   Download,
 } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { CircularProgress as Loader2 } from '@mui/material';
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
@@ -259,7 +259,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('common.delete')}
           onClick={() => handleDelete(params.row as Attachment)}
           showInMenu={false}
