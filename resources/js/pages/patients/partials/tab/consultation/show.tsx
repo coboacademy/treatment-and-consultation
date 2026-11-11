@@ -1,11 +1,10 @@
 import { Head, router } from '@inertiajs/react';
-import { ArrowLeft, ClipboardList, Pencil } from 'lucide-react';
+import KeyboardBackspaceIcon from '@mui/icons-material/KeyboardBackspace';
+import EditIcon from '@mui/icons-material/Edit';
 import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConsultationForm from './partials/ConsultationForm';
-import ConsultationSummary from './partials/ConsultationSummary';
-import { useModal } from '@/components/modal';
 import type {
   IConsultation,
   IConsultationFormData,
@@ -21,7 +20,6 @@ const ShowConsultation = ({
   consultation: IConsultation;
 }) => {
   const { t } = useTranslation();
-  const { openModal } = useModal();
   const { control, reset } = useForm<IConsultationFormData>();
 
   useEffect(() => {
@@ -63,14 +61,6 @@ const ShowConsultation = ({
     });
   }, [consultation, reset]);
 
-  const handleViewSummary = () => {
-    openModal({
-      title: t('patients.consultation.summary'),
-      content: <ConsultationSummary control={control} />,
-      config: { maxWidth: 'sm' },
-    });
-  };
-
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Head title={t('patients.consultation.detailsTitle')} />
@@ -94,7 +84,7 @@ const ShowConsultation = ({
             aria-label={t('patients.shared.back')}
             sx={{ color: 'text.secondary' }}
           >
-            <ArrowLeft size={20} />
+            <KeyboardBackspaceIcon />
           </IconButton>
           <Box>
             <Typography
@@ -114,26 +104,17 @@ const ShowConsultation = ({
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Button
-            variant="outlined"
-            startIcon={<ClipboardList size={16} />}
-            onClick={handleViewSummary}
-          >
-            {t('patients.consultation.summary')}
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<Pencil size={16} />}
-            onClick={() =>
-              router.visit(
-                `/patients/${patient.id}/consultations/${consultation.id}/edit`,
-              )
-            }
-          >
-            {t('common.edit')}
-          </Button>
-        </Box>
+        <Button
+          variant="contained"
+          startIcon={<EditIcon />}
+          onClick={() =>
+            router.visit(
+              `/patients/${patient.id}/consultations/${consultation.id}/edit`,
+            )
+          }
+        >
+          {t('common.edit')}
+        </Button>
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto' }}>
         <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>

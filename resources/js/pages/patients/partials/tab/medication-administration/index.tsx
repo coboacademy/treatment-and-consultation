@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Search } from 'lucide-react';
+import { Search } from '@mui/icons-material';
 import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import Pagination from '@/components/table/Pagination';
@@ -120,7 +120,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
               display: 'flex',
             }}
           >
-            <Search size={16} />
+            <Search sx={{ fontSize: 16 }} />
           </Box>
           <Box
             component="input"

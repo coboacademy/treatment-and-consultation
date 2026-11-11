@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,7 +99,7 @@ const EditConsultation = ({
             aria-label={t('patients.shared.back')}
             sx={{ color: 'text.secondary' }}
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft sx={{ fontSize: 20 }} />
           </IconButton>
           <Box>
             <Typography

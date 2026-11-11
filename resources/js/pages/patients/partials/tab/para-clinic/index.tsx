@@ -1,6 +1,11 @@
 import { router, usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Trash2, Plus, Eye, Pencil } from 'lucide-react';
+import {
+  DeleteOutlined as Trash2,
+  Add as Plus,
+  Visibility as Eye,
+  Edit as Pencil,
+} from '@mui/icons-material';
 import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
 import {
   DataGrid,
@@ -156,21 +161,21 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye size={16} color="#64748b" />}
+          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
           label={t('patients.paraClinic.viewRequest')}
           onClick={() => handleView(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('patients.paraClinic.editRequest')}
           onClick={() => handleEdit(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.paraClinic.deleteRequest')}
           onClick={() => handleDelete(params.row as IParaClinicRequest)}
           showInMenu={false}
@@ -195,7 +200,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
         <Button
           onClick={openRequestForm}
           variant="contained"
-          startIcon={<Plus size={16} />}
+          startIcon={<Plus sx={{ fontSize: 16 }} />}
         >
           {t('patients.paraClinic.newRequest')}
         </Button>

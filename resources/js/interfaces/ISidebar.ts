@@ -1,14 +1,10 @@
-import type { LucideIcon } from 'lucide-react';
+import type { SvgIconProps } from '@mui/material/SvgIcon';
+import type { ComponentType } from 'react';
 
 export interface ISidebarOption {
   label: string;
-  icon?: LucideIcon;
+  icon?: ComponentType<SvgIconProps>;
   path?: string;
   badge?: number;
   children?: ISidebarOption[];
-}
-
-export interface ISidebarSection {
-  title: string;
-  items: ISidebarOption[];
 }

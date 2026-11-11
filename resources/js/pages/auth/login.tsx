@@ -11,7 +11,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { LogIn, Lock, Mail } from 'lucide-react';
+import { Login as LogIn, Lock, Mail } from '@mui/icons-material';
 
 export default function Login({
   status,
@@ -70,7 +70,7 @@ export default function Login({
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Mail size={18} />
+                      <Mail sx={{ fontSize: 18 }} />
                     </InputAdornment>
                   ),
                 },
@@ -94,7 +94,7 @@ export default function Login({
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Lock size={18} />
+                      <Lock sx={{ fontSize: 18 }} />
                     </InputAdornment>
                   ),
                 },
@@ -131,7 +131,7 @@ export default function Login({
               variant="contained"
               fullWidth
               disabled={processing}
-              startIcon={<LogIn size={18} />}
+              startIcon={<LogIn sx={{ fontSize: 18 }} />}
             >
               {processing ? 'Signing in...' : 'Sign in'}
             </Button>

@@ -1,7 +1,12 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Pencil, Trash2, Plus, Eye } from 'lucide-react';
+import {
+  Edit as Pencil,
+  DeleteOutlined as Trash2,
+  Add as Plus,
+  Visibility as Eye,
+} from '@mui/icons-material';
 import PatientForm from './partials/createOrEdit';
 import { IPatient } from '@/interfaces/IPatient';
 import {
@@ -158,7 +163,7 @@ const Patient = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye size={16} color="#64748b" />}
+          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
           label={t('patients.list.viewAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}
@@ -167,7 +172,7 @@ const Patient = () => {
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('patients.list.editAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}
@@ -176,7 +181,7 @@ const Patient = () => {
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.list.deleteAction', {
             khmer_first_name: params.row.khmer_first_name,
           })}
@@ -218,7 +223,7 @@ const Patient = () => {
             <Button
               onClick={handleCreate}
               variant="contained"
-              startIcon={<Plus size={16} />}
+              startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
               {t('patients.list.newPatient')}
             </Button>

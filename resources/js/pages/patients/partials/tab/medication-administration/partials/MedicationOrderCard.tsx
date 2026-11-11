@@ -2,7 +2,12 @@ import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
-import { Clock, History, StopCircle, AlertTriangle } from 'lucide-react';
+import {
+  AccessTime as Clock,
+  History,
+  StopCircle,
+  WarningAmber as AlertTriangle,
+} from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import { getEffectiveStatus } from '../../DoseStatusBadge';
@@ -168,7 +173,7 @@ const MedicationOrderCard = ({
       {/* Timing Info */}
       <Box sx={{ px: 3, py: 2, display: 'flex', gap: 3, flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Clock size={14} color="#94a3b8" />
+          <Clock sx={{ fontSize: 14, color: '#94a3b8' }} />
           <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Last:</Box>
           <Box
             sx={{
@@ -181,7 +186,7 @@ const MedicationOrderCard = ({
           </Box>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Clock size={14} color={hasPending ? '#3b82f6' : '#94a3b8'} />
+          <Clock sx={{ fontSize: 14, color: hasPending ? '#3b82f6' : '#94a3b8' }} />
           <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Next:</Box>
           <Box
             sx={{
@@ -223,7 +228,7 @@ const MedicationOrderCard = ({
               onClick={handleMissedClick}
               className="text-amber-600 border-amber-300 hover:bg-amber-50"
             >
-              <AlertTriangle size={14} /> Missed
+              <AlertTriangle sx={{ fontSize: 14 }} /> Missed
             </Button>
             <Button
               variant="outline"
@@ -248,7 +253,7 @@ const MedicationOrderCard = ({
         )}
         <Box sx={{ flex: 1 }} />
         <Button variant="ghost" size="sm" onClick={() => onViewHistory(order)}>
-          <History size={14} /> History
+          <History sx={{ fontSize: 14 }} /> History
         </Button>
         {(isActive || isOnHold) && (
           <Button
@@ -257,7 +262,7 @@ const MedicationOrderCard = ({
             onClick={handleStop}
             className="text-red-600 hover:bg-red-50"
           >
-            <StopCircle size={14} /> Stop
+            <StopCircle sx={{ fontSize: 14 }} /> Stop
           </Button>
         )}
       </Box>

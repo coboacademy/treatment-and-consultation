@@ -1,7 +1,7 @@
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
 import ValueWithUnit from './valueWithUnit';
 import { Control, useFieldArray } from 'react-hook-form';
-import { Plus, Trash } from 'lucide-react';
+import { Add as Plus, Delete as Trash } from '@mui/icons-material';
 import { IVaccineFormData } from '@/interfaces/IVaccine';
 import { IUnit } from '@/interfaces/IUnit';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,7 @@ const DoseRule = ({ control, ageRuleIndex, units }: Props) => {
         <Typography sx={{ fontSize: 18, fontWeight: 'medium' }}>{t('vaccines.doses')}</Typography>
         <Button
           onClick={handleAppend}
-          startIcon={<Plus size={16}/>}
+          startIcon={<Plus sx={{ fontSize: 16 }} />}
           variant='contained'
           color='secondary'
           size='small'
@@ -123,7 +123,7 @@ const DoseRow = ({ control, doseRuleIndex, ageRuleIndex, onRemove, units }: Dose
           selectionRules={{ required: t('common.selectUnit') }}
         />
         <IconButton onClick={onRemove} color='error'>
-          <Trash size={16} />
+          <Trash sx={{ fontSize: 16 }} />
         </IconButton>
       </Box>
     </Box>

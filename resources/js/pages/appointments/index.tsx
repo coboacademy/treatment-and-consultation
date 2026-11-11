@@ -1,5 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  Visibility as Eye,
+  Edit as Pencil,
+  Add as Plus,
+  DeleteOutlined as Trash2,
+} from '@mui/icons-material';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Box,
@@ -253,21 +258,21 @@ const Appointment = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye size={16} color="#64748b" />}
+          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
           label="View appointment"
           onClick={() => handleView(params.row as IAppointment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label="Edit appointment"
           onClick={() => handleEdit(params.row as IAppointment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label="Delete appointment"
           onClick={() => handleDelete(params.row as IAppointment)}
           showInMenu={false}
@@ -375,7 +380,7 @@ const Appointment = () => {
             onClick={handleCreate}
             variant="contained"
             size="large"
-            startIcon={<Plus size={16} />}
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
             sx={{ minWidth: { xs: '100%', md: 180 } }}
           >
             New Appointment

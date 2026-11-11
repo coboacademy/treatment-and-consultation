@@ -1,7 +1,13 @@
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Pencil, StopCircle, Play, Pause, RotateCcw } from 'lucide-react';
+import {
+  Edit as Pencil,
+  StopCircle,
+  PlayArrow as Play,
+  Pause,
+  RestartAlt as RotateCcw,
+} from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import type { IPatient } from '@/interfaces/IPatient';
@@ -423,7 +429,7 @@ const MarTable = ({
                                 aria-label={t('patients.shared.order.editOrder')}
                                 title={t('common.edit')}
                               >
-                                <Pencil size={14} />
+                                <Pencil sx={{ fontSize: 14 }} />
                               </IconButton>
                             )}
                             {order.status === 'active' && (
@@ -433,14 +439,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleHold(order)}
                                 >
-                                  <Pause size={14} /> {t('patients.shared.action.hold')}
+                                  <Pause sx={{ fontSize: 14 }} /> {t('patients.shared.action.hold')}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
                                 </Button>
                               </>
                             )}
@@ -451,14 +457,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleResume(order)}
                                 >
-                                  <Play size={14} /> {t('patients.shared.action.resume')}
+                                  <Play sx={{ fontSize: 14 }} /> {t('patients.shared.action.resume')}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
                                 </Button>
                               </>
                             )}
@@ -469,14 +475,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleContinue(order)}
                                 >
-                                  <RotateCcw size={14} /> {t('patients.shared.action.continue')}
+                                  <RotateCcw sx={{ fontSize: 14 }} /> {t('patients.shared.action.continue')}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
                                 </Button>
                               </>
                             )}

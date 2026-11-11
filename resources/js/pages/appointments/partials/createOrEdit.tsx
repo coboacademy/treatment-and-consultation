@@ -10,7 +10,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { Save } from 'lucide-react';
+import { Save } from '@mui/icons-material';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import {
@@ -235,7 +235,7 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
             type="submit"
             disabled={isProcessing}
             variant="contained"
-            startIcon={<Save size={16} />}
+            startIcon={<Save sx={{ fontSize: 16 }} />}
           >
             Save
           </Button>

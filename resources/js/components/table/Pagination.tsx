@@ -1,7 +1,7 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { PaginationMeta } from '@/interfaces/IPagination';
 import type { ElementType } from 'react';
 
@@ -49,7 +49,7 @@ const Pagination = ({ meta, baseUrl, only }: Props) => {
           only={only}
           disabled={meta.current_page === 1}
           size="small"
-          startIcon={<ChevronLeft size={16} />}
+          startIcon={<ChevronLeft sx={{ fontSize: 16 }} />}
         >
           {t('common.previous')}
         </Button>
@@ -77,7 +77,7 @@ const Pagination = ({ meta, baseUrl, only }: Props) => {
           only={only}
           disabled={meta.current_page === meta.last_page}
           size="small"
-          endIcon={<ChevronRight size={16} />}
+          endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
         >
           {t('common.next')}
         </Button>

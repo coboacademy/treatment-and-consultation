@@ -1,7 +1,7 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Pencil, Trash2, Plus } from 'lucide-react';
+import { Edit as Pencil, DeleteOutlined as Trash2, Add as Plus } from '@mui/icons-material';
 import MedicineForm from './partials/createOrEdit';
 import { IMedicine } from '@/interfaces/IMedicine';
 import { IUnit } from '@/interfaces/IUnit';
@@ -146,14 +146,14 @@ const Medicine = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('medicines.editAction', { name: params.row.name })}
           onClick={() => handleEdit(params.row as IMedicine)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('medicines.deleteAction', { name: params.row.name })}
           onClick={() => handleDelete(params.row as IMedicine)}
           showInMenu={false}
@@ -193,7 +193,7 @@ const Medicine = () => {
             <Button
               onClick={handleCreate}
               variant="contained"
-              startIcon={<Plus size={16} />}
+              startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
               {t('medicines.new')}
             </Button>

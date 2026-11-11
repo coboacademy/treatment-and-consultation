@@ -20,7 +20,10 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { useToast } from '@/components/toast';
-import { Square, SquareCheck } from 'lucide-react';
+import {
+  CheckBoxOutlineBlank,
+  CheckBox,
+} from '@mui/icons-material';
 import DateTimeField from '@/components/form/dateTime';
 import { useModal } from '@/components/modal';
 import { IDiagnosticTestAutocomplete } from '@/interfaces/IDiagnosticTest';
@@ -230,7 +233,9 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
             rules={{ required: t('patients.paraClinic.selectTest') }}
             renderOption={(props: any, option: any, { selected }: any) => {
               const { key, ...optionProps } = props as any;
-              const SelectionIcon = selected ? SquareCheck : Square;
+              const SelectionIcon = selected
+                ? CheckBox
+                : CheckBoxOutlineBlank;
               const test = option as IDiagnosticTestAutocomplete;
 
               return (

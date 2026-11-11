@@ -1,51 +1,46 @@
 import {
-  Calendar,
-  FlaskConical,
+  Science as FlaskConical,
   Folder,
-  LayoutDashboard,
-  ListChecks,
-  Pill,
+  Dashboard,
+  Checklist as ListChecks,
+  Medication as Pill,
   Route,
-  RulerDimensionLine,
+  Straighten as RulerDimensionLine,
   Settings,
-  Syringe,
-  Users,
-} from 'lucide-react';
-import type { ISidebarSection } from '@/interfaces/ISidebar';
+  Vaccines as Syringe,
+  Group as Users,
+} from '@mui/icons-material';
+import type { ISidebarOption } from '@/interfaces/ISidebar';
 
-export const sidebarSections: ISidebarSection[] = [
+export const sidebarItems: ISidebarOption[] = [
+  { label: 'sidebar.dashboard', icon: Dashboard, path: '/dashboard' },
+  { label: 'sidebar.patients', icon: Users, path: '/patients' },
+  { label: 'sidebar.medicines', icon: Pill, path: '/medicines' },
+  { label: 'sidebar.vaccines', icon: Syringe, path: '/vaccines' },
   {
-    title: 'sidebar.menu',
-    items: [
-      { label: 'sidebar.dashboard', icon: LayoutDashboard, path: '/dashboard' },
-      { label: 'sidebar.patients', icon: Users, path: '/patients' },
+    label: 'sidebar.settings',
+    icon: Settings,
+    children: [
       {
-        label: 'sidebar.appointments',
-        icon: Calendar,
-        path: '/appointments',
+        label: 'sidebar.categories',
+        icon: Folder,
+        path: '/settings/categories',
       },
-    ],
-  },
-  {
-    title: 'sidebar.clinic',
-    items: [
-      { label: 'sidebar.medicines', icon: Pill, path: '/medicines' },
-      { label: 'sidebar.vaccines', icon: Syringe, path: '/vaccines' },
-    ],
-  },
-  {
-    title: 'sidebar.setting',
-    items: [
       {
-        label: 'sidebar.settings',
-        icon: Settings,
-        children: [
-          { label: 'sidebar.categories', icon: Folder, path: '/settings/categories' },
-          { label: 'sidebar.units', icon: RulerDimensionLine, path: '/settings/units' },
-          { label: 'sidebar.routes', icon: Route, path: '/settings/routes' },
-          { label: 'sidebar.medicineInstructions', icon: ListChecks, path: '/settings/medicine-instructions' },
-          { label: 'sidebar.diagnosticTests', icon: FlaskConical, path: '/settings/diagnostic-tests' },
-        ],
+        label: 'sidebar.units',
+        icon: RulerDimensionLine,
+        path: '/settings/units',
+      },
+      { label: 'sidebar.routes', icon: Route, path: '/settings/routes' },
+      {
+        label: 'sidebar.medicineInstructions',
+        icon: ListChecks,
+        path: '/settings/medicine-instructions',
+      },
+      {
+        label: 'sidebar.diagnosticTests',
+        icon: FlaskConical,
+        path: '/settings/diagnostic-tests',
       },
     ],
   },

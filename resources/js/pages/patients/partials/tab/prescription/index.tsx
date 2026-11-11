@@ -2,7 +2,14 @@ import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useModal } from '@/components/modal';
-import { Pencil, Plus, Printer, Save, Stethoscope, X } from 'lucide-react';
+import {
+  Edit as Pencil,
+  Add as Plus,
+  Print as Printer,
+  Save,
+  MedicalServices as Stethoscope,
+  Close as X,
+} from '@mui/icons-material';
 import { useEffect, useMemo, useState } from 'react';
 import {
   IPrescription,
@@ -263,7 +270,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           <Button
             variant="contained"
             onClick={openAddModal}
-            startIcon={<Plus size={16} />}
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
           >
             {t('patients.prescription.start')}
           </Button>
@@ -326,7 +333,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
               background: 'linear-gradient(135deg, #5a8f5a, #3d633d)',
             }}
           >
-            <Stethoscope size={30} color="#fff" />
+            <Stethoscope sx={{ fontSize: 30, color: '#fff' }} />
           </Box>
 
           <Box sx={{ position: 'absolute', top: '1rem', right: '1rem' }}>
@@ -341,7 +348,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                 <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>
                   <Button
                     variant="outlined"
-                    startIcon={<Printer size={16} />}
+                    startIcon={<Printer sx={{ fontSize: 16 }} />}
                     onClick={() => setOpenPrint(true)}
                   >
                     {t('patients.prescription.print')}
@@ -349,7 +356,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   {!isVisitClosed && (
                     <Button
                       variant="contained"
-                      startIcon={<Pencil size={16} />}
+                      startIcon={<Pencil sx={{ fontSize: 16 }} />}
                       onClick={() => setIsEditing(true)}
                     >
                       {t('common.edit')}
@@ -361,7 +368,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   {prescription && (
                     <Button
                       variant="outlined"
-                      startIcon={<X size={16} />}
+                      startIcon={<X sx={{ fontSize: 16 }} />}
                       onClick={cancelEditing}
                       disabled={isSaving}
                     >
@@ -370,7 +377,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   )}
                   <Button
                     variant="contained"
-                    startIcon={<Save size={16} />}
+                    startIcon={<Save sx={{ fontSize: 16 }} />}
                     onClick={savePrescription}
                     disabled={isSaving}
                   >
@@ -380,7 +387,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     onClick={openAddModal}
                     variant="contained"
                     color="info"
-                    startIcon={<Plus size={16} />}
+                    startIcon={<Plus sx={{ fontSize: 16 }} />}
                     disabled={isSaving}
                   >
                     {t('patients.shared.form.addMedicine')}

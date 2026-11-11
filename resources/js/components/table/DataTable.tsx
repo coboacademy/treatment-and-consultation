@@ -9,7 +9,7 @@ import {
   Typography,
   Stack,
 } from '@mui/material';
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen } from '@mui/icons-material';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Pagination from '@/components/table/Pagination';
@@ -76,7 +76,7 @@ const DataTable = <T,>({
               <TableRow>
                 <TableCell colSpan={columns.length} sx={{ py: 10 }}>
                   <Stack spacing={1.5} sx={{ alignItems: 'center' }}>
-                    <FolderOpen size={44} strokeWidth={1.5} color="#cbd5e1" />
+                    <FolderOpen sx={{ fontSize: 44, color: '#cbd5e1' }} />
                     <Typography
                       variant="body2"
                       color="text.secondary"

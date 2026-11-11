@@ -1,6 +1,6 @@
 import { Dialog, DialogTitle, DialogContent, IconButton } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
-import { X } from 'lucide-react';
+import { Close as X } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 
 interface ModalProps {
@@ -65,7 +65,7 @@ const Modal = ({
           onClick={onClose}
           sx={{ position: 'absolute', right: 8, top: 8 }}
         >
-          <X size={20} />
+          <X sx={{ fontSize: 20 }} />
         </IconButton>
       </DialogTitle>
       <DialogContent

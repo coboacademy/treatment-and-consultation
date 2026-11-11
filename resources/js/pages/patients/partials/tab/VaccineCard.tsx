@@ -2,12 +2,12 @@ import { Box, DialogContent } from '@mui/material';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Printer,
-  Syringe,
+  Print as Printer,
+  Vaccines as Syringe,
   CheckCircle,
-  Clock,
-  AlertTriangle,
-} from 'lucide-react';
+  AccessTime as Clock,
+  WarningAmber as AlertTriangle,
+} from '@mui/icons-material';
 import { IPatient } from '@/interfaces/IPatient';
 import { calculateAge, formatDob } from '@/utils/date';
 import { IVaccineCardItem } from '@/interfaces/IPatientVaccination';

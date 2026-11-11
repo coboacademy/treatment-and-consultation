@@ -13,7 +13,7 @@ import {
   IconButton,
   Typography,
 } from '@mui/material';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ExpandMore as ChevronDown, ChevronRight } from '@mui/icons-material';
 
 type FakeAdmin = {
   id: number;
@@ -152,7 +152,7 @@ const OrderRow = ({ order }: { order: Order }) => {
       >
         <TableCell sx={{ width: 48, px: 1 }}>
           <IconButton size="small" sx={{ size: 28 }}>
-            {open ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+            {open ? <ChevronDown sx={{ fontSize: 18 }} /> : <ChevronRight sx={{ fontSize: 18 }} />}
           </IconButton>
         </TableCell>
         <TableCell sx={{ fontWeight: 600, fontSize: 14 }}>

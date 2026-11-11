@@ -1,15 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import {
-  Users,
-  Calendar,
-  Pill,
-  Syringe,
-  ClipboardList,
-  Stethoscope,
-  Activity,
-  FileText,
+  Group as Users,
+  CalendarMonth as Calendar,
+  Medication as Pill,
+  Vaccines as Syringe,
+  Assignment as ClipboardList,
+  MedicalServices as Stethoscope,
+  MonitorHeart as Activity,
+  Description as FileText,
   ChevronRight,
-} from 'lucide-react';
+} from '@mui/icons-material';
 import { Box, Card, Stack, Typography } from '@mui/material';
 interface HelpSection {
   icon: typeof Users;
@@ -139,7 +139,12 @@ const Help = () => (
                   borderRadius: 1,
                 }}
               >
-                <Icon size={20} color="var(--mui-palette-primary-main)" />
+                <Icon
+                  sx={{
+                    fontSize: 20,
+                    color: 'var(--mui-palette-primary-main)',
+                  }}
+                />
               </Box>
               <Box sx={{ flex: 1 }}>
                 <Stack
@@ -159,7 +164,7 @@ const Help = () => (
                         <Typography variant="caption" color="primary">
                           Go to {section.title.toLowerCase()}
                         </Typography>
-                        <ChevronRight size={12} />
+                        <ChevronRight sx={{ fontSize: 12 }} />
                       </Stack>
                     </Link>
                   )}

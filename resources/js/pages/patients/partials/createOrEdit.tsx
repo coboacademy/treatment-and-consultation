@@ -17,7 +17,7 @@ import {
 import { useModal } from '@/components/modal';
 import { IGazetteer } from '@/interfaces/IGazetteer';
 import { getGazetteerInfo } from '@/utils/gazetteer';
-import { Save } from 'lucide-react';
+import { Save } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 const BLOOD_GROUPS = [
@@ -396,7 +396,7 @@ const PatientForm = ({ patient }: Props) => {
           onClick={onSubmit}
           disabled={isProcessing}
           variant="contained"
-          startIcon={<Save size={16} />}
+          startIcon={<Save sx={{ fontSize: 16 }} />}
         >
           {patient ? t('common.save') : t('common.create')}
         </Button>

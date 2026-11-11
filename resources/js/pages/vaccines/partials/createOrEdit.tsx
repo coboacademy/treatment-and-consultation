@@ -8,7 +8,7 @@ import { IUnit } from '@/interfaces/IUnit';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
-import { Plus } from 'lucide-react';
+import { Add as Plus } from '@mui/icons-material';
 import {
   Box,
   Button, DialogActions, DialogContent,
@@ -216,7 +216,7 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
                 });
                 setAgeRulesError(null);
               }}
-              startIcon={<Plus size={16} />}
+              startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
               {t('vaccines.addAgeRule')}
             </Button>

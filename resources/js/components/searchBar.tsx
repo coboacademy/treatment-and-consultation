@@ -1,6 +1,6 @@
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField, { TextFieldProps } from '@mui/material/TextField';
-import { Search } from 'lucide-react';
+import { Search } from '@mui/icons-material';
 
 const SearchBar = (props: TextFieldProps) => {
   return (
@@ -12,7 +12,7 @@ const SearchBar = (props: TextFieldProps) => {
         input: {
           startAdornment: (
             <InputAdornment position="start">
-              <Search size={16} />
+              <Search sx={{ fontSize: 16 }} />
             </InputAdornment>
           ),
         },

@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { sidebarSections } from '@/config/sidebar';
+import { sidebarItems } from '@/config/sidebar';
 import { setLang } from '@/i18n';
 import type { ISidebarOption } from '@/interfaces/ISidebar';
-import { LogOut, ChevronDown, ChevronRight } from 'lucide-react';
+import {
+  ChevronRight,
+  ExpandMore as ChevronDown,
+  Logout,
+  MoreVert,
+  Translate,
+} from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
   Avatar,
   Box,
-  Button,
   Collapse,
+  IconButton,
   List,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
+  MenuItem,
   Typography,
 } from '@mui/material';
 
@@ -42,12 +50,28 @@ const Sidebar = () => {
     'sidebar.settings': true,
   });
 
+  const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
+  const isMenuOpen = Boolean(menuAnchorEl);
+
+  const openMenu = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    setMenuAnchorEl(event.currentTarget);
+  };
+
+  const closeMenu = () => setMenuAnchorEl(null);
+
   const toggleSection = (label: string) => {
     setExpandedSections((prev) => ({ ...prev, [label]: !prev[label] }));
   };
 
   const handleLogout = () => {
+    closeMenu();
     router.post('/logout');
+  };
+
+  const handleToggleLanguage = () => {
+    closeMenu();
+    setLang(i18n.language === 'km' ? 'en' : 'km');
   };
 
   const activeGradient = `linear-gradient(to bottom right, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`;
@@ -112,13 +136,13 @@ const Sidebar = () => {
               }}
             >
               <ListItemIcon sx={{ color: 'inherit' }}>
-                {Icon && <Icon size={16} />}
+                {Icon && <Icon sx={{ fontSize: 16 }} />}
               </ListItemIcon>
               <ListItemText primary={t(item.label)} sx={{ my: 0 }} />
               {isExpanded ? (
-                <ChevronDown size={16} />
+                <ChevronDown sx={{ fontSize: 16 }} />
               ) : (
-                <ChevronRight size={16} />
+                <ChevronRight sx={{ fontSize: 16 }} />
               )}
             </ListItemButton>
           </ListItem>
@@ -144,7 +168,7 @@ const Sidebar = () => {
           }}
         >
           <ListItemIcon sx={{ color: 'inherit' }}>
-            {Icon && <Icon size={16} />}
+            {Icon && <Icon />}
           </ListItemIcon>
           <ListItemText
             primary={t(item.label)}
@@ -172,48 +196,17 @@ const Sidebar = () => {
         transition: 'width 200ms ease',
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          px: 3,
-          py: 2.5,
-          justifyContent: 'space-between',
-        }}
-      >
+      <Box>
         <Box
           component="img"
-          src="/storage/hospital-logo.jpeg"
+          src="/storage/logo.png"
           alt="Hospital logo"
-          sx={{ width: 50, height: 50, objectFit: 'contain', flexShrink: 0 }}
+          sx={{ height: 80, objectFit: 'contain', flexShrink: 0 }}
         />
-        <Button
-          size="small"
-          variant="outlined"
-          onClick={() => setLang(i18n.language === 'km' ? 'en' : 'km')}
-        >
-          {t('common.toggleLanguage')}
-        </Button>
       </Box>
 
       <Box component="nav" sx={{ flex: 1, overflowY: 'auto', px: 2 }}>
-        {sidebarSections.map((section) => (
-          <Box key={section.title}>
-            <Typography
-              sx={{
-                fontSize: 11,
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: theme.palette.text.secondary,
-              }}
-            >
-              {t(section.title)}
-            </Typography>
-            <List>{section.items.map((item) => renderSidebarItem(item))}</List>
-          </Box>
-        ))}
+        <List>{sidebarItems.map((item) => renderSidebarItem(item))}</List>
       </Box>
 
       <Box
@@ -223,69 +216,90 @@ const Sidebar = () => {
           py: 2,
         }}
       >
-        <ListItemButton
-          onClick={() => router.visit('/profile')}
-          sx={{
-            borderRadius: 1,
-            px: 1.5,
-            py: 1,
-            '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) },
-          }}
-        >
-          <Avatar
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <ListItemButton
+            onClick={() => router.visit('/profile')}
             sx={{
-              width: 36,
-              height: 36,
-              flexShrink: 0,
-              backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.light}, ${theme.palette.primary.main})`,
-              fontSize: 12,
-              fontWeight: 600,
-              mr: 1.5,
+              borderRadius: 1,
+              px: 1.5,
+              py: 1,
+              flex: 1,
+              minWidth: 0,
+              '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) },
             }}
           >
-            {(user?.name ?? 'U').charAt(0).toUpperCase()}
-          </Avatar>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
+            <Avatar
               sx={{
-                color: theme.palette.text.primary,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
+                width: 36,
+                height: 36,
+                flexShrink: 0,
+                backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.light}, ${theme.palette.primary.main})`,
+                fontSize: 12,
+                fontWeight: 600,
+                mr: 1.5,
               }}
             >
-              {user?.name ?? t('common.user')}
-            </Typography>
-            <Typography
-              sx={{
-                color: theme.palette.text.secondary,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {user?.email ?? ''}
-            </Typography>
-          </Box>
-        </ListItemButton>
-        <ListItemButton
-          onClick={handleLogout}
-          sx={{
-            borderRadius: 1,
-            mt: 0.5,
-            px: 1.5,
-            py: 1,
-            gap: 1.5,
-            color: theme.palette.error.light,
-            '&:hover': {
-              color: theme.palette.error.main,
-              bgcolor: alpha(theme.palette.error.main, 0.08),
-            },
-          }}
+              {(user?.name ?? 'U').charAt(0).toUpperCase()}
+            </Avatar>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  color: theme.palette.text.primary,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {user?.name ?? t('common.user')}
+              </Typography>
+              <Typography
+                sx={{
+                  color: theme.palette.text.secondary,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {user?.email ?? ''}
+              </Typography>
+            </Box>
+          </ListItemButton>
+          <IconButton
+            aria-label={t('common.moreOptions')}
+            aria-haspopup="true"
+            aria-expanded={isMenuOpen ? 'true' : undefined}
+            onClick={openMenu}
+            sx={{ color: theme.palette.text.secondary, flexShrink: 0 }}
+          >
+            <MoreVert fontSize="small" />
+          </IconButton>
+        </Box>
+        <Menu
+          anchorEl={menuAnchorEl}
+          open={isMenuOpen}
+          onClose={closeMenu}
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          slotProps={{ paper: { sx: { minWidth: 180 } } }}
         >
-          <LogOut size={18} />
-          <Typography>{t('common.logout')}</Typography>
-        </ListItemButton>
+          <MenuItem onClick={handleToggleLanguage} sx={{ gap: 1.5 }}>
+            <Translate fontSize="small" />
+            <Typography>{t('common.toggleLanguage')}</Typography>
+          </MenuItem>
+          <MenuItem
+            onClick={handleLogout}
+            sx={{
+              gap: 1.5,
+              color: theme.palette.error.main,
+              '&:hover': {
+                bgcolor: alpha(theme.palette.error.main, 0.08),
+              },
+            }}
+          >
+            <Logout fontSize="small" />
+            <Typography color="inherit">{t('common.logout')}</Typography>
+          </MenuItem>
+        </Menu>
       </Box>
     </Box>
   );

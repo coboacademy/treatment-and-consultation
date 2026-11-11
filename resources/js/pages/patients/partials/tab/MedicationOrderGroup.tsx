@@ -2,7 +2,13 @@ import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useModal } from '@/components/modal';
-import { Pencil, StopCircle, Play, Pause, RotateCcw } from 'lucide-react';
+import {
+  Edit as Pencil,
+  StopCircle,
+  PlayArrow as Play,
+  Pause,
+  RestartAlt as RotateCcw,
+} from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import CycleRow from './CycleRow';
@@ -189,36 +195,36 @@ const MedicationOrderGroup = ({
               aria-label={t('patients.shared.order.editOrder')}
               title={t('common.edit')}
             >
-              <Pencil size={14} />
+              <Pencil sx={{ fontSize: 14 }} />
             </IconButton>
           )}
           {order.status === 'active' && (
             <>
               <Button variant="outline" size="sm" onClick={handleHold}>
-                <Pause size={14} /> {t('patients.shared.action.hold')}
+                <Pause sx={{ fontSize: 14 }} /> {t('patients.shared.action.hold')}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
               </Button>
             </>
           )}
           {order.status === 'on_hold' && (
             <>
               <Button variant="outline" size="sm" onClick={handleResume}>
-                <Play size={14} /> {t('patients.shared.action.resume')}
+                <Play sx={{ fontSize: 14 }} /> {t('patients.shared.action.resume')}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
               </Button>
             </>
           )}
           {order.status === 'completed' && (
             <>
               <Button variant="outline" size="sm" onClick={handleContinue}>
-                <RotateCcw size={14} /> {t('patients.shared.action.continue')}
+                <RotateCcw sx={{ fontSize: 14 }} /> {t('patients.shared.action.continue')}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle size={14} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
               </Button>
             </>
           )}

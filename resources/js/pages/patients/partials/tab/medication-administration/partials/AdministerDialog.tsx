@@ -6,7 +6,7 @@ import { useToast } from '@/components/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck } from 'lucide-react';
+import { VerifiedUser as ShieldCheck } from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 
@@ -85,7 +85,7 @@ const AdministerDialog = ({
             <Box
               sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
             >
-              <ShieldCheck size={16} color="#16a34a" />
+              <ShieldCheck sx={{ fontSize: 16, color: '#16a34a' }} />
               <Box sx={{ fontSize: 13, fontWeight: 600, color: '#166534' }}>
                 {t('patients.medicationAdministration.verifyTitle')}
               </Box>

@@ -9,7 +9,7 @@ import {
   TableBody,
   Typography,
 } from '@mui/material';
-import { Printer, X } from 'lucide-react';
+import { Print as Printer, Close as X } from '@mui/icons-material';
 import { IPatient } from '@/interfaces/IPatient';
 import PatientField from '@/pages/patients/partials/tab/prescription/partials/PatientField';
 import NoPrint from '@/components/print/noPrint';
@@ -49,14 +49,14 @@ const Print = ({
           <Button
             variant="contained"
             color="secondary"
-            startIcon={<Printer size={16} />}
+            startIcon={<Printer sx={{ fontSize: 16 }} />}
             onClick={() => window.print()}
           >
             {t('patients.prescription.printAgain')}
           </Button>
           <Button
             onClick={onClose}
-            startIcon={<X size={16} />}
+            startIcon={<X sx={{ fontSize: 16 }} />}
             variant="contained"
             color="error"
           >

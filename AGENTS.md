@@ -39,7 +39,7 @@ Key conventions: Inertia.js for all server communication, modal-based forms (no 
 
 ### Tech Stack
 - **CSS**: Tailwind CSS v4 (`@import 'tailwindcss'` syntax)
-- **Icons**: lucide-react
+- **Icons**: @mui/icons-material
 - **UI Primitives**: @headlessui/react (Combobox), @floating-ui/react (popovers/dropdowns)
 - **Fonts**: Poppins (sans, primary), Battambang (Khmer)
 - **Page background**: `#efefef` (`var(--background)`)

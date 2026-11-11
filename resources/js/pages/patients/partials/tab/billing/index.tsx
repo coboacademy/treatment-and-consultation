@@ -1,7 +1,12 @@
 import { Box, Typography, Paper, Button, TextField } from '@mui/material';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { DollarSign, Receipt, CreditCard, Calculator } from 'lucide-react';
+import {
+  AttachMoney as DollarSign,
+  ReceiptLong as Receipt,
+  CreditCard,
+  Calculate as Calculator,
+} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 interface BillingData {
@@ -38,7 +43,7 @@ const BillingTab = ({ visitId }: Props) => {
   if (!billing) {
     return (
       <Box sx={{ textAlign: 'center', py: 6 }}>
-        <Receipt size={40} style={{ color: '#cbd5e1', marginBottom: 8 }} />
+        <Receipt  style={{ color: '#cbd5e1', marginBottom: 8 }} sx={{ fontSize: 40 }} />
         <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
           {t('patients.billing.noData')}
         </Box>
@@ -247,7 +252,7 @@ const BillingTab = ({ visitId }: Props) => {
       >
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <Calculator size={18} style={{ color: '#64748b' }} />
+            <Calculator  style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
             <Typography
               sx={{
                 fontSize: 13,
@@ -276,7 +281,7 @@ const BillingTab = ({ visitId }: Props) => {
 
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <CreditCard size={18} style={{ color: '#64748b' }} />
+            <CreditCard  style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
             <Typography
               sx={{
                 fontSize: 13,
@@ -360,7 +365,7 @@ const BillingTab = ({ visitId }: Props) => {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <Button
           variant="contained"
-          startIcon={<DollarSign size={16} />}
+          startIcon={<DollarSign sx={{ fontSize: 16 }} />}
           onClick={handleSave}
           disabled={isSaving}
         >

@@ -1,7 +1,7 @@
 import { Box, Button } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Plus } from 'lucide-react';
+import { Add as Plus } from '@mui/icons-material';
 import MarForm from './partials/MarForm';
 import MarGrid from './partials/MarGrid';
 import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
@@ -102,7 +102,7 @@ const MedicationTab = ({ patientId, patient, selectedVisit }: Props) => {
     <Box>
       <Button
         onClick={handleCreate}
-        startIcon={<Plus size={16} />}
+        startIcon={<Plus sx={{ fontSize: 16 }} />}
         variant="contained"
       >
         {t('patients.shared.form.addMedicine')}

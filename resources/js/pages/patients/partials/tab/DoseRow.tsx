@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useModal } from '@/components/modal';
 import IconButton from '@/components/button/iconButton';
-import { Check, X, AlertTriangle } from 'lucide-react';
+import { Check, Close as X, WarningAmber as AlertTriangle } from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import DoseStatusBadge, { getEffectiveStatus } from './DoseStatusBadge';
 import { formatCreatedDateTime } from '@/utils/date';
@@ -108,14 +108,14 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
             aria-label={t('patients.medicationOrders.provideDose')}
             title={t('patients.medicationOrders.provide')}
           >
-            <Check size={16} color="#15803d" />
+            <Check sx={{ fontSize: 16, color: '#15803d' }} />
           </IconButton>
           <IconButton
             onClick={handleMissed}
             aria-label={t('patients.medicationOrders.missedDose')}
             title={t('patients.shared.status.missed')}
           >
-            <AlertTriangle size={16} color="#c2410c" />
+            <AlertTriangle sx={{ fontSize: 16, color: '#c2410c' }} />
           </IconButton>
           <IconButton
             color="error"
@@ -123,7 +123,7 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
             aria-label={t('patients.medicationOrders.refusedDose')}
             title={t('patients.shared.status.refused')}
           >
-            <X size={16} color="#7e22ce" />
+            <X sx={{ fontSize: 16, color: '#7e22ce' }} />
           </IconButton>
         </Box>
       )}

@@ -6,7 +6,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { ErrorOutlined as AlertCircle, WarningAmber as AlertTriangle } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 export type AlertVariant = 'danger' | 'warning' | 'info';
@@ -65,14 +65,15 @@ const Alert = ({
             }}
           >
             <Icon
-              size={24}
-              color={
-                variant === 'danger'
-                  ? '#dc2626'
-                  : variant === 'warning'
-                    ? '#d97706'
-                    : '#2563eb'
-              }
+              sx={{
+                fontSize: 24,
+                color:
+                  variant === 'danger'
+                    ? '#dc2626'
+                    : variant === 'warning'
+                      ? '#d97706'
+                      : '#2563eb',
+              }}
             />
           </Box>
           <Box sx={{ minWidth: 0 }}>

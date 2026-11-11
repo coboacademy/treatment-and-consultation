@@ -1,5 +1,5 @@
 import { IconButton, type IconButtonProps } from '@mui/material';
-import { X } from 'lucide-react';
+import { Close as X } from '@mui/icons-material';
 
 type Props = Omit<IconButtonProps, 'size'> & {
   'aria-label'?: string;
@@ -19,7 +19,7 @@ const CloseButton = ({
   ...props
 }: Props) => (
   <IconButton {...props} aria-label={ariaLabel} size={sizeMap[size]}>
-    {children ?? <X size={size === 'sm' ? 16 : size === 'lg' ? 24 : 20} />}
+    {children ?? <X sx={{ fontSize: size === 'sm' ? 16 : size === 'lg' ? 24 : 20 }} />}
   </IconButton>
 );
 

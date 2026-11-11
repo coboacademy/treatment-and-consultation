@@ -1,7 +1,7 @@
 import { Deferred, Head, usePage, router } from '@inertiajs/react';
 import { IPatient } from '@/interfaces/IPatient';
 import { IPrescription } from '@/interfaces/IPrescription';
-import { History, Play } from 'lucide-react';
+import { History, PlayArrow as Play } from '@mui/icons-material';
 import { useState } from 'react';
 import { useModal } from '@/components/modal';
 import PatientInfo from '@/components/patient/patientInfo';
@@ -271,7 +271,7 @@ const PatientShow = ({ patient }: Props) => {
               <Button
                 variant="contained"
                 size="small"
-                startIcon={<Play size={16} />}
+                startIcon={<Play sx={{ fontSize: 16 }} />}
                 onClick={handleStartNewVisit}
                 disabled={isStartingVisit}
               >
@@ -299,7 +299,7 @@ const PatientShow = ({ patient }: Props) => {
               <Button
                 variant="contained"
                 size="small"
-                startIcon={<Play size={16} />}
+                startIcon={<Play sx={{ fontSize: 16 }} />}
                 onClick={handleStartNewVisit}
                 disabled={isStartingVisit}
               >

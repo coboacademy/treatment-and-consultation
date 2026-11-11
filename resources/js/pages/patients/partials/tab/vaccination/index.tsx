@@ -1,7 +1,12 @@
 import { Box, Button, Typography } from '@mui/material';
 import { usePage, router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Trash2, Plus, IdCard, Pencil } from 'lucide-react';
+import {
+  DeleteOutlined as Trash2,
+  Add as Plus,
+  Badge as IdCard,
+  Edit as Pencil,
+} from '@mui/icons-material';
 import VaccinationForm from './partials/vaccinationForm';
 import VaccineCard from '../VaccineCard';
 import { IPatient } from '@/interfaces/IPatient';
@@ -174,21 +179,21 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`card-${params.id}`}
-          icon={<IdCard size={16} color="#64748b" />}
+          icon={<IdCard sx={{ fontSize: 16, color: '#64748b' }} />}
           label={t('patients.vaccination.showCardAction')}
           onClick={handleShowCard}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('patients.vaccination.editAction')}
           onClick={() => handleEdit(params.row as IPatientVaccination)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.vaccination.deleteAction')}
           onClick={() => handleDelete(params.row as IPatientVaccination)}
           showInMenu={false}
@@ -213,7 +218,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
             onClick={handleCreate}
-            startIcon={<Plus size={16} />}
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
             variant="contained"
           >
             {t('patients.vaccination.recordVaccination')}

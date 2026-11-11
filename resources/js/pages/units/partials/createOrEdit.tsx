@@ -7,7 +7,7 @@ import { router } from '@inertiajs/react';
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
-import { Save } from 'lucide-react';
+import { Save } from '@mui/icons-material';
 
 interface UnitFormProps {
   unit?: IUnit;
@@ -92,7 +92,7 @@ const UnitForm = ({ unit }: UnitFormProps) => {
           type="submit"
           disabled={isProcessing}
           variant="contained"
-          startIcon={<Save size={16} />}
+          startIcon={<Save sx={{ fontSize: 16 }} />}
         >
           Save
         </Button>

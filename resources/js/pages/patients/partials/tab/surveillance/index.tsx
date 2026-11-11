@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Pencil, Trash2, Plus } from 'lucide-react';
+import { Edit as Pencil, DeleteOutlined as Trash2, Add as Plus } from '@mui/icons-material';
 import { ISurveillance } from '@/interfaces/ISurveillance';
 import {
   DataGrid,
@@ -178,14 +178,14 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('patients.surveillance.editAction')}
           onClick={() => handleEdit(params.row as ISurveillance)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.surveillance.deleteAction')}
           onClick={() => handleDelete(params.row as ISurveillance)}
           showInMenu={false}
@@ -209,7 +209,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         </Typography>
         <Button
           variant="contained"
-          startIcon={<Plus size={16} />}
+          startIcon={<Plus sx={{ fontSize: 16 }} />}
           onClick={handleCreate}
         >
           {t('patients.surveillance.newRecord')}

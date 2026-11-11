@@ -1,7 +1,7 @@
 import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
 import { Box, Button, Chip, List, ListItemButton, Typography } from '@mui/material';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircleOutlined as CheckCircle2 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -85,7 +85,7 @@ const VisitHistory = ({
               }}
             >
               {isSelected && (
-                <CheckCircle2 size={16} color={main} style={{ flexShrink: 0 }} />
+                <CheckCircle2   style={{ flexShrink: 0 }} sx={{ fontSize: 16, color: main }} />
               )}
               <Typography
                 sx={{

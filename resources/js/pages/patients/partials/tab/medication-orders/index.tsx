@@ -1,7 +1,7 @@
 import { Box, Button } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Plus, Search } from 'lucide-react';
+import { Add as Plus, Search } from '@mui/icons-material';
 import MarForm from '../medication/partials/MarForm';
 import MedicationOrderGroup from '../MedicationOrderGroup';
 import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
@@ -112,7 +112,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
               display: 'flex',
             }}
           >
-            <Search size={16} />
+            <Search sx={{ fontSize: 16 }} />
           </Box>
           <Box
             component="input"
@@ -138,7 +138,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         </Box>
         <Button
           onClick={handleCreate}
-          startIcon={<Plus size={16} />}
+          startIcon={<Plus sx={{ fontSize: 16 }} />}
           variant="contained"
         >
           {t('patients.shared.form.addMedicine')}

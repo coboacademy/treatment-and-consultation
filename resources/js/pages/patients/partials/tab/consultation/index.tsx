@@ -1,6 +1,11 @@
 import { router, usePage, Link as InertiaLink } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
-import { Pencil, Trash2, Plus, Eye } from 'lucide-react';
+import {
+  Edit as Pencil,
+  DeleteOutlined as Trash2,
+  Add as Plus,
+  Visibility as Eye,
+} from '@mui/icons-material';
 import { IConsultation } from '@/interfaces/IConsultation';
 import {
   DataGrid,
@@ -119,7 +124,7 @@ const ConsultationTab = ({
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye size={16} color="#64748b" />}
+          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
           label={t('patients.consultation.actionView')}
           onClick={() =>
             router.visit(
@@ -130,7 +135,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil size={16} color="#2563eb" />}
+          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
           label={t('patients.consultation.actionEdit')}
           onClick={() =>
             router.visit(
@@ -141,7 +146,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('patients.consultation.actionDelete')}
           onClick={() => handleDelete(params.row as IConsultation)}
           showInMenu={false}
@@ -164,7 +169,7 @@ const ConsultationTab = ({
           component={InertiaLink as React.ElementType}
           href={`/patients/${patientId}/consultations/create${visitId ? `?visit=${visitId}` : ''}`}
           variant="contained"
-          startIcon={<Plus size={16} />}
+          startIcon={<Plus sx={{ fontSize: 16 }} />}
         >
           {t('patients.consultation.newConsultation')}
         </Button>

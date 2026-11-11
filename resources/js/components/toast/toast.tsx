@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Alert, IconButton, Snackbar, Stack, Typography } from '@mui/material';
-import { X } from 'lucide-react';
+import { Close as X } from '@mui/icons-material';
 
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -47,7 +47,7 @@ const Toast = ({
             onClick={() => onClose(id)}
             aria-label="Close notification"
           >
-            <X size={16} />
+            <X sx={{ fontSize: 16 }} />
           </IconButton>
         }
       >

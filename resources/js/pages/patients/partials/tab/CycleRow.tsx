@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import { ExpandMore as ChevronDown } from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import DoseRow from './DoseRow';
 
@@ -168,13 +168,12 @@ const CycleRow = ({
             {actioned}/{cycleTotal}
           </Box>
           <ChevronDown
-            size={16}
+            
             style={{
               color: '#94a3b8',
               transition: 'transform 0.2s ease',
               transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-            }}
-          />
+            }} sx={{ fontSize: 16 }} />
         </Box>
       </Box>
 

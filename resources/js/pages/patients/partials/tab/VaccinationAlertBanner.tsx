@@ -1,7 +1,11 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Clock, X } from 'lucide-react';
+import {
+  WarningAmber as AlertTriangle,
+  AccessTime as Clock,
+  Close as X,
+} from '@mui/icons-material';
 import { IVaccinationAlert } from '@/interfaces/IPatientVaccination';
 
 interface VaccinationAlertBannerProps {
@@ -25,7 +29,7 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
     <Box>
       <Box>
         <Box>
-          <AlertTriangle size={20} />
+          <AlertTriangle sx={{ fontSize: 20 }} />
           <Box>
             <Box>{t('patients.vaccination.alertsTitle')}</Box>
             {overdue.length > 0 && (
@@ -34,7 +38,7 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
                 <Box>
                   {overdue.map((a) => (
                     <Box key={`${a.vaccine.id}-${a.next_dose_number}`}>
-                      <AlertTriangle size={12} />
+                      <AlertTriangle sx={{ fontSize: 12 }} />
                       <Box>
                         {t('patients.vaccination.alertOverdueDose', {
                           vaccine: a.vaccine,
@@ -53,7 +57,7 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
                 <Box>
                   {upcoming.map((a) => (
                     <Box key={`${a.vaccine.id}-${a.next_dose_number}`}>
-                      <Clock size={12} />
+                      <Clock sx={{ fontSize: 12 }} />
                       <Box>
                         {t('patients.vaccination.alertDueSoonDose', {
                           vaccine: a.vaccine,
@@ -73,7 +77,7 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
           onClick={() => setDismissed(true)}
           style={{ border: 0, background: 'none' }}
         >
-          <X size={16} />
+          <X sx={{ fontSize: 16 }} />
         </button>
       </Box>
     </Box>

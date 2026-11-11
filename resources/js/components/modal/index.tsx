@@ -9,7 +9,7 @@ import {
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
-import { X } from 'lucide-react';
+import { Close as X } from '@mui/icons-material';
 import Alert, { type AlertProps } from '@/components/modal/alert';
 
 interface ModalConfig {
@@ -171,7 +171,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
                     onClick={() => closeModal()}
                     sx={{ position: 'absolute', right: 8, top: 15 }}
                   >
-                    <X size={18} />
+                    <X sx={{ fontSize: 18 }} />
                   </IconButton>
                 </DialogTitle>
                 {content}

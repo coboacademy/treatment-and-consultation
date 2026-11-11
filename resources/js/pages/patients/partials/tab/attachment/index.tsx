@@ -15,15 +15,15 @@ import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import Modal from '@/components/modal/modal';
 import {
-  Trash2,
-  FileText,
+  DeleteOutlined as Trash2,
+  Description as FileText,
   Image,
-  File,
-  Eye,
-  Plus,
-  Loader2,
+  InsertDriveFile as File,
+  Visibility as Eye,
+  Add as Plus,
   Download,
-} from 'lucide-react';
+} from '@mui/icons-material';
+import { CircularProgress as Loader2 } from '@mui/material';
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,7 @@ interface Attachment {
 const fileMeta = (type: string) => {
   if (type.startsWith('image/')) {
     return {
-      icon: <Image size={20} />,
+      icon: <Image sx={{ fontSize: 20 }} />,
       bg: '#eff6ff',
       color: '#2563eb',
       label: 'patients.attachment.image',
@@ -49,14 +49,14 @@ const fileMeta = (type: string) => {
   }
   if (type.includes('pdf')) {
     return {
-      icon: <FileText size={20} />,
+      icon: <FileText sx={{ fontSize: 20 }} />,
       bg: '#fef2f2',
       color: '#dc2626',
       label: 'patients.attachment.pdf',
     };
   }
   return {
-    icon: <File size={20} />,
+    icon: <File sx={{ fontSize: 20 }} />,
     bg: '#f1f5f9',
     color: '#64748b',
     label: 'patients.attachment.file',
@@ -252,14 +252,14 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye size={16} color="#64748b" />}
+          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
           label={t('patients.attachment.preview')}
           onClick={() => setPreview(params.row as Attachment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<Trash2 size={16} color="#dc2626" />}
+          icon={<Trash2 sx={{ fontSize: 16, color: '#dc2626' }} />}
           label={t('common.delete')}
           onClick={() => handleDelete(params.row as Attachment)}
           showInMenu={false}
@@ -285,9 +285,9 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
           variant="contained"
           startIcon={
             isUploading ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={16} />
             ) : (
-              <Plus size={16} />
+              <Plus sx={{ fontSize: 16 }} />
             )
           }
           onClick={() => inputRef.current?.click()}
@@ -379,14 +379,14 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                   width: 64,
                 }}
               >
-                <File size={32} />
+                <File sx={{ fontSize: 32 }} />
               </Box>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {t('patients.attachment.previewUnavailable')}
               </Typography>
               <Button
                 variant="outlined"
-                startIcon={<Download size={16} />}
+                startIcon={<Download sx={{ fontSize: 16 }} />}
                 component="a"
                 href={`/patients/attachments/${preview.id}/view`}
                 target="_blank"
