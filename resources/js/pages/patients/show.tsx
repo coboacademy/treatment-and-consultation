@@ -6,20 +6,21 @@ import {
   Assignment,
   CalendarMonth,
   History,
-  LocalHospital,
   LocalPharmacy,
-  MedicalInformation,
   MedicalServices,
   Medication,
   MonitorHeart,
   Person,
   PlayArrow as Play,
   ReceiptLong,
-  Science,
   Vaccines,
 } from '@mui/icons-material';
+import BiotechIcon from '@mui/icons-material/Biotech';
+import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import HotelIcon from '@mui/icons-material/Hotel';
 import { useState, type ElementType } from 'react';
 import { useModal } from '@/components/modal';
+import ConsultationIcon from '@/components/icons/consultation';
 import PatientInfo from '@/components/patient/patientInfo';
 import ConsultationTab from './partials/tab/consultation/index';
 import AttachmentsTab from './partials/tab/attachment/index';
@@ -70,7 +71,7 @@ const ALL_TABS: TabDef[] = [
   {
     key: 'consultation',
     label: 'patients.show.tabs.consultation',
-    icon: MedicalInformation,
+    icon: ConsultationIcon,
   },
   {
     key: 'prescription',
@@ -85,7 +86,7 @@ const ALL_TABS: TabDef[] = [
   {
     key: 'para-clinic',
     label: 'patients.show.tabs.paraClinic',
-    icon: Science,
+    icon: BiotechIcon,
   },
   {
     key: 'vaccination',
@@ -350,7 +351,11 @@ const PatientShow = ({ patient }: Props) => {
                         : 'info.dark',
                   }}
                 >
-                  <LocalHospital sx={{ fontSize: 16 }} />
+                  {selectedVisit.type === 'IPD' ? (
+                    <HotelIcon sx={{ fontSize: 18 }} />
+                  ) : (
+                    <DirectionsWalkIcon sx={{ fontSize: 18 }} />
+                  )}
                   <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {selectedVisit.type}
                   </Typography>
