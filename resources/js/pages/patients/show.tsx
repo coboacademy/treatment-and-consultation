@@ -207,11 +207,10 @@ const PatientShow = ({ patient }: Props) => {
     return (
       <Button
         key={tab.key}
-        size="small"
         disableElevation
         variant={isActive ? 'contained' : 'text'}
         color={tab.requiresIpd ? 'secondary' : 'primary'}
-        startIcon={<Icon sx={{ fontSize: 16 }} />}
+        startIcon={<Icon />}
         onClick={() => handleTabChange(tab.key)}
         aria-pressed={isActive}
         sx={{
@@ -220,7 +219,6 @@ const PatientShow = ({ patient }: Props) => {
           px: 1.75,
           py: 0.5,
           minHeight: 32,
-          fontSize: 13,
           fontWeight: isActive ? 600 : 500,
           color: isActive ? undefined : 'text.secondary',
           '&:hover': {
