@@ -95,7 +95,7 @@ const Patient = () => {
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IPatient) =>
-        `${row.khmer_last_name} ${row.khmer_first_name}`,
+        `${row.khmer_first_name} ${row.khmer_last_name}`,
     },
     {
       field: 'english_name',
@@ -103,9 +103,7 @@ const Patient = () => {
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IPatient) =>
-        row.first_name
-          ? `${row.last_name ?? ''} ${row.first_name}`.trim()
-          : null,
+        row.first_name ? `${row.first_name} ${row.last_name} `.trim() : null,
       renderCell: (params: GridRenderCellParams<IPatient>) =>
         params.value ?? (
           <Typography component="span" color="text.disabled">

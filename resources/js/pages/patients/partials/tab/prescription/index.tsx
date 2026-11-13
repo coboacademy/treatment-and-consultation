@@ -245,6 +245,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         sx={{
           display: 'flex',
           flexDirection: 'column',
+          gap: 2,
           alignItems: 'center',
           justifyContent: 'center',
           py: 8,
@@ -252,20 +253,6 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         }}
       >
         <Typography>{t('patients.prescription.emptyTitle')}</Typography>
-
-        <Typography
-          component="p"
-          sx={{
-            typography: 'body2',
-            color: 'text.secondary',
-            mb: 3,
-          }}
-        >
-          {isVisitClosed
-            ? t('patients.prescription.visitClosed')
-            : t('patients.prescription.emptyDescription')}
-        </Typography>
-
         {!isVisitClosed && (
           <Button
             variant="contained"

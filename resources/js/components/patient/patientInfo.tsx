@@ -51,7 +51,7 @@ const PatientInfo = ({ patient, compact = false, latestWeight }: Props) => {
       <CardContent
         sx={{ p: compact ? 2 : 3, '&:last-child': { pb: compact ? 2 : 3 } }}
       >
-        <Grid container spacing={3}>
+        <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 4 }}>
             <InfoItem
               label={t('patients.info.khmerName')}
