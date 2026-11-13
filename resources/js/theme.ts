@@ -59,7 +59,6 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           fontFamily: 'inherit',
-          fontSize: '1rem',
         },
       },
     },

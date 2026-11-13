@@ -184,6 +184,8 @@ const ConsultationTab = ({
         onPaginationModelChange={handlePaginationModelChange}
         pageSizeOptions={[10]}
         disableRowSelectionOnClick
+        disableColumnMenu
+        disableColumnSorting
         autoHeight
       />
     </Box>
