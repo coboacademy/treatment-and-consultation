@@ -1,6 +1,7 @@
 export interface IConsultation {
   id: number;
   patient_id: number;
+  visit_id: number;
   weight: number | null;
   chief_complaint: string;
   respiratory_system_symptoms: string[];

@@ -68,7 +68,9 @@ const EditConsultation = ({
       { ...data },
       {
         onSuccess: () => {
-          router.visit(`/patients/${patient.id}?tab=consultation`);
+          router.visit(
+            `/patients/${patient.id}?visit=${consultation.visit_id}&tab=consultation`,
+          );
         },
         onFinish: () => setIsProcessing(false),
       },
@@ -93,7 +95,9 @@ const EditConsultation = ({
         >
           <IconButton
             onClick={() =>
-              router.visit(`/patients/${patient.id}?tab=consultation`)
+              router.visit(
+                `/patients/${patient.id}?visit=${consultation.visit_id}&tab=consultation`,
+              )
             }
             size="small"
             aria-label={t('patients.shared.back')}
@@ -138,7 +142,9 @@ const EditConsultation = ({
                     type="button"
                     variant="outlined"
                     onClick={() =>
-                      router.visit(`/patients/${patient.id}?tab=consultation`)
+                      router.visit(
+                        `/patients/${patient.id}?visit=${consultation.visit_id}&tab=consultation`,
+                      )
                     }
                   >
                     {t('common.cancel')}

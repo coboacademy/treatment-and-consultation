@@ -78,7 +78,9 @@ const ShowConsultation = ({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <IconButton
             onClick={() =>
-              router.visit(`/patients/${patient.id}?tab=consultation`)
+              router.visit(
+                `/patients/${patient.id}?visit=${consultation.visit_id}&tab=consultation`,
+              )
             }
             size="small"
             aria-label={t('patients.shared.back')}

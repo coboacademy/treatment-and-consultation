@@ -1,5 +1,6 @@
 import { type Control } from 'react-hook-form';
 import Input from '@/components/form/input';
+import NumberInput from '@/components/form/number';
 import ConsultationSection from './ConsultationSection';
 import {
   respiratorySymptoms,
@@ -178,11 +179,10 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
       </Grid>
 
       <Grid size={{ xs: 12, md: 2 }}>
-        <Input
+        <NumberInput
           control={control}
           name="fee"
           label="Fee ($)"
-          type="number"
           placeholder="0.00"
           disabled={viewOnly}
           slotProps={{ htmlInput: { min: 0, step: '0.01' } }}

@@ -415,43 +415,24 @@ const PatientShow = ({ patient }: Props) => {
                 py: 1.5,
               }}
             >
-              {ipdTabs.length > 0 ? (
-                <>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {commonTabs.map(renderTabButton)}
-                  </Box>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1,
-                      mt: 1.5,
-                      pt: 1.5,
-                      borderTop: 1,
-                      borderColor: 'divider',
-                    }}
-                  >
-                    <Typography
-                      variant="overline"
-                      sx={{
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: '0.08em',
-                        color: 'text.secondary',
-                        lineHeight: 1,
-                      }}
-                    >
-                      {t('patients.show.inpatientTabs')}
-                    </Typography>
-                    {ipdTabs.map(renderTabButton)}
-                  </Box>
-                </>
-              ) : (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {commonTabs.map(renderTabButton)}
-                </Box>
-              )}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                }}
+              >
+                {commonTabs.map(renderTabButton)}
+                {ipdTabs.length > 0 && (
+                  <Divider
+                    orientation="vertical"
+                    flexItem
+                    sx={{ mx: 0.5, my: 0.5 }}
+                  />
+                )}
+                {ipdTabs.map(renderTabButton)}
+              </Box>
             </Box>
             <Box sx={{ p: 3, minWidth: 0, overflowX: 'auto' }}>
               <TabContent

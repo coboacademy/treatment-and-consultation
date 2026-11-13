@@ -75,6 +75,7 @@ class ConsultationController extends Controller
             'consultation' => [
                 'id' => $consultation->id,
                 'patient_id' => $consultation->patient_id,
+                'visit_id' => $consultation->visit_id,
                 'weight' => $consultation->weight ? (float) $consultation->weight : null,
                 'chief_complaint' => $consultation->chief_complaint,
                 'respiratory_system_symptoms' => $consultation->respiratory_system_symptoms ?? [],
@@ -119,6 +120,7 @@ class ConsultationController extends Controller
             'consultation' => [
                 'id' => $consultation->id,
                 'patient_id' => $consultation->patient_id,
+                'visit_id' => $consultation->visit_id,
                 'weight' => $consultation->weight ? (float) $consultation->weight : null,
                 'chief_complaint' => $consultation->chief_complaint,
                 'respiratory_system_symptoms' => $consultation->respiratory_system_symptoms ?? [],
@@ -158,8 +160,11 @@ class ConsultationController extends Controller
     {
         $consultation->update($request->validated());
 
-        return redirect()->route('patients.show', $patient)
-            ->with('success', 'Consultation updated.');
+        return redirect()->route('patients.show', [
+            'patient' => $patient,
+            'visit' => $consultation->visit_id,
+            'tab' => 'consultation',
+        ])->with('success', 'Consultation updated.');
     }
 
     public function destroy(Patient $patient, Consultation $consultation)

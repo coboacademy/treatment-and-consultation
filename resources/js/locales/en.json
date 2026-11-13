@@ -182,7 +182,9 @@
     },
     "info": {
       "englishName": "English Name",
+      "hideDetails": "Hide patient details",
       "khmerName": "Khmer Name",
+      "showDetails": "Show patient details",
       "weight": "Weight",
       "yrs": "{{age}} yrs"
     },

@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import Input from '@/components/form/input';
+import NumberInput from '@/components/form/number';
 import Textarea from '@/components/form/textarea';
 import { IDiagnosticTest, IDiagnosticTestFormData } from '@/interfaces/IDiagnosticTest';
 import { useState } from 'react';
@@ -76,12 +77,19 @@ const DiagnosticTestForm = ({ diagnosticTest }: DiagnosticTestFormProps) => {
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input
+            <NumberInput
               label="Price ($)"
               control={control}
-              type="number"
               name="price"
-              rules={{ required: 'This field is required' }}
+              placeholder="e.g. 12.50"
+              rules={{
+                required: 'This field is required',
+                validate: (value) =>
+                  value == null ||
+                  value === '' ||
+                  /^\d*\.?\d+$/.test(String(value)) ||
+                  'Enter a valid number',
+              }}
               slotProps={{ htmlInput: { step: '0.01', min: '0' } }}
             />
           </Grid>

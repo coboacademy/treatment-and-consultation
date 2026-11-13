@@ -51,6 +51,8 @@ const CreateConsultation = ({
     },
   });
 
+  const backUrl = `/patients/${patient.id}?${visitId ? `visit=${visitId}&` : ''}tab=consultation`;
+
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -58,9 +60,7 @@ const CreateConsultation = ({
       { ...data, visit_id: visitId },
       {
         onSuccess: () => {
-          router.visit(
-            `/patients/${patient.id}?visit=${visitId ?? ''}&tab=consultation`,
-          );
+          router.visit(backUrl);
         },
         onFinish: () => setIsProcessing(false),
       },
@@ -83,9 +83,7 @@ const CreateConsultation = ({
           }}
         >
           <IconButton
-            onClick={() =>
-              router.visit(`/patients/${patient.id}?tab=consultation`)
-            }
+            onClick={() => router.visit(backUrl)}
             size="small"
             aria-label={t('patients.shared.back')}
             sx={{ color: 'text.secondary' }}
@@ -125,9 +123,7 @@ const CreateConsultation = ({
                   <Button
                     type="button"
                     variant="outlined"
-                    onClick={() =>
-                      router.visit(`/patients/${patient.id}?tab=consultation`)
-                    }
+                    onClick={() => router.visit(backUrl)}
                   >
                     {t('common.cancel')}
                   </Button>
