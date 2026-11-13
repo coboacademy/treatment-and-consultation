@@ -90,6 +90,11 @@ class Patient extends Model
         return $this->hasMany(PatientVaccination::class);
     }
 
+    public function medicineDispensings(): HasMany
+    {
+        return $this->hasMany(MedicineDispensing::class);
+    }
+
     public function getAgeInMonthsAttribute(): int
     {
         return (int) $this->date_of_birth->diffInMonths(now());

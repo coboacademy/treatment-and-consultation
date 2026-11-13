@@ -220,7 +220,13 @@ class PatientController extends Controller
                         'created_by' => $v->createdBy?->name,
                     ]);
             }),
-            'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'dosage'])),
+            'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'dosage'])->map(fn ($medicine) => [
+                'id' => $medicine->id,
+                'name' => $medicine->name,
+                'unit_id' => $medicine->unit_id,
+                'dosage' => $medicine->dosage,
+                'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,
+            ])),
             'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),
             'medicationRoutes' => Inertia::defer(fn () => MedicationRoute::orderBy('name')->get(['id', 'name'])),
             'medicineInstructions' => Inertia::defer(fn () => MedicineInstruction::orderBy('name')->get(['id', 'name'])),
@@ -296,6 +302,35 @@ class PatientController extends Controller
                 return $selectedVisit
                     ? $selectedVisit->attachments()->with('uploadedBy')->latest()->get()
                     : $patient->attachments()->with('uploadedBy')->latest()->get();
+            }),
+            'dispensings' => Inertia::defer(function () use ($patient) {
+                return $patient->medicineDispensings()
+                    ->with([
+                        'medicine' => fn ($query) => $query->withTrashed()->with('unit'),
+                        'unit',
+                        'visit',
+                        'dispensedBy',
+                    ])
+                    ->latest('dispensed_at')
+                    ->paginate(10)
+                    ->withQueryString()
+                    ->through(fn ($dispensing) => [
+                        'id' => $dispensing->id,
+                        'medicine' => $dispensing->medicine ? [
+                            'id' => $dispensing->medicine->id,
+                            'name' => $dispensing->medicine->name,
+                        ] : null,
+                        'quantity' => (float) $dispensing->quantity,
+                        'unit' => $dispensing->unit?->name ?? $dispensing->medicine?->unit?->name,
+                        'visit' => $dispensing->visit ? [
+                            'id' => $dispensing->visit->id,
+                            'type' => $dispensing->visit->type,
+                            'created_at' => $dispensing->visit->created_at?->toISOString(),
+                        ] : null,
+                        'notes' => $dispensing->notes,
+                        'dispensed_by' => $dispensing->dispensedBy?->name,
+                        'dispensed_at' => $dispensing->dispensed_at?->toISOString(),
+                    ]);
             }),
             'billing' => Inertia::defer(fn () => $selectedVisit?->billingSummary()),
         ]);

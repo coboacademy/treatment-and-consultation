@@ -68,31 +68,30 @@ class Visit extends Model
         return $this->hasMany(Prescription::class);
     }
 
+    public function medicineDispensings(): HasMany
+    {
+        return $this->hasMany(MedicineDispensing::class);
+    }
+
     public function billingSummary(): array
     {
         $consultationsTotal = $this->consultations()->sum('fee');
 
-        $medicationsTotal = MedicationAdministration::query()
-            ->whereHas('medicationOrder', fn ($q) => $q->where('visit_id', $this->id))
-            ->where('status', 'provided')
-            ->sum('unit_price');
+        $dispensingTotal = MedicineDispensing::query()
+            ->where('visit_id', $this->id)
+            ->join('medicines', 'medicine_dispensings.medicine_id', '=', 'medicines.id')
+            ->sum(DB::raw('medicine_dispensings.quantity * medicines.unit_price'));
 
         $paraclinicTotal = $this->paraclinicRequests()->sum('fee');
 
-        $prescriptionsTotal = PrescriptionItem::query()
-            ->whereHas('prescription', fn ($q) => $q->where('visit_id', $this->id))
-            ->join('medicines', 'prescription_items.medicine_id', '=', 'medicines.id')
-            ->sum(DB::raw('prescription_items.quantity * medicines.unit_price'));
-
-        $fee = $consultationsTotal + $medicationsTotal + $paraclinicTotal + $prescriptionsTotal;
+        $fee = $consultationsTotal + $dispensingTotal + $paraclinicTotal;
         $paidAmount = (float) $this->paid_amount;
         $balance = $fee - $paidAmount;
 
         return [
             'consultation_fees' => (float) $consultationsTotal,
-            'medication_costs' => (float) $medicationsTotal,
+            'dispensing_costs' => (float) $dispensingTotal,
             'paraclinic_costs' => (float) $paraclinicTotal,
-            'prescription_costs' => (float) $prescriptionsTotal,
             'fee' => $fee,
             'paid_amount' => $paidAmount,
             'balance' => $balance,

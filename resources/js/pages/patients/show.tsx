@@ -11,6 +11,7 @@ import SurveillanceTab from './partials/tab/surveillance/index';
 import MedicationOrdersTab from './partials/tab/medication-orders/index';
 import MedicationAdministrationTab from './partials/tab/medication-administration/index';
 import PrescriptionTab from './partials/tab/prescription';
+import DispensingTab from './partials/tab/dispensing/index';
 import ParaClinicTab from './partials/tab/para-clinic/index';
 import VaccinationTab from '@/pages/patients/partials/tab/vaccination/index';
 import BillingTab from './partials/tab/billing/index';
@@ -36,6 +37,7 @@ type Tab =
   | 'medication-orders'
   | 'medication-administration'
   | 'prescription'
+  | 'dispensing'
   | 'admission'
   | 'para-clinic'
   | 'vaccination'
@@ -46,6 +48,7 @@ type Tab =
 const ALL_TABS: { key: Tab; label: string; requiresIpd?: boolean }[] = [
   { key: 'consultation', label: 'patients.show.tabs.consultation' },
   { key: 'prescription', label: 'patients.show.tabs.prescription' },
+  { key: 'dispensing', label: 'patients.show.tabs.dispensing' },
   { key: 'para-clinic', label: 'patients.show.tabs.paraClinic' },
   { key: 'vaccination', label: 'patients.show.tabs.vaccination' },
   { key: 'attachment', label: 'patients.show.tabs.attachment' },
@@ -495,6 +498,15 @@ const TabContent = ({
             patient={patient}
             selectedVisit={selectedVisit}
             prescription={prescription}
+          />
+        </Deferred>
+      );
+    case 'dispensing':
+      return (
+        <Deferred data={['dispensings', 'medicines']} fallback={<TabLoading />}>
+          <DispensingTab
+            patientId={patientId}
+            visitId={selectedVisit?.id ?? null}
           />
         </Deferred>
       );

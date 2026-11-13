@@ -9,6 +9,7 @@ use App\Http\Controllers\DiagnosticTestController;
 use App\Http\Controllers\MedicationAdministrationController;
 use App\Http\Controllers\MedicationOrderController;
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\MedicineDispensingController;
 use App\Http\Controllers\MedicineInstructionController;
 use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\ParaClinicRequestController;
@@ -121,6 +122,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('patients/{patient}/medications', [MedicationOrderController::class, 'store'])->name('patients.medications.store');
     Route::put('patients/{patient}/medications/{medicationOrder}', [MedicationOrderController::class, 'update'])->name('patients.medications.update');
+
+    Route::post('patients/{patient}/dispensings', [MedicineDispensingController::class, 'store'])->name('patients.dispensings.store');
+    Route::delete('patients/{patient}/dispensings/{medicineDispensing}', [MedicineDispensingController::class, 'destroy'])->name('patients.dispensings.destroy');
 
     Route::post('patients/{patient}/prescriptions', [PrescriptionController::class, 'store'])->name('patients.prescriptions.store');
     Route::put('patients/{patient}/prescriptions/{prescription}', [PrescriptionController::class, 'update'])->name('patients.prescriptions.update');
