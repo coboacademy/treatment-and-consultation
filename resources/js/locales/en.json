@@ -425,7 +425,9 @@
       "closeVisitDescription": "The visit will be marked as closed.",
       "closeVisitTitle": "Close this visit?",
       "inpatientTabs": "Inpatient",
+      "inpatientVisit": "Inpatient visit",
       "noVisits": "No visits yet",
+      "outpatientVisit": "Outpatient visit",
       "selectVisit": "Select a visit to view details.",
       "startNewVisit": "Start New Visit",
       "tabs": {
@@ -441,8 +443,7 @@
         "vaccination": "Vaccination"
       },
       "title": "Patient Detail",
-      "visitHistory": "Visit History",
-      "visitType": "Visit Type {{type}}"
+      "visitHistory": "Visit History"
     },
     "surveillance": {
       "colActions": "Actions",

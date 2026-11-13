@@ -4,12 +4,15 @@ import { IPrescription } from '@/interfaces/IPrescription';
 import {
   AttachFile,
   Assignment,
+  CalendarMonth,
   History,
+  LocalHospital,
   LocalPharmacy,
   MedicalInformation,
   MedicalServices,
   Medication,
   MonitorHeart,
+  Person,
   PlayArrow as Play,
   ReceiptLong,
   Science,
@@ -35,6 +38,7 @@ import {
   Divider,
   Drawer,
   Paper,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import VisitHistory from './partials/visitHistory';
@@ -292,68 +296,95 @@ const PatientShow = ({ patient }: Props) => {
           <Paper variant="outlined">
             <Box
               sx={{
-                px: 4,
-                py: 2,
+                px: { xs: 2.5, md: 4 },
+                py: 1.5,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 2,
+                gap: 1.5,
                 flexWrap: 'wrap',
               }}
             >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Box
+                  component="span"
+                  sx={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    bgcolor:
+                      selectedVisit.status === 'active'
+                        ? 'success.main'
+                        : 'text.disabled',
+                  }}
+                />
+                <Typography
+                  sx={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color:
+                      selectedVisit.status === 'active'
+                        ? 'success.dark'
+                        : 'text.secondary',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  {selectedVisit.status}
+                </Typography>
+              </Box>
+              <Tooltip
+                arrow
+                title={t(
+                  selectedVisit.type === 'IPD'
+                    ? 'patients.show.inpatientVisit'
+                    : 'patients.show.outpatientVisit',
+                )}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    color:
+                      selectedVisit.type === 'IPD'
+                        ? 'warning.dark'
+                        : 'info.dark',
+                  }}
+                >
+                  <LocalHospital sx={{ fontSize: 16 }} />
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                    {selectedVisit.type}
+                  </Typography>
+                </Box>
+              </Tooltip>
               <Box
-                component="span"
                 sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor:
-                    selectedVisit.status === 'active'
-                      ? 'success.main'
-                      : 'text.disabled',
-                }}
-              />
-              <Typography
-                component="span"
-                sx={{
-                  textTransform: 'capitalize',
-                  fontWeight: 600,
-                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.75,
+                  color: 'text.secondary',
                 }}
               >
-                {selectedVisit.status}
-              </Typography>
-              <Divider
-                orientation="vertical"
-                flexItem
-                sx={{ borderColor: '#e2e8f0' }}
-              />
-              <Typography component="span" sx={{ fontSize: 14 }}>
-                {t('patients.show.visitType', { type: selectedVisit.type })}
-              </Typography>
-              <Divider
-                orientation="vertical"
-                flexItem
-                sx={{ borderColor: '#e2e8f0' }}
-              />
-              <Typography component="span" sx={{ fontSize: 14 }}>
-                {formatVisitDate(selectedVisit.created_at)}
-              </Typography>
+                <CalendarMonth sx={{ fontSize: 16 }} />
+                <Typography sx={{ fontSize: 13 }}>
+                  {formatVisitDate(selectedVisit.created_at)}
+                </Typography>
+              </Box>
               {selectedVisit.created_by && (
-                <>
-                  <Divider
-                    orientation="vertical"
-                    flexItem
-                    sx={{ borderColor: '#e2e8f0' }}
-                  />
-                  <Typography
-                    component="span"
-                    sx={{ color: 'text.secondary', fontSize: 14 }}
-                  >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    color: 'text.secondary',
+                  }}
+                >
+                  <Person sx={{ fontSize: 16 }} />
+                  <Typography sx={{ fontSize: 13 }}>
                     {t('patients.shared.by', {
                       name: selectedVisit.created_by.name,
                     })}
                   </Typography>
-                </>
+                </Box>
               )}
               <Box sx={{ flex: 1 }} />
               {!hasActiveVisit && (
