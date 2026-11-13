@@ -300,6 +300,7 @@ const PatientForm = ({ patient }: Props) => {
               name="blood_group"
               label={t('patients.form.bloodGroup')}
               options={BLOOD_GROUPS}
+              clearable
             />
           </Grid>
           <Grid size={{ md: 6 }}>

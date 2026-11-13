@@ -45,6 +45,7 @@
     "name": "Name",
     "next": "Next",
     "noResults": "No results found",
+    "none": "None",
     "note": "Note",
     "pageOf": "Page {{current}} of {{total}}",
     "phone": "Phone",
