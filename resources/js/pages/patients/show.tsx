@@ -1,8 +1,21 @@
 import { Deferred, Head, usePage, router } from '@inertiajs/react';
 import { IPatient } from '@/interfaces/IPatient';
 import { IPrescription } from '@/interfaces/IPrescription';
-import { History, PlayArrow as Play } from '@mui/icons-material';
-import { useState } from 'react';
+import {
+  AttachFile,
+  Assignment,
+  History,
+  LocalPharmacy,
+  MedicalInformation,
+  MedicalServices,
+  Medication,
+  MonitorHeart,
+  PlayArrow as Play,
+  ReceiptLong,
+  Science,
+  Vaccines,
+} from '@mui/icons-material';
+import { useState, type ElementType } from 'react';
 import { useModal } from '@/components/modal';
 import PatientInfo from '@/components/patient/patientInfo';
 import ConsultationTab from './partials/tab/consultation/index';
@@ -22,15 +35,12 @@ import {
   Divider,
   Drawer,
   Paper,
-  Tab,
-  Tabs,
   Typography,
 } from '@mui/material';
 import VisitHistory from './partials/visitHistory';
 import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
 import { useToast } from '@/components/toast';
 import { useTranslation } from 'react-i18next';
-import theme from '@/theme';
 
 type Tab =
   | 'consultation'
@@ -45,25 +55,67 @@ type Tab =
   | 'surveillance'
   | 'billing';
 
-const ALL_TABS: { key: Tab; label: string; requiresIpd?: boolean }[] = [
-  { key: 'consultation', label: 'patients.show.tabs.consultation' },
-  { key: 'prescription', label: 'patients.show.tabs.prescription' },
-  { key: 'dispensing', label: 'patients.show.tabs.dispensing' },
-  { key: 'para-clinic', label: 'patients.show.tabs.paraClinic' },
-  { key: 'vaccination', label: 'patients.show.tabs.vaccination' },
-  { key: 'attachment', label: 'patients.show.tabs.attachment' },
-  { key: 'billing', label: 'patients.show.tabs.billing' },
+type TabDef = {
+  key: Tab;
+  label: string;
+  icon: ElementType;
+  requiresIpd?: boolean;
+};
+
+const ALL_TABS: TabDef[] = [
+  {
+    key: 'consultation',
+    label: 'patients.show.tabs.consultation',
+    icon: MedicalInformation,
+  },
+  {
+    key: 'prescription',
+    label: 'patients.show.tabs.prescription',
+    icon: Assignment,
+  },
+  {
+    key: 'dispensing',
+    label: 'patients.show.tabs.dispensing',
+    icon: LocalPharmacy,
+  },
+  {
+    key: 'para-clinic',
+    label: 'patients.show.tabs.paraClinic',
+    icon: Science,
+  },
+  {
+    key: 'vaccination',
+    label: 'patients.show.tabs.vaccination',
+    icon: Vaccines,
+  },
+  {
+    key: 'attachment',
+    label: 'patients.show.tabs.attachment',
+    icon: AttachFile,
+  },
+  {
+    key: 'billing',
+    label: 'patients.show.tabs.billing',
+    icon: ReceiptLong,
+  },
   {
     key: 'medication-orders',
     label: 'patients.show.tabs.medicationOrders',
+    icon: Medication,
     requiresIpd: true,
   },
   {
     key: 'medication-administration',
     label: 'patients.show.tabs.medicationAdministration',
+    icon: MedicalServices,
     requiresIpd: true,
   },
-  { key: 'surveillance', label: 'patients.show.tabs.surveillance', requiresIpd: true },
+  {
+    key: 'surveillance',
+    label: 'patients.show.tabs.surveillance',
+    icon: MonitorHeart,
+    requiresIpd: true,
+  },
 ];
 
 const DRAWER_WIDTH = '380px';
@@ -86,6 +138,8 @@ const PatientShow = ({ patient }: Props) => {
     selectedVisit?.type === 'IPD'
       ? ALL_TABS
       : ALL_TABS.filter((t) => !t.requiresIpd);
+  const commonTabs = visibleTabs.filter((tab) => !tab.requiresIpd);
+  const ipdTabs = visibleTabs.filter((tab) => tab.requiresIpd);
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     if (tabFromUrl && visibleTabs.some((t) => t.key === tabFromUrl))
@@ -140,6 +194,39 @@ const PatientShow = ({ patient }: Props) => {
     const url = new URL(window.location.href);
     url.searchParams.set('tab', tab);
     window.history.replaceState({}, '', url);
+  };
+
+  const renderTabButton = (tab: TabDef) => {
+    const Icon = tab.icon;
+    const isActive = activeTab === tab.key;
+
+    return (
+      <Button
+        key={tab.key}
+        size="small"
+        disableElevation
+        variant={isActive ? 'contained' : 'text'}
+        color={tab.requiresIpd ? 'secondary' : 'primary'}
+        startIcon={<Icon sx={{ fontSize: 16 }} />}
+        onClick={() => handleTabChange(tab.key)}
+        aria-pressed={isActive}
+        sx={{
+          textTransform: 'none',
+          borderRadius: 999,
+          px: 1.75,
+          py: 0.5,
+          minHeight: 32,
+          fontSize: 13,
+          fontWeight: isActive ? 600 : 500,
+          color: isActive ? undefined : 'text.secondary',
+          '&:hover': {
+            bgcolor: isActive ? undefined : 'action.hover',
+          },
+        }}
+      >
+        {t(tab.label)}
+      </Button>
+    );
   };
 
   const handleVisitSelect = (visitId: number) => {
@@ -202,133 +289,132 @@ const PatientShow = ({ patient }: Props) => {
         </Box>
 
         {selectedVisit ? (
-          <Paper
-            variant="outlined"
-            sx={{
-              mb: 3,
-              px: 4,
-              py: 2.5,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2,
-              bgcolor: 'background.paper',
-            }}
-          >
+          <Paper variant="outlined">
             <Box
-              component="span"
               sx={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                bgcolor:
-                  selectedVisit.status === 'active'
-                    ? 'success.main'
-                    : 'text.disabled',
-              }}
-            />
-            <Typography
-              component="span"
-              sx={{
-                textTransform: 'capitalize',
-                fontWeight: 600,
-                fontSize: 14,
+                px: 4,
+                py: 2,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                flexWrap: 'wrap',
               }}
             >
-              {selectedVisit.status}
-            </Typography>
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{ borderColor: '#e2e8f0' }}
-            />
-            <Typography component="span" sx={{ fontSize: 14 }}>
-              {t('patients.show.visitType', { type: selectedVisit.type })}
-            </Typography>
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{ borderColor: '#e2e8f0' }}
-            />
-            <Typography component="span" sx={{ fontSize: 14 }}>
-              {formatVisitDate(selectedVisit.created_at)}
-            </Typography>
-            {selectedVisit.created_by && (
-              <>
-                <Divider
-                  orientation="vertical"
-                  flexItem
-                  sx={{ borderColor: '#e2e8f0' }}
-                />
-                <Typography
-                  component="span"
-                  sx={{ color: 'text.secondary', fontSize: 14 }}
-                >
-                  {t('patients.shared.by', {
-                    name: selectedVisit.created_by.name,
-                  })}
-                </Typography>
-              </>
-            )}
-            <Box sx={{ flex: 1 }} />
-            {!hasActiveVisit && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<Play sx={{ fontSize: 16 }} />}
-                onClick={handleStartNewVisit}
-                disabled={isStartingVisit}
+              <Box
+                component="span"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  bgcolor:
+                    selectedVisit.status === 'active'
+                      ? 'success.main'
+                      : 'text.disabled',
+                }}
+              />
+              <Typography
+                component="span"
+                sx={{
+                  textTransform: 'capitalize',
+                  fontWeight: 600,
+                  fontSize: 14,
+                }}
               >
-                {t('patients.show.startNewVisit')}
-              </Button>
-            )}
-          </Paper>
-        ) : (
-          <Paper
-            className="no-print"
-            variant="outlined"
-            sx={{
-              mb: 4,
-              px: 4,
-              py: 2.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
-              {t('patients.show.noVisits')}
-            </Typography>
-            {!hasActiveVisit && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<Play sx={{ fontSize: 16 }} />}
-                onClick={handleStartNewVisit}
-                disabled={isStartingVisit}
-              >
-                {t('patients.show.startNewVisit')}
-              </Button>
-            )}
-          </Paper>
-        )}
-
-        {selectedVisit ? (
-          <Paper variant="outlined">
-            <Box sx={{ borderBottom: 1, borderColor: theme.palette.divider }}>
-              <Tabs
-                value={activeTab}
-                onChange={(_, value) => handleTabChange(value as Tab)}
-                variant="scrollable"
-                scrollButtons="auto"
-              >
-                {visibleTabs.map((tab) => (
-                  <Tab
-                    key={tab.key}
-                    value={tab.key}
-                    label={t(tab.label)}
+                {selectedVisit.status}
+              </Typography>
+              <Divider
+                orientation="vertical"
+                flexItem
+                sx={{ borderColor: '#e2e8f0' }}
+              />
+              <Typography component="span" sx={{ fontSize: 14 }}>
+                {t('patients.show.visitType', { type: selectedVisit.type })}
+              </Typography>
+              <Divider
+                orientation="vertical"
+                flexItem
+                sx={{ borderColor: '#e2e8f0' }}
+              />
+              <Typography component="span" sx={{ fontSize: 14 }}>
+                {formatVisitDate(selectedVisit.created_at)}
+              </Typography>
+              {selectedVisit.created_by && (
+                <>
+                  <Divider
+                    orientation="vertical"
+                    flexItem
+                    sx={{ borderColor: '#e2e8f0' }}
                   />
-                ))}
-              </Tabs>
+                  <Typography
+                    component="span"
+                    sx={{ color: 'text.secondary', fontSize: 14 }}
+                  >
+                    {t('patients.shared.by', {
+                      name: selectedVisit.created_by.name,
+                    })}
+                  </Typography>
+                </>
+              )}
+              <Box sx={{ flex: 1 }} />
+              {!hasActiveVisit && (
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<Play sx={{ fontSize: 16 }} />}
+                  onClick={handleStartNewVisit}
+                  disabled={isStartingVisit}
+                >
+                  {t('patients.show.startNewVisit')}
+                </Button>
+              )}
+            </Box>
+            <Box
+              sx={{
+                borderTop: 1,
+                borderBottom: 1,
+                borderColor: 'divider',
+                bgcolor: '#f8fafc',
+                px: 3,
+                py: 1.5,
+              }}
+            >
+              {ipdTabs.length > 0 ? (
+                <>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {commonTabs.map(renderTabButton)}
+                  </Box>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 1,
+                      mt: 1.5,
+                      pt: 1.5,
+                      borderTop: 1,
+                      borderColor: 'divider',
+                    }}
+                  >
+                    <Typography
+                      variant="overline"
+                      sx={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: '0.08em',
+                        color: 'text.secondary',
+                        lineHeight: 1,
+                      }}
+                    >
+                      {t('patients.show.inpatientTabs')}
+                    </Typography>
+                    {ipdTabs.map(renderTabButton)}
+                  </Box>
+                </>
+              ) : (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {commonTabs.map(renderTabButton)}
+                </Box>
+              )}
             </Box>
             <Box sx={{ p: 3, minWidth: 0, overflowX: 'auto' }}>
               <TabContent
@@ -341,17 +427,46 @@ const PatientShow = ({ patient }: Props) => {
             </Box>
           </Paper>
         ) : (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
-            <Typography color="text.secondary">
-              {t('patients.show.selectVisit')}
-            </Typography>
-          </Box>
+          <>
+            <Paper
+              className="no-print"
+              variant="outlined"
+              sx={{
+                mb: 3,
+                px: 4,
+                py: 2.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
+                {t('patients.show.noVisits')}
+              </Typography>
+              {!hasActiveVisit && (
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<Play sx={{ fontSize: 16 }} />}
+                  onClick={handleStartNewVisit}
+                  disabled={isStartingVisit}
+                >
+                  {t('patients.show.startNewVisit')}
+                </Button>
+              )}
+            </Paper>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+              }}
+            >
+              <Typography color="text.secondary">
+                {t('patients.show.selectVisit')}
+              </Typography>
+            </Box>
+          </>
         )}
       </Box>
 

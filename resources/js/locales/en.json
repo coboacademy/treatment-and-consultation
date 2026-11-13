@@ -424,6 +424,7 @@
       "ariaCloseHistory": "Close visit history drawer",
       "closeVisitDescription": "The visit will be marked as closed.",
       "closeVisitTitle": "Close this visit?",
+      "inpatientTabs": "Inpatient",
       "noVisits": "No visits yet",
       "selectVisit": "Select a visit to view details.",
       "startNewVisit": "Start New Visit",
