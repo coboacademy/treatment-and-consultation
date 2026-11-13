@@ -422,7 +422,7 @@
       "closeVisitDescription": "ការមកជួបនឹងត្រូវបានសម្គាល់ថាបានបិទ។",
       "closeVisitTitle": "បិទការមកជួបនេះ?",
       "endedOn": "បញ្ចប់ {{date}}",
-      "inpatientTabs": "សម្រាកព្យាបាលក្នុង",
+      "inpatientTabs": "សម្រាកព្យាបាល",
       "inpatientVisit": "ការមកជួបអ្នកជំងឺក្នុង",
       "noVisits": "មិនទាន់មានការមកជួបទេ",
       "outpatientVisit": "ការមកជួបអ្នកជំងឺក្រៅ",

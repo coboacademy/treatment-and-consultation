@@ -196,7 +196,7 @@ const Patient = () => {
     <>
       <Head title={t('patients.list.title')} />
       <Box
-        sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
         <Box
           sx={{

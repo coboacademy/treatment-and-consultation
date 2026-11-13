@@ -10,7 +10,6 @@ import {
   MedicalServices,
   Medication,
   MonitorHeart,
-  Person,
   PlayArrow as Play,
   ReceiptLong,
   Vaccines,
@@ -286,7 +285,7 @@ const PatientShow = ({ patient }: Props) => {
           minHeight: 0,
           overflowY: 'auto',
           overflowX: 'hidden',
-          p: 4,
+          p: 3,
         }}
       >
         <Box sx={{ mb: 3 }}>
@@ -391,23 +390,6 @@ const PatientShow = ({ patient }: Props) => {
                       date: formatVisitDate(
                         selectedVisit.closed_at ?? selectedVisit.updated_at,
                       ),
-                    })}
-                  </Typography>
-                </Box>
-              )}
-              {selectedVisit.created_by && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.75,
-                    color: 'text.secondary',
-                  }}
-                >
-                  <Person sx={{ fontSize: 16 }} />
-                  <Typography sx={{ fontSize: 13 }}>
-                    {t('patients.shared.by', {
-                      name: selectedVisit.created_by.name,
                     })}
                   </Typography>
                 </Box>
