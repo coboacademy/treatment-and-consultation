@@ -371,9 +371,30 @@ const PatientShow = ({ patient }: Props) => {
               >
                 <CalendarMonth sx={{ fontSize: 16 }} />
                 <Typography sx={{ fontSize: 13 }}>
-                  {formatVisitDate(selectedVisit.created_at)}
+                  {t('patients.show.startedOn', {
+                    date: formatVisitDate(selectedVisit.created_at),
+                  })}
                 </Typography>
               </Box>
+              {selectedVisit.status !== 'active' && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    color: 'text.secondary',
+                  }}
+                >
+                  <CalendarMonth sx={{ fontSize: 16 }} />
+                  <Typography sx={{ fontSize: 13 }}>
+                    {t('patients.show.endedOn', {
+                      date: formatVisitDate(
+                        selectedVisit.closed_at ?? selectedVisit.updated_at,
+                      ),
+                    })}
+                  </Typography>
+                </Box>
+              )}
               {selectedVisit.created_by && (
                 <Box
                   sx={{

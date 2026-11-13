@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
     'paid_amount',
     'payment_status',
     'payment_date',
+    'closed_at',
 ])]
 class Visit extends Model
 {
@@ -25,6 +26,7 @@ class Visit extends Model
         return [
             'visit_date' => 'datetime',
             'payment_date' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 

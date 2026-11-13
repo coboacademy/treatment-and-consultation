@@ -9,6 +9,7 @@ export interface IVisit {
   created_by: number;
   created_at: string;
   updated_at: string;
+  closed_at: string | null;
 }
 
 export interface IVisitWithMetaData {
@@ -19,4 +20,5 @@ export interface IVisitWithMetaData {
   created_by: IUser;
   created_at: string;
   updated_at: string;
+  closed_at: string | null;
 }

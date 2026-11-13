@@ -63,6 +63,7 @@ class VisitController extends Controller
                 'created_by' => $visit->createdBy?->name,
                 'created_at' => $visit->created_at,
                 'updated_at' => $visit->updated_at,
+                'closed_at' => $visit->closed_at,
             ],
             'patient' => [
                 'id' => $visit->patient->id,
@@ -151,7 +152,10 @@ class VisitController extends Controller
     {
         abort_if($visit->status !== 'active', 403, 'Visit is already closed.');
 
-        $visit->update(['status' => 'closed']);
+        $visit->update([
+            'status' => 'closed',
+            'closed_at' => now(),
+        ]);
 
         return back()->with('success', 'Visit closed.');
     }

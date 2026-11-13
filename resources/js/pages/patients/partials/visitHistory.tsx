@@ -87,17 +87,32 @@ const VisitHistory = ({
               {isSelected && (
                 <CheckCircle2   style={{ flexShrink: 0 }} sx={{ fontSize: 16, color: main }} />
               )}
-              <Typography
-                sx={{
-                  fontSize: 14,
-                  fontWeight: isSelected ? 600 : 500,
-                  color: isSelected ? 'text.primary' : 'text.secondary',
-                  flex: 1,
-                  minWidth: 0,
-                }}
-              >
-                {formatCreatedDateTime(v.created_at)}
-              </Typography>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: isSelected ? 600 : 500,
+                    color: isSelected ? 'text.primary' : 'text.secondary',
+                  }}
+                >
+                  {t('patients.show.startedOn', {
+                    date: formatCreatedDateTime(v.created_at),
+                  })}
+                </Typography>
+                {v.status !== 'active' && (
+                  <Typography
+                    sx={{
+                      mt: 0.25,
+                      fontSize: 12,
+                      color: 'text.secondary',
+                    }}
+                  >
+                    {t('patients.show.endedOn', {
+                      date: formatCreatedDateTime(v.closed_at ?? v.updated_at),
+                    })}
+                  </Typography>
+                )}
+              </Box>
               <Chip
                 label={v.type}
                 size="small"
