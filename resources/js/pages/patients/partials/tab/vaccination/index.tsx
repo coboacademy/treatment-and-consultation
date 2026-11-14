@@ -203,7 +203,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
@@ -212,7 +212,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography>
+        <Typography variant="subtitle2" color="textSecondary">
           {t('patients.vaccination.subtitle')}
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -237,7 +237,7 @@ const VaccinationTab = ({ patient }: VaccinationTabProps) => {
         disableRowSelectionOnClick
         autoHeight
       />
-    </Box>
+    </>
   );
 };
 

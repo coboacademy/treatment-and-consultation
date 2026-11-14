@@ -17,7 +17,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { useTranslation } from 'react-i18next';
 import type React from 'react';
 import { formatCreatedDateTime } from '@/utils/date';
-import { Box, Button } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { IPagination } from '@/interfaces/IPagination';
 
 const ConsultationTab = ({
@@ -156,20 +156,21 @@ const ConsultationTab = ({
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'end',
+          justifyContent: 'space-between',
         }}
       >
+        <Typography variant="subtitle2" color="textSecondary">Consultation List</Typography>
         <Button
           component={InertiaLink as React.ElementType}
           href={`/patients/${patientId}/consultations/create${visitId ? `?visit=${visitId}` : ''}`}
           variant="contained"
-          startIcon={<Plus sx={{ fontSize: 16 }} />}
+          startIcon={<Plus />}
         >
           {t('patients.consultation.newConsultation')}
         </Button>
@@ -188,7 +189,7 @@ const ConsultationTab = ({
         disableColumnSorting
         autoHeight
       />
-    </Box>
+    </>
   );
 };
 

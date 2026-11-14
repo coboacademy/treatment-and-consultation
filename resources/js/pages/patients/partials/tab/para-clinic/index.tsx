@@ -161,21 +161,21 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
+          icon={<Eye sx={{ color: 'secondary.main' }} />}
           label={t('patients.paraClinic.viewRequest')}
           onClick={() => handleView(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('patients.paraClinic.editRequest')}
           onClick={() => handleEdit(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.paraClinic.deleteRequest')}
           onClick={() => handleDelete(params.row as IParaClinicRequest)}
           showInMenu={false}
@@ -185,7 +185,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
@@ -194,7 +194,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
           justifyContent: 'space-between',
         }}
       >
-        <Typography>
+        <Typography variant="subtitle2" color="textSecondary">
           {t('patients.paraClinic.subtitle')}
         </Typography>
         <Button
@@ -217,7 +217,7 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
         disableRowSelectionOnClick
         autoHeight
       />
-    </Box>
+    </>
   );
 };
 

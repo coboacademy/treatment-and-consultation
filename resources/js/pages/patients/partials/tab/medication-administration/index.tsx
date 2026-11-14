@@ -103,8 +103,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
   };
 
   return (
-    <Box>
-      {/* Search */}
+    <>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 2 }}>
         <Box
           sx={{ position: 'relative', flex: 1, minWidth: 200, maxWidth: 360 }}
@@ -146,7 +145,6 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
         </Box>
       </Box>
 
-      {/* Medication Order Cards */}
       {filteredData.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
@@ -173,7 +171,6 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
         </Box>
       )}
 
-      {/* Pagination */}
       {!searchTerm.trim() && data.length > 0 && (
         <Box sx={{ mt: 2 }}>
           <Pagination
@@ -190,7 +187,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
           />
         </Box>
       )}
-    </Box>
+    </>
   );
 };
 

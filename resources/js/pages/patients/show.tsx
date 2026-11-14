@@ -298,7 +298,7 @@ const PatientShow = ({ patient }: Props) => {
                 py: 1.5,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.5,
+                gap: 3,
                 flexWrap: 'wrap',
               }}
             >

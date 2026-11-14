@@ -88,7 +88,7 @@ const BillingTab = ({ visitId }: Props) => {
   };
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           display: 'flex',
@@ -352,7 +352,7 @@ const BillingTab = ({ visitId }: Props) => {
           {t('patients.billing.markFullyPaid')}
         </Button>
       </Box>
-    </Box>
+    </>
   );
 };
 

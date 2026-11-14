@@ -2,7 +2,7 @@ import { Box, Button } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import { Add as Plus, Search } from '@mui/icons-material';
-import MarForm from '../medication/partials/MarForm';
+import MarForm from '@/pages/patients/partials/tab/medication-orders/partials/MarForm';
 import MedicationOrderGroup from '../MedicationOrderGroup';
 import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import Pagination from '@/components/table/Pagination';
@@ -87,7 +87,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
   };
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           display: 'flex',
@@ -112,7 +112,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
               display: 'flex',
             }}
           >
-            <Search sx={{ fontSize: 16 }} />
+            <Search />
           </Box>
           <Box
             component="input"
@@ -185,7 +185,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           />
         </Box>
       )}
-    </Box>
+    </>
   );
 };
 

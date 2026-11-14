@@ -179,14 +179,14 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('patients.surveillance.editAction')}
           onClick={() => handleEdit(params.row as ISurveillance)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.surveillance.deleteAction')}
           onClick={() => handleDelete(params.row as ISurveillance)}
           showInMenu={false}
@@ -196,7 +196,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
@@ -205,7 +205,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography variant="subtitle2" color="textSecondary">
           {t('patients.surveillance.subtitle')}
         </Typography>
         <Button
@@ -228,7 +228,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         disableRowSelectionOnClick
         autoHeight
       />
-    </Box>
+    </>
   );
 };
 

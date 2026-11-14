@@ -155,7 +155,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
@@ -165,7 +165,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
           gap: 2,
         }}
       >
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography variant="subtitle2" color="textSecondary">
           {t('patients.dispensing.subtitle')}
         </Typography>
         <Button
@@ -188,7 +188,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
         disableRowSelectionOnClick
         autoHeight
       />
-    </Box>
+    </>
   );
 };
 

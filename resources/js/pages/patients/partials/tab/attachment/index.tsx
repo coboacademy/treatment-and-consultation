@@ -252,14 +252,14 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
+          icon={<Eye sx={{ color: 'info.main' }} />}
           label={t('patients.attachment.preview')}
           onClick={() => setPreview(params.row as Attachment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('common.delete')}
           onClick={() => handleDelete(params.row as Attachment)}
           showInMenu={false}
@@ -269,7 +269,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
   ];
 
   return (
-    <Box>
+    <>
       <Box
         sx={{
           mb: 2,
@@ -278,7 +278,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography>
+        <Typography variant="subtitle2" color="textSecondary">
           {t('patients.attachment.subtitle')}
         </Typography>
         <Button
@@ -398,7 +398,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
           )}
         </Modal>
       )}
-    </Box>
+    </>
   );
 };
 
