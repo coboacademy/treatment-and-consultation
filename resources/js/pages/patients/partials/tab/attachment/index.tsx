@@ -69,6 +69,46 @@ const formatSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+const ALLOWED_EXTENSIONS = [
+  'jpg',
+  'jpeg',
+  'jpe',
+  'png',
+  'gif',
+  'webp',
+  'bmp',
+  'svg',
+  'tif',
+  'tiff',
+  'heic',
+  'heif',
+  'avif',
+  'ico',
+  'pdf',
+  'doc',
+  'docx',
+  'xls',
+  'xlsx',
+  'ppt',
+  'pptx',
+  'odt',
+  'ods',
+  'odp',
+  'rtf',
+  'csv',
+  'txt',
+  'md',
+  'json',
+  'xml',
+  'zip',
+  'rar',
+  '7z',
+  'tar',
+  'gz',
+];
+
+const ALLOWED_ACCEPT = ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',');
+
 type Props = {
   patientId: number;
   selectedVisit: IVisitWithMetaData | null;
@@ -94,25 +134,6 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       e.target.value = '';
       return;
     }
-
-    const ALLOWED_EXTENSIONS = [
-      'jpg',
-      'jpeg',
-      'png',
-      'gif',
-      'webp',
-      'bmp',
-      'pdf',
-      'doc',
-      'docx',
-      'xls',
-      'xlsx',
-      'ppt',
-      'pptx',
-      'csv',
-      'txt',
-      'zip',
-    ];
 
     if (!file.type && !file.name.includes('.')) {
       toast(t('patients.attachment.unrecognized'), {
@@ -300,6 +321,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       <input
         ref={inputRef}
         type="file"
+        accept={ALLOWED_ACCEPT}
         onChange={handleUpload}
         hidden
         disabled={isUploading}

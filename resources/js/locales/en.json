@@ -128,7 +128,7 @@
       "subtitle": "Attachments for this patient belong to selected visit",
       "tooLarge": "The file is too large. Maximum allowed size is 20 MB.",
       "unrecognized": "Unrecognized file. Please choose a file with a known extension.",
-      "unsupported": "This file type is not supported. Allowed types: images (JPG, PNG, GIF, WEBP, BMP), PDF, Office documents (Word, Excel, PowerPoint), CSV, TXT, and ZIP.",
+      "unsupported": "This file type is not supported. Allowed types: images (JPG, JPEG, PNG, GIF, WEBP, BMP, SVG, TIFF, HEIC, AVIF), PDF, Office/OpenDocument files, CSV, TXT, MD, JSON, XML, and archives (ZIP, RAR, 7Z, TAR, GZ).",
       "uploadFailed": "Failed to upload file",
       "uploading": "Uploading…"
     },
