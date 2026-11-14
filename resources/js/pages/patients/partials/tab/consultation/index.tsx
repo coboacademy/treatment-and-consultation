@@ -124,7 +124,7 @@ const ConsultationTab = ({
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
+          icon={<Eye sx={{ color: 'secondary.main' }} />}
           label={t('patients.consultation.actionView')}
           onClick={() =>
             router.visit(
@@ -135,7 +135,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+          icon={<Pencil sx={{ color: 'info.main' }} />}
           label={t('patients.consultation.actionEdit')}
           onClick={() =>
             router.visit(
@@ -146,7 +146,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.consultation.actionDelete')}
           onClick={() => handleDelete(params.row as IConsultation)}
           showInMenu={false}

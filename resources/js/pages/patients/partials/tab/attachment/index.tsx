@@ -252,7 +252,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ color: 'info.main' }} />}
+          icon={<Eye sx={{ color: 'secondary.main' }} />}
           label={t('patients.attachment.preview')}
           onClick={() => setPreview(params.row as Attachment)}
           showInMenu={false}

@@ -1,17 +1,8 @@
 import { Box, DialogContent } from '@mui/material';
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Print as Printer,
-  Vaccines as Syringe,
-  CheckCircle,
-  AccessTime as Clock,
-  WarningAmber as AlertTriangle,
-} from '@mui/icons-material';
 import { IPatient } from '@/interfaces/IPatient';
-import { calculateAge, formatDob } from '@/utils/date';
+import { calculateAge } from '@/utils/date';
 import { IVaccineCardItem } from '@/interfaces/IPatientVaccination';
-import { Button } from '@/components/ui/button';
 import LabelValue from '@/components/detail/LabelValue';
 
 interface VaccineCardProps {
@@ -19,36 +10,8 @@ interface VaccineCardProps {
   cardData: IVaccineCardItem[];
 }
 
-const VaccineCard = ({ patient, cardData }: VaccineCardProps) => {
+const VaccineCard = ({ patient }: VaccineCardProps) => {
   const { t } = useTranslation();
-  const printRef = useRef<HTMLDivElement>(null);
-
-  const handlePrint = () => {
-    const originalTitle = document.title;
-    document.title = t('patients.vaccination.cardDocumentTitle', {
-      khmer_last_name: patient.khmer_last_name,
-      khmer_first_name: patient.khmer_first_name,
-    });
-    window.print();
-    document.title = originalTitle;
-  };
-
-  const ageInMonths = (() => {
-    const dob = new Date(patient.date_of_birth);
-    const now = new Date();
-    return (
-      (now.getFullYear() - dob.getFullYear()) * 12 +
-      (now.getMonth() - dob.getMonth())
-    );
-  })();
-
-  const ageDisplay =
-    ageInMonths >= 12
-      ? t('patients.vaccination.ageYearsMonths', {
-        years: Math.floor(ageInMonths / 12),
-        months: ageInMonths % 12,
-      })
-      : t('patients.vaccination.ageMonths', { months: ageInMonths });
 
   return (
     <>
