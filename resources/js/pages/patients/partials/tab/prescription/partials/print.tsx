@@ -64,29 +64,44 @@ const Print = ({
           </Button>
         </NoPrint>
 
-        <Typography
-          sx={{
-            fontFamily: 'Moul',
-            color: 'info.main',
-            textAlign: 'center',
-            letterSpacing: 1,
-            fontSize: '1.2rem',
-          }}
-        >
-          ព្រះរាជាណាចក្រកម្ពុជា
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: 'Moul',
-            color: 'info.main',
-            textAlign: 'center',
-            letterSpacing: 1,
-            mt: 0.5,
-            fontSize: '1rem',
-          }}
-        >
-          ជាតិ សាសនា ព្រះមហាក្សត្រ
-        </Typography>
+        <Box sx={{ position: 'relative' }}>
+          <Box
+            component="img"
+            src="/storage/logo-standalone-no-bg.png"
+            alt="logo"
+            sx={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: 80,
+              height: 80,
+              objectFit: 'contain',
+            }}
+          />
+          <Typography
+            sx={{
+              fontFamily: 'Moul',
+              color: 'info.main',
+              textAlign: 'center',
+              letterSpacing: 1,
+              fontSize: '1.2rem',
+            }}
+          >
+            ព្រះរាជាណាចក្រកម្ពុជា
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: 'Moul',
+              color: 'info.main',
+              textAlign: 'center',
+              letterSpacing: 1,
+              mt: 0.5,
+              fontSize: '1rem',
+            }}
+          >
+            ជាតិ សាសនា ព្រះមហាក្សត្រ
+          </Typography>
+        </Box>
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField

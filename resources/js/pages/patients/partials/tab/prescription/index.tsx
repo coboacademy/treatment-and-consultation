@@ -7,9 +7,9 @@ import {
   Add as Plus,
   Print as Printer,
   Save,
-  MedicalServices as Stethoscope,
   Close as X,
 } from '@mui/icons-material';
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   IPrescription,
@@ -317,10 +317,15 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
               justifyContent: 'center',
               flexShrink: 0,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #5a8f5a, #3d633d)',
+              overflow: 'hidden',
             }}
           >
-            <Stethoscope sx={{ fontSize: 30, color: '#fff' }} />
+            <Box
+              component="img"
+              src="/storage/logo-standalone-no-bg.png"
+              alt="logo"
+              sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </Box>
 
           <Box sx={{ position: 'absolute', top: '1rem', right: '1rem' }}>

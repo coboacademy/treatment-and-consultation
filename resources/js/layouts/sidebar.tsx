@@ -196,13 +196,24 @@ const Sidebar = () => {
         transition: 'width 200ms ease',
       }}
     >
-      <Box>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 2 }}
+      >
         <Box
           component="img"
-          src="/storage/logo.png"
-          alt="Hospital logo"
-          sx={{ height: 80, objectFit: 'contain', flexShrink: 0 }}
+          src="/storage/logo-standalone-no-bg.png"
+          alt="បន្ទប់ព្យាបាល"
+          sx={{ width: 48, height: 48, objectFit: 'contain', flexShrink: 0 }}
         />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontFamily: 'Moul',
+            }}
+          >
+            បន្ទប់ព្យាបាល ៧៧៧៧
+          </Typography>
+        </Box>
       </Box>
 
       <Box component="nav" sx={{ flex: 1, overflowY: 'auto', px: 2 }}>
