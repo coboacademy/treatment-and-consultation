@@ -203,7 +203,7 @@ const Patient = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{t('patients.list.title')}</Typography>
+          <Typography variant="h6">{t('patients.list.title')}</Typography>
           <Box
             sx={{
               display: 'flex',

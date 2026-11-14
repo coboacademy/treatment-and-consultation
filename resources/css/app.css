@@ -4,15 +4,9 @@
 @import '@fontsource-variable/inter';
 
 :root {
-    font-family: 'Roboto Variable', 'Siemreap', ui-sans-serif, system-ui, sans-serif;
     background: #efefef;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
-}
-
-html {
-    font-family: inherit;
-    font-size: 16px;
 }
 
 body {
