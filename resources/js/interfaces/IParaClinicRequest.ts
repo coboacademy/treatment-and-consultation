@@ -44,7 +44,6 @@ export interface IParaClinicRequestFormData {
   clinical_reason: string | null;
   provisional_diagnosis: string | null;
   notes: string | null;
-  status?: string;
   fee: number | null;
   payment_status: string;
   payment_date: string | null;

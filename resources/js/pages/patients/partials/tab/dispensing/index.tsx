@@ -145,7 +145,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
           label={t('patients.dispensing.deleteAction')}
           onClick={() => handleDelete(params.row as IMedicineDispensing)}
           showInMenu={false}

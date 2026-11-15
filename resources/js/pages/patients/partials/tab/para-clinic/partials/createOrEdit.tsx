@@ -1,7 +1,6 @@
 import { useForm } from 'react-hook-form';
 import MultiAutocomplete from '@/components/form/multiAutocomplete';
 import Textarea from '@/components/form/textarea';
-import Select from '@/components/form/select';
 import {
   IParaClinicRequest,
   IParaClinicRequestTest,
@@ -36,7 +35,6 @@ type FormData = {
   clinical_reason: string | null;
   provisional_diagnosis: string | null;
   notes: string | null;
-  status: string;
   diagnostic_test_ids: number[];
 };
 
@@ -66,7 +64,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       clinical_reason: '',
       provisional_diagnosis: '',
       notes: '',
-      status: 'requested',
       diagnostic_test_ids: [],
     },
   });
@@ -109,7 +106,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
           clinical_reason: data.clinical_reason,
           provisional_diagnosis: data.provisional_diagnosis,
           notes: data.notes,
-          status: data.status,
           diagnostic_test_ids: savedTestIds,
         });
       })
@@ -209,22 +205,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
             name="notes"
             placeholder={t('patients.paraClinic.enterNotes')}
           />
-          {requestId && (
-            <Select
-              control={control}
-              name="status"
-              label={t('patients.paraClinic.statusLabel')}
-              options={[
-                { value: 'draft', label: t('patients.paraClinic.status.draft') },
-                { value: 'requested', label: t('patients.paraClinic.status.requested') },
-                { value: 'waiting_result', label: t('patients.paraClinic.status.waitingResult') },
-                { value: 'result_received', label: t('patients.paraClinic.status.resultReceived') },
-                { value: 'reviewed', label: t('patients.paraClinic.status.reviewed') },
-                { value: 'completed', label: t('patients.shared.status.completed') },
-                { value: 'cancelled', label: t('patients.shared.status.cancelled') },
-              ]}
-            />
-          )}
           <MultiAutocomplete
             control={control}
             name="diagnostic_test_ids"

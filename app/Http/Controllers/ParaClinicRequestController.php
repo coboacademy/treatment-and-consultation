@@ -9,9 +9,17 @@ use App\Models\DiagnosticTest;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ParaClinicRequestController extends Controller
 {
+    private const STATUS_TRANSITIONS = [
+        'pending' => ['requested', 'cancelled'],
+        'requested' => ['completed', 'cancelled'],
+        'completed' => [],
+        'cancelled' => [],
+    ];
+
     public function show(ParaClinicRequest $paraClinicRequest): JsonResponse
     {
         $paraClinicRequest->load(['tests.diagnosticTest', 'createdBy', 'updatedBy']);
@@ -94,11 +102,18 @@ class ParaClinicRequestController extends Controller
 
     public function updateStatus(ParaClinicRequest $paraClinicRequest)
     {
-        $validStatuses = ['draft', 'requested', 'waiting_result', 'result_received', 'reviewed', 'completed', 'cancelled'];
-        $status = request()->input('status');
+        $data = request()->validate([
+            'status' => [
+                'required',
+                Rule::in(array_keys(self::STATUS_TRANSITIONS)),
+            ],
+        ]);
 
-        if (!in_array($status, $validStatuses)) {
-            return back()->withErrors(['status' => 'Invalid status.']);
+        $status = $data['status'];
+        $allowed = self::STATUS_TRANSITIONS[$paraClinicRequest->status] ?? [];
+
+        if (! in_array($status, $allowed, true)) {
+            return back()->withErrors(['status' => 'Invalid status transition.']);
         }
 
         $paraClinicRequest->update(['status' => $status]);

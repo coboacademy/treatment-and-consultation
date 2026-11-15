@@ -1,4 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { useModal } from '@/components/modal';
 import {
   Add as Plus,
@@ -14,22 +15,79 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/usePagination';
-import { Box, Button, Chip, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Menu,
+  MenuItem,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 import ParaClinicForm from '@/pages/patients/partials/tab/para-clinic/partials/createOrEdit';
-import ParaClinicView, { STATUS_OPTIONS } from '@/pages/patients/partials/tab/para-clinic/partials/view';
+import ParaClinicView from '@/pages/patients/partials/tab/para-clinic/partials/view';
+import {
+  STATUS_COLORS,
+  STATUS_OPTIONS,
+  getStatusTransitions,
+} from '@/pages/patients/partials/tab/para-clinic/partials/status';
+import { useToast } from '@/components/toast';
 import { useTranslation } from 'react-i18next';
 
-const STATUS_COLORS: Record<
-  string,
-  'default' | 'primary' | 'error' | 'info' | 'success' | 'warning'
-> = {
-  draft: 'default',
-  requested: 'info',
-  waiting_result: 'warning',
-  result_received: 'success',
-  reviewed: 'primary',
-  completed: 'success',
-  cancelled: 'error',
+const StatusCell = ({
+  request,
+  isUpdating,
+  onChange,
+}: {
+  request: IParaClinicRequest;
+  isUpdating: boolean;
+  onChange: (request: IParaClinicRequest, status: string) => void;
+}) => {
+  const { t } = useTranslation();
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const transitions = getStatusTransitions(request.status);
+  const label = STATUS_OPTIONS[request.status]
+    ? t(STATUS_OPTIONS[request.status])
+    : request.status;
+
+  return (
+    <>
+      <Tooltip title={transitions.length > 0 ? t('patients.paraClinic.changeStatus') : ''}>
+        <span>
+          <Chip
+            size="small"
+            label={label}
+            color={STATUS_COLORS[request.status] ?? 'default'}
+            onClick={transitions.length > 0 ? (event) => setAnchorEl(event.currentTarget) : undefined}
+            disabled={isUpdating}
+            sx={{ cursor: transitions.length > 0 ? 'pointer' : 'default' }}
+          />
+        </span>
+      </Tooltip>
+      {isUpdating && <CircularProgress size={14} sx={{ ml: 1 }} />}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      >
+        {transitions.map((status) => (
+          <MenuItem
+            key={status}
+            onClick={() => {
+              setAnchorEl(null);
+              onChange(request, status);
+            }}
+            sx={{ color: status === 'cancelled' ? 'error.main' : 'text.primary' }}
+          >
+            {STATUS_OPTIONS[status] ? t(STATUS_OPTIONS[status]) : status}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
 };
 
 interface PaginatedData<T> {
@@ -45,11 +103,49 @@ interface PaginatedData<T> {
 const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: number; selectedVisitId: number | null }) => {
   const { t } = useTranslation();
   const { openAlert, openModal } = useModal();
+  const { toast } = useToast();
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
   const { paraClinicRequests, consultationDiagnoses } = usePage<{
     paraClinicRequests: PaginatedData<IParaClinicRequest>;
     consultationDiagnoses: string[];
   }>().props;
   const { data: rows, total, current_page, per_page } = paraClinicRequests;
+
+  const applyStatus = (request: IParaClinicRequest, status: string) => {
+    setUpdatingId(request.id);
+    router.patch(
+      `/para-clinic-requests/${request.id}/status`,
+      { status },
+      {
+        preserveScroll: true,
+        preserveState: true,
+        only: ['paraClinicRequests'],
+        onError: () => {
+          toast(t('patients.paraClinic.statusUpdateFailed'), { variant: 'error' });
+        },
+        onFinish: () => setUpdatingId(null),
+      },
+    );
+  };
+
+  const handleStatusChange = (request: IParaClinicRequest, status: string) => {
+    const statusLabel = STATUS_OPTIONS[status]
+      ? t(STATUS_OPTIONS[status])
+      : status;
+
+    if (status === 'cancelled' || status === 'completed') {
+      openAlert({
+        message: t('patients.paraClinic.statusConfirm', { status: statusLabel }),
+        description: t('patients.paraClinic.statusConfirmDescription'),
+        variant: status === 'cancelled' ? 'danger' : 'warning',
+        confirmLabel: t('common.confirm'),
+        onConfirm: () => applyStatus(request, status),
+      });
+      return;
+    }
+
+    applyStatus(request, status);
+  };
 
   const handleDelete = (request: IParaClinicRequest) => {
     openAlert({
@@ -126,14 +222,10 @@ const ParaClinicByPatientTab = ({ patientId, selectedVisitId }: { patientId: num
       flex: 1,
       minWidth: 140,
       renderCell: (params: GridRenderCellParams<IParaClinicRequest>) => (
-        <Chip
-          size="small"
-          label={
-            STATUS_OPTIONS[params.value]
-              ? t(STATUS_OPTIONS[params.value])
-              : params.value
-          }
-          color={STATUS_COLORS[params.value] ?? 'default'}
+        <StatusCell
+          request={params.row}
+          isUpdating={updatingId === params.row.id}
+          onChange={handleStatusChange}
         />
       ),
     },

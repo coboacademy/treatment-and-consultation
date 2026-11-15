@@ -254,6 +254,7 @@
       "updated": "Medication order updated."
     },
     "paraClinic": {
+      "changeStatus": "Change status",
       "clinicalReason": "Clinical Reason",
       "colClinicalReason": "Clinical Reason",
       "colFee": "Fee",
@@ -271,6 +272,7 @@
       "enterNotes": "Enter any additional notes",
       "loadDetailsFailed": "Failed to load the request details.",
       "loadFailed": "Failed to load the request.",
+      "markStatus": "Mark as {{status}}",
       "newRequest": "New Request",
       "newRequestTitle": "New Para Clinic Request",
       "requestDateRequired": "Request date is required",
@@ -278,14 +280,16 @@
       "saveFailed": "Failed to save request.",
       "selectTest": "Please select at least one test",
       "status": {
-        "draft": "Draft",
-        "requested": "Requested",
-        "resultReceived": "Result Received",
-        "reviewed": "Reviewed",
-        "waitingResult": "Waiting Result"
+        "cancelled": "Cancelled",
+        "completed": "Completed",
+        "pending": "Pending",
+        "requested": "Requested"
       },
       "statusLabel": "Status",
+      "statusConfirm": "Change status to {{status}}?",
+      "statusConfirmDescription": "This updates the request workflow status.",
       "statusUpdated": "Status updated.",
+      "statusUpdateFailed": "Failed to update status.",
       "submit": "Submit",
       "subtitle": "Para clinic test requests for this patient",
       "update": "Update",
