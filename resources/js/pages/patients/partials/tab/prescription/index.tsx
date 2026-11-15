@@ -54,7 +54,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   );
   const [openPrint, setOpenPrint] = useState(false);
   const { medicines, medicationRoutes, medicineInstructions, consultationDiagnoses } = usePage<{
-    medicines: { id: number; name: string; unit_id?: number | null; unit?: { id: number; name: string } | null; dosage?: string | null }[];
+    medicines: { id: number; name: string; unit_id?: number | null; unit?: { id: number; name: string } | null; strength?: string | null }[];
     medicationRoutes: { id: number; name: string }[];
     medicineInstructions: { id: number; name: string }[];
     consultationDiagnoses: string[];

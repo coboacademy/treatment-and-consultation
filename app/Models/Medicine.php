@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'type', 'description', 'dosage', 'unit_id', 'category_id', 'unit_price'])]
+#[Fillable(['name', 'dosage_form', 'description', 'strength', 'unit_id', 'category_id', 'unit_price'])]
 class Medicine extends Model
 {
     use SoftDeletes, HasFactory;

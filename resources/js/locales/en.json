@@ -68,9 +68,9 @@
     "columnActions": "Actions",
     "columnCategory": "Category",
     "columnCreated": "Created",
-    "columnDosage": "Dosage",
+    "columnDosageForm": "Dosage Form",
     "columnName": "Name",
-    "columnType": "Type",
+    "columnStrength": "Strength",
     "columnUnit": "Unit",
     "columnUnitPrice": "Unit Price",
     "created": "Medicine created.",
@@ -79,19 +79,8 @@
     "deleted": "Medicine deleted.",
     "deleteMessage": "Delete this medicine?",
     "description": "Description",
-    "dosage": "Dosage",
-    "editAction": "Edit {{name}}",
-    "list": {
-      "title": "Medicine List"
-    },
-    "loadCategoriesFailed": "Failed to load categories",
-    "name": "Name",
-    "new": "New Medicine",
-    "searchPlaceholder": "Search medicine",
-    "selectUnit": "Please select unit",
-    "title": "Medicines",
-    "type": "Type",
-    "types": {
+    "dosageForm": "Dosage Form",
+    "dosageForms": {
       "capsule": "Capsule",
       "cream": "Cream",
       "drops": "Drops",
@@ -105,6 +94,17 @@
       "syrup": "Syrup",
       "tablet": "Tablet"
     },
+    "editAction": "Edit {{name}}",
+    "list": {
+      "title": "Medicine List"
+    },
+    "loadCategoriesFailed": "Failed to load categories",
+    "name": "Name",
+    "new": "New Medicine",
+    "searchPlaceholder": "Search medicine",
+    "selectUnit": "Please select unit",
+    "strength": "Strength",
+    "title": "Medicines",
     "unit": "Unit",
     "unitPrice": "Unit Price",
     "updated": "Medicine updated."

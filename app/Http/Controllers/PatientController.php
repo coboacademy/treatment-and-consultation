@@ -220,11 +220,11 @@ class PatientController extends Controller
                         'created_by' => $v->createdBy?->name,
                     ]);
             }),
-            'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'dosage'])->map(fn ($medicine) => [
+            'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'strength'])->map(fn ($medicine) => [
                 'id' => $medicine->id,
                 'name' => $medicine->name,
                 'unit_id' => $medicine->unit_id,
-                'dosage' => $medicine->dosage,
+                'strength' => $medicine->strength,
                 'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,
             ])),
             'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),

@@ -10,9 +10,9 @@ class StoreMedicineRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255', 'unique:medicines,name'],
-            'type' => ['required', 'string', 'max:255'],
+            'dosage_form' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'dosage' => ['nullable', 'string', 'max:255'],
+            'strength' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'unit_id' => ['nullable', 'exists:units,id'],
             'unit_price' => ['nullable', 'numeric', 'min:0'],

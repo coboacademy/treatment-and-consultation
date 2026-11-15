@@ -85,7 +85,7 @@ const Medicine = () => {
 
   const columns: GridColDef[] = [
     { field: 'name', headerName: t('common.name'), flex: 1, minWidth: 150 },
-    { field: 'type', headerName: t('common.type'), flex: 1, minWidth: 120 },
+    { field: 'dosage_form', headerName: t('medicines.columnDosageForm'), flex: 1, minWidth: 120 },
     {
       field: 'category',
       headerName: t('medicines.columnCategory'),
@@ -113,8 +113,8 @@ const Medicine = () => {
         ),
     },
     {
-      field: 'dosage',
-      headerName: t('medicines.columnDosage'),
+      field: 'strength',
+      headerName: t('medicines.columnStrength'),
       flex: 1,
       minWidth: 120
     },

@@ -2,7 +2,7 @@ import { ICategory } from './ICategory';
 import { IUnit } from './IUnit';
 import { IOption } from './IOption';
 
-export type MedicineType =
+export type DosageForm =
   | 'tablet'
   | 'capsule'
   | 'syrup'
@@ -16,27 +16,27 @@ export type MedicineType =
   | 'suspension'
   | 'other';
 
-export const MEDICINE_TYPES: IOption<MedicineType>[] = [
-  { value: 'tablet', label: 'medicines.types.tablet' },
-  { value: 'capsule', label: 'medicines.types.capsule' },
-  { value: 'syrup', label: 'medicines.types.syrup' },
-  { value: 'injection', label: 'medicines.types.injection' },
-  { value: 'ointment', label: 'medicines.types.ointment' },
-  { value: 'cream', label: 'medicines.types.cream' },
-  { value: 'drops', label: 'medicines.types.drops' },
-  { value: 'powder', label: 'medicines.types.powder' },
-  { value: 'spray', label: 'medicines.types.spray' },
-  { value: 'solution', label: 'medicines.types.solution' },
-  { value: 'suspension', label: 'medicines.types.suspension' },
-  { value: 'other', label: 'medicines.types.other' },
+export const DOSAGE_FORMS: IOption<DosageForm>[] = [
+  { value: 'tablet', label: 'medicines.dosageForms.tablet' },
+  { value: 'capsule', label: 'medicines.dosageForms.capsule' },
+  { value: 'syrup', label: 'medicines.dosageForms.syrup' },
+  { value: 'injection', label: 'medicines.dosageForms.injection' },
+  { value: 'ointment', label: 'medicines.dosageForms.ointment' },
+  { value: 'cream', label: 'medicines.dosageForms.cream' },
+  { value: 'drops', label: 'medicines.dosageForms.drops' },
+  { value: 'powder', label: 'medicines.dosageForms.powder' },
+  { value: 'spray', label: 'medicines.dosageForms.spray' },
+  { value: 'solution', label: 'medicines.dosageForms.solution' },
+  { value: 'suspension', label: 'medicines.dosageForms.suspension' },
+  { value: 'other', label: 'medicines.dosageForms.other' },
 ];
 
 export interface IMedicine {
   id: number;
   name: string;
-  type: MedicineType;
+  dosage_form: DosageForm;
   description: string | null;
-  dosage: string | null;
+  strength: string | null;
   category_id: number | null;
   unit_id: number | null;
   unit_price: number | null;
@@ -48,9 +48,9 @@ export interface IMedicine {
 
 export interface IMedicineFormData {
   name: string;
-  type: MedicineType;
+  dosage_form: DosageForm;
   description: string | null;
-  dosage: string | null;
+  strength: string | null;
   category_id: number | null;
   unit_id: number | null;
   unit_price: number | null;

@@ -68,9 +68,9 @@
     "columnActions": "សកម្មភាព",
     "columnCategory": "ប្រភេទចំណាត់ថ្នាក់",
     "columnCreated": "បានបង្កើត",
-    "columnDosage": "កម្រិត",
+    "columnDosageForm": "ទម្រង់ថ្នាំ",
     "columnName": "ឈ្មោះ",
-    "columnType": "ប្រភេទ",
+    "columnStrength": "កម្រិតថ្នាំ",
     "columnUnit": "ឯកតា",
     "columnUnitPrice": "តម្លៃ",
     "created": "បានបង្កើតថ្នាំ",
@@ -79,16 +79,8 @@
     "deleted": "បានលុបថ្នាំ",
     "deleteMessage": "តើលុបថ្នាំនេះមែនឬទេ?",
     "description": "ការពិពណ៌នា",
-    "dosage": "កម្រិត",
-    "editAction": "កែប្រែ {{name}}",
-    "loadCategoriesFailed": "បរាជ័យក្នុងការផ្ទុកប្រភេទចំណាត់ថ្នាក់",
-    "name": "ឈ្មោះ",
-    "new": "បន្ថែមថ្នាំថ្មី",
-    "searchPlaceholder": "ស្វែងរកថ្នាំ",
-    "selectUnit": "សូមជ្រើសរើសឯកតា",
-    "title": "ថ្នាំ",
-    "type": "ប្រភេទ",
-    "types": {
+    "dosageForm": "ទម្រង់ថ្នាំ",
+    "dosageForms": {
       "capsule": "កាបស៊ុល",
       "cream": "គ្រីម",
       "drops": "តំណក់",
@@ -102,6 +94,17 @@
       "syrup": "ស៊ីរ៉ូ",
       "tablet": "គ្រាប់"
     },
+    "editAction": "កែប្រែ {{name}}",
+    "list": {
+      "title": "បញ្ជីថ្នាំ"
+    },
+    "loadCategoriesFailed": "បរាជ័យក្នុងការផ្ទុកប្រភេទចំណាត់ថ្នាក់",
+    "name": "ឈ្មោះ",
+    "new": "បន្ថែមថ្នាំថ្មី",
+    "searchPlaceholder": "ស្វែងរកថ្នាំ",
+    "selectUnit": "សូមជ្រើសរើសឯកតា",
+    "strength": "កម្រិតថ្នាំ",
+    "title": "ថ្នាំ",
     "unit": "ឯកតា",
     "unitPrice": "តម្លៃ",
     "updated": "បានកែប្រែថ្នាំ"

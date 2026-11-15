@@ -66,9 +66,9 @@ class MedicineFactory extends Factory
 
         return [
             'name'        => fake()->unique()->randomElement($medicineNames) . ' ' . fake()->unique()->numberBetween(1000, 9999),
-            'type'        => fake()->randomElement($types),
+            'dosage_form' => fake()->randomElement($types),
             'description' => fake()->optional()->sentence(),
-            'dosage'      => fake()->randomElement($dosages),
+            'strength'    => fake()->randomElement($dosages),
             'unit_id'     => Unit::inRandomOrder()->value('id'),
             'category_id' => Category::inRandomOrder()->value('id'),
             'unit_price'  => fake()->randomFloat(2, 1, 500),

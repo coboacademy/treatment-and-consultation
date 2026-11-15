@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 interface Props {
   onSave: (data: IPrescriptionItemFormData) => void;
   onClose: () => void;
-  medicines: { id: number; name: string; unit?: { id: number; name: string } | null; dosage?: string | null }[];
+  medicines: { id: number; name: string; unit?: { id: number; name: string } | null; strength?: string | null }[];
   routes: { id: number; name: string }[];
   instructions: IOption<number>[];
   defaultValues?: IPrescriptionItemFormData;
@@ -74,7 +74,7 @@ const PrescriptionItemForm: FC<Props> = ({
       if (medicine) {
         setValue('unit', medicine.unit?.name ?? '', { shouldValidate: true });
         if (!watch('morning') && !watch('afternoon') && !watch('evening') && !watch('night')) {
-          const medDosage = medicine.dosage ? parseFloat(medicine.dosage) : null;
+          const medDosage = medicine.strength ? parseFloat(medicine.strength) : null;
           if (medDosage) setValue('morning', medDosage, { shouldValidate: true });
         }
       }

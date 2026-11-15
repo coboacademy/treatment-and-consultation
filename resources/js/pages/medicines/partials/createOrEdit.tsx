@@ -5,7 +5,7 @@ import Autocomplete from '@/components/form/autocomplete';
 import {
   IMedicine,
   IMedicineFormData,
-  MEDICINE_TYPES,
+  DOSAGE_FORMS,
 } from '@/interfaces/IMedicine';
 import { IUnit } from '@/interfaces/IUnit';
 import { useState, useEffect } from 'react';
@@ -31,9 +31,9 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
   const { control, handleSubmit } = useForm<IMedicineFormData>({
     defaultValues: medicine ?? {
       name: '',
-      type: undefined,
+      dosage_form: undefined,
       description: '',
-      dosage: '',
+      strength: '',
       category_id: null,
       unit_id: null,
       unit_price: null,
@@ -114,9 +114,9 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
-              name="type"
-              label={t('common.type')}
-              options={MEDICINE_TYPES.map((option) => ({
+              name="dosage_form"
+              label={t('medicines.dosageForm')}
+              options={DOSAGE_FORMS.map((option) => ({
                 ...option,
                 label: t(option.label),
               }))}
@@ -147,8 +147,8 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
-              name="dosage"
-              label={t('medicines.dosage')}
+              name="strength"
+              label={t('medicines.strength')}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
