@@ -13,7 +13,8 @@ use App\Models\PatientAttachment;
 use App\Models\Unit;
 use App\Models\Vaccine;
 use App\Models\Visit;
-use Carbon\Carbon;
+use App\Models\VaccineCourse;
+use App\Services\Vaccination\VaccinationStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -47,9 +48,8 @@ class PatientController extends Controller
             ->with('success', 'patients.created');
     }
 
-    public function show(Request $request, Patient $patient)
+    public function show(Request $request, Patient $patient, VaccinationStatusService $schedules)
     {
-        $selectedVisitId = $request->query('visit');
         $gazetteer = GazetteerHelper::getGazetteer($patient->address !== null ? (string) $patient->address : null);
 
         $patient->province = [
@@ -73,20 +73,11 @@ class PatientController extends Controller
             'code' => $gazetteer['village']?->code,
         ];
 
-        $allVisits = $patient->visits()->with('createdBy')->latest()->get();
+        $allVisits = $patient->visits()->with('createdBy')->latest()->orderByDesc('id')->get();
 
-        $selectedVisit = $selectedVisitId
-            ? $patient->visits()
-                ->with('createdBy')
-                ->whereKey($selectedVisitId)
-                ->first()
-            : null;
-
-        $selectedVisit ??= $patient->visits()
-            ->with('createdBy')
-            ->where('status', 'active')
-            ->latest()
-            ->first();
+        $selectedVisit = $allVisits->find($request->integer('visit'))
+            ?? $allVisits->firstWhere('status', 'active')
+            ?? $allVisits->first();
 
         $selectedVisitId = $selectedVisit?->id;
 
@@ -269,51 +260,18 @@ class PatientController extends Controller
                     ])->values(),
                 ];
             }),
-            'vaccinations' => Inertia::defer(function () use ($patient) {
-                return $patient->vaccinations()
-                    ->with(['vaccine', 'administeredBy', 'lot'])
-                    ->latest()
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($v) => [
-                        'id' => $v->id,
-                        'series_id' => $v->series_id,
-                        'visit_id' => $v->visit_id,
-                        'vaccine_lot_id' => $v->vaccine_lot_id,
-                        'screening_id' => $v->screening_id,
-                        'vaccine' => $v->vaccine ? ['id' => $v->vaccine->id, 'name' => $v->vaccine->name] : null,
-                        'lot' => $v->lot ? [
-                            'id' => $v->lot->id,
-                            'lot_number' => $v->lot->lot_number,
-                            'expiry_date' => $v->lot->expiry_date?->toDateString(),
-                        ] : null,
-                        'dose_number' => $v->dose_number,
-                        'source' => $v->source,
-                        'source_facility' => $v->source_facility,
-                        'fee' => (float) $v->fee,
-                        'covered_by_package' => $v->covered_by_package,
-                        'administered_date' => $v->administered_date,
-                        'notes' => $v->notes,
-                        'administered_by' => $v->administeredBy?->name,
-                        'created_at' => $v->created_at,
-                    ]);
-            }),
-            'vaccines' => Inertia::defer(fn () => Vaccine::with('ageRules')->orderBy('name')->get(['id', 'name'])->map(fn ($v) => array_merge(
-                ['id' => $v->id, 'name' => $v->name],
-                $patient->nextDoseForVaccine($v),
-            ))),
-            'vaccineCard' => Inertia::defer(function () use ($patient) {
-                return Vaccine::with('ageRules')->orderBy('name')->get(['id', 'name'])->map(fn ($v) => array_merge(
-                    ['vaccine' => ['id' => $v->id, 'name' => $v->name]],
-                    $patient->nextDoseForVaccine($v),
-                ));
-            }),
-            'vaccinationAlerts' => Inertia::defer(function () use ($patient) {
-                return Vaccine::with('ageRules')->orderBy('name')->get(['id', 'name'])->map(fn ($v) => array_merge(
-                    ['vaccine' => ['id' => $v->id, 'name' => $v->name]],
-                    $patient->nextDoseForVaccine($v),
-                ))->filter(fn ($item) => $item['next_dose_due_date'] !== null && Carbon::parse($item['next_dose_due_date'])->lte(Carbon::now()->addDays(7)))->values();
-            }),
+            'vaccineCourses' => Inertia::defer(fn () => VaccineCourse::where('patient_id', $patient->id)
+                ->with('doses.recorder:id,name')
+                ->latest('id')
+                ->get()
+                ->map(fn (VaccineCourse $course) => $course->summary()), 'courses'),
+            'vaccineOptions' => Inertia::defer(fn () => Vaccine::with('ageRules')
+                ->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Vaccine $vaccine) => [
+                    'id' => $vaccine->id,
+                    'name' => $vaccine->name,
+                    'dates' => $schedules->standardDates($patient, $vaccine),
+                ]), 'courses'),
             'attachments' => Inertia::defer(function () use ($patient, $selectedVisit) {
                 return $selectedVisit
                     ? $selectedVisit->attachments()->with('uploadedBy')->latest()->get()

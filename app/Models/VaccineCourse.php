@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['patient_id', 'vaccine_id', 'schedule_type', 'name', 'route', 'created_by'])]
+class VaccineCourse extends Model
+{
+    public function doses(): HasMany
+    {
+        return $this->hasMany(VaccineCourseDose::class, 'course_id')->orderBy('number');
+    }
+
+    public function nextDose(): ?VaccineCourseDose
+    {
+        return $this->doses->first(fn ($dose) => ! $dose->administered && ! $dose->waived_at);
+    }
+
+    public function summary(): array
+    {
+        $next = $this->nextDose();
+        $status = match (true) {
+            $this->closed_at !== null => 'closed',
+            $next !== null => 'progress',
+            $this->doses->contains(fn ($dose) => $dose->waived_at !== null) => 'ended',
+            default => 'completed',
+        };
+
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'schedule_type' => $this->schedule_type,
+            'route' => $this->route,
+            'status' => $status,
+            'doses' => $this->doses->map(fn ($dose) => [
+                'id' => $dose->id,
+                'number' => $dose->number,
+                'scheduled' => $dose->scheduled,
+                'administered' => $dose->administered,
+                'note' => $dose->note,
+                'staff' => $dose->recorder?->name,
+                'status' => match (true) {
+                    $dose->administered !== null => 'administered',
+                    $dose->waived_at !== null => 'waived',
+                    $this->closed_at !== null => 'closed',
+                    $dose === $next => 'scheduled',
+                    default => 'upcoming',
+                },
+            ]),
+        ];
+    }
+}

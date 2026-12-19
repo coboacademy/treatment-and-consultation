@@ -22,6 +22,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\VaccinationController;
 use App\Http\Controllers\VaccinationLotController;
 use App\Http\Controllers\VaccineController;
+use App\Http\Controllers\VaccineCourseController;
 use App\Http\Controllers\VaccinePackageController;
 use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
@@ -133,6 +134,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('patients/{patient}/vaccinations', [PatientVaccinationController::class, 'store'])->name('patients.vaccinations.store');
     Route::put('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'update'])->name('patients.vaccinations.update');
     Route::delete('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'destroy'])->name('patients.vaccinations.destroy');
+
+    Route::post('patients/{patient}/vaccine-courses', [VaccineCourseController::class, 'store'])->name('patients.vaccine-courses.store');
+    Route::patch('patients/{patient}/vaccine-courses/{course}', [VaccineCourseController::class, 'update'])->name('patients.vaccine-courses.update');
 
     Route::post('patients/{patient}/visits', [VisitController::class, 'store'])->name('patients.visits.store');
 
