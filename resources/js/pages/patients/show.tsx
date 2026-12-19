@@ -21,16 +21,16 @@ import { useState, type ElementType } from 'react';
 import { useModal } from '@/components/modal';
 import ConsultationIcon from '@/components/icons/consultation';
 import PatientInfo from '@/components/patient/patientInfo';
-import ConsultationTab from './partials/tab/consultation/index';
-import AttachmentsTab from './partials/tab/attachment/index';
-import SurveillanceTab from './partials/tab/surveillance/index';
-import MedicationOrdersTab from './partials/tab/medication-orders/index';
-import MedicationAdministrationTab from './partials/tab/medication-administration/index';
-import PrescriptionTab from './partials/tab/prescription';
-import DispensingTab from './partials/tab/dispensing/index';
-import ParaClinicTab from './partials/tab/para-clinic/index';
-import VaccinationTab from '@/pages/patients/partials/tab/vaccination/index';
-import BillingTab from './partials/tab/billing/index';
+import ConsultationTab from './partials/tabs/visit-history/partials/tabs/consultation/index';
+import AttachmentsTab from './partials/tabs/visit-history/partials/tabs/attachment/index';
+import SurveillanceTab from './partials/tabs/visit-history/partials/tabs/surveillance/index';
+import MedicationOrdersTab from './partials/tabs/visit-history/partials/tabs/medication-orders/index';
+import MedicationAdministrationTab from './partials/tabs/visit-history/partials/tabs/medication-administration/index';
+import PrescriptionTab from './partials/tabs/visit-history/partials/tabs/prescription';
+import DispensingTab from './partials/tabs/visit-history/partials/tabs/dispensing/index';
+import ParaClinicTab from './partials/tabs/visit-history/partials/tabs/para-clinic/index';
+import VaccinationTab from '@/pages/patients/partials/tabs/visit-history/partials/tabs/vaccination/index';
+import BillingTab from './partials/tabs/visit-history/partials/tabs/billing/index';
 import {
   Box,
   Button,

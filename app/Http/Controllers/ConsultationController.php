@@ -28,7 +28,7 @@ class ConsultationController extends Controller
                 'created_at' => $c->created_at,
             ]);
 
-        return Inertia::render('patients/partials/tab/consultation/index', [
+        return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/index', [
             'patientId' => $patient->id,
             'consultations' => $consultations,
         ]);
@@ -41,7 +41,7 @@ class ConsultationController extends Controller
             ->where('status', 'active')
             ->first();
 
-        return Inertia::render('patients/partials/tab/consultation/create', [
+        return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/create', [
             'patient' => $patient,
             'visitId' => $visit?->id,
         ]);
@@ -70,7 +70,7 @@ class ConsultationController extends Controller
     {
         $consultation->load('createdBy');
 
-        return Inertia::render('patients/partials/tab/consultation/show', [
+        return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/show', [
             'patient' => $patient,
             'consultation' => [
                 'id' => $consultation->id,
@@ -115,7 +115,7 @@ class ConsultationController extends Controller
     {
         $consultation->load('createdBy');
 
-        return Inertia::render('patients/partials/tab/consultation/edit', [
+        return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/edit', [
             'patient' => $patient,
             'consultation' => [
                 'id' => $consultation->id,

@@ -11,7 +11,7 @@ import {
   STATUS_OPTIONS,
   getPrimaryNextStatus,
   getStatusTransitions,
-} from '@/pages/patients/partials/tab/para-clinic/partials/status';
+} from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 
 type Props = {
   requestId: number;

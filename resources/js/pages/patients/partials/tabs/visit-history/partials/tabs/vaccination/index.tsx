@@ -8,7 +8,7 @@ import {
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VaccinationForm from './partials/vaccinationForm';
-import VaccineCard from '../VaccineCard';
+import VaccineCard from '@/pages/patients/partials/tabs/VaccineCard';
 import { IPatient } from '@/interfaces/IPatient';
 import {
   IPatientVaccination,

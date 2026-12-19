@@ -34,8 +34,8 @@ import {
   Typography,
 } from '@mui/material';
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
-import Print from '@/pages/patients/partials/tab/prescription/partials/print';
-import PatientField from '@/pages/patients/partials/tab/prescription/partials/PatientField';
+import Print from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/print';
+import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
 
 type Props = {
   patient: IPatient;

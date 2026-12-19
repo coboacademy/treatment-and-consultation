@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { Print as Printer, Close as X } from '@mui/icons-material';
 import { IPatient } from '@/interfaces/IPatient';
-import PatientField from '@/pages/patients/partials/tab/prescription/partials/PatientField';
+import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
 import NoPrint from '@/components/print/noPrint';
 import { calculateAge, formatDob } from '@/utils/date';
 import { IPrescription } from '@/interfaces/IPrescription';

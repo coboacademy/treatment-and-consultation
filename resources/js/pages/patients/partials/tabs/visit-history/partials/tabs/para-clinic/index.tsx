@@ -25,13 +25,13 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import ParaClinicForm from '@/pages/patients/partials/tab/para-clinic/partials/createOrEdit';
-import ParaClinicView from '@/pages/patients/partials/tab/para-clinic/partials/view';
+import ParaClinicForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/createOrEdit';
+import ParaClinicView from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/view';
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,
   getStatusTransitions,
-} from '@/pages/patients/partials/tab/para-clinic/partials/status';
+} from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 import { useToast } from '@/components/toast';
 import { useTranslation } from 'react-i18next';
 

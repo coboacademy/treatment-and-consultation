@@ -10,7 +10,7 @@ import {
 } from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
-import { getEffectiveStatus } from '../../DoseStatusBadge';
+import { getEffectiveStatus } from '@/pages/patients/partials/tabs/DoseStatusBadge';
 import { formatCreatedDateTime } from '@/utils/date';
 
 interface MedicationOrderCardProps {
