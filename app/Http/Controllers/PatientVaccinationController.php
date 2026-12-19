@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\PatientVaccination;
 use App\Models\Vaccine;
+use App\Models\VaccinationSeries;
 use Illuminate\Http\Request;
 
 class PatientVaccinationController extends Controller
@@ -17,13 +18,26 @@ class PatientVaccinationController extends Controller
         $perPage = $request->query('per_page', 10);
 
         return $patient->vaccinations()
-            ->with(['vaccine', 'administeredBy'])
+            ->with(['vaccine', 'administeredBy', 'lot'])
             ->latest()
             ->paginate($perPage)
             ->through(fn ($v) => [
                 'id' => $v->id,
+                'series_id' => $v->series_id,
+                'visit_id' => $v->visit_id,
+                'vaccine_lot_id' => $v->vaccine_lot_id,
+                'screening_id' => $v->screening_id,
                 'vaccine' => $v->vaccine ? ['id' => $v->vaccine->id, 'name' => $v->vaccine->name] : null,
+                'lot' => $v->lot ? [
+                    'id' => $v->lot->id,
+                    'lot_number' => $v->lot->lot_number,
+                    'expiry_date' => $v->lot->expiry_date?->toDateString(),
+                ] : null,
                 'dose_number' => $v->dose_number,
+                'source' => $v->source,
+                'source_facility' => $v->source_facility,
+                'fee' => (float) $v->fee,
+                'covered_by_package' => $v->covered_by_package,
                 'administered_date' => $v->administered_date,
                 'notes' => $v->notes,
                 'administered_by' => $v->administeredBy?->name,
@@ -35,9 +49,24 @@ class PatientVaccinationController extends Controller
     {
         $validatedData = $request->validated();
 
+        $series = VaccinationSeries::firstOrCreate(
+            [
+                'patient_id' => $patient->id,
+                'vaccine_id' => $request->vaccine_id,
+                'status' => 'active',
+            ],
+            [
+                'started_at' => now(),
+                'created_by' => auth()->id(),
+            ],
+        );
+
         $vaccination = $patient->vaccinations()->create(array_merge(
             $validatedData,
-            ['administered_by' => auth()->id()]
+            [
+                'series_id' => $series->id,
+                'administered_by' => auth()->id(),
+            ]
         ));
 
         $vaccine = Vaccine::find($request->vaccine_id);

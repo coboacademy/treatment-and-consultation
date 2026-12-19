@@ -1,6 +1,13 @@
 import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
-import { Box, Button, Chip, List, ListItemButton, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  List,
+  ListItemButton,
+  Typography,
+} from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -11,12 +18,9 @@ type Props = {
   onClose: (visitId: number) => void;
 };
 
-const TYPE_COLORS: Record<
-  IVisit['type'],
-  { main: string; tint: string }
-> = {
-  IPD: { main: '#f59e0b', tint: 'rgba(245, 158, 11, 0.12)' },
-  OPD: { main: '#1e90ff', tint: 'rgba(30, 144, 255, 0.12)' },
+const TYPE_COLORS: Record<IVisit['type'], { main: string; tint: string }> = {
+  IPD: { main: '#a66a19', tint: '#fff5e4' },
+  OPD: { main: '#006963', tint: '#edf9f7' },
 };
 
 const VisitHistory = ({
@@ -55,23 +59,27 @@ const VisitHistory = ({
             onClick={() => onVisitSelect(v.id)}
             selected={isSelected}
             sx={{
-              mt: 1.5,
-              px: 2,
+              mt: 1,
+              px: 1.5,
               py: 1.25,
               flexDirection: 'column',
               alignItems: 'flex-start',
-              gap: 1,
-              borderRadius: 2,
-              borderLeft: `${isSelected ? 5 : 3}px solid ${
-                isSelected ? main : 'rgba(100, 116, 139, 0.25)'
-              }`,
-              bgcolor: isSelected ? tint : 'transparent',
-              boxShadow: isSelected ? 2 : 1,
+              gap: 0.75,
+              borderRadius: '9px',
+              border: 1,
+              borderColor: isSelected ? main : 'divider',
+              borderLeft: `3px solid ${isSelected ? '#008178' : 'rgba(100, 116, 139, 0.25)'}`,
+              bgcolor: isSelected ? tint : 'background.paper',
+              boxShadow: isSelected
+                ? 'inset 0 0 0 1px rgba(0, 129, 120, 0.16)'
+                : 0,
               transition:
                 'background-color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out',
               '&:hover': {
                 bgcolor: isSelected ? tint : 'rgba(100, 116, 139, 0.06)',
-                boxShadow: isSelected ? 3 : 1.5,
+                boxShadow: isSelected
+                  ? 'inset 0 0 0 1px rgba(0, 129, 120, 0.22)'
+                  : 1,
               },
             }}
           >

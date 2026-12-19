@@ -74,24 +74,21 @@ const Sidebar = () => {
     setLang(i18n.language === 'km' ? 'en' : 'km');
   };
 
-  const activeGradient = `linear-gradient(to bottom right, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`;
-
   const activeItemSx = {
-    color: theme.palette.primary.contrastText,
-    backgroundImage: activeGradient,
-    boxShadow: `0 4px 6px -1px ${alpha(theme.palette.primary.main, 0.2)}`,
-    borderRight: `2px solid ${theme.palette.primary.main}`,
+    color: '#006963',
+    bgcolor: '#e2f3ef',
+    fontWeight: 600,
     '&:hover': {
-      color: theme.palette.primary.contrastText,
-      backgroundImage: activeGradient,
+      color: '#006963',
+      bgcolor: '#d9eeea',
     },
   };
 
   const inactiveItemSx = {
-    color: theme.palette.text.secondary,
+    color: '#5a697d',
     '&:hover': {
-      color: theme.palette.primary.main,
-      bgcolor: alpha(theme.palette.primary.main, 0.08),
+      color: '#006963',
+      bgcolor: '#eff5f5',
     },
   };
 
@@ -131,14 +128,23 @@ const Sidebar = () => {
             <ListItemButton
               onClick={() => toggleSection(item.label)}
               sx={{
-                borderRadius: 1,
+                borderRadius: 1.5,
+                px: 1.625,
+                py: 1.25,
+                minHeight: 44,
                 ...inactiveItemSx,
               }}
             >
-              <ListItemIcon sx={{ color: 'inherit' }}>
-                {Icon && <Icon sx={{ fontSize: 16 }} />}
+              <ListItemIcon sx={{ color: 'inherit', minWidth: 33 }}>
+                {Icon && <Icon sx={{ fontSize: 19 }} />}
               </ListItemIcon>
-              <ListItemText primary={t(item.label)} sx={{ my: 0 }} />
+              <ListItemText
+                primary={t(item.label)}
+                sx={{
+                  my: 0,
+                  '& .MuiTypography-root': { fontSize: 14, lineHeight: 1.5 },
+                }}
+              />
               {isExpanded ? (
                 <ChevronDown sx={{ fontSize: 16 }} />
               ) : (
@@ -155,7 +161,8 @@ const Sidebar = () => {
       );
     }
 
-    const isActive = item.path === pathname;
+    const isActive =
+      item.path === pathname || Boolean(item.path && pathname.startsWith(`${item.path}/`));
 
     return (
       <ListItem key={item.path ?? item.label} disablePadding>
@@ -163,16 +170,26 @@ const Sidebar = () => {
           component={SidebarLink as React.ElementType}
           href={item.path!}
           sx={{
-            borderRadius: 1,
+            borderRadius: 1.5,
+            px: 1.625,
+            py: 1.25,
+            minHeight: 44,
             ...(isActive ? activeItemSx : inactiveItemSx),
           }}
         >
-          <ListItemIcon sx={{ color: 'inherit' }}>
-            {Icon && <Icon />}
+          <ListItemIcon sx={{ color: 'inherit', minWidth: 33 }}>
+            {Icon && <Icon sx={{ fontSize: 19 }} />}
           </ListItemIcon>
           <ListItemText
             primary={t(item.label)}
-            sx={{ my: 0 }}
+            sx={{
+              my: 0,
+              '& .MuiTypography-root': {
+                fontSize: 14,
+                lineHeight: 1.5,
+                fontWeight: isActive ? 600 : 450,
+              },
+            }}
           />
           {renderBadge(item.badge, isActive)}
         </ListItemButton>
@@ -187,56 +204,132 @@ const Sidebar = () => {
         position: 'relative',
         height: '100%',
         flexShrink: 0,
+        minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        bgcolor: theme.palette.background.paper,
-        borderRight: `1px solid ${theme.palette.divider}`,
+        bgcolor: '#f5faf9',
         zIndex: 30,
-        width: 300,
-        transition: 'width 200ms ease',
+        width: 'clamp(195px, 16.8vw, 258px)',
+        transition: 'width 200ms ease, transform 200ms ease',
+        '@media (max-width:1170px)': { width: 64 },
+        '@media (max-width:670px)': { display: 'none' },
       }}
     >
       <Box
-        sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 2 }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+          px: 2,
+          pt: 2.25,
+          pb: 0,
+          mb: 2.75,
+          '@media (max-width:1170px)': {
+            justifyContent: 'center',
+            px: 0.75,
+            '& .sidebar-brand-copy': { display: 'none' },
+          },
+        }}
       >
         <Box
-          component="img"
-          src="/storage/logo-standalone-no-bg.png"
-          alt="បន្ទប់ព្យាបាល"
-          sx={{ width: 48, height: 48, objectFit: 'contain', flexShrink: 0 }}
-        />
-        <Box sx={{ minWidth: 0 }}>
+          component="span"
+          role="img"
+          aria-label="T&C 7777"
+          sx={{
+            width: 32,
+            height: 32,
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            borderRadius: '8px',
+            bgcolor: '#070908',
+            color: '#fff',
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            width="32"
+            height="32"
+            style={{ padding: 5 }}
+          >
+            <path
+              d="M2 5l6-3 5 3-6 3zM2 5v13l6 4 14-8V7l-5-3-5 3v6l-5 3V8M7 16l5 3M12 7l5 3 5-3M17 10v6M12 13l5 3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Box>
+        <Box className="sidebar-brand-copy" sx={{ minWidth: 0 }}>
           <Typography
             sx={{
-              fontFamily: 'Moul',
+              fontFamily: 'Inter, system-ui, sans-serif',
+              color: '#080b0e',
+              fontSize: 17,
+              fontWeight: 700,
+              lineHeight: 1.3,
+              whiteSpace: 'nowrap',
             }}
           >
-            បន្ទប់ព្យាបាល ៧៧៧៧
+            T&amp;C 7777
           </Typography>
         </Box>
       </Box>
 
-      <Box component="nav" sx={{ flex: 1, overflowY: 'auto', px: 2 }}>
-        <List>{sidebarItems.map((item) => renderSidebarItem(item))}</List>
+      <Box
+        component="nav"
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          px: 1.5,
+          '@media (max-width:1170px)': {
+            px: 0.75,
+            '& .MuiListItemText-root': { display: 'none' },
+            '& .MuiListItemIcon-root': {
+              minWidth: 0,
+              justifyContent: 'center',
+            },
+            '& .MuiListItemButton-root': {
+              justifyContent: 'center',
+              px: 0.5,
+              py: 1.25,
+            },
+            '& .MuiListItemButton-root > .MuiSvgIcon-root:last-child': {
+              display: 'none',
+            },
+          },
+        }}
+      >
+        <List sx={{ p: 0 }}>{sidebarItems.map((item) => renderSidebarItem(item))}</List>
       </Box>
 
       <Box
         sx={{
-          borderTop: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
-          px: 2,
-          py: 2,
+          borderTop: '1px solid #e3e9ed',
+          px: 1,
+          py: 1.25,
+          '@media (max-width:1170px)': {
+            px: 0.5,
+            '& .MuiListItemText-root': { display: 'none' },
+            '& .MuiListItemButton-root': { justifyContent: 'center', px: 0.5 },
+            '& .MuiAvatar-root': { mr: 0 },
+          },
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <ListItemButton
             onClick={() => router.visit('/profile')}
             sx={{
-              borderRadius: 1,
+              borderRadius: 1.5,
               px: 1.5,
               py: 1,
               flex: 1,
               minWidth: 0,
-              '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) },
+              '&:hover': { bgcolor: '#eff5f5' },
             }}
           >
             <Avatar
@@ -244,7 +337,7 @@ const Sidebar = () => {
                 width: 36,
                 height: 36,
                 flexShrink: 0,
-                backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.light}, ${theme.palette.primary.main})`,
+                bgcolor: '#006963',
                 fontSize: 12,
                 fontWeight: 600,
                 mr: 1.5,

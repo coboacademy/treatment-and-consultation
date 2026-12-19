@@ -2,7 +2,7 @@ import '@/i18n';
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import type { ComponentType, ReactNode } from 'react';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
@@ -19,13 +19,13 @@ type PageComponent = ComponentType<any> & {
   layout?: (page: ReactNode) => ReactNode;
 };
 
-const Providers = ({
-  App,
-  props,
-}: {
-  App: ComponentType<any>;
-  props: any;
-}) => {
+const rootRegistry = ((
+  globalThis as typeof globalThis & {
+    __clinicReactRoots?: WeakMap<Element, Root>;
+  }
+).__clinicReactRoots ??= new WeakMap<Element, Root>());
+
+const Providers = ({ App, props }: { App: ComponentType<any>; props: any }) => {
   const { i18n } = useTranslation();
   return (
     <ToastProvider>
@@ -67,8 +67,11 @@ createInertiaApp({
   },
   setup({ el, App, props }) {
     if (!el) return;
-    createRoot(el).render(
-      <Providers App={App as ComponentType<any>} props={props} />,
-    );
+    let root = rootRegistry.get(el);
+    if (!root) {
+      root = createRoot(el);
+      rootRegistry.set(el, root);
+    }
+    root.render(<Providers App={App as ComponentType<any>} props={props} />);
   },
 });

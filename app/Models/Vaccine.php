@@ -24,4 +24,19 @@ class Vaccine extends Model
     {
         return $this->hasMany(PatientVaccination::class);
     }
+
+    public function lots(): HasMany
+    {
+        return $this->hasMany(VaccineLot::class);
+    }
+
+    public function vaccinationSeries(): HasMany
+    {
+        return $this->hasMany(VaccinationSeries::class);
+    }
+
+    public function packageItems(): HasMany
+    {
+        return $this->hasMany(VaccinePackageItem::class);
+    }
 }

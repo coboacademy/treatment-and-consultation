@@ -19,7 +19,10 @@ use App\Http\Controllers\PatientVaccinationController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\VaccinationController;
+use App\Http\Controllers\VaccinationLotController;
 use App\Http\Controllers\VaccineController;
+use App\Http\Controllers\VaccinePackageController;
 use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
 use App\Http\Controllers\AutocompleteController;
@@ -83,6 +86,34 @@ Route::middleware(['auth'])->group(function () {
 
     Route::resource('vaccines', VaccineController::class)
         ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::prefix('vaccination')->group(function () {
+        Route::get('/', [VaccinationController::class, 'index'])->name('vaccination.index');
+        Route::get('inventory', [VaccinationLotController::class, 'index'])->name('vaccination.inventory.index');
+        Route::post('inventory', [VaccinationLotController::class, 'store'])->name('vaccination.inventory.store');
+        Route::put('inventory/{lot}', [VaccinationLotController::class, 'update'])->name('vaccination.inventory.update');
+        Route::delete('inventory/{lot}', [VaccinationLotController::class, 'destroy'])->name('vaccination.inventory.destroy');
+
+        Route::get('patients/{patient}', [VaccinationController::class, 'workflow'])->name('vaccination.workflow');
+        Route::post('patients/{patient}/visit', [VaccinationController::class, 'startVisit'])->name('vaccination.visit');
+        Route::post('patients/{patient}/series', [VaccinationController::class, 'startSeries'])->name('vaccination.series.store');
+        Route::post('patients/{patient}/external-dose', [VaccinationController::class, 'storeExternalDose'])->name('vaccination.external-doses.store');
+        Route::post('patients/{patient}/screening', [VaccinationController::class, 'storeScreening'])->name('vaccination.screenings.store');
+        Route::post('patients/{patient}/packages', [VaccinationController::class, 'purchasePackage'])->name('vaccination.packages.store');
+
+        Route::post('visits/{visit}/patients/{patient}/doses', [VaccinationController::class, 'storeDose'])->name('vaccination.doses.store');
+        Route::post('visits/{visit}/patients/{patient}/outcome', [VaccinationController::class, 'storeOutcome'])->name('vaccination.outcome.store');
+        Route::post('visits/{visit}/patients/{patient}/adverse-events', [VaccinationController::class, 'storeAdverseEvent'])->name('vaccination.adverse-events.store');
+
+        Route::patch('series/{series}', [VaccinationController::class, 'updateSeries'])->name('vaccination.series.update');
+    });
+
+    Route::prefix('settings/vaccine-packages')->group(function () {
+        Route::get('/', [VaccinePackageController::class, 'index'])->name('settings.vaccine-packages.index');
+        Route::post('/', [VaccinePackageController::class, 'store'])->name('settings.vaccine-packages.store');
+        Route::put('{package}', [VaccinePackageController::class, 'update'])->name('settings.vaccine-packages.update');
+        Route::delete('{package}', [VaccinePackageController::class, 'destroy'])->name('settings.vaccine-packages.destroy');
+    });
 
     Route::resource('patients', PatientController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy']);

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable([
@@ -75,6 +76,26 @@ class Visit extends Model
         return $this->hasMany(MedicineDispensing::class);
     }
 
+    public function vaccinations(): HasMany
+    {
+        return $this->hasMany(PatientVaccination::class);
+    }
+
+    public function vaccinationOutcome(): HasOne
+    {
+        return $this->hasOne(VaccinationVisitOutcome::class);
+    }
+
+    public function vaccinationPackagePurchases(): HasMany
+    {
+        return $this->hasMany(PatientVaccinePackage::class, 'purchase_visit_id');
+    }
+
+    public function vaccinationAdverseEvents(): HasMany
+    {
+        return $this->hasMany(VaccinationAdverseEvent::class);
+    }
+
     public function billingSummary(): array
     {
         $consultationsTotal = $this->consultations()->sum('fee');
@@ -86,7 +107,16 @@ class Visit extends Model
 
         $paraclinicTotal = $this->paraclinicRequests()->sum('fee');
 
-        $fee = $consultationsTotal + $dispensingTotal + $paraclinicTotal;
+        $vaccinationTotal = $this->vaccinations()->sum('fee');
+        $vaccinePackageTotal = $this->vaccinationPackagePurchases()->sum('amount_paid');
+        $vaccinationOutcomeTotal = $this->vaccinationOutcome()->sum('fee');
+
+        $fee = $consultationsTotal
+            + $dispensingTotal
+            + $paraclinicTotal
+            + $vaccinationTotal
+            + $vaccinePackageTotal
+            + $vaccinationOutcomeTotal;
         $paidAmount = (float) $this->paid_amount;
         $balance = $fee - $paidAmount;
 
@@ -94,6 +124,9 @@ class Visit extends Model
             'consultation_fees' => (float) $consultationsTotal,
             'dispensing_costs' => (float) $dispensingTotal,
             'paraclinic_costs' => (float) $paraclinicTotal,
+            'vaccination_fees' => (float) $vaccinationTotal,
+            'vaccine_package_fees' => (float) $vaccinePackageTotal,
+            'vaccination_outcome_fees' => (float) $vaccinationOutcomeTotal,
             'fee' => $fee,
             'paid_amount' => $paidAmount,
             'balance' => $balance,

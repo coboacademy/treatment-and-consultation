@@ -271,14 +271,27 @@ class PatientController extends Controller
             }),
             'vaccinations' => Inertia::defer(function () use ($patient) {
                 return $patient->vaccinations()
-                    ->with(['vaccine', 'administeredBy'])
+                    ->with(['vaccine', 'administeredBy', 'lot'])
                     ->latest()
                     ->paginate(10)
                     ->withQueryString()
                     ->through(fn ($v) => [
                         'id' => $v->id,
+                        'series_id' => $v->series_id,
+                        'visit_id' => $v->visit_id,
+                        'vaccine_lot_id' => $v->vaccine_lot_id,
+                        'screening_id' => $v->screening_id,
                         'vaccine' => $v->vaccine ? ['id' => $v->vaccine->id, 'name' => $v->vaccine->name] : null,
+                        'lot' => $v->lot ? [
+                            'id' => $v->lot->id,
+                            'lot_number' => $v->lot->lot_number,
+                            'expiry_date' => $v->lot->expiry_date?->toDateString(),
+                        ] : null,
                         'dose_number' => $v->dose_number,
+                        'source' => $v->source,
+                        'source_facility' => $v->source_facility,
+                        'fee' => (float) $v->fee,
+                        'covered_by_package' => $v->covered_by_package,
                         'administered_date' => $v->administered_date,
                         'notes' => $v->notes,
                         'administered_by' => $v->administeredBy?->name,
