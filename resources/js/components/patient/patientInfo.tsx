@@ -1,49 +1,23 @@
 import {
-  Avatar,
-  Box,
+  BloodtypeOutlined,
+  ContentCopy,
+  Male,
+  PlaceOutlined,
+} from '@mui/icons-material';
+import {
+  Alert,
   Card,
-  CardContent,
+  Chip,
   Grid,
   IconButton,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material';
-import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IPatient } from '@/interfaces/IPatient';
 import { formatDob, calculateAge } from '@/utils/date';
-
-type InfoItemProps = {
-  label: string;
-  value: ReactNode;
-};
-
-const InfoItem = ({ label, value }: InfoItemProps) => (
-  <Stack spacing={0.25}>
-    <Typography variant="caption" color="textSecondary">
-      {label}
-    </Typography>
-    <Typography variant="body1" color="textPrimary">
-      {value ?? '—'}
-    </Typography>
-  </Stack>
-);
-
-const Gender = ({ gender }: { gender: string }) => {
-  const { t } = useTranslation();
-  return (
-    <Typography
-      sx={{
-        textTransform: 'capitalize',
-        color: gender == 'male' ? 'info.main' : 'error.main',
-      }}
-      component="span"
-    >
-      {t(gender === 'male' ? 'patients.form.male' : 'patients.form.female')}
-    </Typography>
-  );
-};
 
 type Props = {
   patient: IPatient;
@@ -53,153 +27,148 @@ type Props = {
   latestWeight?: number | null;
 };
 
-const PatientInfo = ({ patient, compact = false, latestWeight }: Props) => {
+const PatientInfo = ({ patient, latestWeight }: Props) => {
   const { t } = useTranslation();
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isPhoneCopied, setPhoneCopied] = useState(false);
   const fullName = `${patient.khmer_first_name} ${patient.khmer_last_name}`;
+  const englishName = [patient.last_name, patient.first_name]
+    .filter(Boolean)
+    .join(' ');
+  const address = [
+    patient.province?.name_in_khmer,
+    patient.district?.name_in_khmer,
+    patient.commune?.name_in_khmer,
+    patient.village?.name_in_khmer,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const copyPhoneNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(patient.phone_number);
+      setPhoneCopied(true);
+      window.setTimeout(() => setPhoneCopied(false), 1600);
+    } catch {
+      setPhoneCopied(false);
+    }
+  };
+
+  const patientDetails: ReactNode = (
+    <Stack spacing={1}>
+      <Stack
+        direction="row"
+        spacing={3}
+        sx={{ flexWrap: 'wrap', rowGap: 1.5, columnGap: 3 }}
+      >
+        <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
+          <Typography variant='caption'>{t('patients.form.phoneNumber')}</Typography>
+          <Stack direction="row" spacing={0.5}>
+            <Typography>{patient.phone_number || '—'}</Typography>
+            {patient.phone_number && (
+              <Tooltip
+                title={
+                  isPhoneCopied
+                    ? t('patients.info.copied')
+                    : t('patients.info.copyPhone')
+                }
+              >
+                <IconButton
+                  size="small"
+                  aria-label={t('patients.info.copyPhone')}
+                  onClick={copyPhoneNumber}
+                  sx={{ color: 'text.secondary', p: 0.5 }}
+                >
+                  <ContentCopy sx={{ fontSize: 15 }} />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Stack>
+        </Stack>
+        <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant='caption'>{t('patients.form.address')}</Typography>
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+            <PlaceOutlined
+              sx={{ color: 'text.secondary', fontSize: 18, mt: '2px' }}
+            />
+            <Typography>
+              {address || patient.address || '—'}
+            </Typography>
+          </Stack>
+        </Stack>
+        {latestWeight != null && (
+          <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
+            <Typography variant='caption'>{t('patients.info.weight')}</Typography>
+            <Typography sx={{ fontWeight: "bold" }}>
+              {latestWeight} kg
+            </Typography>
+          </Stack>
+        )}
+      </Stack>
+      <Alert severity="warning" sx={{ width: '100%' }}>
+        {t('patients.info.allergies')}: {patient.allergy ||
+          t('patients.info.noAllergyRecorded')}
+      </Alert>
+    </Stack>
+  );
 
   return (
-    <Card variant="outlined" sx={{ height: 'fit-content' }}>
-      {isMinimized ? (
-        <CardContent
+    <Card
+      variant="outlined"
+      sx={{ borderColor: '#cfd8df', borderRadius: '11px', boxShadow: 'none' }}
+    >
+      <Grid container sx={{ bgcolor: "#FAFAFA" }}>
+        <Grid
+          size={{ xs: 12, md: 4 }}
           sx={{
-            p: compact ? 2 : 2.5,
-            '&:last-child': { pb: compact ? 2 : 2.5 },
+            borderRight: { md: '1px solid #d7d7d7' },
+            borderBottom: { xs: 1, md: 0 },
+            borderBottomColor: '#d7d7d7',
+            bgcolor: '#fafafa',
           }}
         >
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-            <Avatar
-              sx={{
-                width: 40,
-                height: 40,
-                bgcolor: 'primary.light',
-                fontSize: 16,
-                fontWeight: 600,
-              }}
-            >
-              {patient.khmer_first_name?.charAt(0)}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
+          <Stack spacing={1} sx={{ alignItems: "start", p: 2 }}>
+            <Typography sx={{ fontFamily: 'var(--font-khmer)', fontSize: 18, fontWeight: 650 }}>
+              {fullName}
+            </Typography>
+            {englishName && ( 
               <Typography
-                variant="body1"
-                noWrap
-                sx={{ fontWeight: 600, fontFamily: 'var(--font-khmer)' }}
+                sx={{ color: 'text.secondary' }}
               >
-                {fullName}
+                {englishName}
               </Typography>
-              <Typography variant="body2" color="text.secondary" noWrap>
-                {patient.phone_number ?? '—'}
-              </Typography>
-            </Box>
-            <Box sx={{ flex: 1 }} />
-            <IconButton
-              size="small"
-              onClick={() => setIsMinimized(false)}
-              aria-label={t('patients.info.showDetails')}
-              sx={{ color: 'text.secondary' }}
+            )}
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: "center" }}
             >
-              <ExpandMore />
-            </IconButton>
+              {patient.gender === 'male' ? 
+                <Chip icon={<Male />} size='small' label="Male" color="info" variant="outlined" />
+                : 
+                <Chip size='small' label="Female" color="error" variant="outlined" />
+              }
+              <Typography sx={{ color: 'text.secondary' }}>
+                {formatDob(patient.date_of_birth)}
+                <Typography component="span" sx={{ ml: 1 }}>
+                  ({calculateAge(patient.date_of_birth)} yrs)
+                </Typography>
+              </Typography>
+            </Stack>
+            {patient.blood_group && (
+              <Chip
+                size='small'
+                icon={<BloodtypeOutlined />}
+                label={`Blood Group: ${patient.blood_group}`}
+                color="error"
+                variant="outlined"
+              />
+            )}
           </Stack>
-        </CardContent>
-      ) : (
-        <CardContent
-          sx={{
-            position: 'relative',
-            p: compact ? 2 : 3,
-            '&:last-child': { pb: compact ? 2 : 3 },
-          }}
-        >
-          <IconButton
-            size="small"
-            onClick={() => setIsMinimized(true)}
-            aria-label={t('patients.info.hideDetails')}
-            sx={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              color: 'text.secondary',
-            }}
-          >
-            <ExpandLess />
-          </IconButton>
-          <Grid container spacing={2} sx={{ pr: 4 }}>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.info.khmerName')}
-                value={`${patient.khmer_first_name} ${patient.khmer_last_name}`}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.info.englishName')}
-                value={
-                  patient.first_name
-                    ? `${patient.last_name ?? ''} ${patient.first_name}`.trim()
-                    : null
-                }
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.dateOfBirth')}
-                value={`${formatDob(patient.date_of_birth)} (${t('patients.info.yrs', { age: calculateAge(patient.date_of_birth) })})`}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.phoneNumber')}
-                value={patient.phone_number}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('common.gender')}
-                value={<Gender gender={patient.gender} />}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.bloodGroup')}
-                value={patient.blood_group}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.nationalId')}
-                value={patient.national_id}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.address')}
-                value={
-                  [
-                    patient.province?.name_in_khmer,
-                    patient.district?.name_in_khmer,
-                    patient.commune?.name_in_khmer,
-                    patient.village?.name_in_khmer,
-                  ]
-                    .filter(Boolean)
-                    .join(', ') || patient.address
-                }
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.form.allergy')}
-                value={patient.allergy}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <InfoItem
-                label={t('patients.info.weight')}
-                value={latestWeight != null ? `${latestWeight} kg` : null}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      )}
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }} sx={{ p: 2, bgcolor: 'white' }}>
+          {patientDetails}
+        </Grid>
+      </Grid>
     </Card>
   );
 };
