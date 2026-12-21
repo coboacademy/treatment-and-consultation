@@ -2,6 +2,7 @@ import { Box, DialogContent } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { IPatient } from '@/interfaces/IPatient';
 import { calculateAge } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 import { IVaccineCardItem } from '@/interfaces/IPatientVaccination';
 import LabelValue from '@/components/detail/LabelValue';
 
@@ -32,7 +33,7 @@ const VaccineCard = ({ patient }: VaccineCardProps) => {
           />
           <LabelValue
             label={t('common.phone')}
-            value={patient.phone_number}
+            value={formatPhoneNumber(patient.phone_number)}
           />
           <LabelValue
             label={t('patients.form.address')}

@@ -77,7 +77,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
     const options = {
       preserveScroll: true,
       preserveState: true,
-      only: ['vaccineCourses', 'vaccineOptions', 'errors', 'flash'],
+      only: ['vaccineCourses', 'vaccineOptions', 'medicalHistory', 'errors', 'flash'],
       onSuccess: onClose,
       onError: (errors: Record<string, string>) =>
         setError(t(Object.values(errors)[0])),

@@ -20,6 +20,7 @@ import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { useTranslation } from 'react-i18next';
 import SearchBar from '@/components/searchBar';
 import { formatDob } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 import { Box, Typography, Button } from '@mui/material';
 
 interface PaginatedData<T> {
@@ -115,7 +116,9 @@ const Patient = () => {
       field: 'phone_number',
       headerName: t('patients.list.colPhone'),
       flex: 1,
-      minWidth: 130,
+      minWidth: 160,
+      renderCell: (params: GridRenderCellParams<IPatient>) =>
+        formatPhoneNumber(params.row.phone_number),
     },
     {
       field: 'gender',

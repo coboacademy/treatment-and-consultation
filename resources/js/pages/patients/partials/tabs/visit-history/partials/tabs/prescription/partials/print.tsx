@@ -14,6 +14,7 @@ import { IPatient } from '@/interfaces/IPatient';
 import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
 import NoPrint from '@/components/print/noPrint';
 import { calculateAge, formatDob } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 import { IPrescription } from '@/interfaces/IPrescription';
 import { useTranslation } from 'react-i18next';
 
@@ -126,7 +127,10 @@ const Print = ({
                 : t('patients.form.female')
             }
           />
-          <PatientField label={t('patients.prescription.phone')} value={patient.phone_number} />
+          <PatientField
+            label={t('patients.prescription.phone')}
+            value={formatPhoneNumber(patient.phone_number)}
+          />
           <PatientField
             label={t('patients.prescription.bloodGroup')}
             value={patient.blood_group ?? ''}

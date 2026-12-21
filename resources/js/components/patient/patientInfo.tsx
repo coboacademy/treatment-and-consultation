@@ -18,6 +18,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IPatient } from '@/interfaces/IPatient';
 import { formatDob, calculateAge } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 
 type Props = {
   patient: IPatient;
@@ -25,9 +26,10 @@ type Props = {
   gridClassName?: string;
   compact?: boolean;
   latestWeight?: number | null;
+  activeAllergies?: string[];
 };
 
-const PatientInfo = ({ patient, latestWeight }: Props) => {
+const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => {
   const { t } = useTranslation();
   const [isPhoneCopied, setPhoneCopied] = useState(false);
   const fullName = `${patient.khmer_first_name} ${patient.khmer_last_name}`;
@@ -63,7 +65,7 @@ const PatientInfo = ({ patient, latestWeight }: Props) => {
         <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
           <Typography variant='caption'>{t('patients.form.phoneNumber')}</Typography>
           <Stack direction="row" spacing={0.5}>
-            <Typography>{patient.phone_number || '—'}</Typography>
+            <Typography>{formatPhoneNumber(patient.phone_number) || '—'}</Typography>
             {patient.phone_number && (
               <Tooltip
                 title={
@@ -105,7 +107,7 @@ const PatientInfo = ({ patient, latestWeight }: Props) => {
         )}
       </Stack>
       <Alert severity="warning" sx={{ width: '100%' }}>
-        {t('patients.info.allergies')}: {patient.allergy ||
+        {t('patients.info.allergies')}: {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
           t('patients.info.noAllergyRecorded')}
       </Alert>
     </Stack>

@@ -130,11 +130,12 @@ const PatientShow = ({ patient }: Props) => {
   const params = new URLSearchParams(window.location.search);
   const tabFromUrl = params.get('tab');
   const sectionFromUrl = params.get('section');
-  const { selectedVisit, allVisits, prescription, latestWeight } = usePage<{
+  const { selectedVisit, allVisits, prescription, latestWeight, activeAllergies } = usePage<{
     selectedVisit: IVisitWithMetaData | null;
     allVisits: IVisit[];
     prescription: IPrescription | null;
     latestWeight: number | null;
+    activeAllergies: string[];
   }>().props;
 
   const visibleTabs =
@@ -264,6 +265,7 @@ const PatientShow = ({ patient }: Props) => {
         onClick={handleStartNewVisit}
         disabled={hasActiveVisit || isStartingVisit}
         sx={{
+          flexShrink: 0,
           mb: 0.75,
           bgcolor: '#006963',
           '&:hover': { bgcolor: '#005650' },
@@ -309,7 +311,11 @@ const PatientShow = ({ patient }: Props) => {
         }}
       >
         <Box sx={{ mb: 3 }}>
-          <PatientInfo patient={patient} latestWeight={latestWeight} />
+          <PatientInfo
+            patient={patient}
+            latestWeight={latestWeight}
+            activeAllergies={activeAllergies}
+          />
         </Box>
 
         <Stack
@@ -329,7 +335,7 @@ const PatientShow = ({ patient }: Props) => {
               id="patient-medical-history-tab"
               value="medical-history"
               iconPosition="start"
-              label="Medical History"
+              label={t('patients.show.medicalHistory')}
             />
             <Tab
               id="patient-visit-history-tab"
@@ -352,15 +358,9 @@ const PatientShow = ({ patient }: Props) => {
             sx={{ minWidth: 0 }}
           >
             {activeSection === 'medical-history' ? (
-              selectedVisit ? (
-                <MedicalHistory />
-              ) : (
-                <Paper variant="outlined" sx={{ p: 3, borderColor: '#cfd8df' }}>
-                  <Typography color="text.secondary">
-                    {t('patients.show.selectVisit')}
-                  </Typography>
-                </Paper>
-              )
+              <Deferred data="medicalHistory" fallback={<TabLoading />}>
+                <MedicalHistory patientId={patient.id} />
+              </Deferred>
             ) : activeSection === 'vaccination' ? (
               <Deferred
                 data={['vaccineCourses', 'vaccineOptions']}
@@ -392,13 +392,25 @@ const PatientShow = ({ patient }: Props) => {
                     width: isVisitPanelOpen ? VISIT_HISTORY_WIDTH : 0,
                     flex: '0 0 auto',
                     flexDirection: 'column',
+                    // Let the visit details determine the panel height.
+                    contain: 'size',
                     overflow: 'hidden',
                     borderRight: isVisitPanelOpen ? 1 : 0,
                     borderColor: '#d9e1e8',
                     bgcolor: '#fbfdfd',
                   }}
                 >
-                  <Box sx={{ p: 1.75, minWidth: VISIT_HISTORY_WIDTH }}>
+                  <Box
+                    sx={{
+                      p: 1.75,
+                      minWidth: VISIT_HISTORY_WIDTH,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: 1,
+                      minHeight: 0,
+                      maxHeight: '100dvh',
+                    }}
+                  >
                     <Box
                       sx={{
                         display: 'flex',
@@ -646,7 +658,17 @@ const PatientShow = ({ patient }: Props) => {
             </Typography>
           </Box>
           <Divider />
-          <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>{visitHistory}</Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              flex: 1,
+              minHeight: 0,
+              p: 2,
+            }}
+          >
+            {visitHistory}
+          </Box>
         </Box>
       </Drawer>
     </Box>

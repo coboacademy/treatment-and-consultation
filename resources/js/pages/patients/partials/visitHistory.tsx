@@ -23,6 +23,19 @@ const TYPE_COLORS: Record<IVisit['type'], { main: string; tint: string }> = {
   OPD: { main: '#006963', tint: '#edf9f7' },
 };
 
+// Reveal an older visit after navigation without scrolling the patient page.
+const revealSelectedVisit = (item: HTMLElement | null) => {
+  if (!item?.parentElement) return;
+
+  const list = item.parentElement;
+  const bottom = item.offsetTop + item.offsetHeight;
+  if (item.offsetTop < list.scrollTop) {
+    list.scrollTop = item.offsetTop;
+  } else if (bottom > list.scrollTop + list.clientHeight) {
+    list.scrollTop = bottom - list.clientHeight;
+  }
+};
+
 const VisitHistory = ({
   allVisits,
   selectedVisit,
@@ -48,7 +61,15 @@ const VisitHistory = ({
   }
 
   return (
-    <List disablePadding>
+    <List
+      disablePadding
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: 'auto',
+        overscrollBehaviorY: 'contain',
+      }}
+    >
       {allVisits.map((v) => {
         const isSelected = selectedVisit?.id === v.id;
         const { main, tint } = TYPE_COLORS[v.type];
@@ -56,6 +77,7 @@ const VisitHistory = ({
         return (
           <ListItemButton
             key={v.id}
+            ref={isSelected ? revealSelectedVisit : undefined}
             onClick={() => onVisitSelect(v.id)}
             selected={isSelected}
             sx={{

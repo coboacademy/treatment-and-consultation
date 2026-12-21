@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import SearchBar from '@/components/searchBar';
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { formatDob } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 
 type PatientRow = {
   id: number;
@@ -106,7 +107,9 @@ const VaccinationIndex = () => {
                           ? `${visit.patient.khmer_first_name} ${visit.patient.khmer_last_name}`
                           : '—'}
                       </TableCell>
-                      <TableCell>{visit.patient?.phone_number ?? '—'}</TableCell>
+                      <TableCell>
+                        {formatPhoneNumber(visit.patient?.phone_number) || '—'}
+                      </TableCell>
                       <TableCell>{visit.visit_date ?? '—'}</TableCell>
                       <TableCell>
                         <Chip size="small" label={visit.type} />
@@ -162,7 +165,9 @@ const VaccinationIndex = () => {
                           </Typography>
                         )}
                       </TableCell>
-                      <TableCell>{patient.phone_number ?? '—'}</TableCell>
+                      <TableCell>
+                        {formatPhoneNumber(patient.phone_number) || '—'}
+                      </TableCell>
                       <TableCell>{patient.date_of_birth ? formatDob(patient.date_of_birth) : '—'}</TableCell>
                       <TableCell align="right">
                         <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>

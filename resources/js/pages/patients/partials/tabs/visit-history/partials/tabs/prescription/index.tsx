@@ -18,6 +18,7 @@ import {
 import { IPatient } from '@/interfaces/IPatient';
 import MedicineItemForm from './partials/prescriptionItemForm';
 import { calculateAge, formatDob } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useToast } from '@/components/toast';
 import {
@@ -411,7 +412,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
               },
               {
                 label: t('patients.prescription.phone'),
-                value: patient.phone_number,
+                value: formatPhoneNumber(patient.phone_number),
               },
               {
                 label: t('patients.prescription.bloodGroup'),

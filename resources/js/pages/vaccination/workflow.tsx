@@ -44,6 +44,7 @@ import {
 } from '@/interfaces/IVaccination';
 import { IVisit } from '@/interfaces/IVisit';
 import { formatDate, formatDob } from '@/utils/date';
+import { formatPhoneNumber } from '@/utils/phone';
 
 type Props = {
   patient: IPatient;
@@ -257,7 +258,7 @@ const VaccinationWorkflow = () => {
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 {patient.first_name} {patient.last_name} · {formatDob(patient.date_of_birth)} ·{' '}
-                {patient.phone_number}
+                {formatPhoneNumber(patient.phone_number)}
               </Typography>
             </Box>
           </Stack>

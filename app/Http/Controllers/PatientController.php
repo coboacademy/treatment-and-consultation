@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\GazetteerHelper;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
+use App\Models\MedicalHistoryEntry;
 use App\Models\Medicine;
 use App\Models\MedicineInstruction;
 use App\Models\MedicationRoute;
@@ -14,6 +15,7 @@ use App\Models\Unit;
 use App\Models\Vaccine;
 use App\Models\Visit;
 use App\Models\VaccineCourse;
+use App\Services\PatientMedicalHistory;
 use App\Services\Vaccination\VaccinationStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -88,6 +90,9 @@ class PatientController extends Controller
 
         return Inertia::render('patients/show', [
             'patient' => $patient,
+            'medicalHistory' => Inertia::defer(fn () => app(PatientMedicalHistory::class)->records($patient), 'history'),
+            'activeAllergies' => fn () => MedicalHistoryEntry::where('patient_id', $patient->id)
+                ->where('section', 'allergies')->where('status', 'active')->pluck('name'),
             'selectedVisit' => $selectedVisit,
             'allVisits' => $allVisits,
             'latestWeight' => $latestWeight ? (float) $latestWeight : null,

@@ -13,6 +13,7 @@ use App\Http\Controllers\MedicineDispensingController;
 use App\Http\Controllers\MedicineInstructionController;
 use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\ParaClinicRequestController;
+use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
 use App\Http\Controllers\PatientVaccinationController;
@@ -134,6 +135,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('patients/{patient}/vaccinations', [PatientVaccinationController::class, 'store'])->name('patients.vaccinations.store');
     Route::put('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'update'])->name('patients.vaccinations.update');
     Route::delete('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'destroy'])->name('patients.vaccinations.destroy');
+
+    Route::post('patients/{patient}/medical-history', [MedicalHistoryController::class, 'store'])->name('patients.medical-history.store');
+    Route::put('patients/{patient}/medical-history/{entry}', [MedicalHistoryController::class, 'update'])->whereNumber('entry')->name('patients.medical-history.update');
 
     Route::post('patients/{patient}/vaccine-courses', [VaccineCourseController::class, 'store'])->name('patients.vaccine-courses.store');
     Route::patch('patients/{patient}/vaccine-courses/{course}', [VaccineCourseController::class, 'update'])->name('patients.vaccine-courses.update');
