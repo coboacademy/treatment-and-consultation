@@ -135,7 +135,7 @@ const VaccinationTab = ({ patient }: Props) => {
             gap: 1,
             color: 'text.secondary',
             border: '1px solid #d7dee7',
-            borderRadius: 2,
+            borderRadius: 1,
           }}
         >
           <VaccinesOutlined sx={{ fontSize: 32, color: '#006963' }} />
@@ -150,7 +150,7 @@ const VaccinationTab = ({ patient }: Props) => {
             component="section"
             sx={{
               border: '1px solid #d7dee7',
-              borderRadius: '12px',
+              borderRadius: 1,
               overflow: 'hidden',
             }}
           >

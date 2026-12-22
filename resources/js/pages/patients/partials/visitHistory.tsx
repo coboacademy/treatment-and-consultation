@@ -69,6 +69,7 @@ const VisitHistory = ({
     >
       {allVisits.map((v) => {
         const isSelected = selectedVisit?.id === v.id;
+        const isActive = v.status === 'active';
         const { main, tint } = TYPE_COLORS[v.type];
         return (
           <ListItemButton
@@ -83,20 +84,20 @@ const VisitHistory = ({
               flexDirection: 'column',
               alignItems: 'flex-start',
               gap: 0.75,
-              borderRadius: '9px',
+              borderRadius: 1,
               border: 1,
-              borderColor: isSelected ? main : 'divider',
-              borderLeft: `3px solid ${isSelected ? '#008178' : 'rgba(100, 116, 139, 0.25)'}`,
-              bgcolor: isSelected ? tint : 'background.paper',
-              boxShadow: isSelected
-                ? 'inset 0 0 0 1px rgba(0, 129, 120, 0.16)'
+              borderColor: isActive ? '#006963' : 'divider',
+              borderLeft: `3px solid ${isActive ? '#006963' : 'rgba(100, 116, 139, 0.25)'}`,
+              bgcolor: isActive ? '#edf9f7' : 'background.paper',
+              boxShadow: isActive
+                ? 'inset 0 0 0 1px rgba(0, 105, 99, 0.16)'
                 : 0,
               transition:
                 'background-color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out',
               '&:hover': {
-                bgcolor: isSelected ? tint : 'rgba(100, 116, 139, 0.06)',
-                boxShadow: isSelected
-                  ? 'inset 0 0 0 1px rgba(0, 129, 120, 0.22)'
+                bgcolor: isActive ? '#edf9f7' : 'rgba(100, 116, 139, 0.06)',
+                boxShadow: isActive
+                  ? 'inset 0 0 0 1px rgba(0, 105, 99, 0.22)'
                   : 1,
               },
             }}
