@@ -280,11 +280,11 @@ const HistoryDialog = ({
         {!readOnly && (
           <Button
             variant="contained"
+            color="primary"
             disableElevation
             disabled={saving}
             type="submit"
             form="history-entry"
-            sx={{ bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }}
           >
             {section === 'conditions' ? 'Save Condition' : 'Save'}
           </Button>

@@ -189,9 +189,9 @@ const MedicalHistory = ({ patientId }: Props) => {
               </Box>
               <Button
                 variant="contained"
+                color="primary"
                 disableElevation
                 startIcon={<Add />}
-                sx={{ bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }}
                 onClick={() => setDialog({ readOnly: false })}
               >
                 {ADD_LABELS[section]}
