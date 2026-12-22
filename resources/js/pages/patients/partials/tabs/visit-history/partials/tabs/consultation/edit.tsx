@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import {
   type IConsultation,
@@ -10,7 +10,6 @@ import {
 } from '@/interfaces/IConsultation';
 import type { IPatient } from '@/interfaces/IPatient';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
-
 const EditConsultation = ({
   patient,
   consultation,
@@ -18,10 +17,9 @@ const EditConsultation = ({
   patient: IPatient;
   consultation: IConsultation;
 }) => {
-  const { t } = useTranslation();
+  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, reset } = useForm<IConsultationFormData>();
-
   useEffect(() => {
     reset({
       weight: consultation.weight,
@@ -60,7 +58,6 @@ const EditConsultation = ({
       fee: consultation.fee,
     });
   }, [consultation, reset]);
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.put(
@@ -76,10 +73,9 @@ const EditConsultation = ({
       },
     );
   });
-
   return (
     <>
-      <Head title={t('patients.consultation.editConsultation')} />
+      <Head title={'Edit Consultation'} />
       <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box
           sx={{
@@ -110,10 +106,10 @@ const EditConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {t('patients.consultation.editConsultation')}
+              {'Edit Consultation'}
             </Typography>
             <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              {t('patients.consultation.patient')}{' '}
+              {'Patient'}{' '}
               <Box
                 component="span"
                 sx={{ fontWeight: 500, fontFamily: 'var(--font-khmer)' }}
@@ -147,14 +143,14 @@ const EditConsultation = ({
                       )
                     }
                   >
-                    {t('common.cancel')}
+                    {'Cancel'}
                   </Button>
                   <Button
                     type="submit"
                     variant="contained"
                     disabled={isProcessing}
                   >
-                    {t('common.save')}
+                    {'Save'}
                   </Button>
                 </Box>
               </Box>
@@ -165,5 +161,4 @@ const EditConsultation = ({
     </>
   );
 };
-
 export default EditConsultation;

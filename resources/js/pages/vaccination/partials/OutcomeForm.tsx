@@ -2,7 +2,6 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
@@ -22,7 +21,6 @@ type OutcomeFormValues = {
 };
 
 const OutcomeForm = ({ patientId, visitId, onClose }: Props) => {
-  const { t } = useTranslation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<OutcomeFormValues>({
@@ -42,7 +40,7 @@ const OutcomeForm = ({ patientId, visitId, onClose }: Props) => {
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -60,38 +58,38 @@ const OutcomeForm = ({ patientId, visitId, onClose }: Props) => {
             <Select
               control={control}
               name="outcome"
-              label={t('patients.vaccination.outcome')}
+              label={'Outcome'}
               options={[
-                { value: 'no_dose', label: t('patients.vaccination.outcomeNoDose') },
-                { value: 'deferred', label: t('patients.vaccination.outcomeDeferred') },
-                { value: 'referred', label: t('patients.vaccination.outcomeReferred') },
-                { value: 'completed', label: t('patients.vaccination.outcomeCompleted') },
+                { value: 'no_dose', label: 'No dose given' },
+                { value: 'deferred', label: 'Deferred' },
+                { value: 'referred', label: 'Referred' },
+                { value: 'completed', label: 'Completed' },
               ]}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="fee"
-              label={t('patients.vaccination.outcomeFee')}
+              label={'Outcome fee'}
               type="number"
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="reason" label={t('patients.vaccination.reason')} />
+            <Input control={control} name="reason" label={'Reason'} />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={t('patients.shared.form.notes')} />
+            <Textarea control={control} name="notes" label={'Notes'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

@@ -19,15 +19,11 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { useToast } from '@/components/toast';
-import {
-  CheckBoxOutlineBlank,
-  CheckBox,
-} from '@mui/icons-material';
+import { CheckBoxOutlineBlank, CheckBox } from '@mui/icons-material';
 import DateTimeField from '@/components/form/dateTime';
 import { useModal } from '@/components/modal';
 import { IDiagnosticTestAutocomplete } from '@/interfaces/IDiagnosticTest';
-import { useTranslation } from 'react-i18next';
-
+import { text } from '@/text';
 type FormData = {
   patient_id: number | null;
   visit_id: number | null;
@@ -37,16 +33,18 @@ type FormData = {
   notes: string | null;
   diagnostic_test_ids: number[];
 };
-
 type Props = {
   requestId?: number;
   patientId: number;
   visitId?: number | null;
   consultationDiagnoses?: string[];
-}
-
-const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses = [] }: Props) => {
-  const { t } = useTranslation();
+};
+const ParaClinicForm = ({
+  requestId,
+  patientId,
+  visitId,
+  consultationDiagnoses = [],
+}: Props) => {
   const { closeModal } = useModal();
   const { get } = useHttp();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -55,7 +53,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
     IDiagnosticTestAutocomplete[]
   >([]);
   const { toast } = useToast();
-
   const { control, handleSubmit, watch, setValue, reset } = useForm<FormData>({
     defaultValues: {
       patient_id: patientId,
@@ -67,7 +64,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       diagnostic_test_ids: [],
     },
   });
-
   useEffect(() => {
     get('/autocomplete/DiagnosticTest?all=true', {
       onSuccess: (response) => {
@@ -75,14 +71,11 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       },
     });
   }, [get]);
-
   useEffect(() => {
     if (!requestId) {
       return;
     }
-
     const controller = new AbortController();
-
     fetch(`/para-clinic-requests/${requestId}`, {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
@@ -98,7 +91,6 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
             } => test.diagnostic_test_id != null,
           )
           .map((test) => test.diagnostic_test_id);
-
         reset({
           patient_id: data.patient_id ?? patientId,
           visit_id: data.visit_id,
@@ -111,7 +103,7 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') {
-          toast(t('patients.paraClinic.loadFailed'), { variant: 'error' });
+          toast('Failed to load the request.', { variant: 'error' });
         }
       })
       .finally(() => {
@@ -119,24 +111,19 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
           setIsLoading(false);
         }
       });
-
     return () => controller.abort();
   }, [requestId, patientId, reset, toast, t]);
-
   const diagnosticTestIds = watch('diagnostic_test_ids');
   const totalFee = diagnosticTestIds.reduce((sum, id) => {
     const test = diagnosisTests.find((t) => t.value === id);
     return sum + (test?.price ?? 0);
   }, 0);
-
   const onSubmit = handleSubmit((data) => {
     const payload = {
       ...data,
       tests: data.diagnostic_test_ids,
     };
-
     setIsProcessing(true);
-
     const options = {
       onSuccess: () => {
         closeModal();
@@ -144,16 +131,14 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       },
       onError: (errors: Record<string, string | string[]>) => {
         const msg = Object.values(errors).flat().join(', ');
-        toast(msg || t('patients.paraClinic.saveFailed'), { variant: 'error' });
+        toast(msg || 'Failed to save request.', { variant: 'error' });
       },
       onFinish: () => setIsProcessing(false),
     };
-
     if (requestId)
       router.put(`/para-clinic-requests/${requestId}`, payload, options);
     else router.post('/para-clinic-requests', payload, options);
   });
-
   if (isLoading) {
     return (
       <DialogContent dividers>
@@ -163,61 +148,61 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
       </DialogContent>
     );
   }
-
   return (
     <>
       <DialogContent dividers>
         <Stack spacing={2}>
           <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
-            {t('patients.shared.form.generalInformation')}
+            {'General Information'}
           </Typography>
           <DateTimeField
             control={control}
             name="request_date"
-            label={t('patients.paraClinic.requestDateTime')}
-            rules={{ required: t('patients.paraClinic.requestDateRequired') }}
+            label={'Request Date & Time'}
+            rules={{ required: 'Request date is required' }}
           />
           <Autocomplete
             freeSolo
             options={consultationDiagnoses}
             value={watch('provisional_diagnosis') ?? ''}
-            onChange={(_, newValue) => setValue('provisional_diagnosis', newValue ?? '')}
-            onInputChange={(_, newInputValue) => setValue('provisional_diagnosis', newInputValue)}
+            onChange={(_, newValue) =>
+              setValue('provisional_diagnosis', newValue ?? '')
+            }
+            onInputChange={(_, newInputValue) =>
+              setValue('provisional_diagnosis', newInputValue)
+            }
             renderInput={(params) => (
               <TextField
                 {...params}
-                label={t('patients.shared.form.diagnosis')}
-                placeholder={t('patients.shared.form.enterDiagnosis')}
+                label={'Diagnosis'}
+                placeholder={'Enter diagnosis'}
                 variant="standard"
                 fullWidth
               />
             )}
           />
           <Textarea
-            label={t('patients.paraClinic.clinicalReason')}
+            label={'Clinical Reason'}
             control={control}
             name="clinical_reason"
-            placeholder={t('patients.paraClinic.enterClinicalReason')}
+            placeholder={'Enter clinical reason'}
           />
           <Textarea
-            label={t('patients.shared.form.notes')}
+            label={'Notes'}
             control={control}
             name="notes"
-            placeholder={t('patients.paraClinic.enterNotes')}
+            placeholder={'Enter any additional notes'}
           />
           <MultiAutocomplete
             control={control}
             name="diagnostic_test_ids"
-            label={t('patients.paraClinic.diagnosticTests')}
+            label={'Diagnostic Tests'}
             options={diagnosisTests}
-            rules={{ required: t('patients.paraClinic.selectTest') }}
+            rules={{ required: 'Please select at least one test' }}
             renderOption={(props: any, option: any, { selected }: any) => {
               const { key, ...optionProps } = props as any;
-              const SelectionIcon = selected
-                ? CheckBox
-                : CheckBoxOutlineBlank;
+              const SelectionIcon = selected ? CheckBox : CheckBoxOutlineBlank;
               const test = option as IDiagnosticTestAutocomplete;
-
               return (
                 <li key={key} {...optionProps}>
                   <SelectionIcon
@@ -237,13 +222,16 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
             }}
           />
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {t('patients.shared.form.total', { amount: totalFee.toFixed(2) })}
+            {'Total: ${{amount}}'.replace(
+              '{{amount}}',
+              String(totalFee.toFixed(2)),
+            )}
           </Typography>
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={closeModal} type="button" variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button
           type="button"
@@ -251,7 +239,7 @@ const ParaClinicForm = ({ requestId, patientId, visitId, consultationDiagnoses =
           onClick={onSubmit}
           disabled={isProcessing}
         >
-          {requestId ? t('patients.paraClinic.update') : t('patients.paraClinic.submit')}
+          {requestId ? 'Update' : 'Submit'}
         </Button>
       </DialogActions>
     </>

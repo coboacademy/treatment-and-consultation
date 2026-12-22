@@ -2,7 +2,6 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Checkbox from '@/components/form/checkbox';
 import DateInput from '@/components/form/date';
@@ -18,7 +17,6 @@ type Props = {
 };
 
 const VaccineLotForm = ({ lot, vaccines, onClose }: Props) => {
-  const { t } = useTranslation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<IVaccineLotFormData>({
@@ -39,7 +37,7 @@ const VaccineLotForm = ({ lot, vaccines, onClose }: Props) => {
     const options = {
       onSuccess: () => onClose(),
       onError: (errors: Record<string, string>) => {
-        toast(t('patients.vaccination.saveError'), {
+        toast('Unable to save vaccination', {
           variant: 'error',
           description: Object.values(errors)[0],
         });
@@ -63,61 +61,68 @@ const VaccineLotForm = ({ lot, vaccines, onClose }: Props) => {
             <Select
               control={control}
               name="vaccine_id"
-              label={t('patients.vaccination.vaccine')}
-              options={vaccines.map((vaccine) => ({ value: vaccine.id, label: vaccine.name }))}
-              rules={{ required: t('common.required') }}
+              label={'Vaccine'}
+              options={vaccines.map((vaccine) => ({
+                value: vaccine.id,
+                label: vaccine.name,
+              }))}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="lot_number"
-              label={t('patients.vaccination.lotNumber')}
-              rules={{ required: t('common.required') }}
+              label={'Lot number'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <DateInput
               control={control}
               name="expiry_date"
-              label={t('patients.vaccination.expiryDate')}
-              rules={{ required: t('common.required') }}
+              label={'Expiry date'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="received_quantity"
-              label={t('patients.vaccination.receivedQuantity')}
+              label={'Received'}
               type="number"
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="unit_cost"
-              label={t('patients.vaccination.unitCost')}
+              label={'Unit cost'}
               type="number"
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <DateInput control={control} name="received_at" label={t('patients.vaccination.receivedAt')} />
+            <DateInput
+              control={control}
+              name="received_at"
+              label={'Received date'}
+            />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Checkbox control={control} name="is_active" label={t('patients.vaccination.active')} />
+            <Checkbox control={control} name="is_active" label={'Active'} />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={t('patients.shared.form.notes')} />
+            <Textarea control={control} name="notes" label={'Notes'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

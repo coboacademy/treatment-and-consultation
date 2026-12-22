@@ -15,15 +15,31 @@ import MarGridCell from './MarGridCell';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/button/iconButton';
 import { formatDob } from '@/utils/date';
-import { useTranslation } from 'react-i18next';
-
-const ORDER_STATUS: Record<string, { label: string; className: string }> = {
-  active: { label: 'patients.shared.status.active', className: 'bg-green-100 text-green-700' },
-  on_hold: { label: 'patients.shared.status.onHold', className: 'bg-amber-100 text-amber-700' },
-  stopped: { label: 'patients.shared.status.stopped', className: 'bg-red-100 text-red-700' },
-  completed: { label: 'patients.shared.status.completed', className: 'bg-blue-100 text-blue-700' },
+import { text } from '@/text';
+const ORDER_STATUS: Record<
+  string,
+  {
+    label: string;
+    className: string;
+  }
+> = {
+  active: {
+    label: 'patients.shared.status.active',
+    className: 'bg-green-100 text-green-700',
+  },
+  on_hold: {
+    label: 'patients.shared.status.onHold',
+    className: 'bg-amber-100 text-amber-700',
+  },
+  stopped: {
+    label: 'patients.shared.status.stopped',
+    className: 'bg-red-100 text-red-700',
+  },
+  completed: {
+    label: 'patients.shared.status.completed',
+    className: 'bg-blue-100 text-blue-700',
+  },
 };
-
 const DOSE_TIMES: Record<string, string[]> = {
   QD: ['08:00'],
   BID: ['08:00', '20:00'],
@@ -32,11 +48,9 @@ const DOSE_TIMES: Record<string, string[]> = {
   QHS: ['22:00'],
   PRN: ['08:00'],
 };
-
 function getTimeSlots(interval: string): string[] {
   return DOSE_TIMES[interval] ?? ['08:00'];
 }
-
 function formatDate(date: Date): string {
   const m = date.toLocaleDateString('en-US', {
     month: 'short',
@@ -45,29 +59,24 @@ function formatDate(date: Date): string {
   const d = date.toLocaleDateString('en-US', { weekday: 'short' });
   return `${d} ${m}`;
 }
-
 function toDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
-
 function buildDateRange(
   administrations: IMedicationAdministration[],
 ): string[] {
   let earliest: Date | null = null;
   let latest: Date | null = null;
-
   for (const admin of administrations) {
     const d = new Date(admin.scheduled_at);
     if (!earliest || d < earliest) earliest = d;
     if (!latest || d > latest) latest = d;
   }
-
   if (!earliest || !latest) {
     earliest = new Date();
     latest = new Date();
     latest.setDate(latest.getDate() + 0);
   }
-
   const start = new Date(
     earliest.getFullYear(),
     earliest.getMonth(),
@@ -78,7 +87,6 @@ function buildDateRange(
     latest.getMonth(),
     latest.getDate(),
   );
-
   const dates: string[] = [];
   const cursor = new Date(start);
   while (cursor <= end) {
@@ -87,7 +95,6 @@ function buildDateRange(
   }
   return dates;
 }
-
 function getInitials(name: string): string {
   return name
     .split(' ')
@@ -96,7 +103,6 @@ function getInitials(name: string): string {
     .toUpperCase()
     .slice(0, 2);
 }
-
 function collectInitials(orders: IMedicationOrder[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const m of orders) {
@@ -111,7 +117,6 @@ function collectInitials(orders: IMedicationOrder[]): Map<string, string> {
   }
   return map;
 }
-
 interface MarGridProps {
   patient: IPatient;
   orders: IMedicationOrder[];
@@ -119,7 +124,6 @@ interface MarGridProps {
   onEdit?: (order: IMedicationOrder) => void;
   showActions?: boolean;
 }
-
 const MarTable = ({
   patient,
   orders,
@@ -128,54 +132,48 @@ const MarTable = ({
   showActions = true,
 }: MarGridProps) => {
   const { openAlert } = useModal();
-  const { t } = useTranslation();
-
+  const t = text;
   const allAdministrations = orders.flatMap((m) => m.administrations);
   const dateColumns = buildDateRange(allAdministrations);
   const initialsMap = collectInitials(orders);
-
-  const orderName = (m: IMedicationOrder) =>
-    m.medicine?.name ?? t('patients.medication.medicationFallback');
-
+  const orderName = (m: IMedicationOrder) => m.medicine?.name ?? 'Medication';
   const handleStop = (m: IMedicationOrder) => {
     openAlert({
-      message: t('patients.shared.order.stopTitle', { name: orderName(m) }),
-      description: t('patients.shared.order.stopDesc'),
+      message: 'Stop {{name}}?'.replace('{{name}}', String(orderName(m))),
+      description: 'All pending doses will be cancelled.',
       variant: 'danger',
-      confirmLabel: t('patients.shared.action.stop'),
+      confirmLabel: 'Stop',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${m.id}/stop`, {}),
     });
   };
-
   const handleContinue = (m: IMedicationOrder) => {
     openAlert({
-      message: t('patients.shared.order.continueTitle', { name: orderName(m) }),
-      description: t('patients.shared.order.continueDesc', {
-        cycleNo: m.cycle_no + 1,
-      }),
+      message: 'Continue {{name}}?'.replace('{{name}}', String(orderName(m))),
+      description:
+        'Start a new cycle (cycle {{cycleNo}}) with the same order.'.replace(
+          '{{cycleNo}}',
+          String(m.cycle_no + 1),
+        ),
       variant: 'info',
-      confirmLabel: t('patients.shared.action.continue'),
+      confirmLabel: 'Continue',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${m.id}/continue`, {}),
     });
   };
-
   const handleHold = (m: IMedicationOrder) => {
     openAlert({
-      message: t('patients.shared.order.holdTitle', { name: orderName(m) }),
-      description: t('patients.shared.order.holdDesc'),
+      message: 'Hold {{name}}?'.replace('{{name}}', String(orderName(m))),
+      description: 'Pending doses will be paused until the order is resumed.',
       variant: 'warning',
-      confirmLabel: t('patients.shared.action.hold'),
+      confirmLabel: 'Hold',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${m.id}/hold`, {}),
     });
   };
-
   const handleResume = (m: IMedicationOrder) => {
     router.post(`/visits/${visitId}/medications/${m.id}/resume`, {});
   };
-
   return (
     <Box>
       {/* Patient Info Header */}
@@ -199,17 +197,20 @@ const MarTable = ({
         </Box>
         {patient.first_name && (
           <Box>
-            {t('patients.medication.nameLatin', {
-              last_name: patient.last_name ? `${patient.last_name} ` : '',
-              first_name: patient.first_name,
-            })}
+            {'{{last_name}}{{first_name}}'
+              .replace(
+                '{{last_name}}',
+                String(patient.last_name ? `${patient.last_name} ` : ''),
+              )
+              .replace('{{first_name}}', String(patient.first_name))}
           </Box>
         )}
         <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
         <Box>
-          {t('patients.medication.dob', {
-            date: formatDob(patient.date_of_birth),
-          })}
+          {'DOB {{date}}'.replace(
+            '{{date}}',
+            String(formatDob(patient.date_of_birth)),
+          )}
         </Box>
         {patient.blood_group && (
           <>
@@ -221,7 +222,10 @@ const MarTable = ({
           <>
             <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
             <Box sx={{ color: '#ef4444' }}>
-              {t('patients.medication.allergy', { allergy: patient.allergy })}
+              {'Allergy: {{allergy}}'.replace(
+                '{{allergy}}',
+                String(patient.allergy),
+              )}
             </Box>
           </>
         )}
@@ -261,7 +265,7 @@ const MarTable = ({
                   fontSize: 12,
                 }}
               >
-                {t('patients.medication.title')}
+                {'Medication'}
               </th>
               {dateColumns.map((dateKey) => (
                 <th
@@ -286,10 +290,8 @@ const MarTable = ({
             {orders.map((order) => {
               const statusBadge =
                 ORDER_STATUS[order.status] ?? ORDER_STATUS.active;
-              const medicineName =
-                order.medicine?.name ?? t('patients.shared.unknown');
+              const medicineName = order.medicine?.name ?? 'Unknown';
               const unitPrice = order.medicine?.unit_price;
-
               const hasAdministrationActivity = order.administrations.some(
                 (d) =>
                   d.status === 'provided' ||
@@ -299,14 +301,11 @@ const MarTable = ({
               const canEdit =
                 !hasAdministrationActivity &&
                 (order.status === 'active' || order.status === 'on_hold');
-
               const timeSlots = getTimeSlots(order.interval);
-
               const adminMap = new Map<string, IMedicationAdministration>();
               for (const admin of order.administrations) {
                 adminMap.set(admin.scheduled_at.slice(0, 16), admin);
               }
-
               return (
                 <tr
                   key={order.id}
@@ -388,9 +387,10 @@ const MarTable = ({
                             <>
                               <Box>&middot;</Box>
                               <Box>
-                                {t('patients.shared.order.pricePerDose', {
-                                  price: Number(unitPrice).toFixed(2),
-                                })}
+                                {'${{price}} / dose'.replace(
+                                  '{{price}}',
+                                  String(Number(unitPrice).toFixed(2)),
+                                )}
                               </Box>
                             </>
                           )}
@@ -399,9 +399,10 @@ const MarTable = ({
                           <Box
                             sx={{ fontSize: 11, color: '#94a3b8', mt: 0.25 }}
                           >
-                            {t('patients.shared.order.doctor', {
-                              name: order.created_by,
-                            })}
+                            {'Prescribed by {{name}}'.replace(
+                              '{{name}}',
+                              String(order.created_by),
+                            )}
                           </Box>
                         )}
                         {order.notes && (
@@ -426,8 +427,8 @@ const MarTable = ({
                             {canEdit && (
                               <IconButton
                                 onClick={() => onEdit?.(order)}
-                                aria-label={t('patients.shared.order.editOrder')}
-                                title={t('common.edit')}
+                                aria-label={'Edit order'}
+                                title={'Edit'}
                               >
                                 <Pencil sx={{ fontSize: 14 }} />
                               </IconButton>
@@ -439,14 +440,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleHold(order)}
                                 >
-                                  <Pause sx={{ fontSize: 14 }} /> {t('patients.shared.action.hold')}
+                                  <Pause sx={{ fontSize: 14 }} /> {'Hold'}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
                                 </Button>
                               </>
                             )}
@@ -457,14 +458,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleResume(order)}
                                 >
-                                  <Play sx={{ fontSize: 14 }} /> {t('patients.shared.action.resume')}
+                                  <Play sx={{ fontSize: 14 }} /> {'Resume'}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
                                 </Button>
                               </>
                             )}
@@ -475,20 +476,21 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleContinue(order)}
                                 >
-                                  <RotateCcw sx={{ fontSize: 14 }} /> {t('patients.shared.action.continue')}
+                                  <RotateCcw sx={{ fontSize: 14 }} />{' '}
+                                  {'Continue'}
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
                                 </Button>
                               </>
                             )}
                             {order.status === 'stopped' && (
                               <Box sx={{ fontSize: 11, color: '#94a3b8' }}>
-                                {t('patients.shared.status.stopped')}
+                                {'Stopped'}
                               </Box>
                             )}
                           </Box>
@@ -544,9 +546,7 @@ const MarTable = ({
             flexWrap: 'wrap',
           }}
         >
-          <Box sx={{ fontWeight: 600, color: '#475569' }}>
-            {t('patients.medication.initialsLegend')}
-          </Box>
+          <Box sx={{ fontWeight: 600, color: '#475569' }}>{'Given by:'}</Box>
           {Array.from(initialsMap.entries()).map(([initials, name], i) => (
             <Box
               key={initials}
@@ -554,7 +554,7 @@ const MarTable = ({
             >
               {i > 0 && <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>}
               <Box sx={{ fontWeight: 600, color: '#334155' }}>
-                {t('patients.medication.initialsEntry', { initials, name })}
+                {'{{initials}} \u2013 {{name}}'}
               </Box>
             </Box>
           ))}
@@ -563,5 +563,4 @@ const MarTable = ({
     </Box>
   );
 };
-
 export default MarTable;

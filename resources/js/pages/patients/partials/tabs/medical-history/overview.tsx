@@ -7,15 +7,13 @@ import {
   WarningAmberOutlined,
 } from '@mui/icons-material';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { formatDate } from '@/utils/date';
 import type { HistoryRecord, Section } from './types';
-
 type Props = {
   records: HistoryRecord[];
   onManage: (section: Section) => void;
 };
-
 const panel = {
   bgcolor: 'white',
   border: '1px solid #d7dee7',
@@ -35,9 +33,8 @@ const latestDate = (records: HistoryRecord[]) => {
   );
   return latest ? formatDate(latest) : '—';
 };
-
 const Overview = ({ records, onManage }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const sectionRecords = (section: Section) =>
     records.filter((record) => record.section === section);
   const conditions = sectionRecords('conditions');
@@ -52,48 +49,47 @@ const Overview = ({ records, onManage }: Props) => {
     if (isAllergy && record.source === 'profile') return true;
     return isActive(record) && (isAllergy || isHighSeverity(record));
   });
-
   const summary = [
     {
-      label: t('medicalHistory.activeConditions'),
+      label: 'Active Conditions',
       count: activeConditions.length,
-      detail: t('medicalHistory.resolved'),
+      detail: 'Resolved',
       value: conditions.filter((record) => record.status === 'resolved').length,
       icon: MonitorHeartOutlined,
       color: '#185078',
       bg: '#e6f2ff',
     },
     {
-      label: t('medicalHistory.knownAllergies'),
+      label: 'Allergy Records',
       count: allergies.length,
-      detail: t('medicalHistory.active'),
+      detail: 'Active',
       value: allergies.filter(isActive).length,
       icon: WarningAmberOutlined,
       color: '#b42328',
       bg: '#ffe4e4',
     },
     {
-      label: t('medicalHistory.currentMedications'),
+      label: 'Current Medications',
       count: currentMedications.length,
-      detail: t('medicalHistory.stopped'),
+      detail: 'Stopped',
       value: medications.filter((record) => record.status === 'stopped').length,
       icon: MedicationOutlined,
       color: '#167449',
       bg: '#dcfce7',
     },
     {
-      label: t('medicalHistory.vaccinations'),
+      label: 'Vaccination History',
       count: vaccinations.length,
-      detail: t('medicalHistory.latest'),
+      detail: 'Latest',
       value: latestDate(vaccinations),
       icon: VaccinesOutlined,
       color: '#185078',
       bg: '#e6f2ff',
     },
     {
-      label: t('medicalHistory.surgeries'),
+      label: 'Surgical History',
       count: surgeries.length,
-      detail: t('medicalHistory.latest'),
+      detail: 'Latest',
       value: latestDate(surgeries),
       icon: MedicalServicesOutlined,
       color: '#6747af',
@@ -103,16 +99,15 @@ const Overview = ({ records, onManage }: Props) => {
   const lists = [
     {
       section: 'conditions',
-      label: t('medicalHistory.activeConditions'),
+      label: 'Active Conditions',
       items: activeConditions,
     },
     {
       section: 'medications',
-      label: t('medicalHistory.currentMedications'),
+      label: 'Current Medications',
       items: currentMedications,
     },
   ] as const;
-
   return (
     <Stack
       sx={{
@@ -125,7 +120,7 @@ const Overview = ({ records, onManage }: Props) => {
       }}
     >
       <Typography component="h2" sx={{ fontSize: 20, fontWeight: 600 }}>
-        {t('medicalHistory.summary')}
+        {'Medical Summary'}
       </Typography>
       <Box
         sx={{
@@ -184,11 +179,11 @@ const Overview = ({ records, onManage }: Props) => {
         <Stack direction="row" sx={{ gap: 1, alignItems: 'center', mb: 1.5 }}>
           <HealthAndSafetyOutlined sx={{ color: '#185078', fontSize: 20 }} />
           <Typography component="h3" sx={heading}>
-            {t('medicalHistory.alerts')}
+            {'Important Clinical Alerts'}
           </Typography>
         </Stack>
         {!alerts.length && (
-          <Typography sx={secondary}>{t('medicalHistory.noAlerts')}</Typography>
+          <Typography sx={secondary}>{'No alerts recorded'}</Typography>
         )}
         <Box
           sx={{
@@ -261,16 +256,16 @@ const Overview = ({ records, onManage }: Props) => {
               </Typography>
               <Button
                 size="small"
-                aria-label={`${t('medicalHistory.manage')} ${label}`}
+                aria-label={`${'Manage'} ${label}`}
                 onClick={() => onManage(section)}
                 sx={{ color: '#185078' }}
               >
-                {t('medicalHistory.manage')}
+                {'Manage'}
               </Button>
             </Stack>
             {!items.length && (
               <Typography sx={{ ...secondary, mt: 1 }}>
-                {t('medicalHistory.empty')}
+                {'No records yet'}
               </Typography>
             )}
             {items.map((record) => (
@@ -321,5 +316,4 @@ const Overview = ({ records, onManage }: Props) => {
     </Stack>
   );
 };
-
 export default Overview;

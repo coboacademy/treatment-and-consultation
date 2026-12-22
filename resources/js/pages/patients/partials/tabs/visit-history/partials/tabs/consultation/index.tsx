@@ -14,12 +14,11 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/usePagination';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import type React from 'react';
 import { formatCreatedDateTime } from '@/utils/date';
 import { Box, Button, Typography } from '@mui/material';
 import { IPagination } from '@/interfaces/IPagination';
-
 const ConsultationTab = ({
   patientId,
   visitId,
@@ -28,35 +27,32 @@ const ConsultationTab = ({
   visitId: number | null;
 }) => {
   const { openAlert } = useModal();
-  const { t } = useTranslation();
+  const t = text;
   const { consultations } = usePage<{
     consultations: IPagination<IConsultation>;
   }>().props;
   const { data: rows, total, current_page, per_page } = consultations;
-
   const handleDelete = (consultation: IConsultation) => {
     openAlert({
       message: t('patients.consultation.deleteConfirm'),
-      description: t('common.deleteDescription'),
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () =>
         router.delete(
           `/patients/${patientId}/consultations/${consultation.id}`,
         ),
     });
   };
-
   const handlePaginationModelChange = usePagination({
     route: `/patients/${patientId}`,
     extraParams: { tab: 'consultation' },
     only: ['consultations'],
   });
-
   const columns: GridColDef[] = [
     {
       field: 'created_at',
-      headerName: t('common.createdDate'),
+      headerName: 'Created Date',
       flex: 1,
       minWidth: 150,
       valueGetter: (_value, row: IConsultation) =>
@@ -64,7 +60,7 @@ const ConsultationTab = ({
     },
     {
       field: 'chief_complaint',
-      headerName: t('patients.consultation.colChiefComplaint'),
+      headerName: 'Chief Complaint',
       flex: 2,
       minWidth: 220,
       renderCell: (params: GridRenderCellParams<IConsultation>) => (
@@ -84,7 +80,7 @@ const ConsultationTab = ({
     },
     {
       field: 'diagnosis',
-      headerName: t('patients.consultation.colDiagnosis'),
+      headerName: 'Diagnosis',
       flex: 1,
       minWidth: 150,
       renderCell: (params: GridRenderCellParams<IConsultation>) =>
@@ -92,7 +88,7 @@ const ConsultationTab = ({
     },
     {
       field: 'weight',
-      headerName: t('patients.consultation.colWeight'),
+      headerName: 'Weight',
       flex: 1,
       minWidth: 120,
       renderCell: (params: GridRenderCellParams<IConsultation>) =>
@@ -100,7 +96,7 @@ const ConsultationTab = ({
     },
     {
       field: 'fee',
-      headerName: t('patients.consultation.colFee'),
+      headerName: 'Fee',
       flex: 1,
       minWidth: 110,
       valueGetter: (_: never, row: IConsultation) =>
@@ -110,7 +106,7 @@ const ConsultationTab = ({
     },
     {
       field: 'created_by',
-      headerName: t('common.createdBy'),
+      headerName: 'Created By',
       flex: 1,
       minWidth: 130,
       renderCell: (params: GridRenderCellParams<IConsultation>) =>
@@ -119,7 +115,7 @@ const ConsultationTab = ({
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('common.action'),
+      headerName: 'Action',
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem
@@ -154,7 +150,6 @@ const ConsultationTab = ({
       ],
     },
   ];
-
   return (
     <>
       <Box
@@ -165,14 +160,16 @@ const ConsultationTab = ({
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="subtitle2" color="textSecondary">Consultation List</Typography>
+        <Typography variant="subtitle2" color="textSecondary">
+          Consultation List
+        </Typography>
         <Button
           component={InertiaLink as React.ElementType}
           href={`/patients/${patientId}/consultations/create${visitId ? `?visit=${visitId}` : ''}`}
           variant="contained"
           startIcon={<Plus />}
         >
-          {t('patients.consultation.newConsultation')}
+          {'New Consultation'}
         </Button>
       </Box>
 
@@ -192,5 +189,4 @@ const ConsultationTab = ({
     </>
   );
 };
-
 export default ConsultationTab;

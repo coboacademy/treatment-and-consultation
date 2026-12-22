@@ -44,7 +44,9 @@ const MedicineInstructions = () => {
   const handleEdit = (medicineInstruction: IMedicineInstruction) => {
     openModal({
       title: 'Edit Medicine Instruction',
-      content: <MedicineInstructionForm medicineInstruction={medicineInstruction} />,
+      content: (
+        <MedicineInstructionForm medicineInstruction={medicineInstruction} />
+      ),
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
@@ -56,7 +58,9 @@ const MedicineInstructions = () => {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: () =>
-        router.delete(`/settings/medicine-instructions/${medicineInstruction.id}`),
+        router.delete(
+          `/settings/medicine-instructions/${medicineInstruction.id}`,
+        ),
     });
   };
 

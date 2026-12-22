@@ -1,5 +1,4 @@
 import { Autocomplete, TextField } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import {
   useController,
   type Control,
@@ -38,7 +37,6 @@ const MultiAutocomplete = <T extends FieldValues = FieldValues>({
   getOptionLabel,
   renderValue,
 }: Props<T>) => {
-  const { t } = useTranslation();
   const { field, fieldState } = useController({ control, name, rules });
 
   const selectedOptions = options.filter((opt) =>
@@ -53,16 +51,20 @@ const MultiAutocomplete = <T extends FieldValues = FieldValues>({
       disabled={disabled}
       disableCloseOnSelect
       getOptionLabel={getOptionLabel ?? ((option: any) => option.label)}
-      isOptionEqualToValue={(option: any, value: any) => option.value === value.value}
-      onChange={(_: any, value: any) => field.onChange(value.map((opt: any) => opt.value))}
-      noOptionsText={t('common.noResults')}
+      isOptionEqualToValue={(option: any, value: any) =>
+        option.value === value.value
+      }
+      onChange={(_: any, value: any) =>
+        field.onChange(value.map((opt: any) => opt.value))
+      }
+      noOptionsText={'No results found'}
       renderOption={renderOption}
       renderValue={renderValue}
       renderInput={(params) => (
         <TextField
           {...params}
           label={label}
-          placeholder={placeholder ?? t('common.search')}
+          placeholder={placeholder ?? 'Search...'}
           required={!!rules?.required}
           error={!!fieldState.error}
           helperText={fieldState.error?.message}

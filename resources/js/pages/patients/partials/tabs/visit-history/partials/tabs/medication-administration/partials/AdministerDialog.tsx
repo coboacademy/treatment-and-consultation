@@ -4,38 +4,33 @@ import Input from '@/components/form/input';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { Button } from '@/components/ui/button';
 import { VerifiedUser as ShieldCheck } from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
-
 type AdministerFormData = {
   note: string;
 };
-
 interface AdministerDialogProps {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
   visitId: number;
   onClose: () => void;
 }
-
 const AdministerDialog = ({
   order,
   administration,
   visitId,
   onClose,
 }: AdministerDialogProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
-
   const { control, handleSubmit } = useForm<AdministerFormData>({
     defaultValues: { note: '' },
   });
-
-  const medicineName = order.medicine?.name ?? t('patients.shared.unknown');
+  const medicineName = order.medicine?.name ?? 'Unknown';
   const scheduledTime = new Date(
     administration.scheduled_at,
   ).toLocaleTimeString('en-US', {
@@ -43,7 +38,6 @@ const AdministerDialog = ({
     minute: '2-digit',
     hour12: false,
   });
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -68,7 +62,6 @@ const AdministerDialog = ({
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
@@ -137,7 +130,9 @@ const AdministerDialog = ({
             label={t('patients.medicationAdministration.notesOptional')}
             control={control}
             name="note"
-            placeholder={t('patients.medicationAdministration.observationsPlaceholder')}
+            placeholder={t(
+              'patients.medicationAdministration.observationsPlaceholder',
+            )}
             multiline
             rows={2}
           />
@@ -145,7 +140,7 @@ const AdministerDialog = ({
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={onClose} variant="outline">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" disabled={isProcessing} variant="default">
           {t('patients.medicationAdministration.confirmAdminister')}
@@ -154,5 +149,4 @@ const AdministerDialog = ({
     </Box>
   );
 };
-
 export default AdministerDialog;

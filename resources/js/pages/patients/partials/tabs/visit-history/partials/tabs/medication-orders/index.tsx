@@ -7,7 +7,6 @@ import MedicationOrderGroup from '@/pages/patients/partials/tabs/MedicationOrder
 import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import Pagination from '@/components/table/Pagination';
 import { useState, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 
 interface PaginatedData<T> {
   data: T[];
@@ -25,19 +24,19 @@ type Props = {
 };
 
 const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
-  const { t } = useTranslation();
   const { openModal, closeModal } = useModal();
-  const { medicationOrders, activeVisits, medicines, medicationRoutes } = usePage<{
-    medicationOrders: PaginatedData<IMedicationOrder>;
-    activeVisits: {
-      id: number;
-      type: string;
-      visit_date: string;
-      created_by?: string;
-    }[];
-    medicines: { id: number; name: string }[];
-    medicationRoutes: { id: number; name: string }[];
-  }>().props;
+  const { medicationOrders, activeVisits, medicines, medicationRoutes } =
+    usePage<{
+      medicationOrders: PaginatedData<IMedicationOrder>;
+      activeVisits: {
+        id: number;
+        type: string;
+        visit_date: string;
+        created_by?: string;
+      }[];
+      medicines: { id: number; name: string }[];
+      medicationRoutes: { id: number; name: string }[];
+    }>().props;
 
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -53,7 +52,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
 
   const handleCreate = () => {
     openModal({
-      title: t('patients.shared.form.addToDrugChart'),
+      title: 'Add to Drug Chart',
       content: (
         <MarForm
           patientId={patientId}
@@ -70,7 +69,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
 
   const handleEdit = (order: IMedicationOrder) => {
     openModal({
-      title: t('patients.shared.form.editPrescription'),
+      title: 'Edit Prescription',
       content: (
         <MarForm
           patientId={patientId}
@@ -117,7 +116,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           <Box
             component="input"
             type="text"
-            placeholder={t('patients.shared.form.searchMedicine')}
+            placeholder={'Search medicine'}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{
@@ -141,19 +140,19 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           startIcon={<Plus sx={{ fontSize: 16 }} />}
           variant="contained"
         >
-          {t('patients.shared.form.addMedicine')}
+          {'Add Medicine'}
         </Button>
       </Box>
 
       {filteredData.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
-            {t('patients.medicationOrders.emptyTitle')}
+            {'No Medication Orders'}
           </Box>
           <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
             {searchTerm
-              ? t('patients.shared.form.tryDifferentSearch')
-              : t('patients.medication.emptyHint')}
+              ? 'Try a different search term'
+              : 'No medication orders have been added to this visit yet.'}
           </Box>
         </Box>
       ) : (

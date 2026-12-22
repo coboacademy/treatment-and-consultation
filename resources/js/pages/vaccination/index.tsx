@@ -14,7 +14,6 @@ import {
   Typography,
 } from '@mui/material';
 import { Add as Plus, ArrowForward, Vaccines } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 import SearchBar from '@/components/searchBar';
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { formatDob } from '@/utils/date';
@@ -45,7 +44,6 @@ type Props = {
 };
 
 const VaccinationIndex = () => {
-  const { t } = useTranslation();
   const { patients, activeVisits, search } = usePage<Props>().props;
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/vaccination',
@@ -53,7 +51,10 @@ const VaccinationIndex = () => {
   });
 
   const openWorkflow = (patientId: number, visitId?: number) => {
-    router.get(`/vaccination/patients/${patientId}`, visitId ? { visit: visitId } : {});
+    router.get(
+      `/vaccination/patients/${patientId}`,
+      visitId ? { visit: visitId } : {},
+    );
   };
 
   const startVisit = (patientId: number) => {
@@ -62,41 +63,52 @@ const VaccinationIndex = () => {
 
   return (
     <>
-      <Head title={t('patients.vaccination.title')} />
+      <Head title={'Vaccination'} />
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
             <Vaccines color="primary" />
-            <Typography variant="h6">{t('patients.vaccination.title')}</Typography>
+            <Typography variant="h6">{'Vaccination'}</Typography>
           </Stack>
           <SearchBar
             sx={{ width: 360 }}
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder={t('patients.vaccination.searchPlaceholder')}
+            placeholder={'Search patient by name or phone'}
           />
         </Stack>
 
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-            {t('patients.vaccination.activeVisits')}
+            {'Active visits'}
           </Typography>
-          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 3 }}>
+          <TableContainer
+            component={Paper}
+            variant="outlined"
+            sx={{ borderRadius: 3 }}
+          >
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>{t('patients.vaccination.patient')}</TableCell>
-                  <TableCell>{t('patients.vaccination.phone')}</TableCell>
-                  <TableCell>{t('patients.vaccination.visitDate')}</TableCell>
-                  <TableCell>{t('patients.vaccination.visitType')}</TableCell>
-                  <TableCell align="right">{t('patients.vaccination.actions')}</TableCell>
+                  <TableCell>{'Patient'}</TableCell>
+                  <TableCell>{'Phone'}</TableCell>
+                  <TableCell>{'Visit date'}</TableCell>
+                  <TableCell>{'Visit type'}</TableCell>
+                  <TableCell align="right">{'Actions'}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {activeVisits.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                      {t('patients.vaccination.noActiveVisits')}
+                    <TableCell
+                      colSpan={5}
+                      align="center"
+                      sx={{ py: 4, color: 'text.secondary' }}
+                    >
+                      {'No active visits'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -118,9 +130,12 @@ const VaccinationIndex = () => {
                         <Button
                           size="small"
                           endIcon={<ArrowForward fontSize="small" />}
-                          onClick={() => visit.patient && openWorkflow(visit.patient.id, visit.id)}
+                          onClick={() =>
+                            visit.patient &&
+                            openWorkflow(visit.patient.id, visit.id)
+                          }
                         >
-                          {t('patients.vaccination.openWorkflow')}
+                          {'Open workflow'}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -133,23 +148,31 @@ const VaccinationIndex = () => {
 
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-            {search ? t('patients.vaccination.searchResults') : t('patients.vaccination.recentPatients')}
+            {search ? 'Search results' : 'Recent patients'}
           </Typography>
-          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 3 }}>
+          <TableContainer
+            component={Paper}
+            variant="outlined"
+            sx={{ borderRadius: 3 }}
+          >
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>{t('patients.vaccination.patient')}</TableCell>
-                  <TableCell>{t('patients.vaccination.phone')}</TableCell>
-                  <TableCell>{t('patients.vaccination.dob')}</TableCell>
-                  <TableCell align="right">{t('patients.vaccination.actions')}</TableCell>
+                  <TableCell>{'Patient'}</TableCell>
+                  <TableCell>{'Phone'}</TableCell>
+                  <TableCell>{'Date of birth'}</TableCell>
+                  <TableCell align="right">{'Actions'}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {patients.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                      {t('common.noResults')}
+                    <TableCell
+                      colSpan={4}
+                      align="center"
+                      sx={{ py: 4, color: 'text.secondary' }}
+                    >
+                      {'No results found'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -168,22 +191,30 @@ const VaccinationIndex = () => {
                       <TableCell>
                         {formatPhoneNumber(patient.phone_number) || '—'}
                       </TableCell>
-                      <TableCell>{patient.date_of_birth ? formatDob(patient.date_of_birth) : '—'}</TableCell>
+                      <TableCell>
+                        {patient.date_of_birth
+                          ? formatDob(patient.date_of_birth)
+                          : '—'}
+                      </TableCell>
                       <TableCell align="right">
-                        <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{ justifyContent: 'flex-end' }}
+                        >
                           <Button
                             size="small"
                             startIcon={<Plus fontSize="small" />}
                             onClick={() => startVisit(patient.id)}
                           >
-                            {t('patients.vaccination.startVisit')}
+                            {'Start visit'}
                           </Button>
                           <Button
                             size="small"
                             endIcon={<ArrowForward fontSize="small" />}
                             onClick={() => openWorkflow(patient.id)}
                           >
-                            {t('patients.vaccination.openWorkflow')}
+                            {'Open workflow'}
                           </Button>
                         </Stack>
                       </TableCell>

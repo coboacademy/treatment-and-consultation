@@ -55,7 +55,8 @@ const DiagnosticTests = () => {
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/settings/diagnostic-tests/${diagnosticTest.id}`),
+      onConfirm: () =>
+        router.delete(`/settings/diagnostic-tests/${diagnosticTest.id}`),
     });
   };
 

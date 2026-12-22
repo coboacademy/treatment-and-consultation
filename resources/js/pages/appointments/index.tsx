@@ -73,8 +73,12 @@ type Props = {
 
 const Appointment = () => {
   const { openModal, openAlert } = useModal();
-  const { appointments, search: searchProp, dateFilter, statusFilter } =
-    usePage<Props>().props;
+  const {
+    appointments,
+    search: searchProp,
+    dateFilter,
+    statusFilter,
+  } = usePage<Props>().props;
   const [searchTerm, setSearchTerm] = useState(searchProp ?? '');
   const [date, setDate] = useState(dateFilter ?? '');
   const [status, setStatus] = useState(statusFilter ?? '');
@@ -281,9 +285,9 @@ const Appointment = () => {
     },
   ];
 
-  const pageSizeOptions = [...new Set([appointments.per_page, 10, 20, 25])].sort(
-    (a, b) => a - b,
-  );
+  const pageSizeOptions = [
+    ...new Set([appointments.per_page, 10, 20, 25]),
+  ].sort((a, b) => a - b);
 
   return (
     <>

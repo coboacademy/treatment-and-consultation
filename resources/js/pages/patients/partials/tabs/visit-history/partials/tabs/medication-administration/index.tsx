@@ -6,12 +6,11 @@ import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import Pagination from '@/components/table/Pagination';
 import { useState, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import MedicationOrderCard from './partials/MedicationOrderCard';
 import AdministerDialog from './partials/AdministerDialog';
 import NotAdministeredDialog from './partials/NotAdministeredDialog';
 import AdministrationHistoryDialog from './partials/AdministrationHistoryDialog';
-
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -21,20 +20,16 @@ interface PaginatedData<T> {
   from: number;
   to: number;
 }
-
 type Props = {
   visitId: number;
 };
-
 const MedicationAdministrationTab = ({ visitId }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const { medicationOrders } = usePage<{
     medicationOrders: PaginatedData<IMedicationOrder>;
   }>().props;
-
   const { openModal, closeModal } = useModal();
   const [searchTerm, setSearchTerm] = useState('');
-
   const filteredData = useMemo(() => {
     if (!searchTerm.trim()) return medicationOrders.data;
     const q = searchTerm.toLowerCase();
@@ -42,9 +37,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       (m) => m.medicine?.name.toLowerCase().includes(q) ?? false,
     );
   }, [medicationOrders.data, searchTerm]);
-
   const { data, ...pagination } = medicationOrders;
-
   const handleAdminister = (
     order: IMedicationOrder,
     administration: IMedicationAdministration,
@@ -62,7 +55,6 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       config: { preventClickAway: true, maxWidth: 'md' },
     });
   };
-
   const handleNotAdministered = (
     order: IMedicationOrder,
     administration: IMedicationAdministration,
@@ -86,11 +78,10 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       config: { preventClickAway: true, maxWidth: 'md' },
     });
   };
-
   const handleViewHistory = (order: IMedicationOrder) => {
     openModal({
       title: t('patients.medicationAdministration.historyTitle', {
-        name: order.medicine?.name ?? t('patients.medication.title'),
+        name: order.medicine?.name ?? 'Medication',
       }),
       content: (
         <AdministrationHistoryDialog
@@ -101,7 +92,6 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       config: { maxWidth: 'lg' },
     });
   };
-
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 2 }}>
@@ -124,7 +114,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
           <Box
             component="input"
             type="text"
-            placeholder={t('patients.shared.form.searchMedicine')}
+            placeholder={'Search medicine'}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{
@@ -152,7 +142,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
           </Box>
           <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
             {searchTerm
-              ? t('patients.shared.form.tryDifferentSearch')
+              ? 'Try a different search term'
               : t('patients.medicationAdministration.emptyHint')}
           </Box>
         </Box>
@@ -190,5 +180,4 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
     </>
   );
 };
-
 export default MedicationAdministrationTab;

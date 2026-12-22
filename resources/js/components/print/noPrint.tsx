@@ -7,7 +7,11 @@ type Props = {
   sx?: SxProps<Theme>;
 };
 const NoPrint = ({ children, className, sx }: Props) => {
-  return <Box className={`no-print ${className}`} sx={sx}>{children}</Box>;
+  return (
+    <Box className={`no-print ${className}`} sx={sx}>
+      {children}
+    </Box>
+  );
 };
 
-export default NoPrint
+export default NoPrint;

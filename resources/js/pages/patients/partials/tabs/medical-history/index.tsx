@@ -26,13 +26,13 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import type { HistoryRecord, Section } from './types';
 import Overview from './overview';
 import HistoryDialog from './historyDialog';
-
-type Props = { patientId: number };
-
+type Props = {
+  patientId: number;
+};
 const icons = {
   overview: AssignmentOutlined,
   conditions: FavoriteBorder,
@@ -43,14 +43,12 @@ const icons = {
   family: GroupsOutlined,
   social: PeopleOutlined,
 };
-
 const visitTabs: Record<string, string> = {
   consultation: 'consultation',
   order: 'medication-orders',
   prescription: 'prescription',
   dispensing: 'dispensing',
 };
-
 const badgeColors: Record<string, [string, string]> = {
   active: ['#dcfce7', '#166534'],
   completed: ['#dcfce7', '#166534'],
@@ -60,9 +58,8 @@ const badgeColors: Record<string, [string, string]> = {
   severe: ['#fee2e2', '#b91c1c'],
   critical: ['#b91c1c', '#fff'],
 };
-
 const MedicalHistory = ({ patientId }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const { medicalHistory: records } = usePage<{
     medicalHistory: HistoryRecord[];
   }>().props;
@@ -75,15 +72,9 @@ const MedicalHistory = ({ patientId }: Props) => {
   const hasSeverity = section === 'conditions' || section === 'allergies';
   const hasClinician = section !== 'family' && section !== 'social';
   const nameLabel = t(`medicalHistory.fields.${section}`);
-  const dateLabel =
-    section === 'conditions'
-      ? t('medicalHistory.diagnosisDate')
-      : t('common.date');
+  const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
   const clinicianLabel =
-    section === 'conditions'
-      ? t('medicalHistory.diagnosedBy')
-      : t('medicalHistory.clinician');
-
+    section === 'conditions' ? 'Diagnosed By' : 'Clinician';
   const badge = (key: string) => {
     const [bgcolor, color] = badgeColors[key] ?? ['#f1f5f9', '#475569'];
     return (
@@ -104,7 +95,6 @@ const MedicalHistory = ({ patientId }: Props) => {
       </Box>
     );
   };
-
   const sourceLink = (record: HistoryRecord) => {
     const source = t(`medicalHistory.${record.source}`);
     const tab = visitTabs[record.source];
@@ -126,7 +116,6 @@ const MedicalHistory = ({ patientId }: Props) => {
       </Link>
     );
   };
-
   return (
     <Box sx={{ bgcolor: 'white', minWidth: 0, minHeight: 420 }}>
       <Tabs
@@ -134,7 +123,7 @@ const MedicalHistory = ({ patientId }: Props) => {
         scrollButtons="auto"
         value={section}
         onChange={(_, value) => setSection(value)}
-        aria-label={t('patients.show.medicalHistory')}
+        aria-label={'Medical History'}
         sx={{
           px: 1.5,
           py: 1,
@@ -202,7 +191,9 @@ const MedicalHistory = ({ patientId }: Props) => {
                 </Typography>
                 {section === 'conditions' && (
                   <Typography variant="body2" color="text.secondary">
-                    {t('medicalHistory.conditionsHint')}
+                    {
+                      'Diagnoses from consultations and patient history records.'
+                    }
                   </Typography>
                 )}
               </Box>
@@ -250,13 +241,11 @@ const MedicalHistory = ({ patientId }: Props) => {
                   <TableRow>
                     <TableCell>{nameLabel}</TableCell>
                     <TableCell>{dateLabel}</TableCell>
-                    <TableCell>{t('medicalHistory.status')}</TableCell>
-                    {hasSeverity && (
-                      <TableCell>{t('medicalHistory.severity')}</TableCell>
-                    )}
+                    <TableCell>{'Status'}</TableCell>
+                    {hasSeverity && <TableCell>{'Severity'}</TableCell>}
                     {hasClinician && <TableCell>{clinicianLabel}</TableCell>}
-                    <TableCell>{t('medicalHistory.source')}</TableCell>
-                    <TableCell align="right">{t('common.action')}</TableCell>
+                    <TableCell>{'Source'}</TableCell>
+                    <TableCell align="right">{'Action'}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -273,7 +262,10 @@ const MedicalHistory = ({ patientId }: Props) => {
                         {record.name}
                         {record.dose && (
                           <Typography component="div" variant="caption">
-                            {t('vaccineCourses.dose', { number: record.dose })}
+                            {'Dose {{number}}'.replace(
+                              '{{number}}',
+                              String(record.dose),
+                            )}
                           </Typography>
                         )}
                       </TableCell>
@@ -306,7 +298,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                               setDialog({ record, readOnly: true })
                             }
                           >
-                            {t('medicalHistory.details')}
+                            {'View Details'}
                           </Button>
                           {record.editable && (
                             <Button
@@ -316,7 +308,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                                 setDialog({ record, readOnly: false })
                               }
                             >
-                              {t('common.edit')}
+                              {'Edit'}
                             </Button>
                           )}
                         </Stack>
@@ -334,7 +326,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                           color="text.secondary"
                           variant="body2"
                         >
-                          {t('medicalHistory.empty')}
+                          {'No records yet'}
                         </Typography>
                       </TableCell>
                     </TableRow>

@@ -1,14 +1,11 @@
-import '@/i18n';
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import { createRoot, type Root } from 'react-dom/client';
 import type { ComponentType, ReactNode } from 'react';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import 'dayjs/locale/km';
 import { ModalProvider } from '@/components/modal';
 import { ToastProvider } from '@/components/toast';
 import AuthenticatedLayout from '@/layouts/authenticatedLayout';
@@ -26,15 +23,11 @@ const rootRegistry = ((
 ).__clinicReactRoots ??= new WeakMap<Element, Root>());
 
 const Providers = ({ App, props }: { App: ComponentType<any>; props: any }) => {
-  const { i18n } = useTranslation();
   return (
     <ToastProvider>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <LocalizationProvider
-          dateAdapter={AdapterDayjs}
-          adapterLocale={i18n.language}
-        >
+        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en">
           <ModalProvider>
             <App {...props} />
           </ModalProvider>
@@ -59,8 +52,8 @@ createInertiaApp({
       mod.default.layout = name.startsWith('auth/')
         ? (page: React.ReactNode) => <GuestLayout>{page}</GuestLayout>
         : (page: React.ReactNode) => (
-          <AuthenticatedLayout>{page}</AuthenticatedLayout>
-        );
+            <AuthenticatedLayout>{page}</AuthenticatedLayout>
+          );
     }
 
     return mod as any;

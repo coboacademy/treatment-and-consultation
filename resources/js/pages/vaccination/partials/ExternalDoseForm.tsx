@@ -2,12 +2,14 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import DateInput from '@/components/form/date';
 import Input from '@/components/form/input';
 import Textarea from '@/components/form/textarea';
-import { IVaccinationWorkflowVaccine, IVaccinationStatus } from '@/interfaces/IVaccination';
+import {
+  IVaccinationWorkflowVaccine,
+  IVaccinationStatus,
+} from '@/interfaces/IVaccination';
 
 type Props = {
   patientId: number;
@@ -24,8 +26,13 @@ type ExternalDoseFormValues = {
   notes: string;
 };
 
-const ExternalDoseForm = ({ patientId, visitId, vaccine, status, onClose }: Props) => {
-  const { t } = useTranslation();
+const ExternalDoseForm = ({
+  patientId,
+  visitId,
+  vaccine,
+  status,
+  onClose,
+}: Props) => {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<ExternalDoseFormValues>({
@@ -39,9 +46,9 @@ const ExternalDoseForm = ({ patientId, visitId, vaccine, status, onClose }: Prop
 
   const onSubmit = handleSubmit((data) => {
     if (!vaccine) {
-      toast(t('patients.vaccination.saveError'), {
+      toast('Unable to save vaccination', {
         variant: 'error',
-        description: t('patients.vaccination.selectVaccineFirst'),
+        description: 'Select a vaccine first.',
       });
       return;
     }
@@ -60,7 +67,7 @@ const ExternalDoseForm = ({ patientId, visitId, vaccine, status, onClose }: Prop
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -78,37 +85,37 @@ const ExternalDoseForm = ({ patientId, visitId, vaccine, status, onClose }: Prop
             <Input
               control={control}
               name="dose_number"
-              label={t('patients.vaccination.doseNumberLabel')}
+              label={'Dose number'}
               type="number"
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <DateInput
               control={control}
               name="administered_date"
-              label={t('patients.vaccination.dateAdministeredLabel')}
-              rules={{ required: t('common.required') }}
+              label={'Date administered'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Input
               control={control}
               name="source_facility"
-              label={t('patients.vaccination.sourceFacility')}
+              label={'Source facility'}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={t('patients.shared.form.notes')} />
+            <Textarea control={control} name="notes" label={'Notes'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

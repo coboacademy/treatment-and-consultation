@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { FolderOpen } from '@mui/icons-material';
 import { type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import Pagination from '@/components/table/Pagination';
 import { PaginationMeta } from '@/interfaces/IPagination';
 
@@ -47,9 +46,8 @@ const DataTable = <T,>({
   only,
   onRowClick,
 }: Props<T>) => {
-  const { t } = useTranslation();
-  const emptyText = emptyMessage ?? t('common.noResults');
-  const emptyHint = emptyDescription ?? t('common.emptyDescription');
+  const emptyText = emptyMessage ?? 'No results found';
+  const emptyHint = emptyDescription ?? 'Get started by creating a new entry.';
 
   return (
     <>
@@ -64,7 +62,11 @@ const DataTable = <T,>({
               {columns.map((column) => (
                 <TableCell
                   key={column.header}
-                  sx={{ color: 'text.secondary', fontSize: 14, fontWeight: 500 }}
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: 14,
+                    fontWeight: 500,
+                  }}
                 >
                   {column.header}
                 </TableCell>

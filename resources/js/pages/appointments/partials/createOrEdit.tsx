@@ -13,10 +13,7 @@ import {
 import { Save } from '@mui/icons-material';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
-import {
-  IAppointment,
-  IAppointmentFormData,
-} from '@/interfaces/IAppointment';
+import { IAppointment, IAppointmentFormData } from '@/interfaces/IAppointment';
 import ServerAutocomplete from '@/components/form/serverAutocomplete';
 import Select from '@/components/form/select';
 import Textarea from '@/components/form/textarea';
@@ -44,34 +41,28 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
   const { control, handleSubmit, watch } = useForm<IAppointmentFormData>({
     defaultValues: appointment
       ? {
-        patient_id: appointment.patient?.id ?? null,
-        appointment_date: appointment.appointment_date,
-        appointment_time: appointment.appointment_time ?? '',
-        type: appointment.type,
-        notes: appointment.notes ?? '',
-      }
+          patient_id: appointment.patient?.id ?? null,
+          appointment_date: appointment.appointment_date,
+          appointment_time: appointment.appointment_time ?? '',
+          type: appointment.type,
+          notes: appointment.notes ?? '',
+        }
       : {
-        patient_id: null,
-        appointment_date: '',
-        appointment_time: '',
-        type: 'consultation',
-        notes: '',
-      },
+          patient_id: null,
+          appointment_date: '',
+          appointment_time: '',
+          type: 'consultation',
+          notes: '',
+        },
   });
 
-  const {
-    field: dateField,
-    fieldState: dateFieldState,
-  } = useController({
+  const { field: dateField, fieldState: dateFieldState } = useController({
     control,
     name: 'appointment_date',
     rules: readOnly ? undefined : { required: 'Please select a date' },
   });
 
-  const {
-    field: timeField,
-    fieldState: timeFieldState,
-  } = useController({
+  const { field: timeField, fieldState: timeFieldState } = useController({
     control,
     name: 'appointment_time',
     rules: readOnly ? undefined : { required: 'Please select a time' },
@@ -126,7 +117,9 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
             name="patient_id"
             label="Patient"
             model="patient"
-            rules={{ required: readOnly ? undefined : 'Please select a patient' }}
+            rules={{
+              required: readOnly ? undefined : 'Please select a patient',
+            }}
             disabled={readOnly}
           />
 
@@ -134,7 +127,9 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
             control={control}
             name="type"
             label="Appointment Type"
-            rules={{ required: readOnly ? undefined : 'This field is required' }}
+            rules={{
+              required: readOnly ? undefined : 'This field is required',
+            }}
             options={APPOINTMENT_TYPES}
             disabled={readOnly}
           />
@@ -174,7 +169,11 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
                 }}
               >
                 <StaticTimePicker
-                  value={timeField.value ? dayjs(`2000-01-01T${timeField.value}`) : null}
+                  value={
+                    timeField.value
+                      ? dayjs(`2000-01-01T${timeField.value}`)
+                      : null
+                  }
                   onChange={(time: Dayjs | null) => {
                     timeField.onChange(time ? time.format('HH:mm') : '');
                   }}
@@ -223,7 +222,12 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
             {formatDateTime()}
           </Typography>
 
-          <Textarea control={control} name="notes" label="Notes" disabled={readOnly} />
+          <Textarea
+            control={control}
+            name="notes"
+            label="Notes"
+            disabled={readOnly}
+          />
         </Stack>
       </DialogContent>
       <DialogActions>

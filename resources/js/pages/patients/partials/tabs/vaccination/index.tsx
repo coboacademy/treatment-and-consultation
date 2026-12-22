@@ -18,7 +18,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import type { IPatient } from '@/interfaces/IPatient';
 import type {
   CourseAction,
@@ -28,9 +28,9 @@ import type {
 } from './types';
 import CourseCard from './courseCard';
 import CourseDialog from './courseDialog';
-
-type Props = { patient: IPatient };
-
+type Props = {
+  patient: IPatient;
+};
 const colors = {
   progress: ['#214fbc', '#edf4ff'],
   scheduled: ['#214fbc', '#edf4ff'],
@@ -41,16 +41,14 @@ const colors = {
   closed: ['#536174', '#edf0f4'],
   upcoming: ['#536174', '#edf0f4'],
 };
-
 const VaccinationTab = ({ patient }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const { vaccineCourses, vaccineOptions } = usePage<{
     vaccineCourses: VaccineCourse[];
     vaccineOptions: VaccineOption[];
   }>().props;
   const [action, setAction] = useState<CourseAction | null>(null);
   const [card, setCard] = useState<VaccineCourse | null>(null);
-
   const badge = (status: VaccineCourse['status'] | CourseDose['status']) => {
     const [color, bgcolor] = colors[status];
     return (
@@ -71,7 +69,6 @@ const VaccinationTab = ({ patient }: Props) => {
       </Box>
     );
   };
-
   return (
     <Stack
       sx={{
@@ -112,14 +109,14 @@ const VaccinationTab = ({ patient }: Props) => {
           component="h2"
           sx={{ fontSize: 20, fontWeight: 600, color: '#1e293b' }}
         >
-          {t('vaccineCourses.title')}
+          {'Vaccination Management'}
         </Typography>
         <Button
           variant="contained"
           startIcon={<Add />}
           onClick={() => setAction({ kind: 'add' })}
         >
-          {t('vaccineCourses.add')}
+          {'Add Vaccine'}
         </Button>
       </Stack>
       {!vaccineCourses.length && (
@@ -134,7 +131,7 @@ const VaccinationTab = ({ patient }: Props) => {
           }}
         >
           <VaccinesOutlined sx={{ fontSize: 32, color: '#006963' }} />
-          <Typography variant="body2">{t('vaccineCourses.empty')}</Typography>
+          <Typography variant="body2">{'No vaccine schedules yet'}</Typography>
         </Stack>
       )}
       {vaccineCourses.map((course, index) => {
@@ -200,7 +197,7 @@ const VaccinationTab = ({ patient }: Props) => {
                       setAction({ kind: 'close', course, dose: next })
                     }
                   >
-                    {t('common.close')}
+                    {'Close'}
                   </Button>
                 )}
                 <Button
@@ -209,7 +206,7 @@ const VaccinationTab = ({ patient }: Props) => {
                   startIcon={<DescriptionOutlined />}
                   onClick={() => setCard(course)}
                 >
-                  {t('vaccineCourses.showCard')}
+                  {'Show Card'}
                 </Button>
               </Stack>
             </Stack>
@@ -257,7 +254,10 @@ const VaccinationTab = ({ patient }: Props) => {
                   {course.doses.map((dose) => (
                     <TableRow key={dose.id} hover>
                       <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 500 }}>
-                        {t('vaccineCourses.dose', { number: dose.number })}
+                        {'Dose {{number}}'.replace(
+                          '{{number}}',
+                          String(dose.number),
+                        )}
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {dose.scheduled}
@@ -279,7 +279,7 @@ const VaccinationTab = ({ patient }: Props) => {
                       <TableCell>
                         {dose.status === 'administered' && (
                           <Box component="span" sx={{ color: '#64748b' }}>
-                            {t('vaccineCourses.recorded')}
+                            {'Recorded'}
                           </Box>
                         )}
                         {dose.status === 'scheduled' && (
@@ -291,7 +291,7 @@ const VaccinationTab = ({ patient }: Props) => {
                                 setAction({ kind: 'record', course, dose })
                               }
                             >
-                              {t('vaccineCourses.record')}
+                              {'Record Dose'}
                             </Button>
                             <Button
                               size="small"
@@ -300,7 +300,7 @@ const VaccinationTab = ({ patient }: Props) => {
                                 setAction({ kind: 'waive', course, dose })
                               }
                             >
-                              {t('vaccineCourses.waive')}
+                              {'Waive'}
                             </Button>
                           </Stack>
                         )}
@@ -331,5 +331,4 @@ const VaccinationTab = ({ patient }: Props) => {
     </Stack>
   );
 };
-
 export default VaccinationTab;

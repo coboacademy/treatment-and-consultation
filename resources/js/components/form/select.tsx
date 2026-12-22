@@ -11,7 +11,6 @@ import {
   type RegisterOptions,
 } from 'react-hook-form';
 import { IOption } from '@/interfaces/IOption';
-import { useTranslation } from 'react-i18next';
 
 type Props<T extends FieldValues = FieldValues> = {
   control: Control<T>;
@@ -33,7 +32,6 @@ const Select = <T extends FieldValues = FieldValues>({
   clearable = false,
   ...rest
 }: Props<T>) => {
-  const { t } = useTranslation();
   const { field, fieldState } = useController({
     control,
     name,
@@ -42,9 +40,9 @@ const Select = <T extends FieldValues = FieldValues>({
 
   return (
     <FormControl
-      variant={rest.variant ?? "standard"}
+      variant={rest.variant ?? 'standard'}
       fullWidth={fullWidth}
-      size={rest.size ?? "small"}
+      size={rest.size ?? 'small'}
       error={!!fieldState.error}
       required={!!rules?.required}
     >
@@ -57,7 +55,7 @@ const Select = <T extends FieldValues = FieldValues>({
         size={rest.size ?? 'small'}
         variant={rest.variant ?? 'standard'}
       >
-        {clearable && <MenuItem value="">{t('common.none')}</MenuItem>}
+        {clearable && <MenuItem value="">{'None'}</MenuItem>}
         {options.map((opt) => (
           <MenuItem key={opt.value} value={opt.value}>
             {opt.label}

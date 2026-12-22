@@ -2,12 +2,11 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import { IConsultationFormData } from '@/interfaces/IConsultation';
 import type { IPatient } from '@/interfaces/IPatient';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
-
 const CreateConsultation = ({
   patient,
   visitId,
@@ -15,7 +14,7 @@ const CreateConsultation = ({
   patient: IPatient;
   visitId: number | null;
 }) => {
-  const { t } = useTranslation();
+  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<IConsultationFormData>({
     defaultValues: {
@@ -50,9 +49,7 @@ const CreateConsultation = ({
       fee: null,
     },
   });
-
   const backUrl = `/patients/${patient.id}?${visitId ? `visit=${visitId}&` : ''}tab=consultation`;
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -66,10 +63,9 @@ const CreateConsultation = ({
       },
     );
   });
-
   return (
     <>
-      <Head title={t('patients.consultation.newConsultation')} />
+      <Head title={'New Consultation'} />
       <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box
           sx={{
@@ -95,7 +91,7 @@ const CreateConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {t('patients.consultation.newConsultation')}
+              {'New Consultation'}
             </Typography>
             <Typography
               variant="body1"
@@ -125,14 +121,14 @@ const CreateConsultation = ({
                     variant="outlined"
                     onClick={() => router.visit(backUrl)}
                   >
-                    {t('common.cancel')}
+                    {'Cancel'}
                   </Button>
                   <Button
                     type="submit"
                     variant="contained"
                     disabled={isProcessing}
                   >
-                    {t('common.create')}
+                    {'Create'}
                   </Button>
                 </Box>
               </Box>
@@ -143,5 +139,4 @@ const CreateConsultation = ({
     </>
   );
 };
-
 export default CreateConsultation;

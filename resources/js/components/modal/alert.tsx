@@ -6,8 +6,10 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ErrorOutlined as AlertCircle, WarningAmber as AlertTriangle } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
+import {
+  ErrorOutlined as AlertCircle,
+  WarningAmber as AlertTriangle,
+} from '@mui/icons-material';
 
 export type AlertVariant = 'danger' | 'warning' | 'info';
 
@@ -38,7 +40,6 @@ const Alert = ({
   onCancel,
   onClose,
 }: AlertProps) => {
-  const { t } = useTranslation();
   const Icon = variant === 'info' ? AlertCircle : AlertTriangle;
 
   const handleConfirm = () => {
@@ -94,14 +95,14 @@ const Alert = ({
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button variant="outlined" color="inherit" onClick={handleCancel}>
-          {cancelLabel ?? t('common.cancel')}
+          {cancelLabel ?? 'Cancel'}
         </Button>
         <Button
           variant="contained"
           color={severityMap[variant]}
           onClick={handleConfirm}
         >
-          {confirmLabel ?? t('common.confirm')}
+          {confirmLabel ?? 'Confirm'}
         </Button>
       </DialogActions>
     </>

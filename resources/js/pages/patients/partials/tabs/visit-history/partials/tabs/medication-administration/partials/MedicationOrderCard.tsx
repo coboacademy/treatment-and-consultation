@@ -186,7 +186,9 @@ const MedicationOrderCard = ({
           </Box>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Clock sx={{ fontSize: 14, color: hasPending ? '#3b82f6' : '#94a3b8' }} />
+          <Clock
+            sx={{ fontSize: 14, color: hasPending ? '#3b82f6' : '#94a3b8' }}
+          />
           <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Next:</Box>
           <Box
             sx={{

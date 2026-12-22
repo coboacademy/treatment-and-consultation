@@ -14,11 +14,10 @@ import {
   Typography,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
 import { statuses, type HistoryRecord, type Section } from './types';
-
 type Props = {
   patientId: number;
   section: Section;
@@ -27,7 +26,6 @@ type Props = {
   suggestions: string[];
   onClose: () => void;
 };
-
 type FormData = {
   name: string;
   date: string;
@@ -37,7 +35,6 @@ type FormData = {
   source: string;
   notes: string;
 };
-
 const HistoryDialog = ({
   patientId,
   section,
@@ -46,7 +43,7 @@ const HistoryDialog = ({
   suggestions,
   onClose,
 }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const { control, handleSubmit } = useForm<FormData>({
@@ -60,21 +57,16 @@ const HistoryDialog = ({
       notes: record?.notes ?? '',
     },
   });
-  const required = { required: t('common.required') };
+  const required = { required: 'This field is required' };
   const options = (values: readonly string[]) =>
     values.map((value) => ({ value, label: t('medicalHistory.' + value) }));
   const hasSeverity = section === 'conditions' || section === 'allergies';
   const hasClinician = section !== 'family' && section !== 'social';
   const requiresDate = section === 'conditions' || section === 'vaccinations';
   const nameLabel = t('medicalHistory.fields.' + section);
-  const dateLabel =
-    section === 'conditions'
-      ? t('medicalHistory.diagnosisDate')
-      : t('common.date');
+  const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
   const clinicianLabel =
-    section === 'conditions'
-      ? t('medicalHistory.diagnosedBy')
-      : t('medicalHistory.clinician');
+    section === 'conditions' ? 'Diagnosed By' : 'Clinician';
   const submit = (values: FormData) => {
     if (saving || readOnly) return;
     setSaving(true);
@@ -94,7 +86,7 @@ const HistoryDialog = ({
     else router.post(url, data, config);
   };
   const title = readOnly
-    ? t('medicalHistory.details')
+    ? 'View Details'
     : t(`medicalHistory.${record ? 'edit' : 'add'}.${section}`);
   const pair = {
     display: 'grid',
@@ -134,7 +126,7 @@ const HistoryDialog = ({
           size="small"
           onClick={onClose}
           disabled={saving}
-          aria-label={t('common.close')}
+          aria-label={'Close'}
         >
           <Close fontSize="small" />
         </IconButton>
@@ -145,20 +137,14 @@ const HistoryDialog = ({
             {[
               [nameLabel, record.name],
               [dateLabel, record.date],
+              ['Status', t('medicalHistory.' + record.status)],
               [
-                t('medicalHistory.status'),
-                t('medicalHistory.' + record.status),
-              ],
-              [
-                t('medicalHistory.severity'),
+                'Severity',
                 record.severity && t('medicalHistory.' + record.severity),
               ],
               [clinicianLabel, record.clinician],
-              [
-                t('medicalHistory.source'),
-                t('medicalHistory.' + record.source),
-              ],
-              [t('medicalHistory.notes'), record.notes],
+              ['Source', t('medicalHistory.' + record.source)],
+              ['Clinical Notes', record.notes],
             ].map(
               ([label, value]) =>
                 value && (
@@ -166,8 +152,7 @@ const HistoryDialog = ({
                     key={label}
                     sx={{
                       gridColumn:
-                        label === nameLabel ||
-                        label === t('medicalHistory.notes')
+                        label === nameLabel || label === 'Clinical Notes'
                           ? '1 / -1'
                           : 'auto',
                     }}
@@ -230,7 +215,7 @@ const HistoryDialog = ({
                 control={control}
                 name="status"
                 variant="outlined"
-                label={t('medicalHistory.status')}
+                label={'Status'}
                 rules={required}
                 options={options(statuses[section])}
               />
@@ -240,7 +225,7 @@ const HistoryDialog = ({
                   name="severity"
                   variant="outlined"
                   clearable
-                  label={t('medicalHistory.severity')}
+                  label={'Severity'}
                   options={options(['mild', 'moderate', 'severe', 'critical'])}
                 />
               )}
@@ -258,7 +243,7 @@ const HistoryDialog = ({
               control={control}
               name="source"
               variant="outlined"
-              label={t('medicalHistory.source')}
+              label={'Source'}
               rules={required}
               options={options(['external', 'reported', 'clinic'])}
             />
@@ -266,7 +251,7 @@ const HistoryDialog = ({
               control={control}
               name="notes"
               variant="outlined"
-              label={t('medicalHistory.notes')}
+              label={'Clinical Notes'}
               multiline
               rows={4}
               slotProps={{ htmlInput: { maxLength: 5000 } }}
@@ -292,9 +277,7 @@ const HistoryDialog = ({
             form="history-entry"
             sx={{ bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }}
           >
-            {section === 'conditions'
-              ? t('medicalHistory.saveCondition')
-              : t('common.save')}
+            {section === 'conditions' ? 'Save Condition' : 'Save'}
           </Button>
         )}
       </DialogActions>

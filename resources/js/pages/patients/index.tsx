@@ -17,12 +17,10 @@ import {
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/usePagination';
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import { useTranslation } from 'react-i18next';
 import SearchBar from '@/components/searchBar';
 import { formatDob } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
 import { Box, Typography, Button } from '@mui/material';
-
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -32,39 +30,32 @@ interface PaginatedData<T> {
   from: number;
   to: number;
 }
-
 const Patient = () => {
   const { openModal, openAlert } = useModal();
-  const { t } = useTranslation();
-
   const { patients, search: searchProp } = usePage<{
     patients: PaginatedData<IPatient>;
     search: string | null;
   }>().props;
-
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/patients',
     searchProp,
   });
-
   const handlePaginationModelChange = usePagination({
     route: '/patients',
     search: searchProp,
   });
-
   const handleCreate = () => {
     openModal({
-      title: t('patients.list.newPatient'),
+      title: 'New Patient',
       content: <PatientForm />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
-
   const handleEdit = (patient: IPatient) => {
     openModal({
       title: (
         <Typography variant="h5" sx={{ fontWeight: 'medium' }}>
-          {t('common.edit')}{' '}
+          {'Edit'}{' '}
           <Typography
             variant="h6"
             component="span"
@@ -78,21 +69,19 @@ const Patient = () => {
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
-
   const handleDelete = (patient: IPatient) => {
     openAlert({
-      message: t('patients.list.deleteTitle'),
-      description: t('common.deleteDescription'),
+      message: 'Delete Patient',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () => router.delete(`/patients/${patient.id}`),
     });
   };
-
   const columns: GridColDef[] = [
     {
       field: 'khmer_name',
-      headerName: t('patients.list.colKhmerName'),
+      headerName: 'Khmer Name',
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IPatient) =>
@@ -100,7 +89,7 @@ const Patient = () => {
     },
     {
       field: 'english_name',
-      headerName: t('patients.list.colEnglishName'),
+      headerName: 'English Name',
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IPatient) =>
@@ -114,7 +103,7 @@ const Patient = () => {
     },
     {
       field: 'phone_number',
-      headerName: t('patients.list.colPhone'),
+      headerName: 'Phone',
       flex: 1,
       minWidth: 160,
       renderCell: (params: GridRenderCellParams<IPatient>) =>
@@ -122,7 +111,7 @@ const Patient = () => {
     },
     {
       field: 'gender',
-      headerName: t('patients.list.colGender'),
+      headerName: 'Gender',
       flex: 1,
       minWidth: 90,
       renderCell: (params: GridRenderCellParams<IPatient>) => (
@@ -133,20 +122,20 @@ const Patient = () => {
             color: params.value === 'male' ? 'info.main' : 'error.main',
           }}
         >
-          {params.value === 'male' ? t('common.male') : t('common.female')}
+          {params.value === 'male' ? 'Male' : 'Female'}
         </Typography>
       ),
     },
     {
       field: 'date_of_birth',
-      headerName: t('patients.list.colDob'),
+      headerName: 'DOB',
       flex: 1,
       minWidth: 130,
       valueGetter: (_value, row: IPatient) => formatDob(row.date_of_birth),
     },
     {
       field: 'blood_group',
-      headerName: t('patients.list.colBloodGroup'),
+      headerName: 'Blood Group',
       flex: 1,
       minWidth: 110,
       renderCell: (params: GridRenderCellParams<IPatient>) =>
@@ -159,43 +148,45 @@ const Patient = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('patients.list.colActions'),
+      headerName: 'Actions',
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
           icon={<Eye sx={{ color: 'text.secondary' }} />}
-          label={t('patients.list.viewAction', {
-            khmer_first_name: params.row.khmer_first_name,
-          })}
+          label={'View {{khmer_first_name}}'.replace(
+            '{{khmer_first_name}}',
+            String(params.row.khmer_first_name),
+          )}
           onClick={() => router.visit(`/patients/${params.id}`)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={t('patients.list.editAction', {
-            khmer_first_name: params.row.khmer_first_name,
-          })}
+          label={'Edit {{khmer_first_name}}'.replace(
+            '{{khmer_first_name}}',
+            String(params.row.khmer_first_name),
+          )}
           onClick={() => handleEdit(params.row as IPatient)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('patients.list.deleteAction', {
-            khmer_first_name: params.row.khmer_first_name,
-          })}
+          label={'Delete {{khmer_first_name}}'.replace(
+            '{{khmer_first_name}}',
+            String(params.row.khmer_first_name),
+          )}
           onClick={() => handleDelete(params.row as IPatient)}
           showInMenu={false}
         />,
       ],
     },
   ];
-
   return (
     <>
-      <Head title={t('patients.list.title')} />
+      <Head title={'Patient List'} />
       <Box
         sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
@@ -206,7 +197,7 @@ const Patient = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h6">{t('patients.list.title')}</Typography>
+          <Typography variant="h6">{'Patient List'}</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -219,14 +210,14 @@ const Patient = () => {
               sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('patients.list.searchPlaceholder')}
+              placeholder={'Search patients'}
             />
             <Button
               onClick={handleCreate}
               variant="contained"
               startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
-              {t('patients.list.newPatient')}
+              {'New Patient'}
             </Button>
           </Box>
         </Box>
@@ -251,5 +242,4 @@ const Patient = () => {
     </>
   );
 };
-
 export default Patient;

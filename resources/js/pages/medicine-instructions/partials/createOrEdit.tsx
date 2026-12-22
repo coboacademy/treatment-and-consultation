@@ -16,7 +16,9 @@ interface MedicineInstructionFormProps {
   medicineInstruction?: IMedicineInstruction;
 }
 
-const MedicineInstructionForm = ({ medicineInstruction }: MedicineInstructionFormProps) => {
+const MedicineInstructionForm = ({
+  medicineInstruction,
+}: MedicineInstructionFormProps) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();

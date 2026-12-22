@@ -45,9 +45,8 @@ import VisitHistory from './partials/visitHistory';
 import VisitSummary from './partials/visitSummary';
 import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
 import { useToast } from '@/components/toast';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import MedicalHistory from '@/pages/patients/partials/tabs/medical-history';
-
 type Tab =
   | 'consultation'
   | 'medication-orders'
@@ -59,16 +58,13 @@ type Tab =
   | 'attachment'
   | 'surveillance'
   | 'billing';
-
 type TabDef = {
   key: Tab;
   label: string;
   icon: ElementType;
   requiresIpd?: boolean;
 };
-
 type PatientSection = 'medical-history' | 'visit-history' | 'vaccination';
-
 const ALL_TABS: TabDef[] = [
   {
     key: 'consultation',
@@ -119,25 +115,27 @@ const ALL_TABS: TabDef[] = [
     requiresIpd: true,
   },
 ];
-
 const VISIT_HISTORY_WIDTH = 'clamp(252px, 24%, 315px)';
-
 type Props = {
   patient: IPatient;
 };
-
 const PatientShow = ({ patient }: Props) => {
   const params = new URLSearchParams(window.location.search);
   const tabFromUrl = params.get('tab');
   const sectionFromUrl = params.get('section');
-  const { selectedVisit, allVisits, prescription, latestWeight, activeAllergies } = usePage<{
+  const {
+    selectedVisit,
+    allVisits,
+    prescription,
+    latestWeight,
+    activeAllergies,
+  } = usePage<{
     selectedVisit: IVisitWithMetaData | null;
     allVisits: IVisit[];
     prescription: IPrescription | null;
     latestWeight: number | null;
     activeAllergies: string[];
   }>().props;
-
   const visibleTabs =
     selectedVisit?.type === 'IPD'
       ? ALL_TABS
@@ -159,29 +157,26 @@ const PatientShow = ({ patient }: Props) => {
   });
   const { openAlert } = useModal();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const t = text;
   const [isVisitPanelOpen, setVisitPanelOpen] = useState(true);
   const [isVisitDrawerOpen, setVisitDrawerOpen] = useState(false);
   const [isStartingVisit, setIsStartingVisit] = useState(false);
-
   const hasActiveVisit = allVisits.some((v) => v.status === 'active');
-
   const handleAdmit = (visitId: number) => {
     openAlert({
-      message: t('patients.show.admitTitle'),
-      description: t('patients.show.admitDescription'),
+      message: 'Admit this visit?',
+      description: 'The patient will be admitted for inpatient care.',
       variant: 'info',
-      confirmLabel: t('patients.show.admit'),
+      confirmLabel: 'Admit',
       onConfirm: () => router.patch(`/visits/${visitId}/admit`),
     });
   };
-
   const handleClose = (visitId: number) => {
     openAlert({
-      message: t('patients.show.closeVisitTitle'),
-      description: t('patients.show.closeVisitDescription'),
+      message: 'Close this visit?',
+      description: 'The visit will be marked as closed.',
       variant: 'warning',
-      confirmLabel: t('common.close'),
+      confirmLabel: 'Close',
       onConfirm: () =>
         router.patch(
           `/visits/${visitId}/close`,
@@ -200,18 +195,13 @@ const PatientShow = ({ patient }: Props) => {
         ),
     });
   };
-
   const handleTabChange = (_: SyntheticEvent, tab: Tab) => {
     setActiveTab(tab);
     const url = new URL(window.location.href);
     url.searchParams.set('tab', tab);
     window.history.replaceState({}, '', url);
   };
-
-  const handleSectionChange = (
-    _: SyntheticEvent,
-    section: PatientSection,
-  ) => {
+  const handleSectionChange = (_: SyntheticEvent, section: PatientSection) => {
     setActiveSection(section);
     setVisitDrawerOpen(false);
     if (section === 'medical-history') setActiveTab('consultation');
@@ -219,14 +209,12 @@ const PatientShow = ({ patient }: Props) => {
     url.searchParams.set('section', section);
     window.history.replaceState({}, '', url);
   };
-
   const handleVisitSelect = (visitId: number) => {
     setVisitDrawerOpen(false);
     const url = new URL(window.location.href);
     url.searchParams.set('visit', String(visitId));
     router.visit(url.pathname + url.search);
   };
-
   const startNewVisit = () => {
     setIsStartingVisit(true);
     router.post(
@@ -241,21 +229,20 @@ const PatientShow = ({ patient }: Props) => {
       },
     );
   };
-
   const handleStartNewVisit = () => {
     if (hasActiveVisit || isStartingVisit) return;
-
     openAlert({
-      message: t('patients.show.startVisitTitle'),
-      description: t('patients.show.startVisitDescription', {
-        name: `${patient.khmer_first_name} ${patient.khmer_last_name}`,
-      }),
+      message: 'Start a new visit?',
+      description:
+        'This will start a new outpatient visit (OPD) for {{name}}.'.replace(
+          '{{name}}',
+          String(`${patient.khmer_first_name} ${patient.khmer_last_name}`),
+        ),
       variant: 'info',
-      confirmLabel: t('patients.show.startNewVisit'),
+      confirmLabel: 'Start New Visit',
       onConfirm: startNewVisit,
     });
   };
-
   const visitHistory = (
     <>
       <Button
@@ -271,7 +258,7 @@ const PatientShow = ({ patient }: Props) => {
           '&:hover': { bgcolor: '#005650' },
         }}
       >
-        {t('patients.show.startNewVisit')}
+        {'Start New Visit'}
       </Button>
       <VisitHistory
         allVisits={allVisits}
@@ -282,7 +269,6 @@ const PatientShow = ({ patient }: Props) => {
       />
     </>
   );
-
   return (
     <Box
       sx={{
@@ -293,12 +279,7 @@ const PatientShow = ({ patient }: Props) => {
         position: 'relative',
       }}
     >
-      <Head
-        title={t('patients.show.title', {
-          khmer_first_name: patient.khmer_first_name,
-          khmer_last_name: patient.khmer_last_name,
-        })}
-      />
+      <Head title={'Patient Detail'} />
 
       <Box
         sx={{
@@ -335,19 +316,19 @@ const PatientShow = ({ patient }: Props) => {
               id="patient-medical-history-tab"
               value="medical-history"
               iconPosition="start"
-              label={t('patients.show.medicalHistory')}
+              label={'Medical History'}
             />
             <Tab
               id="patient-visit-history-tab"
               value="visit-history"
               iconPosition="start"
-              label={t('patients.show.visitHistory')}
+              label={'Visit History'}
             />
             <Tab
               id="patient-vaccination-tab"
               value="vaccination"
               iconPosition="start"
-              label={t('patients.show.tabs.vaccination')}
+              label={'Vaccination'}
             />
           </Tabs>
 
@@ -384,7 +365,7 @@ const PatientShow = ({ patient }: Props) => {
                 <Box
                   component="aside"
                   id="visit-history-panel"
-                  aria-label={t('patients.show.visitHistory')}
+                  aria-label={'Visit History'}
                   aria-hidden={!isVisitPanelOpen}
                   inert={!isVisitPanelOpen}
                   sx={{
@@ -421,11 +402,11 @@ const PatientShow = ({ patient }: Props) => {
                       }}
                     >
                       <Typography sx={{ fontSize: 18, fontWeight: 650 }}>
-                        {t('patients.show.visits')}
+                        {'Visits'}
                       </Typography>
-                      <Tooltip title={t('patients.show.collapseVisitHistory')}>
+                      <Tooltip title={'Collapse visit history'}>
                         <Button
-                          aria-label={t('patients.show.collapseVisitHistory')}
+                          aria-label={'Collapse visit history'}
                           aria-expanded={isVisitPanelOpen}
                           aria-controls="visit-history-panel"
                           onClick={() => setVisitPanelOpen(false)}
@@ -469,9 +450,9 @@ const PatientShow = ({ patient }: Props) => {
                       sx={{ minWidth: 0, alignItems: 'center', gap: 1.5 }}
                     >
                       {!isVisitPanelOpen && (
-                        <Tooltip title={t('patients.show.visitHistory')}>
+                        <Tooltip title={'Visit History'}>
                           <Button
-                            aria-label={t('patients.show.visitHistory')}
+                            aria-label={'Visit History'}
                             aria-expanded={isVisitPanelOpen}
                             aria-controls="visit-history-panel"
                             onClick={() => setVisitPanelOpen(true)}
@@ -508,7 +489,7 @@ const PatientShow = ({ patient }: Props) => {
                         variant="outlined"
                         onClick={() => setVisitDrawerOpen(true)}
                       >
-                        {t('patients.show.visitHistory')}
+                        {'Visit History'}
                       </Button>
                       {!hasActiveVisit && (
                         <Button
@@ -524,13 +505,13 @@ const PatientShow = ({ patient }: Props) => {
                           onClick={handleStartNewVisit}
                           disabled={isStartingVisit}
                         >
-                          {t('patients.show.startNewVisit')}
+                          {'Start New Visit'}
                         </Button>
                       )}
                     </Box>
                   </Box>
                   <Tabs
-                    aria-label={t('patients.show.visitHistory')}
+                    aria-label={'Visit History'}
                     value={activeTab}
                     onChange={handleTabChange}
                     variant="scrollable"
@@ -557,7 +538,6 @@ const PatientShow = ({ patient }: Props) => {
                       ({ key, label, icon: Icon, requiresIpd }, index) => {
                         const startsIpdGroup =
                           requiresIpd && !visibleTabs[index - 1]?.requiresIpd;
-
                         return (
                           <Tab
                             key={key}
@@ -611,7 +591,7 @@ const PatientShow = ({ patient }: Props) => {
                 }}
               >
                 <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
-                  {t('patients.show.noVisits')}
+                  {'No visits yet'}
                 </Typography>
                 {!hasActiveVisit && (
                   <Button
@@ -621,7 +601,7 @@ const PatientShow = ({ patient }: Props) => {
                     onClick={handleStartNewVisit}
                     disabled={isStartingVisit}
                   >
-                    {t('patients.show.startNewVisit')}
+                    {'Start New Visit'}
                   </Button>
                 )}
               </Paper>
@@ -654,7 +634,7 @@ const PatientShow = ({ patient }: Props) => {
           >
             <History />
             <Typography variant="h6" sx={{ textAlign: 'center', py: 1 }}>
-              {t('patients.show.visitHistory')}
+              {'Visit History'}
             </Typography>
           </Box>
           <Divider />
@@ -674,7 +654,6 @@ const PatientShow = ({ patient }: Props) => {
     </Box>
   );
 };
-
 const TabLoading = () => (
   <Box
     sx={{
@@ -687,7 +666,6 @@ const TabLoading = () => (
     <CircularProgress size={28} />
   </Box>
 );
-
 const TabContent = ({
   tab,
   patientId,
@@ -783,5 +761,4 @@ const TabContent = ({
       );
   }
 };
-
 export default PatientShow;

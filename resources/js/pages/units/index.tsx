@@ -43,7 +43,7 @@ const Unit = () => {
 
   const handleEdit = (unit: IUnit) => {
     openModal({
-      title: "Edit Unit",
+      title: 'Edit Unit',
       content: <UnitForm unit={unit} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
@@ -70,7 +70,7 @@ const Unit = () => {
       field: 'description',
       headerName: 'ការពិពណ៌នា',
       flex: 1,
-      minWidth: 220
+      minWidth: 220,
     },
     {
       field: 'created_at',
@@ -107,9 +107,7 @@ const Unit = () => {
   return (
     <>
       <Head title="Units" />
-      <Stack
-        sx={{ p: 4, height: '100%' }}
-      >
+      <Stack sx={{ p: 4, height: '100%' }}>
         <Box
           sx={{
             display: 'flex',

@@ -19,42 +19,38 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import Input from '@/components/form/input';
 import Textarea from '@/components/form/textarea';
 import Autocomplete from '@/components/form/autocomplete';
 import { useToast } from '@/components/toast';
 import { IMedicineDispensingItem } from '@/interfaces/IMedicineDispensing';
-
 type Medicine = {
   id: number;
   name: string;
   unit_id?: number | null;
-  unit?: { id: number; name: string } | null;
+  unit?: {
+    id: number;
+    name: string;
+  } | null;
 };
-
 type FormData = {
   visit_id: number | null;
   notes: string;
 };
-
 type ItemFormData = {
   medicine_id: number | null;
   quantity: number | null;
 };
-
 type CartItem = IMedicineDispensingItem & {
   name: string;
   unit_name: string | null;
 };
-
 type Props = {
   patientId: number;
   defaultVisitId?: number | null;
   medicines: Medicine[];
   onClose: () => void;
 };
-
 const MedicineDispensingForm = ({
   patientId,
   defaultVisitId,
@@ -64,7 +60,6 @@ const MedicineDispensingForm = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const { toast } = useToast();
-  const { t } = useTranslation();
   const { control, handleSubmit } = useForm<FormData>({
     defaultValues: {
       visit_id: defaultVisitId ?? null,
@@ -82,22 +77,17 @@ const MedicineDispensingForm = ({
       quantity: null,
     },
   });
-
   const selectedMedicineId = watchItem('medicine_id');
   const selectedMedicine = medicines.find(
     (medicine) => medicine.id === selectedMedicineId,
   );
-
   const handleAdd = handleAddItem((data) => {
     const medicine = medicines.find((item) => item.id === data.medicine_id);
-
     if (!medicine || !data.quantity) {
       return;
     }
-
     setCart((current) => {
       const existing = current.find((item) => item.medicine_id === medicine.id);
-
       if (existing) {
         return current.map((item) =>
           item.medicine_id === medicine.id
@@ -105,7 +95,6 @@ const MedicineDispensingForm = ({
             : item,
         );
       }
-
       return [
         ...current,
         {
@@ -117,27 +106,27 @@ const MedicineDispensingForm = ({
         },
       ];
     });
-
-    toast(t('patients.dispensing.addedToCart', { name: medicine.name }), {
-      variant: 'success',
-    });
+    toast(
+      '{{name}} added to cart.'.replace('{{name}}', String(medicine.name)),
+      {
+        variant: 'success',
+      },
+    );
     resetItemForm({ medicine_id: null, quantity: null });
   });
-
   const handleRemove = (medicineId: number) => {
     setCart((current) =>
       current.filter((item) => item.medicine_id !== medicineId),
     );
   };
-
   const onSubmit = handleSubmit((data) => {
     if (cart.length === 0) {
-      toast(t('patients.dispensing.cartEmptyError'), { variant: 'error' });
+      toast('Add at least one medicine before dispensing.', {
+        variant: 'error',
+      });
       return;
     }
-
     setIsProcessing(true);
-
     router.post(
       `/patients/${patientId}/dispensings`,
       {
@@ -154,14 +143,13 @@ const MedicineDispensingForm = ({
         onError: (errors: Record<string, string>) => {
           const message =
             Object.values(errors).join(', ') ||
-            t('patients.dispensing.saveError');
+            'Unable to save dispensing record.';
           toast(message, { variant: 'error' });
         },
         onFinish: () => setIsProcessing(false),
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
@@ -170,13 +158,13 @@ const MedicineDispensingForm = ({
             <Autocomplete
               control={itemControl}
               name="medicine_id"
-              label={t('patients.dispensing.medicineLabel')}
-              placeholder={t('patients.dispensing.medicinePlaceholder')}
+              label={'Medicine'}
+              placeholder={'Search medicine'}
               options={medicines.map((medicine) => ({
                 label: medicine.name,
                 value: medicine.id,
               }))}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 2 }}>
@@ -184,7 +172,7 @@ const MedicineDispensingForm = ({
               fullWidth
               size="small"
               variant="standard"
-              label={t('patients.dispensing.unitLabel')}
+              label={'Unit'}
               value={selectedMedicine?.unit?.name ?? ''}
               slotProps={{ htmlInput: { readOnly: true } }}
             />
@@ -193,15 +181,15 @@ const MedicineDispensingForm = ({
             <Input
               control={itemControl}
               name="quantity"
-              label={t('patients.dispensing.quantityLabel')}
+              label={'Quantity'}
               type="number"
-              placeholder={t('patients.dispensing.quantityPlaceholder')}
+              placeholder={'e.g. 10'}
               slotProps={{ htmlInput: { min: 0.01, step: '0.01' } }}
               rules={{
-                required: t('common.required'),
+                required: 'This field is required',
                 min: {
                   value: 0.01,
-                  message: t('patients.shared.form.min', { min: 0.01 }),
+                  message: 'Min {{min}}'.replace('{{min}}', String(0.01)),
                 },
               }}
             />
@@ -214,7 +202,7 @@ const MedicineDispensingForm = ({
               fullWidth
               sx={{ mt: { md: 2 } }}
             >
-              {t('patients.dispensing.addToCart')}
+              {'Add to Cart'}
             </Button>
           </Grid>
         </Grid>
@@ -223,12 +211,10 @@ const MedicineDispensingForm = ({
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>{t('patients.dispensing.colMedicine')}</TableCell>
-                <TableCell>{t('patients.dispensing.quantityLabel')}</TableCell>
-                <TableCell>{t('patients.dispensing.unitLabel')}</TableCell>
-                <TableCell align="right">
-                  {t('patients.dispensing.colActions')}
-                </TableCell>
+                <TableCell>{'Medicine'}</TableCell>
+                <TableCell>{'Quantity'}</TableCell>
+                <TableCell>{'Unit'}</TableCell>
+                <TableCell align="right">{'Actions'}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -239,7 +225,7 @@ const MedicineDispensingForm = ({
                       variant="body2"
                       sx={{ color: 'text.secondary', py: 1 }}
                     >
-                      {t('patients.dispensing.cartEmpty')}
+                      {'No medicines added yet.'}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -253,7 +239,7 @@ const MedicineDispensingForm = ({
                       <IconButton
                         size="small"
                         color="error"
-                        aria-label={t('patients.dispensing.removeFromCart')}
+                        aria-label={'Remove from cart'}
                         onClick={() => handleRemove(item.medicine_id)}
                       >
                         <DeleteIcon fontSize="small" />
@@ -270,12 +256,12 @@ const MedicineDispensingForm = ({
           <Textarea
             control={control}
             name="notes"
-            label={t('common.note')}
-            placeholder={t('patients.dispensing.notesPlaceholder')}
+            label={'Note'}
+            placeholder={'Enter any additional notes'}
             rules={{
               maxLength: {
                 value: 1000,
-                message: t('patients.dispensing.notesMaxLength'),
+                message: 'Note must not exceed 1000 characters',
               },
             }}
           />
@@ -283,18 +269,17 @@ const MedicineDispensingForm = ({
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button
           type="submit"
           variant="contained"
           disabled={isProcessing || cart.length === 0}
         >
-          {t('patients.dispensing.dispenseButton', { count: cart.length })}
+          {'Dispense ({{count}})'.replace('{{count}}', String(cart.length))}
         </Button>
       </DialogActions>
     </Box>
   );
 };
-
 export default MedicineDispensingForm;

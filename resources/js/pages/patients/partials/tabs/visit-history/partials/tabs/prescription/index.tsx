@@ -1,6 +1,5 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import { useModal } from '@/components/modal';
 import {
   Edit as Pencil,
@@ -9,7 +8,6 @@ import {
   Save,
   Close as X,
 } from '@mui/icons-material';
-
 import { useEffect, useMemo, useState } from 'react';
 import {
   IPrescription,
@@ -37,27 +35,42 @@ import {
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import Print from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/print';
 import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
-
 type Props = {
   patient: IPatient;
   selectedVisit: IVisitWithMetaData | null;
   prescription: IPrescription | null;
 };
-
 const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
-  const { t } = useTranslation();
   const { openModal, closeModal } = useModal();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const isVisitClosed = selectedVisit?.status === 'closed';
-  const [isEditing, setIsEditing] = useState(
-    !prescription && !isVisitClosed,
-  );
+  const [isEditing, setIsEditing] = useState(!prescription && !isVisitClosed);
   const [openPrint, setOpenPrint] = useState(false);
-  const { medicines, medicationRoutes, medicineInstructions, consultationDiagnoses } = usePage<{
-    medicines: { id: number; name: string; unit_id?: number | null; unit?: { id: number; name: string } | null; strength?: string | null }[];
-    medicationRoutes: { id: number; name: string }[];
-    medicineInstructions: { id: number; name: string }[];
+  const {
+    medicines,
+    medicationRoutes,
+    medicineInstructions,
+    consultationDiagnoses,
+  } = usePage<{
+    medicines: {
+      id: number;
+      name: string;
+      unit_id?: number | null;
+      unit?: {
+        id: number;
+        name: string;
+      } | null;
+      strength?: string | null;
+    }[];
+    medicationRoutes: {
+      id: number;
+      name: string;
+    }[];
+    medicineInstructions: {
+      id: number;
+      name: string;
+    }[];
     consultationDiagnoses: string[];
   }>().props;
   const instructionOptions = useMemo(
@@ -68,19 +81,14 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       })),
     [medicineInstructions],
   );
-
   const prescriptionItems = useMemo<IPrescriptionFormData['items']>(
     () =>
       prescription?.items.map((item) => {
         const medicine = medicines.find(
           (medicine) => medicine.id === item.medicine?.id,
         );
-
         return {
-          medicine:
-            medicine ??
-            item.medicine ??
-            { id: 0, name: '' },
+          medicine: medicine ?? item.medicine ?? { id: 0, name: '' },
           quantity: item.quantity ?? 0,
           unit: item.unit ?? { id: 0, name: medicine?.unit?.name ?? '' },
           route_id: item.route?.id ?? null,
@@ -98,7 +106,6 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       }) ?? [],
     [medicines, prescription, instructionOptions],
   );
-
   const { control, reset } = useForm<IPrescriptionFormData>({
     defaultValues: { items: prescriptionItems },
   });
@@ -106,15 +113,12 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     control,
     name: 'items',
   });
-
   useEffect(() => {
     reset({ items: prescriptionItems });
   }, [prescriptionItems, reset]);
-
   useEffect(() => {
     setIsEditing(!prescription && !isVisitClosed);
   }, [prescription, selectedVisit?.id, isVisitClosed]);
-
   const availableMedicineOptions = useMemo(() => {
     const existingMedicineIds = new Set(
       fields.map((field) => field.medicine?.id),
@@ -123,12 +127,10 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       (medicine) => !existingMedicineIds.has(medicine.id),
     );
   }, [medicines, fields]);
-
   const openAddModal = () => {
     if (!isEditing) return;
-
     openModal({
-      title: t('patients.shared.form.addMedicine'),
+      title: 'Add Medicine',
       content: (
         <MedicineItemForm
           medicines={availableMedicineOptions}
@@ -144,13 +146,11 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-
   const openEditModal = (index: number) => {
     if (!isEditing) return;
-
     const item = fields[index];
     openModal({
-      title: t('patients.prescription.editMedicine'),
+      title: 'Edit Medicine',
       content: (
         <MedicineItemForm
           medicines={medicines}
@@ -167,27 +167,23 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-
   const cancelEditing = () => {
     reset({ items: prescriptionItems });
     setIsEditing(false);
   };
-
   const savePrescription = () => {
     if (!selectedVisit || isVisitClosed || fields.length === 0) {
       return;
     }
-
     const hasInvalidItem = fields.some(
       (item) => !item.medicine?.id || !item.unit?.name,
     );
     if (hasInvalidItem) {
-      toast(t('patients.prescription.invalidItem'), {
+      toast('Each medicine must have a medicine and unit selected.', {
         variant: 'error',
       });
       return;
     }
-
     const payload = {
       visit_id: selectedVisit.id,
       notes: prescription?.notes ?? null,
@@ -206,18 +202,16 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         medicine_instruction_id: item.instruction?.value ?? null,
       })),
     };
-
     setIsSaving(true);
     const options = {
       onSuccess: () => {
         setIsEditing(false);
       },
       onError: () => {
-        toast(t('patients.prescription.saveFailed'), { variant: 'error' });
+        toast('Unable to save prescription.', { variant: 'error' });
       },
       onFinish: () => setIsSaving(false),
     };
-
     if (prescription) {
       router.put(
         `/patients/${patient.id}/prescriptions/${prescription.id}`,
@@ -228,18 +222,16 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       router.post(`/patients/${patient.id}/prescriptions`, payload, options);
     }
   };
-
   if (!selectedVisit) {
     return (
       <Box>
-        <Typography component="h3">{t('patients.prescription.title')}</Typography>
+        <Typography component="h3">{'Prescriptions'}</Typography>
         <Typography component="p" sx={{ mt: 0.5 }}>
-          {t('patients.prescription.selectVisit')}
+          {'Select a visit to manage prescriptions.'}
         </Typography>
       </Box>
     );
   }
-
   if (!prescription && fields.length === 0) {
     return (
       <Box
@@ -253,20 +245,19 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           textAlign: 'center',
         }}
       >
-        <Typography>{t('patients.prescription.emptyTitle')}</Typography>
+        <Typography>{'No Prescription'}</Typography>
         {!isVisitClosed && (
           <Button
             variant="contained"
             onClick={openAddModal}
             startIcon={<Plus sx={{ fontSize: 16 }} />}
           >
-            {t('patients.prescription.start')}
+            {'Start Prescription'}
           </Button>
         )}
       </Box>
     );
   }
-
   return (
     <>
       <Paper
@@ -344,7 +335,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     startIcon={<Printer sx={{ fontSize: 16 }} />}
                     onClick={() => setOpenPrint(true)}
                   >
-                    {t('patients.prescription.print')}
+                    {'Print'}
                   </Button>
                   {!isVisitClosed && (
                     <Button
@@ -352,7 +343,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                       startIcon={<Pencil sx={{ fontSize: 16 }} />}
                       onClick={() => setIsEditing(true)}
                     >
-                      {t('common.edit')}
+                      {'Edit'}
                     </Button>
                   )}
                 </Box>
@@ -365,7 +356,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                       onClick={cancelEditing}
                       disabled={isSaving}
                     >
-                      {t('common.cancel')}
+                      {'Cancel'}
                     </Button>
                   )}
                   <Button
@@ -374,7 +365,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     onClick={savePrescription}
                     disabled={isSaving}
                   >
-                    {t('common.save')}
+                    {'Save'}
                   </Button>
                   <Button
                     onClick={openAddModal}
@@ -383,7 +374,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     startIcon={<Plus sx={{ fontSize: 16 }} />}
                     disabled={isSaving}
                   >
-                    {t('patients.shared.form.addMedicine')}
+                    {'Add Medicine'}
                   </Button>
                 </Box>
               )}
@@ -393,43 +384,44 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
             {[
               {
-                label: t('patients.prescription.khmerName'),
+                label: 'Khmer Name',
                 value: `${patient.khmer_first_name} ${patient.khmer_last_name}`,
               },
               {
-                label: t('common.gender'),
+                label: 'Gender',
                 value: patient.gender,
               },
               {
-                label: t('patients.prescription.age'),
-                value: t('patients.prescription.ageYears', {
-                  age: calculateAge(patient.date_of_birth),
-                }),
+                label: 'Age',
+                value: '{{age}} years old'.replace(
+                  '{{age}}',
+                  String(calculateAge(patient.date_of_birth)),
+                ),
               },
               {
-                label: t('patients.prescription.name'),
+                label: 'Name',
                 value: `${patient.last_name} ${patient.first_name}`,
               },
               {
-                label: t('patients.prescription.phone'),
+                label: 'Phone',
                 value: formatPhoneNumber(patient.phone_number),
               },
               {
-                label: t('patients.prescription.bloodGroup'),
+                label: 'Blood Group',
                 value: patient.blood_group,
               },
               {
-                label: t('patients.prescription.nationalId'),
+                label: 'National ID',
                 value: patient.national_id,
               },
               {
-                label: t('patients.prescription.date'),
+                label: 'Date',
                 value: formatDob(
                   prescription?.created_at ?? new Date().toISOString(),
                 ),
               },
               {
-                label: t('patients.shared.form.diagnosis'),
+                label: 'Diagnosis',
                 value: consultationDiagnoses.join(', '),
               },
             ].map((info) => (
@@ -469,20 +461,12 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   }}
                 >
                   <TableCell width="5%" align="center">
-                    {t('patients.prescription.no')}
+                    {'No.'}
                   </TableCell>
-                  <TableCell width="30%">
-                    {t('patients.prescription.medicineName')}
-                  </TableCell>
-                  <TableCell width="10%">
-                    {t('patients.prescription.quantity')}
-                  </TableCell>
-                  <TableCell width="40%">
-                    {t('patients.prescription.usage')}
-                  </TableCell>
-                  <TableCell width="10%">
-                    {t('patients.prescription.days')}
-                  </TableCell>
+                  <TableCell width="30%">{'Medicine Name'}</TableCell>
+                  <TableCell width="10%">{'Quantity'}</TableCell>
+                  <TableCell width="40%">{'Usage'}</TableCell>
+                  <TableCell width="10%">{'Days'}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -492,11 +476,11 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     sx={
                       isEditing
                         ? {
-                          cursor: 'pointer',
-                          '&:hover': {
-                            bgcolor: 'action.hover',
-                          },
-                        }
+                            cursor: 'pointer',
+                            '&:hover': {
+                              bgcolor: 'action.hover',
+                            },
+                          }
                         : undefined
                     }
                     onClick={isEditing ? () => openEditModal(index) : undefined}
@@ -509,14 +493,14 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     <TableCell>
                       {field.instruction?.label}{' '}
                       {field.morning &&
-                        `${t('patients.prescription.morning')} ${field.morning} ${field.unit.name}`}{' '}
+                        `${'Morning'} ${field.morning} ${field.unit.name}`}{' '}
                       {field.afternoon &&
-                        `${t('patients.prescription.afternoon')} ${field.afternoon} ${field.unit.name}`}{' '}
+                        `${'Afternoon'} ${field.afternoon} ${field.unit.name}`}{' '}
                       {field.evening &&
-                        `${t('patients.prescription.evening')} ${field.evening} ${field.unit.name}`}{' '}
+                        `${'Evening'} ${field.evening} ${field.unit.name}`}{' '}
                       {field.night &&
-                        `${t('patients.prescription.night')} ${field.night} ${field.unit.name}`},{' '}
-                      {field.notes}
+                        `${'Night'} ${field.night} ${field.unit.name}`}
+                      , {field.notes}
                     </TableCell>
                     <TableCell>{field.numberOfDay}</TableCell>
                   </TableRow>
@@ -526,7 +510,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           </TableContainer>
           <Box sx={{ height: '100px' }}>
             <Typography sx={{ fontSize: 14, textAlign: 'end' }}>
-              {t('patients.prescription.treatingPhysician')}
+              {'Treating Physician'}
             </Typography>
           </Box>
         </Box>
@@ -556,5 +540,4 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     </>
   );
 };
-
 export default PrescriptionTab;

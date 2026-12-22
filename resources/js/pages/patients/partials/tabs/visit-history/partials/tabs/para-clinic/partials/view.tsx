@@ -1,34 +1,41 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Chip, DialogContent, Stack, CircularProgress, Typography } from '@mui/material';
-import { CheckCircleOutlined as CheckCircle, CancelOutlined as Cancel } from '@mui/icons-material';
+import {
+  Box,
+  Button,
+  Chip,
+  DialogContent,
+  Stack,
+  CircularProgress,
+  Typography,
+} from '@mui/material';
+import {
+  CheckCircleOutlined as CheckCircle,
+  CancelOutlined as Cancel,
+} from '@mui/icons-material';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,
   getPrimaryNextStatus,
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
-
 type Props = {
   requestId: number;
 };
-
 const ParaClinicView = ({ requestId }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const [data, setData] = useState<IParaClinicRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const { toast } = useToast();
   const { openAlert } = useModal();
-
   useEffect(() => {
     const controller = new AbortController();
     setIsLoading(true);
-
     fetch(`/para-clinic-requests/${requestId}`, {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
@@ -40,14 +47,12 @@ const ParaClinicView = ({ requestId }: Props) => {
       .then(setData)
       .catch((err) => {
         if (err?.name !== 'AbortError') {
-          toast(t('patients.paraClinic.loadDetailsFailed'), { variant: 'error' });
+          toast('Failed to load the request details.', { variant: 'error' });
         }
       })
       .finally(() => setIsLoading(false));
-
     return () => controller.abort();
   }, [requestId, toast, t]);
-
   const applyStatus = (status: string) => {
     setIsUpdating(true);
     router.patch(
@@ -61,32 +66,31 @@ const ParaClinicView = ({ requestId }: Props) => {
           setData((current) => (current ? { ...current, status } : current));
         },
         onError: () => {
-          toast(t('patients.paraClinic.statusUpdateFailed'), { variant: 'error' });
+          toast('Failed to update status.', { variant: 'error' });
         },
         onFinish: () => setIsUpdating(false),
       },
     );
   };
-
   const changeStatus = (status: string) => {
     const statusLabel = STATUS_OPTIONS[status]
       ? t(STATUS_OPTIONS[status])
       : status;
-
     if (status === 'cancelled' || status === 'completed') {
       openAlert({
-        message: t('patients.paraClinic.statusConfirm', { status: statusLabel }),
-        description: t('patients.paraClinic.statusConfirmDescription'),
+        message: 'Change status to {{status}}?'.replace(
+          '{{status}}',
+          String(statusLabel),
+        ),
+        description: 'This updates the request workflow status.',
         variant: status === 'cancelled' ? 'danger' : 'warning',
-        confirmLabel: t('common.confirm'),
+        confirmLabel: 'Confirm',
         onConfirm: () => applyStatus(status),
       });
       return;
     }
-
     applyStatus(status);
   };
-
   if (isLoading) {
     return (
       <DialogContent dividers>
@@ -96,14 +100,12 @@ const ParaClinicView = ({ requestId }: Props) => {
       </DialogContent>
     );
   }
-
   if (!data) return null;
-
   const tests = data.tests ?? [];
-  const totalFee = tests.reduce((sum, t) => sum + (t.price ?? 0), 0) || (data.fee ?? 0);
+  const totalFee =
+    tests.reduce((sum, t) => sum + (t.price ?? 0), 0) || (data.fee ?? 0);
   const nextStatus = getPrimaryNextStatus(data.status);
   const canCancel = getStatusTransitions(data.status).includes('cancelled');
-
   return (
     <DialogContent dividers>
       <Stack>
@@ -135,11 +137,14 @@ const ParaClinicView = ({ requestId }: Props) => {
                   startIcon={<CheckCircle sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus(nextStatus)}
                 >
-                  {t('patients.paraClinic.markStatus', {
-                    status: STATUS_OPTIONS[nextStatus]
-                      ? t(STATUS_OPTIONS[nextStatus])
-                      : nextStatus,
-                  })}
+                  {'Mark as {{status}}'.replace(
+                    '{{status}}',
+                    String(
+                      STATUS_OPTIONS[nextStatus]
+                        ? t(STATUS_OPTIONS[nextStatus])
+                        : nextStatus,
+                    ),
+                  )}
                 </Button>
               )}
               {canCancel && (
@@ -151,7 +156,7 @@ const ParaClinicView = ({ requestId }: Props) => {
                   startIcon={<Cancel sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus('cancelled')}
                 >
-                  {t('patients.shared.status.cancelled')}
+                  {'Cancelled'}
                 </Button>
               )}
             </Stack>
@@ -159,37 +164,37 @@ const ParaClinicView = ({ requestId }: Props) => {
         </Box>
 
         <Typography variant="h6" sx={{ mt: 2 }}>
-          {t('patients.shared.form.generalInformation')}
+          {'General Information'}
         </Typography>
 
         <Stack spacing={1}>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {t('patients.paraClinic.requestDateTime')}
+              {'Request Date & Time'}
             </Typography>
             <Typography>{data.request_date || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {t('patients.shared.form.diagnosis')}
+              {'Diagnosis'}
             </Typography>
             <Typography>{data.provisional_diagnosis || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {t('patients.paraClinic.clinicalReason')}
+              {'Clinical Reason'}
             </Typography>
             <Typography>{data.clinical_reason || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {t('patients.shared.form.notes')}
+              {'Notes'}
             </Typography>
             <Typography>{data.notes || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {t('patients.paraClinic.diagnosticTests')}
+              {'Diagnostic Tests'}
             </Typography>
             {tests.length > 0 ? (
               <ul style={{ marginTop: 0 }}>
@@ -211,11 +216,13 @@ const ParaClinicView = ({ requestId }: Props) => {
           variant="subtitle1"
           sx={{ pt: 1, borderTop: 1, borderColor: 'divider', fontWeight: 600 }}
         >
-          {t('patients.shared.form.total', { amount: totalFee.toFixed(2) })}
+          {'Total: ${{amount}}'.replace(
+            '{{amount}}',
+            String(totalFee.toFixed(2)),
+          )}
         </Typography>
       </Stack>
     </DialogContent>
   );
 };
-
 export default ParaClinicView;

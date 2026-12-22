@@ -2,22 +2,37 @@ import { IPrescriptionItemFormData } from '@/interfaces/IPrescription';
 import { FC, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Input from '@/components/form/input';
-import { Box, DialogActions, DialogContent, Grid, Button, Typography } from '@mui/material';
+import {
+  Box,
+  DialogActions,
+  DialogContent,
+  Grid,
+  Button,
+  Typography,
+} from '@mui/material';
 import Select from '@/components/form/select';
 import { IOption } from '@/interfaces/IOption';
 import Autocomplete from '@/components/form/autocomplete';
 import { useModal } from '@/components/modal';
-import { useTranslation } from 'react-i18next';
-
 interface Props {
   onSave: (data: IPrescriptionItemFormData) => void;
   onClose: () => void;
-  medicines: { id: number; name: string; unit?: { id: number; name: string } | null; strength?: string | null }[];
-  routes: { id: number; name: string }[];
+  medicines: {
+    id: number;
+    name: string;
+    unit?: {
+      id: number;
+      name: string;
+    } | null;
+    strength?: string | null;
+  }[];
+  routes: {
+    id: number;
+    name: string;
+  }[];
   instructions: IOption<number>[];
   defaultValues?: IPrescriptionItemFormData;
 }
-
 type PrescriptionItemFormValues = Omit<
   IPrescriptionItemFormData,
   'medicine' | 'unit' | 'instruction'
@@ -26,14 +41,11 @@ type PrescriptionItemFormValues = Omit<
   unit: string | '';
   instruction: number | null;
 };
-
 const toNullableNumber = (value: unknown): number | null => {
   if (value === null || value === undefined || value === '') return null;
-
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 };
-
 const PrescriptionItemForm: FC<Props> = ({
   onSave,
   medicines,
@@ -42,30 +54,29 @@ const PrescriptionItemForm: FC<Props> = ({
   defaultValues,
 }) => {
   const { closeModal } = useModal();
-  const { t } = useTranslation();
-  const { control, handleSubmit, watch, setValue } = useForm<PrescriptionItemFormValues>({
-    defaultValues: defaultValues
-      ? {
-        ...defaultValues,
-        medicine: defaultValues.medicine?.id ?? '',
-        unit: defaultValues.unit?.name ?? '',
-        instruction: defaultValues.instruction?.value ?? null,
-      }
-      : {
-        medicine: '',
-        unit: '',
-        route_id: null,
-        notes: null,
-        quantity: null,
-        morning: null,
-        afternoon: null,
-        evening: null,
-        night: null,
-        numberOfDay: null,
-        instruction: null,
-      },
-  });
-
+  const { control, handleSubmit, watch, setValue } =
+    useForm<PrescriptionItemFormValues>({
+      defaultValues: defaultValues
+        ? {
+            ...defaultValues,
+            medicine: defaultValues.medicine?.id ?? '',
+            unit: defaultValues.unit?.name ?? '',
+            instruction: defaultValues.instruction?.value ?? null,
+          }
+        : {
+            medicine: '',
+            unit: '',
+            route_id: null,
+            notes: null,
+            quantity: null,
+            morning: null,
+            afternoon: null,
+            evening: null,
+            night: null,
+            numberOfDay: null,
+            instruction: null,
+          },
+    });
   // Watch medicine changes to auto-set unit and dosage
   const medicineId = watch('medicine');
   useEffect(() => {
@@ -73,26 +84,30 @@ const PrescriptionItemForm: FC<Props> = ({
       const medicine = medicines.find((m) => m.id === medicineId);
       if (medicine) {
         setValue('unit', medicine.unit?.name ?? '', { shouldValidate: true });
-        if (!watch('morning') && !watch('afternoon') && !watch('evening') && !watch('night')) {
-          const medDosage = medicine.strength ? parseFloat(medicine.strength) : null;
-          if (medDosage) setValue('morning', medDosage, { shouldValidate: true });
+        if (
+          !watch('morning') &&
+          !watch('afternoon') &&
+          !watch('evening') &&
+          !watch('night')
+        ) {
+          const medDosage = medicine.strength
+            ? parseFloat(medicine.strength)
+            : null;
+          if (medDosage)
+            setValue('morning', medDosage, { shouldValidate: true });
         }
       }
     } else {
       setValue('unit', '', { shouldValidate: true });
     }
   }, [medicineId, medicines, setValue, watch]);
-
   const onSubmit = (values: PrescriptionItemFormValues) => {
     const medicine = medicines.find((option) => option.id === values.medicine);
     const instruction =
-      instructions.find((opt) => opt.value === values.instruction) ??
-      null;
-
+      instructions.find((opt) => opt.value === values.instruction) ?? null;
     if (!medicine) {
       return;
     }
-
     onSave({
       ...values,
       medicine,
@@ -106,7 +121,6 @@ const PrescriptionItemForm: FC<Props> = ({
       numberOfDay: toNullableNumber(values.numberOfDay),
     });
   };
-
   return (
     <Box
       component="form"
@@ -120,35 +134,38 @@ const PrescriptionItemForm: FC<Props> = ({
             <Autocomplete
               control={control}
               name="medicine"
-              label={t('patients.shared.form.medicine')}
+              label={'Medicine'}
               options={medicines.map((medicine) => ({
                 label: medicine.name,
                 value: medicine.id,
               }))}
-              rules={{ required: t('patients.prescription.medicineRequired') }}
+              rules={{ required: 'Medicine is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="route_id"
-              label={t('patients.shared.form.route')}
+              label={'Route'}
               options={routes.map((route) => ({
                 value: route.id,
                 label: route.name,
               }))}
-              rules={{ required: t('patients.prescription.routeRequired') }}
+              rules={{ required: 'Route is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="quantity"
-              label={t('patients.prescription.quantity')}
+              label={'Quantity'}
               type="number"
               rules={{
-                required: t('patients.prescription.quantityRequired'),
-                min: { value: 1, message: t('patients.shared.form.min', { min: 1 }) },
+                required: 'Quantity is required',
+                min: {
+                  value: 1,
+                  message: 'Min {{min}}'.replace('{{min}}', String(1)),
+                },
                 valueAsNumber: true,
               }}
             />
@@ -162,7 +179,7 @@ const PrescriptionItemForm: FC<Props> = ({
                 marginBottom: '0.25rem',
               }}
             >
-              {t('patients.shared.form.unit')}
+              {'Unit'}
             </label>
             <Typography variant="body1" color="text.secondary">
               {watch('unit') || '—'}
@@ -178,7 +195,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="morning"
-              label={t('patients.prescription.morning')}
+              label={'Morning'}
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -187,7 +204,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="afternoon"
-              label={t('patients.prescription.afternoon')}
+              label={'Afternoon'}
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -196,7 +213,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="evening"
-              label={t('patients.prescription.evening')}
+              label={'Evening'}
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -205,7 +222,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="night"
-              label={t('patients.prescription.night')}
+              label={'Night'}
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -214,7 +231,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="numberOfDay"
-              label={t('patients.prescription.numberOfDays')}
+              label={'Number of Days'}
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -223,25 +240,24 @@ const PrescriptionItemForm: FC<Props> = ({
             <Autocomplete
               control={control}
               name="instruction"
-              label={t('patients.prescription.instruction')}
+              label={'Instruction'}
               options={instructions}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="notes" label={t('patients.shared.form.notes')} />
+            <Input control={control} name="notes" label={'Notes'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={closeModal} variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained">
-          {defaultValues ? t('common.save') : t('patients.prescription.add')}
+          {defaultValues ? 'Save' : 'Add'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
-
 export default PrescriptionItemForm;

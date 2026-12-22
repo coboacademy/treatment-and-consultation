@@ -1,6 +1,9 @@
 import { Box } from '@mui/material';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowBack as ArrowLeft, CalendarMonth as Calendar } from '@mui/icons-material';
+import {
+  ArrowBack as ArrowLeft,
+  CalendarMonth as Calendar,
+} from '@mui/icons-material';
 
 interface VisitData {
   id: number;
@@ -256,7 +259,12 @@ const VisitShow = ({
                       <Box>{item.medicine ?? '—'}</Box>
                       <Box>{item.route}</Box>
                       <Box>
-                        {[item.morning, item.afternoon, item.evening, item.night]
+                        {[
+                          item.morning,
+                          item.afternoon,
+                          item.evening,
+                          item.night,
+                        ]
                           .filter((v) => Number(v) > 0)
                           .join('/')}{' '}
                         {item.unit}
@@ -337,12 +345,12 @@ const VisitShow = ({
           prescriptions.length === 0 &&
           surveillance.length === 0 &&
           paraclinicRequests.length === 0 && (
-          <Box>
-            <Calendar sx={{ fontSize: 40 }} />
-            <Box>No records</Box>
-            <Box>This visit has no associated records.</Box>
-          </Box>
-        )}
+            <Box>
+              <Calendar sx={{ fontSize: 40 }} />
+              <Box>No records</Box>
+              <Box>This visit has no associated records.</Box>
+            </Box>
+          )}
       </Box>
     </>
   );

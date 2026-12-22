@@ -19,7 +19,9 @@ const CloseButton = ({
   ...props
 }: Props) => (
   <IconButton {...props} aria-label={ariaLabel} size={sizeMap[size]}>
-    {children ?? <X sx={{ fontSize: size === 'sm' ? 16 : size === 'lg' ? 24 : 20 }} />}
+    {children ?? (
+      <X sx={{ fontSize: size === 'sm' ? 16 : size === 'lg' ? 24 : 20 }} />
+    )}
   </IconButton>
 );
 

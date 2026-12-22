@@ -152,7 +152,11 @@ const OrderRow = ({ order }: { order: Order }) => {
       >
         <TableCell sx={{ width: 48, px: 1 }}>
           <IconButton size="small" sx={{ size: 28 }}>
-            {open ? <ChevronDown sx={{ fontSize: 18 }} /> : <ChevronRight sx={{ fontSize: 18 }} />}
+            {open ? (
+              <ChevronDown sx={{ fontSize: 18 }} />
+            ) : (
+              <ChevronRight sx={{ fontSize: 18 }} />
+            )}
           </IconButton>
         </TableCell>
         <TableCell sx={{ fontWeight: 600, fontSize: 14 }}>

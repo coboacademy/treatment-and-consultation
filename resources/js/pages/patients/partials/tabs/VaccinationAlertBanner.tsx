@@ -1,30 +1,25 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import {
   WarningAmber as AlertTriangle,
   AccessTime as Clock,
   Close as X,
 } from '@mui/icons-material';
 import { IVaccinationAlert } from '@/interfaces/IPatientVaccination';
-
 interface VaccinationAlertBannerProps {
   alerts: IVaccinationAlert[];
 }
-
 const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const [dismissed, setDismissed] = useState(false);
-
   if (dismissed || alerts.length === 0) return null;
-
   const overdue = alerts.filter(
     (a) => new Date(a.next_dose_due_date) < new Date(),
   );
   const upcoming = alerts.filter(
     (a) => new Date(a.next_dose_due_date) >= new Date(),
   );
-
   return (
     <Box>
       <Box>
@@ -34,7 +29,7 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
             <Box>{t('patients.vaccination.alertsTitle')}</Box>
             {overdue.length > 0 && (
               <Box>
-                <Box>{t('patients.shared.status.overdue')}</Box>
+                <Box>{'Overdue'}</Box>
                 <Box>
                   {overdue.map((a) => (
                     <Box key={`${a.vaccine.id}-${a.next_dose_number}`}>
@@ -83,5 +78,4 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
     </Box>
   );
 };
-
 export default VaccinationAlertBanner;

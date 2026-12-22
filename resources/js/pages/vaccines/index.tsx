@@ -17,8 +17,6 @@ import {
   type GridColDef,
   type GridPaginationModel,
 } from '@mui/x-data-grid';
-import { useTranslation } from 'react-i18next';
-
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -28,43 +26,37 @@ interface PaginatedData<T> {
   from: number;
   to: number;
 }
-
 const Vaccine = () => {
-  const { t } = useTranslation();
   const { openModal, closeModal, openAlert } = useModal();
-
-  const { vaccines, search: searchProp, units } = usePage<{
+  const {
+    vaccines,
+    search: searchProp,
+    units,
+  } = usePage<{
     vaccines: PaginatedData<IVaccine>;
     search: string | null;
     units: IUnit[];
   }>().props;
-
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/vaccines',
     searchProp,
     onBeforeNavigate: () =>
       setPaginationModel((prev) => ({ ...prev, page: 0 })),
   });
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>(
-    {
-      page: Math.max(vaccines.current_page - 1, 0),
-      pageSize: vaccines.per_page,
-    },
-  );
-
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
+    page: Math.max(vaccines.current_page - 1, 0),
+    pageSize: vaccines.per_page,
+  });
   const handleCreate = () => {
     openModal({
-      title: t('vaccines.new'),
-      content: (
-        <VaccineForm units={units} onClose={() => closeModal()} />
-      ),
+      title: 'New Vaccine',
+      content: <VaccineForm units={units} onClose={() => closeModal()} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
-
   const handleEdit = (vaccine: IVaccine) => {
     openModal({
-      title: t('vaccines.editTitle', { name: vaccine.name }),
+      title: 'Edit {{name}}'.replace('{{name}}', String(vaccine.name)),
       content: (
         <VaccineForm
           vaccine={vaccine}
@@ -75,17 +67,15 @@ const Vaccine = () => {
       config: { preventClickAway: true, maxWidth: '4xl', scroll: 'body' },
     });
   };
-
   const handleDelete = (vaccine: IVaccine) => {
     openAlert({
-      message: t('vaccines.deleteMessage'),
-      description: t('common.deleteDescription'),
+      message: 'Delete this vaccine?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () => router.delete(`/vaccines/${vaccine.id}`),
     });
   };
-
   const handlePaginationChange = (model: GridPaginationModel) => {
     setPaginationModel(model);
     router.get(
@@ -98,25 +88,24 @@ const Vaccine = () => {
       { preserveState: true },
     );
   };
-
   const columns: GridColDef<IVaccine>[] = [
     {
       field: 'name',
-      headerName: t('common.name'),
+      headerName: 'Name',
       flex: 1,
       minWidth: 180,
       sortable: false,
     },
     {
       field: 'description',
-      headerName: t('common.description'),
+      headerName: 'Description',
       flex: 2,
       minWidth: 240,
       sortable: false,
     },
     {
       field: 'created_at',
-      headerName: t('common.createdDate'),
+      headerName: 'Created Date',
       width: 200,
       sortable: false,
       renderCell: (params) => formatCreatedDateTime(params.row.created_at),
@@ -124,35 +113,33 @@ const Vaccine = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('common.action'),
+      headerName: 'Action',
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={t('common.edit')}
+          label={'Edit'}
           onClick={() => handleEdit(params.row)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('common.delete')}
+          label={'Delete'}
           onClick={() => handleDelete(params.row)}
           showInMenu={false}
         />,
       ],
     },
   ];
-
   const { data, total } = vaccines;
   const pageSizeOptions = [...new Set([vaccines.per_page, 10, 25, 50])].sort(
     (a, b) => a - b,
   );
-
   return (
     <>
-      <Head title={t('vaccines.list.title')} />
+      <Head title={'Vaccine List'} />
       <Box
         sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
@@ -163,7 +150,7 @@ const Vaccine = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{t('vaccines.list.title')}</Typography>
+          <Typography variant="h5">{'Vaccine List'}</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -175,14 +162,14 @@ const Vaccine = () => {
             <SearchBar
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('vaccines.searchPlaceholder')}
+              placeholder={'Search vaccine'}
             />
             <Button
               onClick={handleCreate}
               variant="contained"
               startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
-              {t('vaccines.new')}
+              {'New Vaccine'}
             </Button>
           </Box>
         </Box>
@@ -204,5 +191,4 @@ const Vaccine = () => {
     </>
   );
 };
-
 export default Vaccine;

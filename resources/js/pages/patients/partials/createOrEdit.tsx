@@ -18,7 +18,6 @@ import { useModal } from '@/components/modal';
 import { IGazetteer } from '@/interfaces/IGazetteer';
 import { getGazetteerInfo } from '@/utils/gazetteer';
 import { Save } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 
 const BLOOD_GROUPS = [
   { value: 'A+', label: 'A+' },
@@ -87,7 +86,10 @@ const getDefaultPatientValues = (patient?: IPatient): IPatientFormData => {
   };
 };
 
-const fetchGazetteers = async (endpoint: string, signal?: AbortSignal): Promise<IGazetteer[]> => {
+const fetchGazetteers = async (
+  endpoint: string,
+  signal?: AbortSignal,
+): Promise<IGazetteer[]> => {
   const response = await fetch(endpoint, { signal });
 
   if (!response.ok) {
@@ -101,7 +103,6 @@ const fetchGazetteers = async (endpoint: string, signal?: AbortSignal): Promise<
 
 const PatientForm = ({ patient }: Props) => {
   const { closeModal } = useModal();
-  const { t } = useTranslation();
   const [isProcessing, setIsProcessing] = useState(false);
   const [provinces, setProvinces] = useState<IGazetteer[]>([]);
   const [districts, setDistricts] = useState<IGazetteer[]>([]);
@@ -132,7 +133,10 @@ const PatientForm = ({ patient }: Props) => {
       return;
     }
     const controller = new AbortController();
-    void fetchGazetteers(`/gazetteers/districts/${provinceCode}`, controller.signal)
+    void fetchGazetteers(
+      `/gazetteers/districts/${provinceCode}`,
+      controller.signal,
+    )
       .then((data) => {
         setDistricts(data);
       })
@@ -148,7 +152,10 @@ const PatientForm = ({ patient }: Props) => {
       return;
     }
     const controller = new AbortController();
-    void fetchGazetteers(`/gazetteers/communes/${districtCode}`, controller.signal)
+    void fetchGazetteers(
+      `/gazetteers/communes/${districtCode}`,
+      controller.signal,
+    )
       .then((data) => {
         setCommunes(data);
       })
@@ -164,7 +171,10 @@ const PatientForm = ({ patient }: Props) => {
       return;
     }
     const controller = new AbortController();
-    void fetchGazetteers(`/gazetteers/villages/${communeCode}`, controller.signal)
+    void fetchGazetteers(
+      `/gazetteers/villages/${communeCode}`,
+      controller.signal,
+    )
       .then((data) => {
         setVillages(data);
       })
@@ -211,23 +221,23 @@ const PatientForm = ({ patient }: Props) => {
     <>
       <DialogContent dividers>
         <Typography variant="h6" sx={{ mb: 3 }}>
-          {t('patients.shared.form.generalInformation')}
+          {'General Information'}
         </Typography>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="khmer_first_name"
-              label={t('patients.form.khmerFirstName')}
+              label={'Khmer First Name'}
               sx={{
                 '& .MuiInputBase-input': { fontFamily: 'var(--font-khmer)' },
               }}
               slotProps={{ htmlInput: { spellCheck: false } }}
               rules={{
-                required: t('common.required'),
+                required: 'This field is required',
                 pattern: {
                   value: /^[\u1780-\u17FF\s]+$/,
-                  message: t('patients.form.onlyKhmerCharacters'),
+                  message: 'Only Khmer characters allowed',
                 },
               }}
             />
@@ -236,16 +246,16 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="khmer_last_name"
-              label={t('patients.form.khmerLastName')}
+              label={'Khmer Last Name'}
               sx={{
                 '& .MuiInputBase-input': { fontFamily: 'var(--font-khmer)' },
               }}
               slotProps={{ htmlInput: { spellCheck: false } }}
               rules={{
-                required: t('common.required'),
+                required: 'This field is required',
                 pattern: {
                   value: /^[\u1780-\u17FF\s]+$/,
-                  message: t('patients.form.onlyKhmerCharacters'),
+                  message: 'Only Khmer characters allowed',
                 },
               }}
             />
@@ -254,7 +264,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="first_name"
-              label={t('patients.form.firstName')}
+              label={'First Name'}
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>
@@ -262,7 +272,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="last_name"
-              label={t('patients.form.lastName')}
+              label={'Last Name'}
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>
@@ -270,27 +280,27 @@ const PatientForm = ({ patient }: Props) => {
             <DateInput
               control={control}
               name="date_of_birth"
-              label={t('patients.form.dateOfBirth')}
-              rules={{ required: t('common.required') }}
+              label={'Date of Birth'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="phone_number"
-              label={t('patients.form.phoneNumber')}
-              rules={{ required: t('common.required') }}
+              label={'Phone Number'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="gender"
-              label={t('common.gender')}
-              rules={{ required: t('common.required') }}
+              label={'Gender'}
+              rules={{ required: 'This field is required' }}
               options={[
-                { value: 'male', label: t('patients.form.male') },
-                { value: 'female', label: t('patients.form.female') },
+                { value: 'male', label: 'Male' },
+                { value: 'female', label: 'Female' },
               ]}
             />
           </Grid>
@@ -298,35 +308,27 @@ const PatientForm = ({ patient }: Props) => {
             <Select
               control={control}
               name="blood_group"
-              label={t('patients.form.bloodGroup')}
+              label={'Blood Group'}
               options={BLOOD_GROUPS}
               clearable
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="national_id"
-              label={t('patients.form.nationalId')}
-            />
+            <Input control={control} name="national_id" label={'National ID'} />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input
-              control={control}
-              name="allergy"
-              label={t('patients.form.allergy')}
-            />
+            <Input control={control} name="allergy" label={'Allergy'} />
           </Grid>
         </Grid>
         <Typography variant="h6" sx={{ my: 3 }}>
-          {t('patients.form.address')}
+          {'Address'}
         </Typography>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Autocomplete
               control={control}
               name="province_code"
-              label={t('patients.form.province')}
+              label={'Province'}
               options={provinces.map((province) => ({
                 value: province.code,
                 label: province.name_in_khmer,
@@ -343,7 +345,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="district_code"
-              label={t('patients.form.district')}
+              label={'District'}
               options={districts.map((district) => ({
                 value: district.code,
                 label: district.name_in_khmer,
@@ -360,7 +362,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="commune_code"
-              label={t('patients.form.commune')}
+              label={'Commune'}
               options={communes.map((commune) => ({
                 value: commune.code,
                 label: commune.name_in_khmer,
@@ -376,7 +378,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="village_code"
-              label={t('patients.form.village')}
+              label={'Village'}
               options={villages.map((village) => ({
                 value: village.code,
                 label: village.name_in_khmer,
@@ -391,7 +393,7 @@ const PatientForm = ({ patient }: Props) => {
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={closeModal} variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button
           onClick={onSubmit}
@@ -399,7 +401,7 @@ const PatientForm = ({ patient }: Props) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          {patient ? t('common.save') : t('common.create')}
+          {patient ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </>

@@ -8,14 +8,12 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import { Save } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
 
 interface CategoryFormProps {
   category?: ICategory;
 }
 
 const CategoryForm = ({ category }: CategoryFormProps) => {
-  const { t } = useTranslation();
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
@@ -51,7 +49,7 @@ const CategoryForm = ({ category }: CategoryFormProps) => {
         },
         onError: (errors) => {
           if (errors.name) {
-            toast(t('categories.createError'), {
+            toast('Unable to create category', {
               variant: 'error',
               description: errors.name,
             });
@@ -70,16 +68,16 @@ const CategoryForm = ({ category }: CategoryFormProps) => {
         <Grid container spacing={2}>
           <Grid size={{ md: 12 }}>
             <Input
-              label={t('categories.name')}
+              label={'Name'}
               control={control}
-              placeholder={t('categories.namePlaceholder')}
+              placeholder={'Enter name'}
               name="name"
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Textarea
-              label={t('categories.description')}
+              label={'Description'}
               control={control}
               name="description"
             />
@@ -88,7 +86,7 @@ const CategoryForm = ({ category }: CategoryFormProps) => {
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={() => closeModal()} variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button
           type="submit"
@@ -96,7 +94,7 @@ const CategoryForm = ({ category }: CategoryFormProps) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

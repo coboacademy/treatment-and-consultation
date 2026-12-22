@@ -11,18 +11,23 @@ import { IUnit } from '@/interfaces/IUnit';
 import { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
-import { DialogActions, DialogContent, Grid, Box, Button, InputAdornment } from '@mui/material';
+import {
+  DialogActions,
+  DialogContent,
+  Grid,
+  Box,
+  Button,
+  InputAdornment,
+} from '@mui/material';
 import { useModal } from '@/components/modal';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { IOption } from '@/interfaces/IOption';
-
 interface MedicineFormProps {
   medicine?: IMedicine;
   units: IUnit[];
 }
-
 const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const [categories, setCategories] = useState<IOption<number>[]>([]);
@@ -39,7 +44,6 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
       unit_price: null,
     },
   });
-
   useEffect(() => {
     const controller = new AbortController();
     setCategoriesLoading(true);
@@ -48,20 +52,26 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
         if (!res.ok) throw new Error('Failed to load categories');
         return res.json();
       })
-      .then((data: { id: number; name: string }[]) => {
-        setCategories(
-          data.map((item) => ({ value: item.id, label: item.name })),
-        );
-      })
+      .then(
+        (
+          data: {
+            id: number;
+            name: string;
+          }[],
+        ) => {
+          setCategories(
+            data.map((item) => ({ value: item.id, label: item.name })),
+          );
+        },
+      )
       .catch((err) => {
         if (err?.name !== 'AbortError') {
-          toast(t('medicines.loadCategoriesFailed'), { variant: 'error' });
+          toast('Failed to load categories', { variant: 'error' });
         }
       })
       .finally(() => setCategoriesLoading(false));
     return () => controller.abort();
   }, [toast, t]);
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     if (medicine) {
@@ -75,17 +85,15 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
           },
         },
       );
-
       return;
     }
-
     router.post(
       '/medicines',
       { ...data },
       {
         onError: (errors) => {
           if (errors.name) {
-            toast(t('medicines.createError'), {
+            toast('Unable to create medicine', {
               variant: 'error',
               description: errors.name,
             });
@@ -98,7 +106,6 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
@@ -107,27 +114,27 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Input
               control={control}
               name="name"
-              label={t('common.name')}
-              rules={{ required: t('common.required') }}
+              label={'Name'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="dosage_form"
-              label={t('medicines.dosageForm')}
+              label={'Dosage Form'}
               options={DOSAGE_FORMS.map((option) => ({
                 ...option,
                 label: t(option.label),
               }))}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="category_id"
-              label={t('medicines.category')}
+              label={'Category'}
               options={categories}
               disabled={categoriesLoading}
             />
@@ -136,53 +143,46 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
             <Autocomplete
               control={control}
               name="unit_id"
-              label={t('common.unit')}
+              label={'Unit'}
               options={units.map((unit) => ({
                 value: unit.id,
                 label: unit.name,
               }))}
-              rules={{ required: t('medicines.selectUnit') }}
+              rules={{ required: 'Please select unit' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="strength"
-              label={t('medicines.strength')}
-            />
+            <Input control={control} name="strength" label={'Strength'} />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="unit_price"
-              label={t('common.unitPrice')}
-              rules={{ required: t('common.required') }}
+              label={'Unit Price'}
+              rules={{ required: 'This field is required' }}
               slotProps={{
                 input: {
-                  startAdornment: <InputAdornment position="start">$</InputAdornment>
-                }
+                  startAdornment: (
+                    <InputAdornment position="start">$</InputAdornment>
+                  ),
+                },
               }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input
-              control={control}
-              name="description"
-              label={t('common.description')}
-            />
+            <Input control={control} name="description" label={'Description'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={() => closeModal()} variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" disabled={isProcessing} variant="contained">
-          {medicine ? t('common.save') : t('common.create')}
+          {medicine ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
-
 export default MedicineForm;

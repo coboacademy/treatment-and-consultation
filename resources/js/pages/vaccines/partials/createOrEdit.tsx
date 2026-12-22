@@ -3,7 +3,11 @@ import type { Path } from 'react-hook-form';
 import type { FormDataConvertible } from '@inertiajs/core';
 import Input from '@/components/form/input-deprecated';
 import Textarea from '@/components/form/textarea';
-import { IVaccine, IVaccineDoseRuleFormData, IVaccineFormData } from '@/interfaces/IVaccine';
+import {
+  IVaccine,
+  IVaccineDoseRuleFormData,
+  IVaccineFormData,
+} from '@/interfaces/IVaccine';
 import { IUnit } from '@/interfaces/IUnit';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
@@ -11,12 +15,13 @@ import { useToast } from '@/components/toast';
 import { Add as Plus } from '@mui/icons-material';
 import {
   Box,
-  Button, DialogActions, DialogContent,
+  Button,
+  DialogActions,
+  DialogContent,
   Stack,
   Typography,
 } from '@mui/material';
-import AgeRule from "@/pages/vaccines/partials/ageRule";
-import { useTranslation } from 'react-i18next';
+import AgeRule from '@/pages/vaccines/partials/ageRule';
 
 interface VaccineFormProps {
   vaccine?: IVaccine;
@@ -41,7 +46,6 @@ const buildIntervalPayload = (dose: IVaccineDoseRuleFormData) => {
 };
 
 const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
-  const { t } = useTranslation();
   const [isProcessing, setIsProcessing] = useState(false);
   const [ageRulesError, setAgeRulesError] = useState<string | null>(null);
   const { toast } = useToast();
@@ -54,10 +58,10 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
     defaultValues: vaccine
       ? { ...vaccine }
       : {
-        name: '',
-        description: '',
-        age_rules: [],
-      },
+          name: '',
+          description: '',
+          age_rules: [],
+        },
   });
 
   const {
@@ -95,7 +99,7 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
 
   const onSubmit = handleSubmit((data) => {
     if (!data.age_rules || data.age_rules.length === 0) {
-      setAgeRulesError(t('vaccines.ageRulesAtLeastOne'));
+      setAgeRulesError('Add at least one age rule');
       return;
     }
 
@@ -126,7 +130,7 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
       onError: (errors: Record<string, string>) => {
         applyServerErrors(
           errors,
-          vaccine ? t('vaccines.updateError') : t('vaccines.createError'),
+          vaccine ? 'Unable to update vaccine' : 'Unable to create vaccine',
         );
       },
       onFinish: () => setIsProcessing(false),
@@ -155,30 +159,30 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
         sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
       >
         <Input
-          label={t('vaccines.name')}
+          label={'Name'}
           control={control}
-          placeholder={t('vaccines.namePlaceholder')}
+          placeholder={'Enter vaccine name'}
           name="name"
           rules={{
-            required: t('vaccines.nameRequired'),
+            required: 'Name is required',
             minLength: {
               value: 2,
-              message: t('vaccines.nameMinLength'),
+              message: 'Name must be at least 2 characters',
             },
             maxLength: {
               value: 255,
-              message: t('vaccines.nameMaxLength'),
+              message: 'Name must be at most 255 characters',
             },
           }}
         />
         <Textarea
-          label={t('vaccines.description')}
+          label={'Description'}
           control={control}
           name="description"
           rules={{
             maxLength: {
               value: 2000,
-              message: t('vaccines.descriptionMaxLength'),
+              message: 'Description must be at most 2000 characters',
             },
           }}
         />
@@ -192,14 +196,14 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
               justifyContent: 'space-between',
             }}
           >
-            <Typography variant="subtitle2">{t('vaccines.doseRules')}</Typography>
+            <Typography variant="subtitle2">{'Dose Rules'}</Typography>
             <Button
               type="button"
               variant="contained"
               size="small"
               color="info"
               sx={{
-                borderRadius: 0
+                borderRadius: 0,
               }}
               onClick={() => {
                 appendRule({
@@ -218,12 +222,12 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
               }}
               startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
-              {t('vaccines.addAgeRule')}
+              {'Add Age Rule'}
             </Button>
           </Stack>
           {ruleFields.length === 0 ? (
             <Typography sx={{ textAlign: 'center', color: 'gray' }}>
-              {t('vaccines.noAgeRulesYet')}
+              {'No age rules yet'}
             </Typography>
           ) : (
             <Stack spacing={2}>
@@ -247,14 +251,14 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={onClose} variant="outlined">
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button
           onClick={onSubmit}
           disabled={isProcessing || !isDirty}
           variant="contained"
         >
-          {vaccine ? t('common.save') : t('common.create')}
+          {vaccine ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </>

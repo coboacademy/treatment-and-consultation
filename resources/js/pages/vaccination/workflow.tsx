@@ -22,7 +22,7 @@ import {
   Vaccines,
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { useModal } from '@/components/modal';
 import AdministerDoseForm from './partials/AdministerDoseForm';
 import AdverseEventForm from './partials/AdverseEventForm';
@@ -45,7 +45,6 @@ import {
 import { IVisit } from '@/interfaces/IVisit';
 import { formatDate, formatDob } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
-
 type Props = {
   patient: IPatient;
   selectedVisit: IVisit | null;
@@ -59,7 +58,6 @@ type Props = {
   outcome: IVaccinationOutcome | null;
   adverseEvents: IVaccinationAdverseEvent[];
 };
-
 const STATUS_COLORS: Record<
   IVaccinationWorkflowVaccine['status']['status'],
   'default' | 'primary' | 'success' | 'warning' | 'error' | 'info'
@@ -72,9 +70,8 @@ const STATUS_COLORS: Record<
   interrupted: 'error',
   invalid: 'error',
 };
-
 const VaccinationWorkflow = () => {
-  const { t } = useTranslation();
+  const t = text;
   const { openModal, closeModal } = useModal();
   const {
     patient,
@@ -88,51 +85,55 @@ const VaccinationWorkflow = () => {
     outcome,
     adverseEvents,
   } = usePage<Props>().props;
-
-  const [selectedVaccineId, setSelectedVaccineId] = useState<number | null>(() => {
-    const dueVaccine = vaccines.find((vaccine) => vaccine.status.status === 'due');
-    return dueVaccine?.id ?? vaccines[0]?.id ?? null;
-  });
-
-  const selectedVaccine = vaccines.find((vaccine) => vaccine.id === selectedVaccineId) ?? null;
+  const [selectedVaccineId, setSelectedVaccineId] = useState<number | null>(
+    () => {
+      const dueVaccine = vaccines.find(
+        (vaccine) => vaccine.status.status === 'due',
+      );
+      return dueVaccine?.id ?? vaccines[0]?.id ?? null;
+    },
+  );
+  const selectedVaccine =
+    vaccines.find((vaccine) => vaccine.id === selectedVaccineId) ?? null;
   const status = selectedVaccine?.status ?? null;
-
   const latestScreening = useMemo(() => {
     if (!selectedVaccineId) return null;
-    return screenings
-      .filter((screening) => screening.vaccine_id === selectedVaccineId)
-      .sort((a, b) => b.id - a.id)[0] ?? null;
+    return (
+      screenings
+        .filter((screening) => screening.vaccine_id === selectedVaccineId)
+        .sort((a, b) => b.id - a.id)[0] ?? null
+    );
   }, [screenings, selectedVaccineId]);
-
   const vaccineDoses = useMemo(() => {
     if (!selectedVaccineId) return [];
-    return vaccinations.filter((dose) => dose.vaccine?.id === selectedVaccineId);
+    return vaccinations.filter(
+      (dose) => dose.vaccine?.id === selectedVaccineId,
+    );
   }, [vaccinations, selectedVaccineId]);
-
   const vaccineAdverseEvents = useMemo(() => {
     if (!selectedVaccineId) return [];
     return adverseEvents.filter(
-      (event) => event.vaccine_id === selectedVaccineId || event.vaccine?.id === selectedVaccineId,
+      (event) =>
+        event.vaccine_id === selectedVaccineId ||
+        event.vaccine?.id === selectedVaccineId,
     );
   }, [adverseEvents, selectedVaccineId]);
-
   const activeSeries = useMemo(() => {
     if (!status?.series_id) return null;
     return series.find((item) => item.id === status.series_id) ?? null;
   }, [series, status]);
-
   const startVisit = () => {
     router.post(`/vaccination/patients/${patient.id}/visit`);
   };
-
   const startSeries = () => {
     if (!selectedVaccine) return;
-    router.post(`/vaccination/patients/${patient.id}/series`, { vaccine_id: selectedVaccine.id });
+    router.post(`/vaccination/patients/${patient.id}/series`, {
+      vaccine_id: selectedVaccine.id,
+    });
   };
-
   const openScreening = () => {
     openModal({
-      title: t('patients.vaccination.screening'),
+      title: 'Screening',
       content: (
         <ScreeningForm
           patientId={patient.id}
@@ -144,12 +145,19 @@ const VaccinationWorkflow = () => {
       config: { maxWidth: '3xl' },
     });
   };
-
   const openAdminister = () => {
-    if (!selectedVaccine || !status?.series_id || !latestScreening || !selectedVisit) return;
-
+    if (
+      !selectedVaccine ||
+      !status?.series_id ||
+      !latestScreening ||
+      !selectedVisit
+    )
+      return;
     openModal({
-      title: t('patients.vaccination.administerDose', { name: selectedVaccine.name }),
+      title: 'Administer {{name}}'.replace(
+        '{{name}}',
+        String(selectedVaccine.name),
+      ),
       content: (
         <AdministerDoseForm
           patientId={patient.id}
@@ -164,10 +172,9 @@ const VaccinationWorkflow = () => {
       config: { maxWidth: '3xl' },
     });
   };
-
   const openExternalDose = () => {
     openModal({
-      title: t('patients.vaccination.recordExternalDose'),
+      title: 'Record external dose',
       content: (
         <ExternalDoseForm
           patientId={patient.id}
@@ -180,22 +187,24 @@ const VaccinationWorkflow = () => {
       config: { maxWidth: '3xl' },
     });
   };
-
   const openOutcome = () => {
     if (!selectedVisit) return;
     openModal({
-      title: t('patients.vaccination.visitOutcome'),
+      title: 'Visit outcome',
       content: (
-        <OutcomeForm patientId={patient.id} visitId={selectedVisit.id} onClose={closeModal} />
+        <OutcomeForm
+          patientId={patient.id}
+          visitId={selectedVisit.id}
+          onClose={closeModal}
+        />
       ),
       config: { maxWidth: '3xl' },
     });
   };
-
   const openAdverseEvent = () => {
     if (!selectedVisit) return;
     openModal({
-      title: t('patients.vaccination.recordAdverseEvent'),
+      title: 'Record adverse event',
       content: (
         <AdverseEventForm
           patientId={patient.id}
@@ -207,10 +216,9 @@ const VaccinationWorkflow = () => {
       config: { maxWidth: '3xl' },
     });
   };
-
   const openPackagePurchase = () => {
     openModal({
-      title: t('patients.vaccination.purchasePackage'),
+      title: 'Purchase package',
       content: (
         <PackagePurchaseForm
           patientId={patient.id}
@@ -222,42 +230,44 @@ const VaccinationWorkflow = () => {
       config: { maxWidth: '2xl' },
     });
   };
-
   const needsScreening =
     status?.status === 'due' &&
-    (!latestScreening || !latestScreening.eligible || latestScreening.outcome !== 'eligible');
-
+    (!latestScreening ||
+      !latestScreening.eligible ||
+      latestScreening.outcome !== 'eligible');
   const canAdminister =
     status?.status === 'due' &&
     Boolean(latestScreening?.eligible) &&
     latestScreening?.outcome === 'eligible' &&
     Boolean(status.series_id) &&
     Boolean(selectedVisit);
-
   const canStartSeries =
     Boolean(selectedVaccine) &&
     !status?.series_id &&
     ['no_history', 'interrupted', 'invalid'].includes(status?.status ?? '');
-
   return (
     <>
-      <Head title={t('patients.vaccination.workflowTitle')} />
+      <Head title={'Vaccination Workflow'} />
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Button
               startIcon={<ArrowBack />}
               onClick={() => router.get('/vaccination')}
               variant="text"
             >
-              {t('patients.vaccination.backToVaccination')}
+              {'Back to vaccination'}
             </Button>
             <Box>
               <Typography variant="h6">
                 {patient.khmer_first_name} {patient.khmer_last_name}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {patient.first_name} {patient.last_name} · {formatDob(patient.date_of_birth)} ·{' '}
+                {patient.first_name} {patient.last_name} ·{' '}
+                {formatDob(patient.date_of_birth)} ·{' '}
                 {formatPhoneNumber(patient.phone_number)}
               </Typography>
             </Box>
@@ -269,7 +279,7 @@ const VaccinationWorkflow = () => {
                 startIcon={<AssignmentTurnedIn />}
                 onClick={openOutcome}
               >
-                {outcome ? t('patients.vaccination.updateOutcome') : t('patients.vaccination.visitOutcome')}
+                {outcome ? 'Update outcome' : 'Visit outcome'}
               </Button>
             )}
             {selectedVisit && (
@@ -279,7 +289,7 @@ const VaccinationWorkflow = () => {
                 startIcon={<Science />}
                 onClick={openAdverseEvent}
               >
-                {t('patients.vaccination.recordAdverseEvent')}
+                {'Record adverse event'}
               </Button>
             )}
           </Stack>
@@ -290,27 +300,38 @@ const VaccinationWorkflow = () => {
             severity="info"
             action={
               <Button color="inherit" size="small" onClick={startVisit}>
-                {t('patients.vaccination.startVisit')}
+                {'Start visit'}
               </Button>
             }
           >
-            {t('patients.vaccination.noActiveVisit')}
+            {'This patient has no active visit. Start a visit to continue.'}
           </Alert>
         ) : (
           <Alert severity={outcome ? 'success' : 'info'}>
-            {t('patients.vaccination.visitOpen', { id: selectedVisit.id })} ·{' '}
+            {'Visit #{{id}} is active'.replace(
+              '{{id}}',
+              String(selectedVisit.id),
+            )}{' '}
+            ·{' '}
             {outcome
               ? t(`patients.vaccination.outcomeLabel.${outcome.outcome}`)
-              : t('patients.vaccination.noOutcomeYet')}
+              : 'No outcome recorded yet'}
           </Alert>
         )}
 
         <Grid container spacing={3}>
           <Grid size={{ lg: 3, xs: 12 }}>
-            <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
-              <Stack direction="row" spacing={1} sx={{ p: 2, alignItems: 'center' }}>
+            <Paper
+              variant="outlined"
+              sx={{ borderRadius: 3, overflow: 'hidden' }}
+            >
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ p: 2, alignItems: 'center' }}
+              >
                 <Vaccines color="primary" fontSize="small" />
-                <Typography variant="subtitle2">{t('patients.vaccination.vaccines')}</Typography>
+                <Typography variant="subtitle2">{'Vaccines'}</Typography>
               </Stack>
               <Divider />
               <List dense disablePadding>
@@ -322,15 +343,22 @@ const VaccinationWorkflow = () => {
                   >
                     <ListItemText
                       primary={vaccine.name}
-                      secondary={t('patients.vaccination.doseProgress', {
-                        doses_completed: vaccine.status.doses_completed,
-                        total_doses: vaccine.status.total_doses,
-                      })}
+                      secondary={'{{doses_completed}} of {{total_doses}} doses'
+                        .replace(
+                          '{{doses_completed}}',
+                          String(vaccine.status.doses_completed),
+                        )
+                        .replace(
+                          '{{total_doses}}',
+                          String(vaccine.status.total_doses),
+                        )}
                     />
                     <Chip
                       size="small"
                       color={STATUS_COLORS[vaccine.status.status]}
-                      label={t(`patients.vaccination.status.${vaccine.status.status}`)}
+                      label={t(
+                        `patients.vaccination.status.${vaccine.status.status}`,
+                      )}
                     />
                   </ListItemButton>
                 ))}
@@ -342,7 +370,7 @@ const VaccinationWorkflow = () => {
             {!selectedVaccine || !status ? (
               <Paper variant="outlined" sx={{ p: 4, borderRadius: 3 }}>
                 <Typography color="text.secondary">
-                  {t('patients.vaccination.selectVaccine')}
+                  {'Select a vaccine to begin.'}
                 </Typography>
               </Paper>
             ) : (
@@ -350,36 +378,48 @@ const VaccinationWorkflow = () => {
                 <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
                   <Stack
                     direction="row"
-                    sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      mb: 2,
+                    }}
                   >
                     <Box>
-                      <Typography variant="h6">{selectedVaccine.name}</Typography>
+                      <Typography variant="h6">
+                        {selectedVaccine.name}
+                      </Typography>
                       <Typography variant="body2" color="text.secondary">
                         {selectedVaccine.description ?? '—'}
                       </Typography>
                     </Box>
                     {canStartSeries && (
-                      <Button variant="contained" startIcon={<PlayArrow />} onClick={startSeries}>
-                        {t('patients.vaccination.startSeries')}
+                      <Button
+                        variant="contained"
+                        startIcon={<PlayArrow />}
+                        onClick={startSeries}
+                      >
+                        {'Start vaccination series'}
                       </Button>
                     )}
                   </Stack>
                   <VaccineStatusCard status={status} />
-                  {status.status === 'too_early' && status.next_dose_due_date && (
-                    <Alert severity="info" sx={{ mt: 2 }}>
-                      {t('patients.vaccination.tooEarlyMessage', {
-                        date: status.next_dose_due_date,
-                      })}
-                    </Alert>
-                  )}
+                  {status.status === 'too_early' &&
+                    status.next_dose_due_date && (
+                      <Alert severity="info" sx={{ mt: 2 }}>
+                        {'Next dose cannot be given before {{date}}.'.replace(
+                          '{{date}}',
+                          String(status.next_dose_due_date),
+                        )}
+                      </Alert>
+                    )}
                   {status.status === 'complete' && (
                     <Alert severity="success" sx={{ mt: 2 }}>
-                      {t('patients.vaccination.completeMessage')}
+                      {'This patient has completed all recommended doses.'}
                     </Alert>
                   )}
                   {status.status === 'not_eligible' && (
                     <Alert severity="error" sx={{ mt: 2 }}>
-                      {t('patients.vaccination.notEligibleMessage')}
+                      {'This patient is outside the eligible age range.'}
                     </Alert>
                   )}
                   {activeSeries?.protocol_note && (
@@ -390,18 +430,34 @@ const VaccinationWorkflow = () => {
                 </Paper>
 
                 <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-                  <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Stack
+                    direction="row"
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <Box>
                       <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                        {t('patients.vaccination.coverage')}
+                        {'Package coverage'}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
                         {selectedVaccine.package_coverage
-                          ? t('patients.vaccination.packageCovered', {
-                            package: selectedVaccine.package_coverage.package_name,
-                            remaining: selectedVaccine.package_coverage.remaining_doses,
-                          })
-                          : t('patients.vaccination.noPackageCoverage')}
+                          ? '{{package}} \u2014 {{remaining}} dose(s) remaining'
+                              .replace(
+                                '{{package}}',
+                                String(
+                                  selectedVaccine.package_coverage.package_name,
+                                ),
+                              )
+                              .replace(
+                                '{{remaining}}',
+                                String(
+                                  selectedVaccine.package_coverage
+                                    .remaining_doses,
+                                ),
+                              )
+                          : 'No active package covers this vaccine.'}
                       </Typography>
                     </Box>
                     <Button
@@ -410,16 +466,24 @@ const VaccinationWorkflow = () => {
                       onClick={openPackagePurchase}
                       disabled={packages.length === 0}
                     >
-                      {t('patients.vaccination.purchasePackage')}
+                      {'Purchase package'}
                     </Button>
                   </Stack>
                   {patientPackages.length > 0 && (
-                    <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ mt: 2, flexWrap: 'wrap' }}
+                    >
                       {patientPackages.map((patientPackage) => (
                         <Chip
                           key={patientPackage.id}
                           size="small"
-                          color={patientPackage.status === 'active' ? 'success' : 'default'}
+                          color={
+                            patientPackage.status === 'active'
+                              ? 'success'
+                              : 'default'
+                          }
                           label={`${patientPackage.package?.name ?? ''} (${patientPackage.status})`}
                         />
                       ))}
@@ -430,40 +494,49 @@ const VaccinationWorkflow = () => {
                 <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
                   <Stack
                     direction="row"
-                    sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      mb: 2,
+                    }}
                   >
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                      {t('patients.vaccination.screening')}
+                      {'Screening'}
                     </Typography>
                     <Button
                       variant="outlined"
                       startIcon={<AssignmentTurnedIn />}
                       onClick={openScreening}
                     >
-                      {latestScreening
-                        ? t('patients.vaccination.updateScreening')
-                        : t('patients.vaccination.startScreening')}
+                      {latestScreening ? 'Update screening' : 'Start screening'}
                     </Button>
                   </Stack>
                   {latestScreening ? (
-                    <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+                    >
                       <Chip
                         size="small"
                         color={latestScreening.eligible ? 'success' : 'error'}
                         label={
-                          latestScreening.eligible
-                            ? t('patients.vaccination.eligible')
-                            : t('patients.vaccination.notEligible')
+                          latestScreening.eligible ? 'Eligible' : 'Not eligible'
                         }
                       />
-                      <Chip size="small" label={t(`patients.vaccination.screeningOutcomeLabel.${latestScreening.outcome}`)} />
+                      <Chip
+                        size="small"
+                        label={t(
+                          `patients.vaccination.screeningOutcomeLabel.${latestScreening.outcome}`,
+                        )}
+                      />
                       <Chip
                         size="small"
                         variant="outlined"
                         label={
                           latestScreening.consent_given
-                            ? t('patients.vaccination.consentGiven')
-                            : t('patients.vaccination.consentMissing')
+                            ? 'Consent given'
+                            : 'Consent missing'
                         }
                       />
                       {latestScreening.reason && (
@@ -474,7 +547,7 @@ const VaccinationWorkflow = () => {
                     </Stack>
                   ) : (
                     <Typography variant="body2" color="text.secondary">
-                      {t('patients.vaccination.noScreening')}
+                      {'No screening recorded for this vaccine.'}
                     </Typography>
                   )}
                 </Paper>
@@ -482,38 +555,48 @@ const VaccinationWorkflow = () => {
                 <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
                   <Stack
                     direction="row"
-                    sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      mb: 2,
+                    }}
                   >
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                      {t('patients.vaccination.administration')}
+                      {'Administration'}
                     </Typography>
                     <Stack direction="row" spacing={1.5}>
                       <Button variant="outlined" onClick={openExternalDose}>
-                        {t('patients.vaccination.recordExternalDose')}
+                        {'Record external dose'}
                       </Button>
                       <Button
                         variant="contained"
                         startIcon={<Vaccines />}
                         onClick={openAdminister}
-                        disabled={!canAdminister || selectedVaccine.usable_lots.length === 0}
+                        disabled={
+                          !canAdminister ||
+                          selectedVaccine.usable_lots.length === 0
+                        }
                       >
-                        {t('patients.vaccination.administer')}
+                        {'Administer dose'}
                       </Button>
                     </Stack>
                   </Stack>
                   {needsScreening && (
                     <Alert severity="warning" sx={{ mb: 2 }}>
-                      {t('patients.vaccination.screeningRequired')}
+                      {
+                        'Complete an eligible screening and record consent before administering.'
+                      }
                     </Alert>
                   )}
-                  {canAdminister && selectedVaccine.usable_lots.length === 0 && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
-                      {t('patients.vaccination.noUsableLots')}
-                    </Alert>
-                  )}
+                  {canAdminister &&
+                    selectedVaccine.usable_lots.length === 0 && (
+                      <Alert severity="error" sx={{ mb: 2 }}>
+                        {'No usable vaccine lots. Receive a lot first.'}
+                      </Alert>
+                    )}
                   {vaccineDoses.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
-                      {t('patients.vaccination.noDoses')}
+                      {'No doses recorded for this vaccine.'}
                     </Typography>
                   ) : (
                     <Stack spacing={1.5}>
@@ -530,19 +613,32 @@ const VaccinationWorkflow = () => {
                           }}
                         >
                           <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                              {t('patients.vaccination.doseLabel', { dose_number: dose.dose_number })} ·{' '}
-                              {formatDate(dose.administered_date)}
+                            <Typography
+                              variant="body2"
+                              sx={{ fontWeight: 500 }}
+                            >
+                              {'Dose {{dose_number}}'.replace(
+                                '{{dose_number}}',
+                                String(dose.dose_number),
+                              )}{' '}
+                              · {formatDate(dose.administered_date)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
                               {dose.source === 'external'
-                                ? t('patients.vaccination.externalDoseFrom', {
-                                  facility: dose.source_facility ?? '—',
-                                })
-                                : t('patients.vaccination.clinicDose', {
-                                  lot: dose.lot?.lot_number ?? '—',
-                                })}
-                              {dose.fee > 0 ? ` · $${Number(dose.fee).toFixed(2)}` : ''}
+                                ? 'External \u2014 {{facility}}'.replace(
+                                    '{{facility}}',
+                                    String(dose.source_facility ?? '—'),
+                                  )
+                                : 'Clinic \u2014 lot {{lot}}'.replace(
+                                    '{{lot}}',
+                                    String(dose.lot?.lot_number ?? '—'),
+                                  )}
+                              {dose.fee > 0
+                                ? ` · $${Number(dose.fee).toFixed(2)}`
+                                : ''}
                             </Typography>
                           </Box>
                           <Stack direction="row" spacing={1}>
@@ -550,14 +646,14 @@ const VaccinationWorkflow = () => {
                               <Chip
                                 size="small"
                                 color="success"
-                                label={t('patients.vaccination.package')}
+                                label={'Package'}
                               />
                             )}
                             {dose.source === 'external' && (
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={t('patients.vaccination.external')}
+                                label={'External'}
                               />
                             )}
                           </Stack>
@@ -568,12 +664,15 @@ const VaccinationWorkflow = () => {
                 </Paper>
 
                 <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                    {t('patients.vaccination.adverseEvents')}
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ fontWeight: 600, mb: 2 }}
+                  >
+                    {'Adverse events'}
                   </Typography>
                   {vaccineAdverseEvents.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
-                      {t('patients.vaccination.noAdverseEvents')}
+                      {'No adverse events recorded.'}
                     </Typography>
                   ) : (
                     <Stack spacing={1.5}>
@@ -598,5 +697,4 @@ const VaccinationWorkflow = () => {
     </>
   );
 };
-
 export default VaccinationWorkflow;

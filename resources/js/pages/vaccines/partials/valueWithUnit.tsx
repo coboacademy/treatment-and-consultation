@@ -1,9 +1,8 @@
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
 import { IOption } from '@/interfaces/IOption';
-import { Box } from '@mui/material'
+import { Box } from '@mui/material';
 import { FieldValues, Control, Path, RegisterOptions } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 
 type FieldRules<T extends FieldValues> = Omit<
   RegisterOptions<T, Path<T>>,
@@ -17,7 +16,7 @@ type Props<T extends FieldValues = FieldValues> = {
   selectionName: Path<T>;
   selectionRules?: FieldRules<T>;
   selectionOptions?: IOption<any>[];
-}
+};
 
 const ValueWithUnit = <T extends FieldValues>({
   control,
@@ -27,12 +26,10 @@ const ValueWithUnit = <T extends FieldValues>({
   rules,
   selectionRules,
 }: Props<T>) => {
-  const { t } = useTranslation();
-
   return (
     <Box sx={{ display: 'flex' }}>
       <Input
-        label={t('vaccines.amount')}
+        label={'Amount'}
         control={control}
         name={name}
         size="small"
@@ -56,7 +53,7 @@ const ValueWithUnit = <T extends FieldValues>({
         }}
       />
       <Select
-        label={t('vaccines.unit')}
+        label={'Unit'}
         control={control}
         name={selectionName}
         size="small"
@@ -69,9 +66,9 @@ const ValueWithUnit = <T extends FieldValues>({
         rules={selectionRules}
         options={
           selectionOptions ?? [
-            { label: t('common.day'), value: 'day' },
-            { label: t('common.month'), value: 'month' },
-            { label: t('common.year'), value: 'year' },
+            { label: 'Day', value: 'day' },
+            { label: 'Month', value: 'month' },
+            { label: 'Year', value: 'year' },
           ]
         }
       />
@@ -79,4 +76,4 @@ const ValueWithUnit = <T extends FieldValues>({
   );
 };
 
-export default ValueWithUnit
+export default ValueWithUnit;

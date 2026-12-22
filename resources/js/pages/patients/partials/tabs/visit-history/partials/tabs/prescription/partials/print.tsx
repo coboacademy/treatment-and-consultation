@@ -16,16 +16,16 @@ import NoPrint from '@/components/print/noPrint';
 import { calculateAge, formatDob } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
 import { IPrescription } from '@/interfaces/IPrescription';
-import { useTranslation } from 'react-i18next';
-
 type Props = {
   onClose: () => void;
   patient: IPatient;
   prescription: IPrescription;
-  diagnoses: string[]
-  instructionOptions: { label: string; value: number }[];
-}
-
+  diagnoses: string[];
+  instructionOptions: {
+    label: string;
+    value: number;
+  }[];
+};
 const Print = ({
   onClose,
   patient,
@@ -33,7 +33,6 @@ const Print = ({
   diagnoses,
   instructionOptions,
 }: Props) => {
-  const { t } = useTranslation();
   return (
     <Box className="prescription-printable">
       <Box>
@@ -53,7 +52,7 @@ const Print = ({
             startIcon={<Printer sx={{ fontSize: 16 }} />}
             onClick={() => window.print()}
           >
-            {t('patients.prescription.printAgain')}
+            {'Print Again'}
           </Button>
           <Button
             onClick={onClose}
@@ -61,7 +60,7 @@ const Print = ({
             variant="contained"
             color="error"
           >
-            {t('common.close')}
+            {'Close'}
           </Button>
         </NoPrint>
 
@@ -106,42 +105,39 @@ const Print = ({
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField
-            label={t('patients.prescription.khmerName')}
+            label={'Khmer Name'}
             value={`${patient.khmer_first_name} ${patient.khmer_last_name}`}
           />
           <PatientField
-            label={t('patients.prescription.fullName')}
+            label={'Full Name'}
             value={`${patient.first_name} ${patient.last_name}`}
           />
           <PatientField
-            label={t('patients.prescription.age')}
-            value={t('patients.prescription.ageYears', {
-              age: calculateAge(patient.date_of_birth),
-            })}
+            label={'Age'}
+            value={'{{age}} years old'.replace(
+              '{{age}}',
+              String(calculateAge(patient.date_of_birth)),
+            )}
           />
           <PatientField
-            label={t('common.gender')}
-            value={
-              patient.gender === 'male'
-                ? t('patients.form.male')
-                : t('patients.form.female')
-            }
+            label={'Gender'}
+            value={patient.gender === 'male' ? 'Male' : 'Female'}
           />
           <PatientField
-            label={t('patients.prescription.phone')}
+            label={'Phone'}
             value={formatPhoneNumber(patient.phone_number)}
           />
           <PatientField
-            label={t('patients.prescription.bloodGroup')}
+            label={'Blood Group'}
             value={patient.blood_group ?? ''}
           />
           <PatientField
-            label={t('patients.prescription.date')}
+            label={'Date'}
             value={formatDob(
               prescription?.created_at ?? new Date().toISOString(),
             )}
           />
-          <PatientField label={t('patients.shared.form.diagnosis')} value={diagnoses.join(', ')} />
+          <PatientField label={'Diagnosis'} value={diagnoses.join(', ')} />
         </div>
 
         <TableContainer sx={{ mt: 1 }}>
@@ -160,19 +156,13 @@ const Print = ({
             <TableHead>
               <TableRow>
                 <TableCell width="5%" align="center">
-                  {t('patients.prescription.no')}
+                  {'No.'}
                 </TableCell>
-                <TableCell width="30%">
-                  {t('patients.prescription.medicineName')}
-                </TableCell>
-                <TableCell width="10%">
-                  {t('patients.prescription.quantity')}
-                </TableCell>
-                <TableCell width="40%">
-                  {t('patients.prescription.usage')}
-                </TableCell>
+                <TableCell width="30%">{'Medicine Name'}</TableCell>
+                <TableCell width="10%">{'Quantity'}</TableCell>
+                <TableCell width="40%">{'Usage'}</TableCell>
                 <TableCell width="10%" align="center">
-                  {t('patients.prescription.days')}
+                  {'Days'}
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -187,14 +177,14 @@ const Print = ({
                       (opt) => opt.value === item.medicine_instruction_id,
                     )?.label ?? ''}{' '}
                     {item.morning &&
-                      `${t('patients.prescription.morning')} ${item.morning} ${item.unit?.name}`}{' '}
+                      `${'Morning'} ${item.morning} ${item.unit?.name}`}{' '}
                     {item.afternoon &&
-                      `${t('patients.prescription.afternoon')} ${item.afternoon} ${item.unit?.name}`}{' '}
+                      `${'Afternoon'} ${item.afternoon} ${item.unit?.name}`}{' '}
                     {item.evening &&
-                      `${t('patients.prescription.evening')} ${item.evening} ${item.unit?.name}`}{' '}
+                      `${'Evening'} ${item.evening} ${item.unit?.name}`}{' '}
                     {item.night &&
-                      `${t('patients.prescription.night')} ${item.night} ${item.unit?.name}`},{' '}
-                    {item.notes}
+                      `${'Night'} ${item.night} ${item.unit?.name}`}
+                    , {item.notes}
                   </TableCell>
                   <TableCell align="center">12</TableCell>
                 </TableRow>
@@ -205,12 +195,9 @@ const Print = ({
       </Box>
 
       <Box sx={{ height: '150px' }}>
-        <p style={{ textAlign: 'end' }}>
-          {t('patients.prescription.treatingPhysician')}
-        </p>
+        <p style={{ textAlign: 'end' }}>{'Treating Physician'}</p>
       </Box>
     </Box>
   );
 };
-
-export default Print
+export default Print;

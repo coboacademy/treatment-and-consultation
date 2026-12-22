@@ -76,7 +76,9 @@ const Dashboard = () => {
               alignItems: 'center',
             }}
           >
-            <Syringe sx={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }} />
+            <Syringe
+              sx={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
+            />
             <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
               Vaccination Due Alerts
             </Typography>
@@ -91,7 +93,9 @@ const Dashboard = () => {
           </Stack>
           {vaccinationDueAlerts.length === 0 ? (
             <Stack spacing={1} sx={{ py: 8, alignItems: 'center' }}>
-              <CheckCircle2 sx={{ fontSize: 40, color: 'var(--mui-palette-primary-light)' }} />
+              <CheckCircle2
+                sx={{ fontSize: 40, color: 'var(--mui-palette-primary-light)' }}
+              />
               <Typography variant="h6">All caught up!</Typography>
               <Typography variant="body2" color="text.secondary">
                 No vaccinations due within the next 7 days.
@@ -172,7 +176,11 @@ const AlertItem = ({ alert }: { alert: IDashboardVaccinationAlert }) => {
         sx={{ minWidth: 0, alignItems: 'center' }}
       >
         <Box color={alert.is_overdue ? 'error.main' : 'warning.main'}>
-          {alert.is_overdue ? <AlertTriangle sx={{ fontSize: 16 }} /> : <Clock sx={{ fontSize: 16 }} />}
+          {alert.is_overdue ? (
+            <AlertTriangle sx={{ fontSize: 16 }} />
+          ) : (
+            <Clock sx={{ fontSize: 16 }} />
+          )}
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="body2" noWrap sx={{ fontWeight: 'medium' }}>

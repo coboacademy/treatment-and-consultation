@@ -1,5 +1,3 @@
-const VisitHistory = () => {
+const VisitHistory = () => {};
 
-}
-
-export default VisitHistory
+export default VisitHistory;

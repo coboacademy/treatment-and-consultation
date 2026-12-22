@@ -1,8 +1,14 @@
-import { Box, Button, DialogActions, DialogContent, Grid, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+  Typography,
+} from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Checkbox from '@/components/form/checkbox';
 import Select from '@/components/form/select';
@@ -28,7 +34,6 @@ type ScreeningFormValues = {
 };
 
 const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
-  const { t } = useTranslation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<ScreeningFormValues>({
@@ -47,9 +52,9 @@ const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
 
   const onSubmit = handleSubmit((data) => {
     if (!vaccineId) {
-      toast(t('patients.vaccination.saveError'), {
+      toast('Unable to save vaccination', {
         variant: 'error',
-        description: t('patients.vaccination.selectVaccineFirst'),
+        description: 'Select a vaccine first.',
       });
       return;
     }
@@ -75,7 +80,7 @@ const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -89,55 +94,67 @@ const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
         <Typography variant="subtitle2" sx={{ mb: 2 }}>
-          {t('patients.vaccination.screeningQuestions')}
+          {'Pre-vaccination screening'}
         </Typography>
         <Grid container spacing={1} sx={{ mb: 3 }}>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="fever" label={t('patients.vaccination.fever')} />
+            <Checkbox control={control} name="fever" label={'Fever'} />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="allergy" label={t('patients.vaccination.allergy')} />
+            <Checkbox control={control} name="allergy" label={'Allergy'} />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="immunocompromised" label={t('patients.vaccination.immunocompromised')} />
+            <Checkbox
+              control={control}
+              name="immunocompromised"
+              label={'Immunocompromised'}
+            />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="pregnancy" label={t('patients.vaccination.pregnancy')} />
+            <Checkbox control={control} name="pregnancy" label={'Pregnancy'} />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="previousReaction" label={t('patients.vaccination.previousReaction')} />
+            <Checkbox
+              control={control}
+              name="previousReaction"
+              label={'Previous vaccine reaction'}
+            />
           </Grid>
         </Grid>
         <Grid container spacing={2}>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="eligible" label={t('patients.vaccination.eligible')} />
+            <Checkbox control={control} name="eligible" label={'Eligible'} />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="consent_given" label={t('patients.vaccination.consentGiven')} />
+            <Checkbox
+              control={control}
+              name="consent_given"
+              label={'Consent given'}
+            />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="outcome"
-              label={t('patients.vaccination.screeningOutcome')}
+              label={'Screening outcome'}
               options={[
-                { value: 'eligible', label: t('patients.vaccination.outcomeEligible') },
-                { value: 'deferred', label: t('patients.vaccination.outcomeDeferred') },
-                { value: 'referred', label: t('patients.vaccination.outcomeReferred') },
+                { value: 'eligible', label: 'Eligible' },
+                { value: 'deferred', label: 'Deferred' },
+                { value: 'referred', label: 'Referred' },
               ]}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="reason" label={t('patients.vaccination.reason')} />
+            <Textarea control={control} name="reason" label={'Reason'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

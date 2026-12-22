@@ -8,8 +8,6 @@ import {
   ListItemButton,
   Typography,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-
 type Props = {
   allVisits: IVisit[];
   selectedVisit: IVisitWithMetaData | null;
@@ -17,16 +15,19 @@ type Props = {
   onAdmit: (visitId: number) => void;
   onClose: (visitId: number) => void;
 };
-
-const TYPE_COLORS: Record<IVisit['type'], { main: string; tint: string }> = {
+const TYPE_COLORS: Record<
+  IVisit['type'],
+  {
+    main: string;
+    tint: string;
+  }
+> = {
   IPD: { main: '#a66a19', tint: '#fff5e4' },
   OPD: { main: '#006963', tint: '#edf9f7' },
 };
-
 // Reveal an older visit after navigation without scrolling the patient page.
 const revealSelectedVisit = (item: HTMLElement | null) => {
   if (!item?.parentElement) return;
-
   const list = item.parentElement;
   const bottom = item.offsetTop + item.offsetHeight;
   if (item.offsetTop < list.scrollTop) {
@@ -35,7 +36,6 @@ const revealSelectedVisit = (item: HTMLElement | null) => {
     list.scrollTop = bottom - list.clientHeight;
   }
 };
-
 const VisitHistory = ({
   allVisits,
   selectedVisit,
@@ -43,8 +43,6 @@ const VisitHistory = ({
   onAdmit,
   onClose,
 }: Props) => {
-  const { t } = useTranslation();
-
   if (allVisits.length === 0) {
     return (
       <Typography
@@ -55,11 +53,10 @@ const VisitHistory = ({
           fontSize: 14,
         }}
       >
-        {t('patients.show.noVisits')}
+        {'No visits yet'}
       </Typography>
     );
   }
-
   return (
     <List
       disablePadding
@@ -73,7 +70,6 @@ const VisitHistory = ({
       {allVisits.map((v) => {
         const isSelected = selectedVisit?.id === v.id;
         const { main, tint } = TYPE_COLORS[v.type];
-
         return (
           <ListItemButton
             key={v.id}
@@ -121,9 +117,10 @@ const VisitHistory = ({
                     color: isSelected ? 'text.primary' : 'text.secondary',
                   }}
                 >
-                  {t('patients.show.startedOn', {
-                    date: formatCreatedDateTime(v.created_at),
-                  })}
+                  {'Started {{date}}'.replace(
+                    '{{date}}',
+                    String(formatCreatedDateTime(v.created_at)),
+                  )}
                 </Typography>
                 {v.status !== 'active' && (
                   <Typography
@@ -133,9 +130,12 @@ const VisitHistory = ({
                       color: 'text.secondary',
                     }}
                   >
-                    {t('patients.show.endedOn', {
-                      date: formatCreatedDateTime(v.closed_at ?? v.updated_at),
-                    })}
+                    {'Ended {{date}}'.replace(
+                      '{{date}}',
+                      String(
+                        formatCreatedDateTime(v.closed_at ?? v.updated_at),
+                      ),
+                    )}
                   </Typography>
                 )}
               </Box>
@@ -165,7 +165,7 @@ const VisitHistory = ({
                     }}
                     sx={{ fontSize: 12, py: 0.375 }}
                   >
-                    {t('patients.show.admit')}
+                    {'Admit'}
                   </Button>
                 )}
                 <Button
@@ -178,7 +178,7 @@ const VisitHistory = ({
                   }}
                   sx={{ fontSize: 12, py: 0.375 }}
                 >
-                  {t('common.close')}
+                  {'Close'}
                 </Button>
               </Box>
             )}
@@ -188,5 +188,4 @@ const VisitHistory = ({
     </List>
   );
 };
-
 export default VisitHistory;

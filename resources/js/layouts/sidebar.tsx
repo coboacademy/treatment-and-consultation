@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { sidebarItems } from '@/config/sidebar';
-import { setLang } from '@/i18n';
 import type { ISidebarOption } from '@/interfaces/ISidebar';
 import {
   ChevronRight,
   ExpandMore as ChevronDown,
   Logout,
   MoreVert,
-  Translate,
 } from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
@@ -26,7 +24,6 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material';
-
 const SidebarLink = React.forwardRef<
   HTMLAnchorElement,
   React.ComponentProps<typeof InertiaLink>
@@ -36,44 +33,31 @@ const SidebarLink = React.forwardRef<
   </InertiaLink>
 ));
 SidebarLink.displayName = 'SidebarLink';
-
 const Sidebar = () => {
   const theme = useTheme();
-  const { t, i18n } = useTranslation();
+  const t = text;
   const { url, props: pageProps } = usePage();
   const user = pageProps.auth?.user;
   const pathname = url.split('?')[0];
-
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({
     'sidebar.settings': true,
   });
-
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(menuAnchorEl);
-
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMenuAnchorEl(event.currentTarget);
   };
-
   const closeMenu = () => setMenuAnchorEl(null);
-
   const toggleSection = (label: string) => {
     setExpandedSections((prev) => ({ ...prev, [label]: !prev[label] }));
   };
-
   const handleLogout = () => {
     closeMenu();
     router.post('/logout');
   };
-
-  const handleToggleLanguage = () => {
-    closeMenu();
-    setLang(i18n.language === 'km' ? 'en' : 'km');
-  };
-
   const activeItemSx = {
     color: '#006963',
     bgcolor: '#e2f3ef',
@@ -83,7 +67,6 @@ const Sidebar = () => {
       bgcolor: '#d9eeea',
     },
   };
-
   const inactiveItemSx = {
     color: '#5a697d',
     '&:hover': {
@@ -91,7 +74,6 @@ const Sidebar = () => {
       bgcolor: '#eff5f5',
     },
   };
-
   const renderBadge = (badge?: number, isActive?: boolean) =>
     badge ? (
       <Box
@@ -116,11 +98,9 @@ const Sidebar = () => {
         {badge}
       </Box>
     ) : null;
-
   const renderSidebarItem = (item: ISidebarOption): React.ReactNode => {
     const Icon = item.icon;
     const isExpanded = expandedSections[item.label];
-
     if (item.children) {
       return (
         <Box key={item.label}>
@@ -160,10 +140,9 @@ const Sidebar = () => {
         </Box>
       );
     }
-
     const isActive =
-      item.path === pathname || Boolean(item.path && pathname.startsWith(`${item.path}/`));
-
+      item.path === pathname ||
+      Boolean(item.path && pathname.startsWith(`${item.path}/`));
     return (
       <ListItem key={item.path ?? item.label} disablePadding>
         <ListItemButton
@@ -196,7 +175,6 @@ const Sidebar = () => {
       </ListItem>
     );
   };
-
   return (
     <Box
       component="aside"
@@ -304,7 +282,9 @@ const Sidebar = () => {
           },
         }}
       >
-        <List sx={{ p: 0 }}>{sidebarItems.map((item) => renderSidebarItem(item))}</List>
+        <List sx={{ p: 0 }}>
+          {sidebarItems.map((item) => renderSidebarItem(item))}
+        </List>
       </Box>
 
       <Box
@@ -354,7 +334,7 @@ const Sidebar = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                {user?.name ?? t('common.user')}
+                {user?.name ?? 'User'}
               </Typography>
               <Typography
                 sx={{
@@ -369,7 +349,7 @@ const Sidebar = () => {
             </Box>
           </ListItemButton>
           <IconButton
-            aria-label={t('common.moreOptions')}
+            aria-label={'More options'}
             aria-haspopup="true"
             aria-expanded={isMenuOpen ? 'true' : undefined}
             onClick={openMenu}
@@ -386,10 +366,6 @@ const Sidebar = () => {
           transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           slotProps={{ paper: { sx: { minWidth: 180 } } }}
         >
-          <MenuItem onClick={handleToggleLanguage} sx={{ gap: 1.5 }}>
-            <Translate fontSize="small" />
-            <Typography>{t('common.toggleLanguage')}</Typography>
-          </MenuItem>
           <MenuItem
             onClick={handleLogout}
             sx={{
@@ -401,12 +377,11 @@ const Sidebar = () => {
             }}
           >
             <Logout fontSize="small" />
-            <Typography color="inherit">{t('common.logout')}</Typography>
+            <Typography color="inherit">{'Logout'}</Typography>
           </MenuItem>
         </Menu>
       </Box>
     </Box>
   );
 };
-
 export default Sidebar;

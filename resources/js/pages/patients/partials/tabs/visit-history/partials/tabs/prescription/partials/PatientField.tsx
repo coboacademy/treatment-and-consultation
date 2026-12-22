@@ -2,7 +2,7 @@ type Props = {
   label: string;
   value: string;
   fontSize?: string;
-}
+};
 
 const PatientField = ({ label, value, fontSize }: Props) => {
   return (

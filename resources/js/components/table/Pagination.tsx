@@ -1,23 +1,17 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { Link } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { PaginationMeta } from '@/interfaces/IPagination';
 import type { ElementType } from 'react';
-
 const InertiaLinkComponent = Link as unknown as ElementType;
-
 type Props = {
   meta: PaginationMeta;
   baseUrl: string;
   only?: string[];
 };
-
 const Pagination = ({ meta, baseUrl, only }: Props) => {
-  const { t } = useTranslation();
   const separator = baseUrl.includes('?') ? '&' : '?';
   const link = (page: number) => `${baseUrl}${separator}page=${page}`;
-
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
@@ -29,10 +23,9 @@ const Pagination = ({ meta, baseUrl, only }: Props) => {
       }}
     >
       <Typography variant="body2" color="text.secondary">
-        {t('common.pageOf', {
-          current: meta.current_page,
-          total: meta.last_page,
-        })}
+        {'Page {{current}} of {{total}}'
+          .replace('{{current}}', String(meta.current_page))
+          .replace('{{total}}', String(meta.last_page))}
       </Typography>
       <Box
         sx={{
@@ -51,7 +44,7 @@ const Pagination = ({ meta, baseUrl, only }: Props) => {
           size="small"
           startIcon={<ChevronLeft sx={{ fontSize: 16 }} />}
         >
-          {t('common.previous')}
+          {'Previous'}
         </Button>
         {Array.from({ length: meta.last_page }, (_, index) => index + 1).map(
           (page) => (
@@ -79,11 +72,10 @@ const Pagination = ({ meta, baseUrl, only }: Props) => {
           size="small"
           endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
         >
-          {t('common.next')}
+          {'Next'}
         </Button>
       </Box>
     </Stack>
   );
 };
-
 export default Pagination;

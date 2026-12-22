@@ -1,10 +1,9 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { ExpandMore as ChevronDown } from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import DoseRow from './DoseRow';
-
 interface CycleRowProps {
   cycleNo: number;
   administrations: IMedicationAdministration[];
@@ -12,7 +11,6 @@ interface CycleRowProps {
   visitId: number;
   orderStatus: string;
 }
-
 const DOSE_INDICATOR_COLORS: Record<string, string> = {
   pending: '#1d4ed8',
   overdue: '#b91c1c',
@@ -21,7 +19,6 @@ const DOSE_INDICATOR_COLORS: Record<string, string> = {
   refused: '#7e22ce',
   cancelled: '#475569',
 };
-
 const CycleRow = ({
   cycleNo,
   administrations,
@@ -29,26 +26,22 @@ const CycleRow = ({
   visitId,
   orderStatus,
 }: CycleRowProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const [expanded, setExpanded] = useState(() => {
     return administrations.some((d) => d.status === 'pending');
   });
-
   const actioned = administrations.filter(
     (d) =>
       d.status === 'provided' ||
       d.status === 'missed' ||
       d.status === 'refused',
   ).length;
-
   const cycleTotal = totalDoses > 0 ? totalDoses : administrations.length;
   const progressPercent =
     cycleTotal > 0
       ? Math.min(100, Math.round((actioned / cycleTotal) * 100))
       : 0;
-
   const hasPending = administrations.some((d) => d.status === 'pending');
-
   return (
     <Box>
       {/* Cycle Header Row */}
@@ -73,7 +66,7 @@ const CycleRow = ({
           }}
         >
           <Box sx={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
-            {t('patients.medicationOrders.cycleTitle', { cycleNo })}
+            {'Cycle {{cycleNo}}'}
           </Box>
           {hasPending && (
             <Box
@@ -109,7 +102,6 @@ const CycleRow = ({
             const color = isOverdue
               ? DOSE_INDICATOR_COLORS.overdue
               : (DOSE_INDICATOR_COLORS[admin.status] ?? '#d1d5db');
-
             return (
               <Box
                 key={admin.id}
@@ -168,12 +160,13 @@ const CycleRow = ({
             {actioned}/{cycleTotal}
           </Box>
           <ChevronDown
-            
             style={{
               color: '#94a3b8',
               transition: 'transform 0.2s ease',
               transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-            }} sx={{ fontSize: 16 }} />
+            }}
+            sx={{ fontSize: 16 }}
+          />
         </Box>
       </Box>
 
@@ -195,5 +188,4 @@ const CycleRow = ({
     </Box>
   );
 };
-
 export default CycleRow;

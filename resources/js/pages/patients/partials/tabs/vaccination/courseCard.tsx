@@ -9,7 +9,6 @@ import {
   GlobalStyles,
   IconButton,
 } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import { type IPatient } from '@/interfaces/IPatient';
 import { calculateAge, formatDate } from '@/utils/date';
 import type { CourseDose, VaccineCourse } from './types';
@@ -54,7 +53,6 @@ const doseDate = (dose: CourseDose) => {
 };
 
 const CourseCard = ({ patient, course, onClose }: Props) => {
-  const { t } = useTranslation();
   const name =
     [patient.khmer_first_name, patient.khmer_last_name]
       .filter(Boolean)
@@ -97,12 +95,8 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           fontWeight: 600,
         }}
       >
-        {t('vaccineCourses.cardTitle')}
-        <IconButton
-          onClick={onClose}
-          aria-label={t('common.close')}
-          size="small"
-        >
+        {'Show Vaccination Card'}
+        <IconButton onClick={onClose} aria-label={'Close'} size="small">
           <Close fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -197,7 +191,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
       </DialogContent>
       <DialogActions sx={{ px: 2, py: 1.5 }}>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          {t('common.close')}
+          {'Close'}
         </Button>
         <Button
           variant="contained"
@@ -206,7 +200,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           startIcon={<Print />}
           onClick={() => window.print()}
         >
-          {t('vaccineCourses.print')}
+          {'Print'}
         </Button>
       </DialogActions>
     </Dialog>

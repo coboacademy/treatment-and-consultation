@@ -15,7 +15,6 @@ import {
   Typography,
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { IPatient } from '@/interfaces/IPatient';
 import { formatDob, calculateAge } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
@@ -29,8 +28,11 @@ type Props = {
   activeAllergies?: string[];
 };
 
-const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => {
-  const { t } = useTranslation();
+const PatientInfo = ({
+  patient,
+  latestWeight,
+  activeAllergies = [],
+}: Props) => {
   const [isPhoneCopied, setPhoneCopied] = useState(false);
   const fullName = `${patient.khmer_first_name} ${patient.khmer_last_name}`;
   const englishName = [patient.last_name, patient.first_name]
@@ -63,20 +65,16 @@ const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => 
         sx={{ flexWrap: 'wrap', rowGap: 1.5, columnGap: 3 }}
       >
         <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
-          <Typography variant='caption'>{t('patients.form.phoneNumber')}</Typography>
+          <Typography variant="caption">{'Phone Number'}</Typography>
           <Stack direction="row" spacing={0.5}>
-            <Typography>{formatPhoneNumber(patient.phone_number) || '—'}</Typography>
+            <Typography>
+              {formatPhoneNumber(patient.phone_number) || '—'}
+            </Typography>
             {patient.phone_number && (
-              <Tooltip
-                title={
-                  isPhoneCopied
-                    ? t('patients.info.copied')
-                    : t('patients.info.copyPhone')
-                }
-              >
+              <Tooltip title={isPhoneCopied ? 'Copied' : 'Copy phone number'}>
                 <IconButton
                   size="small"
-                  aria-label={t('patients.info.copyPhone')}
+                  aria-label={'Copy phone number'}
                   onClick={copyPhoneNumber}
                   sx={{ color: 'text.secondary', p: 0.5 }}
                 >
@@ -87,28 +85,27 @@ const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => 
           </Stack>
         </Stack>
         <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant='caption'>{t('patients.form.address')}</Typography>
-          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+          <Typography variant="caption">{'Address'}</Typography>
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
             <PlaceOutlined
               sx={{ color: 'text.secondary', fontSize: 18, mt: '2px' }}
             />
-            <Typography>
-              {address || patient.address || '—'}
-            </Typography>
+            <Typography>{address || patient.address || '—'}</Typography>
           </Stack>
         </Stack>
         {latestWeight != null && (
           <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
-            <Typography variant='caption'>{t('patients.info.weight')}</Typography>
-            <Typography sx={{ fontWeight: "bold" }}>
+            <Typography variant="caption">{'Weight'}</Typography>
+            <Typography sx={{ fontWeight: 'bold' }}>
               {latestWeight} kg
             </Typography>
           </Stack>
         )}
       </Stack>
       <Alert severity="warning" sx={{ width: '100%' }}>
-        {t('patients.info.allergies')}: {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
-          t('patients.info.noAllergyRecorded')}
+        {'Allergies'}:{' '}
+        {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
+          'No allergy recorded'}
       </Alert>
     </Stack>
   );
@@ -118,7 +115,7 @@ const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => 
       variant="outlined"
       sx={{ borderColor: '#cfd8df', borderRadius: '11px', boxShadow: 'none' }}
     >
-      <Grid container sx={{ bgcolor: "#FAFAFA" }}>
+      <Grid container sx={{ bgcolor: '#FAFAFA' }}>
         <Grid
           size={{ xs: 12, md: 4 }}
           sx={{
@@ -128,27 +125,38 @@ const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => 
             bgcolor: '#fafafa',
           }}
         >
-          <Stack spacing={1} sx={{ alignItems: "start", p: 2 }}>
-            <Typography sx={{ fontFamily: 'var(--font-khmer)', fontSize: 18, fontWeight: 650 }}>
+          <Stack spacing={1} sx={{ alignItems: 'start', p: 2 }}>
+            <Typography
+              sx={{
+                fontFamily: 'var(--font-khmer)',
+                fontSize: 18,
+                fontWeight: 650,
+              }}
+            >
               {fullName}
             </Typography>
-            {englishName && ( 
-              <Typography
-                sx={{ color: 'text.secondary' }}
-              >
+            {englishName && (
+              <Typography sx={{ color: 'text.secondary' }}>
                 {englishName}
               </Typography>
             )}
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ alignItems: "center" }}
-            >
-              {patient.gender === 'male' ? 
-                <Chip icon={<Male />} size='small' label="Male" color="info" variant="outlined" />
-                : 
-                <Chip size='small' label="Female" color="error" variant="outlined" />
-              }
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              {patient.gender === 'male' ? (
+                <Chip
+                  icon={<Male />}
+                  size="small"
+                  label="Male"
+                  color="info"
+                  variant="outlined"
+                />
+              ) : (
+                <Chip
+                  size="small"
+                  label="Female"
+                  color="error"
+                  variant="outlined"
+                />
+              )}
               <Typography sx={{ color: 'text.secondary' }}>
                 {formatDob(patient.date_of_birth)}
                 <Typography component="span" sx={{ ml: 1 }}>
@@ -158,7 +166,7 @@ const PatientInfo = ({ patient, latestWeight, activeAllergies = [] }: Props) => 
             </Stack>
             {patient.blood_group && (
               <Chip
-                size='small'
+                size="small"
                 icon={<BloodtypeOutlined />}
                 label={`Blood Group: ${patient.blood_group}`}
                 color="error"

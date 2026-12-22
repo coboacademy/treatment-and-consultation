@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 type Props = {
   label: string;
   children: React.ReactElement;
-}
+};
 
 const DataPoint = ({ label, children }: Props) => {
   return (
@@ -14,4 +14,4 @@ const DataPoint = ({ label, children }: Props) => {
   );
 };
 
-export default DataPoint
+export default DataPoint;

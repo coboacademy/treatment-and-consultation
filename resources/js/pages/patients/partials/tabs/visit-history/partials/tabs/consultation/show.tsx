@@ -3,7 +3,7 @@ import KeyboardBackspaceIcon from '@mui/icons-material/KeyboardBackspace';
 import EditIcon from '@mui/icons-material/Edit';
 import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import type {
   IConsultation,
@@ -11,7 +11,6 @@ import type {
 } from '@/interfaces/IConsultation';
 import type { IPatient } from '@/interfaces/IPatient';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
-
 const ShowConsultation = ({
   patient,
   consultation,
@@ -19,9 +18,8 @@ const ShowConsultation = ({
   patient: IPatient;
   consultation: IConsultation;
 }) => {
-  const { t } = useTranslation();
+  const t = text;
   const { control, reset } = useForm<IConsultationFormData>();
-
   useEffect(() => {
     reset({
       weight: consultation.weight,
@@ -60,10 +58,9 @@ const ShowConsultation = ({
       fee: consultation.fee,
     });
   }, [consultation, reset]);
-
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Head title={t('patients.consultation.detailsTitle')} />
+      <Head title={'Consultation Details'} />
       <Box
         sx={{
           borderBottom: '1px solid #cbd5e1',
@@ -93,10 +90,10 @@ const ShowConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {t('patients.consultation.detailsTitle')}
+              {'Consultation Details'}
             </Typography>
             <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              {t('patients.consultation.patient')}{' '}
+              {'Patient'}{' '}
               <Box
                 component="span"
                 sx={{ fontWeight: 500, fontFamily: 'var(--font-khmer)' }}
@@ -115,7 +112,7 @@ const ShowConsultation = ({
             )
           }
         >
-          {t('common.edit')}
+          {'Edit'}
         </Button>
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto' }}>
@@ -128,5 +125,4 @@ const ShowConsultation = ({
     </Box>
   );
 };
-
 export default ShowConsultation;

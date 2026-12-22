@@ -20,7 +20,7 @@ const Input = <T extends FieldValues = FieldValues>({
   control,
   name,
   rules,
-  fullWidth= true,
+  fullWidth = true,
   type,
   ...rest
 }: Props<T>) => {

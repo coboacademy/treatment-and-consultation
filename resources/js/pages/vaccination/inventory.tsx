@@ -1,7 +1,18 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Box, Button, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
-import { Add as Plus, Delete as Trash, Edit as Pencil } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
+import {
+  Box,
+  Button,
+  Chip,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import {
+  Add as Plus,
+  Delete as Trash,
+  Edit as Pencil,
+} from '@mui/icons-material';
 import DataTable, { Column } from '@/components/table/DataTable';
 import SearchBar from '@/components/searchBar';
 import { useModal } from '@/components/modal';
@@ -22,7 +33,6 @@ const daysUntil = (date: string | null) => {
 };
 
 const InventoryIndex = () => {
-  const { t } = useTranslation();
   const { openModal, openAlert, closeModal } = useModal();
   const { lots, vaccines, search } = usePage<Props>().props;
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
@@ -32,7 +42,7 @@ const InventoryIndex = () => {
 
   const openCreate = () => {
     openModal({
-      title: t('patients.vaccination.newLot'),
+      title: 'New Lot',
       content: <VaccineLotForm vaccines={vaccines} onClose={closeModal} />,
       config: { maxWidth: '3xl' },
     });
@@ -40,38 +50,40 @@ const InventoryIndex = () => {
 
   const openEdit = (lot: IVaccineLot) => {
     openModal({
-      title: t('patients.vaccination.editLot'),
-      content: <VaccineLotForm lot={lot} vaccines={vaccines} onClose={closeModal} />,
+      title: 'Edit Lot',
+      content: (
+        <VaccineLotForm lot={lot} vaccines={vaccines} onClose={closeModal} />
+      ),
       config: { maxWidth: '3xl' },
     });
   };
 
   const openDelete = (lot: IVaccineLot) => {
     openAlert({
-      message: t('patients.vaccination.deleteLotTitle'),
-      description: t('common.deleteDescription'),
+      message: 'Delete vaccine lot?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () => router.delete(`/vaccination/inventory/${lot.id}`),
     });
   };
 
   const columns: Column<IVaccineLot>[] = [
     {
-      header: t('patients.vaccination.vaccine'),
+      header: 'Vaccine',
       cell: (lot) => lot.vaccine?.name ?? '—',
     },
     {
-      header: t('patients.vaccination.lotNumber'),
+      header: 'Lot number',
       cell: (lot) => (
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Typography variant="body2">{lot.lot_number}</Typography>
-          {!lot.is_active && <Chip size="small" label={t('patients.vaccination.inactive')} />}
+          {!lot.is_active && <Chip size="small" label={'Inactive'} />}
         </Stack>
       ),
     },
     {
-      header: t('patients.vaccination.expiryDate'),
+      header: 'Expiry date',
       cell: (lot) => {
         const days = daysUntil(lot.expiry_date);
         const expired = days !== null && days < 0;
@@ -87,38 +99,42 @@ const InventoryIndex = () => {
       },
     },
     {
-      header: t('patients.vaccination.receivedQuantity'),
+      header: 'Received',
       cell: (lot) => lot.received_quantity,
     },
     {
-      header: t('patients.vaccination.usedQuantity'),
+      header: 'Used',
       cell: (lot) => lot.used_quantity,
     },
     {
-      header: t('patients.vaccination.remainingQuantity'),
+      header: 'Remaining',
       cell: (lot) => (
         <Typography
           variant="body2"
-          sx={{ fontWeight: 600, color: lot.remaining_quantity > 0 ? 'success.main' : 'error.main' }}
+          sx={{
+            fontWeight: 600,
+            color: lot.remaining_quantity > 0 ? 'success.main' : 'error.main',
+          }}
         >
           {lot.remaining_quantity}
         </Typography>
       ),
     },
     {
-      header: t('patients.vaccination.unitCost'),
-      cell: (lot) => (lot.unit_cost !== null ? `$${Number(lot.unit_cost).toFixed(2)}` : '—'),
+      header: 'Unit cost',
+      cell: (lot) =>
+        lot.unit_cost !== null ? `$${Number(lot.unit_cost).toFixed(2)}` : '—',
     },
     {
-      header: t('patients.vaccination.actions'),
+      header: 'Actions',
       cell: (lot) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title={t('common.edit')}>
+          <Tooltip title={'Edit'}>
             <IconButton size="small" onClick={() => openEdit(lot)}>
               <Pencil fontSize="small" color="info" />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t('common.delete')}>
+          <Tooltip title={'Delete'}>
             <IconButton size="small" onClick={() => openDelete(lot)}>
               <Trash fontSize="small" color="error" />
             </IconButton>
@@ -130,19 +146,26 @@ const InventoryIndex = () => {
 
   return (
     <>
-      <Head title={t('patients.vaccination.inventoryTitle')} />
+      <Head title={'Vaccine Inventory'} />
       <Box sx={{ p: 3 }}>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-          <Typography variant="h6">{t('patients.vaccination.inventoryTitle')}</Typography>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}
+        >
+          <Typography variant="h6">{'Vaccine Inventory'}</Typography>
           <Stack direction="row" spacing={2}>
             <SearchBar
               sx={{ width: 320 }}
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder={t('patients.vaccination.searchLots')}
+              placeholder={'Search lot or vaccine'}
             />
-            <Button variant="contained" startIcon={<Plus fontSize="small" />} onClick={openCreate}>
-              {t('patients.vaccination.newLot')}
+            <Button
+              variant="contained"
+              startIcon={<Plus fontSize="small" />}
+              onClick={openCreate}
+            >
+              {'New Lot'}
             </Button>
           </Stack>
         </Stack>
@@ -150,7 +173,7 @@ const InventoryIndex = () => {
           data={lots}
           keyExtractor={(lot) => lot.id}
           columns={columns}
-          emptyMessage={t('patients.vaccination.noLots')}
+          emptyMessage={'No vaccine lots found.'}
         />
       </Box>
     </>

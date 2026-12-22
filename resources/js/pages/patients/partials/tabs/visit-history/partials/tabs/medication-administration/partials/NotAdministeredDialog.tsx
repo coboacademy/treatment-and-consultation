@@ -5,16 +5,14 @@ import Select from '@/components/form/select';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { Button } from '@/components/ui/button';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
-
 type NotAdministeredFormData = {
   reason: string;
   note: string;
 };
-
 interface NotAdministeredDialogProps {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
@@ -22,7 +20,6 @@ interface NotAdministeredDialogProps {
   variant: 'missed' | 'refused';
   onClose: () => void;
 }
-
 const MISSED_REASONS = [
   { value: 'Patient absent', label: 'Patient absent' },
   { value: 'Patient unavailable', label: 'Patient unavailable' },
@@ -30,7 +27,6 @@ const MISSED_REASONS = [
   { value: 'Patient condition', label: 'Patient condition' },
   { value: 'Other', label: 'Other' },
 ];
-
 const REFUSED_REASONS = [
   { value: 'Patient declined', label: 'Patient declined' },
   {
@@ -41,7 +37,6 @@ const REFUSED_REASONS = [
   { value: 'Patient taking alternative', label: 'Patient taking alternative' },
   { value: 'Other', label: 'Other' },
 ];
-
 const NotAdministeredDialog = ({
   order,
   administration,
@@ -49,22 +44,19 @@ const NotAdministeredDialog = ({
   variant,
   onClose,
 }: NotAdministeredDialogProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
-
   const reasons = variant === 'missed' ? MISSED_REASONS : REFUSED_REASONS;
   const title =
     variant === 'missed'
       ? t('patients.medicationAdministration.recordMissed')
       : t('patients.medicationAdministration.recordRefused');
   const endpoint = variant === 'missed' ? 'missed' : 'refused';
-
   const { control, handleSubmit } = useForm<NotAdministeredFormData>({
     defaultValues: { reason: '', note: '' },
   });
-
-  const medicineName = order.medicine?.name ?? t('patients.shared.unknown');
+  const medicineName = order.medicine?.name ?? 'Unknown';
   const scheduledTime = new Date(
     administration.scheduled_at,
   ).toLocaleTimeString('en-US', {
@@ -72,7 +64,6 @@ const NotAdministeredDialog = ({
     minute: '2-digit',
     hour12: false,
   });
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -91,8 +82,8 @@ const NotAdministeredDialog = ({
             typeof message === 'string'
               ? message
               : t('patients.medicationAdministration.recordDoseError', {
-                variant,
-              }),
+                  variant,
+                }),
             { variant: 'error' },
           );
         },
@@ -100,7 +91,6 @@ const NotAdministeredDialog = ({
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
@@ -165,7 +155,9 @@ const NotAdministeredDialog = ({
             label={t('patients.medicationAdministration.notesOptional')}
             control={control}
             name="note"
-            placeholder={t('patients.medicationAdministration.detailsPlaceholder')}
+            placeholder={t(
+              'patients.medicationAdministration.detailsPlaceholder',
+            )}
             multiline
             rows={2}
           />
@@ -182,5 +174,4 @@ const NotAdministeredDialog = ({
     </Box>
   );
 };
-
 export default NotAdministeredDialog;

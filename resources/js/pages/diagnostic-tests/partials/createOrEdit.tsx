@@ -2,7 +2,10 @@ import { useForm } from 'react-hook-form';
 import Input from '@/components/form/input';
 import NumberInput from '@/components/form/number';
 import Textarea from '@/components/form/textarea';
-import { IDiagnosticTest, IDiagnosticTestFormData } from '@/interfaces/IDiagnosticTest';
+import {
+  IDiagnosticTest,
+  IDiagnosticTestFormData,
+} from '@/interfaces/IDiagnosticTest';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';

@@ -7,8 +7,7 @@ import {
   CreditCard,
   Calculate as Calculator,
 } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
-
+import { text } from '@/text';
 interface BillingData {
   consultation_fees: number;
   dispensing_costs: number;
@@ -22,45 +21,57 @@ interface BillingData {
   payment_status: string;
   payment_date: string | null;
 }
-
 type Props = {
   visitId: number;
 };
-
-const PAYMENT_STATUS: Record<string, { label: string; className: string }> = {
-  Unpaid: { label: 'patients.shared.status.unpaid', className: 'bg-red-100 text-red-700' },
-  Partial: { label: 'patients.shared.status.partial', className: 'bg-amber-100 text-amber-700' },
-  Paid: { label: 'patients.shared.status.paid', className: 'bg-green-100 text-green-700' },
+const PAYMENT_STATUS: Record<
+  string,
+  {
+    label: string;
+    className: string;
+  }
+> = {
+  Unpaid: {
+    label: 'patients.shared.status.unpaid',
+    className: 'bg-red-100 text-red-700',
+  },
+  Partial: {
+    label: 'patients.shared.status.partial',
+    className: 'bg-amber-100 text-amber-700',
+  },
+  Paid: {
+    label: 'patients.shared.status.paid',
+    className: 'bg-green-100 text-green-700',
+  },
 };
-
 const formatCurrency = (val: number) => `$${val.toFixed(2)}`;
-
 const BillingTab = ({ visitId }: Props) => {
-  const { t } = useTranslation();
-  const { billing } = usePage<{ billing: BillingData | null }>().props;
-
+  const t = text;
+  const { billing } = usePage<{
+    billing: BillingData | null;
+  }>().props;
   const [paidAmount, setPaidAmount] = useState(billing?.paid_amount ?? 0);
   const [isSaving, setIsSaving] = useState(false);
-
   if (!billing) {
     return (
       <Box sx={{ textAlign: 'center', py: 6 }}>
-        <Receipt  style={{ color: '#cbd5e1', marginBottom: 8 }} sx={{ fontSize: 40 }} />
+        <Receipt
+          style={{ color: '#cbd5e1', marginBottom: 8 }}
+          sx={{ fontSize: 40 }}
+        />
         <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
-          {t('patients.billing.noData')}
+          {'No billing data'}
         </Box>
         <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
-          {t('patients.billing.selectVisit')}
+          {'Select an active visit to view billing information.'}
         </Box>
       </Box>
     );
   }
-
   const computedTotal = billing.fee;
   const balance = computedTotal - paidAmount;
   const statusBadge =
     PAYMENT_STATUS[billing.payment_status] ?? PAYMENT_STATUS.Unpaid;
-
   const handleSave = () => {
     setIsSaving(true);
     router.patch(
@@ -73,7 +84,6 @@ const BillingTab = ({ visitId }: Props) => {
       },
     );
   };
-
   const handleMarkPaid = () => {
     const total = billing.fee;
     setPaidAmount(total);
@@ -89,7 +99,6 @@ const BillingTab = ({ visitId }: Props) => {
       },
     );
   };
-
   return (
     <>
       <Box
@@ -102,10 +111,10 @@ const BillingTab = ({ visitId }: Props) => {
       >
         <Box>
           <Typography sx={{ fontSize: 18, fontWeight: 600, color: '#1e293b' }}>
-            {t('patients.billing.summary')}
+            {'Billing Summary'}
           </Typography>
           <Typography sx={{ fontSize: 13, color: '#94a3b8', mt: 0.5 }}>
-            {t('patients.billing.subtitle')}
+            {'All charges for this visit'}
           </Typography>
         </Box>
         <Box
@@ -135,7 +144,7 @@ const BillingTab = ({ visitId }: Props) => {
             letterSpacing: '0.05em',
           }}
         >
-          {t('patients.billing.chargeBreakdown')}
+          {'Charge Breakdown'}
         </Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           <Box
@@ -156,7 +165,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.consultationFees')}
+                {'Consultation Fees'}
               </Typography>
             </Box>
             <Typography
@@ -183,7 +192,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.dispensingCosts')}
+                {'Medicine Costs'}
               </Typography>
             </Box>
             <Typography
@@ -210,7 +219,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.paraClinicCosts')}
+                {'Para Clinic Costs'}
               </Typography>
             </Box>
             <Typography
@@ -237,7 +246,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.vaccinationFees')}
+                {'Vaccination Fees'}
               </Typography>
             </Box>
             <Typography
@@ -264,7 +273,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.vaccinePackageFees')}
+                {'Vaccine Package Fees'}
               </Typography>
             </Box>
             <Typography
@@ -290,7 +299,7 @@ const BillingTab = ({ visitId }: Props) => {
                 }}
               />
               <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                {t('patients.billing.vaccinationOutcomeFees')}
+                {'Vaccination Outcome Fees'}
               </Typography>
             </Box>
             <Typography
@@ -308,7 +317,7 @@ const BillingTab = ({ visitId }: Props) => {
       >
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <Calculator  style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
+            <Calculator style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
             <Typography
               sx={{
                 fontSize: 13,
@@ -318,13 +327,13 @@ const BillingTab = ({ visitId }: Props) => {
                 letterSpacing: '0.05em',
               }}
             >
-              {t('patients.billing.totals')}
+              {'Totals'}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography sx={{ fontSize: 13, color: '#64748b' }}>
-                {t('patients.billing.fee')}
+                {'Fee'}
               </Typography>
               <Typography
                 sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
@@ -337,7 +346,7 @@ const BillingTab = ({ visitId }: Props) => {
 
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <CreditCard  style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
+            <CreditCard style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
             <Typography
               sx={{
                 fontSize: 13,
@@ -347,7 +356,7 @@ const BillingTab = ({ visitId }: Props) => {
                 letterSpacing: '0.05em',
               }}
             >
-              {t('patients.billing.payment')}
+              {'Payment'}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -359,7 +368,7 @@ const BillingTab = ({ visitId }: Props) => {
               }}
             >
               <Typography sx={{ fontSize: 13, color: '#64748b' }}>
-                {t('patients.shared.status.paid')}
+                {'Paid'}
               </Typography>
               <TextField
                 size="small"
@@ -391,7 +400,7 @@ const BillingTab = ({ visitId }: Props) => {
               <Typography
                 sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
               >
-                {t('patients.billing.balance')}
+                {'Balance'}
               </Typography>
               <Typography
                 sx={{
@@ -405,7 +414,7 @@ const BillingTab = ({ visitId }: Props) => {
             </Box>
             {billing.payment_date && (
               <Typography sx={{ fontSize: 12, color: '#94a3b8', mt: 1 }}>
-                {t('patients.billing.lastPayment')}{' '}
+                {'Last payment:'}{' '}
                 {new Date(billing.payment_date).toLocaleDateString('en-US', {
                   month: 'short',
                   day: '2-digit',
@@ -425,7 +434,7 @@ const BillingTab = ({ visitId }: Props) => {
           onClick={handleSave}
           disabled={isSaving}
         >
-          {t('patients.billing.saveChanges')}
+          {'Save Changes'}
         </Button>
         <Button
           variant="outlined"
@@ -433,11 +442,10 @@ const BillingTab = ({ visitId }: Props) => {
           onClick={handleMarkPaid}
           disabled={isSaving}
         >
-          {t('patients.billing.markFullyPaid')}
+          {'Mark as Fully Paid'}
         </Button>
       </Box>
     </>
   );
 };
-
 export default BillingTab;

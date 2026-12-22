@@ -55,8 +55,7 @@ const MedicationRoutes = () => {
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
-      onConfirm: () =>
-        router.delete(`/settings/routes/${medicationRoute.id}`),
+      onConfirm: () => router.delete(`/settings/routes/${medicationRoute.id}`),
     });
   };
 
@@ -71,7 +70,7 @@ const MedicationRoutes = () => {
       field: 'description',
       headerName: 'ការពិពណ៌នា',
       flex: 1,
-      minWidth: 220
+      minWidth: 220,
     },
     {
       field: 'created_at',
@@ -108,9 +107,7 @@ const MedicationRoutes = () => {
   return (
     <>
       <Head title="Routes" />
-      <Stack
-        sx={{ p: 4, height: '100%' }}
-      >
+      <Stack sx={{ p: 4, height: '100%' }}>
         <Box
           sx={{
             display: 'flex',

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { router } from '@inertiajs/react';
 import { Box } from '@mui/material';
-import i18n from '@/i18n';
+import { text } from '@/text';
 import Toast, {
   type ToastVariant,
   type ToastData,
@@ -60,7 +60,11 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     return router.on('success', (event) => {
-      const flash = (event.detail.page.props as { flash?: { success?: string | null; error?: string | null } }).flash;
+      const flash = (
+        event.detail.page.props as {
+          flash?: { success?: string | null; error?: string | null };
+        }
+      ).flash;
       const success = flash?.success;
       const error = flash?.error;
       if (!success && !error) return;
@@ -71,8 +75,8 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
       if (last?.message === message && now - last.time < 1500) return;
       lastFlashRef.current = { message, time: now };
 
-      if (success) toast(i18n.t(success), { variant: 'success' });
-      if (error) toast(i18n.t(error), { variant: 'error' });
+      if (success) toast(text(success), { variant: 'success' });
+      if (error) toast(text(error), { variant: 'error' });
     });
   }, [toast]);
 

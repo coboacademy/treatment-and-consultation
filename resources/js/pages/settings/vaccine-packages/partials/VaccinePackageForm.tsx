@@ -1,15 +1,26 @@
-import { Box, Button, DialogActions, DialogContent, Grid, IconButton, Stack, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+  IconButton,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { Add as Plus, Delete as Trash } from '@mui/icons-material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Checkbox from '@/components/form/checkbox';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
 import Textarea from '@/components/form/textarea';
-import { IVaccinePackage, IVaccinePackageFormData } from '@/interfaces/IVaccination';
+import {
+  IVaccinePackage,
+  IVaccinePackageFormData,
+} from '@/interfaces/IVaccination';
 
 type Props = {
   package?: IVaccinePackage;
@@ -17,8 +28,11 @@ type Props = {
   onClose: () => void;
 };
 
-const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Props) => {
-  const { t } = useTranslation();
+const VaccinePackageForm = ({
+  package: vaccinePackage,
+  vaccines,
+  onClose,
+}: Props) => {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<IVaccinePackageFormData>({
@@ -28,11 +42,10 @@ const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Prop
       price: vaccinePackage?.price ?? 0,
       validity_days: vaccinePackage?.validity_days ?? null,
       is_active: vaccinePackage?.is_active ?? true,
-      items:
-        vaccinePackage?.items.map((item) => ({
-          vaccine_id: item.vaccine_id,
-          doses: item.doses,
-        })) ?? [{ vaccine_id: vaccines[0]?.id ?? 0, doses: 1 }],
+      items: vaccinePackage?.items.map((item) => ({
+        vaccine_id: item.vaccine_id,
+        doses: item.doses,
+      })) ?? [{ vaccine_id: vaccines[0]?.id ?? 0, doses: 1 }],
     },
   });
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
@@ -49,7 +62,7 @@ const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Prop
     const options = {
       onSuccess: () => onClose(),
       onError: (errors: Record<string, string>) => {
-        toast(t('patients.vaccination.saveError'), {
+        toast('Unable to save vaccination', {
           variant: 'error',
           description: Object.values(errors)[0],
         });
@@ -58,7 +71,11 @@ const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Prop
     };
 
     if (vaccinePackage) {
-      router.put(`/settings/vaccine-packages/${vaccinePackage.id}`, payload, options);
+      router.put(
+        `/settings/vaccine-packages/${vaccinePackage.id}`,
+        payload,
+        options,
+      );
       return;
     }
 
@@ -73,75 +90,93 @@ const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Prop
             <Input
               control={control}
               name="name"
-              label={t('patients.vaccination.packageName')}
-              rules={{ required: t('common.required') }}
+              label={'Package name'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 4 }}>
             <Input
               control={control}
               name="price"
-              label={t('patients.vaccination.price')}
+              label={'Price'}
               type="number"
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="validity_days"
-              label={t('patients.vaccination.validityDays')}
+              label={'Validity (days)'}
               type="number"
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="is_active" label={t('patients.vaccination.active')} />
+            <Checkbox control={control} name="is_active" label={'Active'} />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Textarea
               control={control}
               name="description"
-              label={t('patients.vaccination.description')}
+              label={'Description'}
             />
           </Grid>
         </Grid>
 
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 3, mb: 1 }}>
-          <Typography variant="subtitle2">{t('patients.vaccination.packageItems')}</Typography>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            mt: 3,
+            mb: 1,
+          }}
+        >
+          <Typography variant="subtitle2">{'Package items'}</Typography>
           <Button
             size="small"
             startIcon={<Plus fontSize="small" />}
-            onClick={() => append({ vaccine_id: vaccines[0]?.id ?? 0, doses: 1 })}
+            onClick={() =>
+              append({ vaccine_id: vaccines[0]?.id ?? 0, doses: 1 })
+            }
           >
-            {t('patients.vaccination.addItem')}
+            {'Add item'}
           </Button>
         </Stack>
         <Stack spacing={1.5}>
           {fields.map((field, index) => (
-            <Stack key={field.id} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Stack
+              key={field.id}
+              direction="row"
+              spacing={1.5}
+              sx={{ alignItems: 'center' }}
+            >
               <Box sx={{ flex: 1 }}>
                 <Select
                   control={control}
                   name={`items.${index}.vaccine_id`}
-                  label={t('patients.vaccination.vaccine')}
-                  options={vaccines.map((vaccine) => ({ value: vaccine.id, label: vaccine.name }))}
-                  rules={{ required: t('common.required') }}
+                  label={'Vaccine'}
+                  options={vaccines.map((vaccine) => ({
+                    value: vaccine.id,
+                    label: vaccine.name,
+                  }))}
+                  rules={{ required: 'This field is required' }}
                 />
               </Box>
               <Box sx={{ width: 140 }}>
                 <Input
                   control={control}
                   name={`items.${index}.doses`}
-                  label={t('patients.vaccination.doses')}
+                  label={'Doses'}
                   type="number"
-                  rules={{ required: t('common.required') }}
+                  rules={{ required: 'This field is required' }}
                 />
               </Box>
               <IconButton
                 color="error"
                 disabled={fields.length === 1}
                 onClick={() => remove(index)}
-                aria-label={t('common.delete')}
+                aria-label={'Delete'}
               >
                 <Trash />
               </IconButton>
@@ -151,10 +186,10 @@ const VaccinePackageForm = ({ package: vaccinePackage, vaccines, onClose }: Prop
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>

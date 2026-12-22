@@ -17,8 +17,6 @@ import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import SearchBar from '@/components/searchBar';
 import { formatDate } from '@/utils/date';
 import { Box, Typography, Button } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -28,11 +26,8 @@ interface PaginatedData<T> {
   from: number;
   to: number;
 }
-
 const Medicine = () => {
-  const { t } = useTranslation();
   const { openModal, openAlert } = useModal();
-
   const {
     medicines,
     units,
@@ -42,53 +37,47 @@ const Medicine = () => {
     units: IUnit[];
     search: string | null;
   }>().props;
-
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/medicines',
     searchProp,
   });
-
   const handlePaginationModelChange = usePagination({
     route: '/medicines',
     search: searchProp,
   });
-
   const handleCreate = () => {
     openModal({
       title: (
         <Typography variant="h5" sx={{ fontWeight: 'medium' }}>
-          {t('medicines.new')}
+          {'New Medicine'}
         </Typography>
       ),
       content: <MedicineForm units={units} />,
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-
   const handleEdit = (medicine: IMedicine) => {
     openModal({
-      title: t('medicines.editAction', { name: medicine.name }),
+      title: 'Edit {{name}}'.replace('{{name}}', String(medicine.name)),
       content: <MedicineForm medicine={medicine} units={units} />,
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-
   const handleDelete = (med: IMedicine) => {
     openAlert({
-      message: t('medicines.deleteMessage'),
-      description: t('common.deleteDescription'),
+      message: 'Delete this medicine?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () => router.delete(`/medicines/${med.id}`),
     });
   };
-
   const columns: GridColDef[] = [
-    { field: 'name', headerName: t('common.name'), flex: 1, minWidth: 150 },
-    { field: 'dosage_form', headerName: t('medicines.columnDosageForm'), flex: 1, minWidth: 120 },
+    { field: 'name', headerName: 'Name', flex: 1, minWidth: 150 },
+    { field: 'dosage_form', headerName: 'Dosage Form', flex: 1, minWidth: 120 },
     {
       field: 'category',
-      headerName: t('medicines.columnCategory'),
+      headerName: 'Category',
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: IMedicine) => row.category?.name ?? null,
@@ -101,7 +90,7 @@ const Medicine = () => {
     },
     {
       field: 'unit',
-      headerName: t('common.unit'),
+      headerName: 'Unit',
       flex: 1,
       minWidth: 100,
       valueGetter: (_value, row: IMedicine) => row.unit?.name ?? null,
@@ -114,13 +103,13 @@ const Medicine = () => {
     },
     {
       field: 'strength',
-      headerName: t('medicines.columnStrength'),
+      headerName: 'Strength',
       flex: 1,
-      minWidth: 120
+      minWidth: 120,
     },
     {
       field: 'unit_price',
-      headerName: t('common.unitPrice'),
+      headerName: 'Unit Price',
       flex: 1,
       minWidth: 120,
       valueGetter: (_value, row: IMedicine) =>
@@ -134,7 +123,7 @@ const Medicine = () => {
     },
     {
       field: 'created_at',
-      headerName: t('common.createdDate'),
+      headerName: 'Created Date',
       flex: 1,
       minWidth: 160,
       valueGetter: (_value, row: IMedicine) => formatDate(row.created_at),
@@ -142,30 +131,29 @@ const Medicine = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('common.action'),
+      headerName: 'Action',
       width: 120,
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={t('medicines.editAction', { name: params.row.name })}
+          label={'Edit {{name}}'.replace('{{name}}', String(params.row.name))}
           onClick={() => handleEdit(params.row as IMedicine)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('medicines.deleteAction', { name: params.row.name })}
+          label={'Delete {{name}}'.replace('{{name}}', String(params.row.name))}
           onClick={() => handleDelete(params.row as IMedicine)}
           showInMenu={false}
         />,
       ],
     },
   ];
-
   return (
     <>
-      <Head title={t('medicines.title')} />
+      <Head title={'Medicines'} />
       <Box
         sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
@@ -176,7 +164,7 @@ const Medicine = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{t('medicines.title')}</Typography>
+          <Typography variant="h5">{'Medicines'}</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -189,14 +177,14 @@ const Medicine = () => {
               sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('medicines.searchPlaceholder')}
+              placeholder={'Search medicine'}
             />
             <Button
               onClick={handleCreate}
               variant="contained"
               startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
-              {t('medicines.new')}
+              {'New Medicine'}
             </Button>
           </Box>
         </Box>
@@ -223,5 +211,4 @@ const Medicine = () => {
     </>
   );
 };
-
 export default Medicine;

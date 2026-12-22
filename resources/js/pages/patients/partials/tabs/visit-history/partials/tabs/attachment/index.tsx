@@ -1,8 +1,4 @@
-import {
-  Box,
-  Button,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
   type GridColDef,
@@ -26,18 +22,19 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { CircularProgress as Loader2 } from '@mui/material';
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
-import { useTranslation } from 'react-i18next';
-
+import { text } from '@/text';
 interface Attachment {
   id: number;
   file_name: string;
   file_path: string;
   file_type: string;
   file_size: number;
-  uploaded_by: { id: number; name: string } | null;
+  uploaded_by: {
+    id: number;
+    name: string;
+  } | null;
   created_at: string;
 }
-
 const fileMeta = (type: string) => {
   if (type.startsWith('image/')) {
     return {
@@ -62,13 +59,11 @@ const fileMeta = (type: string) => {
     label: 'patients.attachment.file',
   };
 };
-
 const formatSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
-
 const ALLOWED_EXTENSIONS = [
   'jpg',
   'jpeg',
@@ -106,84 +101,76 @@ const ALLOWED_EXTENSIONS = [
   'tar',
   'gz',
 ];
-
 const ALLOWED_ACCEPT = ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',');
-
 type Props = {
   patientId: number;
   selectedVisit: IVisitWithMetaData | null;
 };
-
 const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
-  const { t } = useTranslation();
+  const t = text;
   const { toast } = useToast();
   const { openAlert } = useModal();
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState<Attachment | null>(null);
-  const { attachments } = usePage<{ attachments: Attachment[] }>().props;
+  const { attachments } = usePage<{
+    attachments: Attachment[];
+  }>().props;
   const inputRef = useRef<HTMLInputElement | null>(null);
-
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (file.size > 20 * 1024 * 1024) {
-      toast(t('patients.attachment.tooLarge'), {
+      toast('The file is too large. Maximum allowed size is 20 MB.', {
         variant: 'error',
       });
       e.target.value = '';
       return;
     }
-
     if (!file.type && !file.name.includes('.')) {
-      toast(t('patients.attachment.unrecognized'), {
+      toast('Unrecognized file. Please choose a file with a known extension.', {
         variant: 'error',
       });
       e.target.value = '';
       return;
     }
-
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      toast(t('patients.attachment.unsupported'), { variant: 'error' });
+      toast(
+        'This file type is not supported. Allowed types: images (JPG, JPEG, PNG, GIF, WEBP, BMP, SVG, TIFF, HEIC, AVIF), PDF, Office/OpenDocument files, CSV, TXT, MD, JSON, XML, and archives (ZIP, RAR, 7Z, TAR, GZ).',
+        { variant: 'error' },
+      );
       e.target.value = '';
       return;
     }
-
     setIsUploading(true);
     const formData = new FormData();
     formData.append('file', file);
     if (selectedVisit?.id) {
       formData.append('visit_id', String(selectedVisit.id));
     }
-
     router.post(`/patients/${patientId}/attachments`, formData, {
       onError: (errors) => {
-        const msg = Object.values(errors).join(', ') || t('patients.attachment.uploadFailed');
+        const msg = Object.values(errors).join(', ') || 'Failed to upload file';
         toast(msg, { variant: 'error' });
       },
       onFinish: () => setIsUploading(false),
     });
-
     e.target.value = '';
   };
-
   const handleDelete = (attachment: Attachment) => {
     openAlert({
-      message: t('patients.attachment.deleteConfirm'),
-      description: t('common.deleteDescription'),
+      message: 'Delete this attachment?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () =>
         router.delete(`/patients/${patientId}/attachments/${attachment.id}`),
     });
   };
-
   const columns: GridColDef[] = [
     {
       field: 'file_name',
-      headerName: t('patients.attachment.colFile'),
+      headerName: 'File',
       flex: 1,
       minWidth: 250,
       renderCell: (params: GridRenderCellParams<Attachment>) => {
@@ -231,7 +218,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     },
     {
       field: 'file_type',
-      headerName: t('patients.attachment.colType'),
+      headerName: 'Type',
       flex: 1,
       minWidth: 110,
       renderCell: (params: GridRenderCellParams<Attachment>) =>
@@ -239,7 +226,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     },
     {
       field: 'file_size',
-      headerName: t('patients.attachment.colSize'),
+      headerName: 'Size',
       flex: 1,
       minWidth: 100,
       renderCell: (params: GridRenderCellParams<Attachment>) =>
@@ -247,7 +234,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     },
     {
       field: 'uploaded_by',
-      headerName: t('patients.attachment.colUploadedBy'),
+      headerName: 'Uploaded By',
       flex: 1,
       minWidth: 140,
       renderCell: (params: GridRenderCellParams<Attachment>) =>
@@ -259,7 +246,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     },
     {
       field: 'created_at',
-      headerName: t('patients.attachment.colDate'),
+      headerName: 'Date',
       flex: 1,
       minWidth: 120,
       renderCell: (params: GridRenderCellParams<Attachment>) =>
@@ -268,27 +255,26 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('patients.attachment.actions'),
+      headerName: 'Actions',
       width: 110,
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
           icon={<Eye sx={{ color: 'secondary.main' }} />}
-          label={t('patients.attachment.preview')}
+          label={'Preview'}
           onClick={() => setPreview(params.row as Attachment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('common.delete')}
+          label={'Delete'}
           onClick={() => handleDelete(params.row as Attachment)}
           showInMenu={false}
         />,
       ],
     },
   ];
-
   return (
     <>
       <Box
@@ -300,21 +286,17 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         }}
       >
         <Typography variant="subtitle2" color="textSecondary">
-          {t('patients.attachment.subtitle')}
+          {'Attachments for this patient belong to selected visit'}
         </Typography>
         <Button
           variant="contained"
           startIcon={
-            isUploading ? (
-              <Loader2 size={16} />
-            ) : (
-              <Plus sx={{ fontSize: 16 }} />
-            )
+            isUploading ? <Loader2 size={16} /> : <Plus sx={{ fontSize: 16 }} />
           }
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
         >
-          {isUploading ? t('patients.attachment.uploading') : t('patients.attachment.new')}
+          {isUploading ? 'Uploading…' : 'New Attachment'}
         </Button>
       </Box>
 
@@ -404,7 +386,9 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                 <File sx={{ fontSize: 32 }} />
               </Box>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {t('patients.attachment.previewUnavailable')}
+                {
+                  'Preview not available for this file type, please download file instead.'
+                }
               </Typography>
               <Button
                 variant="outlined"
@@ -414,7 +398,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {t('patients.attachment.download')}
+                {'Download file'}
               </Button>
             </Box>
           )}
@@ -423,5 +407,4 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     </>
   );
 };
-
 export default AttachmentsTab;

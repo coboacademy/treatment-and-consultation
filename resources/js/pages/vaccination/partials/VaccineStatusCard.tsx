@@ -1,11 +1,9 @@
 import { Chip, Stack, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { IVaccinationStatus } from '@/interfaces/IVaccination';
-
 type Props = {
   status: IVaccinationStatus;
 };
-
 const STATUS_COLORS: Record<
   IVaccinationStatus['status'],
   'default' | 'primary' | 'success' | 'warning' | 'error' | 'info'
@@ -18,15 +16,19 @@ const STATUS_COLORS: Record<
   interrupted: 'error',
   invalid: 'error',
 };
-
 const VaccineStatusCard = ({ status }: Props) => {
-  const { t } = useTranslation();
-
+  const t = text;
   return (
     <Stack
       direction="row"
       spacing={2}
-      sx={{ alignItems: 'center', flexWrap: 'wrap', p: 2, bgcolor: '#f8fafc', borderRadius: 2 }}
+      sx={{
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        p: 2,
+        bgcolor: '#f8fafc',
+        borderRadius: 2,
+      }}
     >
       <Chip
         size="small"
@@ -34,21 +36,21 @@ const VaccineStatusCard = ({ status }: Props) => {
         label={t(`patients.vaccination.status.${status.status}`)}
       />
       <Typography variant="body2" color="text.secondary">
-        {t('patients.vaccination.doseProgress', {
-          doses_completed: status.doses_completed,
-          total_doses: status.total_doses,
-        })}
+        {'{{doses_completed}} of {{total_doses}} doses'
+          .replace('{{doses_completed}}', String(status.doses_completed))
+          .replace('{{total_doses}}', String(status.total_doses))}
       </Typography>
       {status.next_dose_number && (
         <Typography variant="body2" color="text.secondary">
-          {t('patients.vaccination.nextDose', {
-            next_dose_number: status.next_dose_number,
-            next_dose_due_date: status.next_dose_due_date ?? '—',
-          })}
+          {'Dose {{next_dose_number}} \u2014 {{next_dose_due_date}}'
+            .replace('{{next_dose_number}}', String(status.next_dose_number))
+            .replace(
+              '{{next_dose_due_date}}',
+              String(status.next_dose_due_date ?? '—'),
+            )}
         </Typography>
       )}
     </Stack>
   );
 };
-
 export default VaccineStatusCard;

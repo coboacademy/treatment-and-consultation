@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { useModal } from '@/components/modal';
 import {
   Edit as Pencil,
@@ -14,32 +14,45 @@ import type { IMedicationAdministration } from '@/interfaces/IMedicationAdminist
 import CycleRow from './CycleRow';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/button/iconButton';
-
-const ORDER_STATUS: Record<string, { label: string; className: string }> = {
-  active: { label: 'patients.shared.status.active', className: 'bg-green-100 text-green-700' },
-  on_hold: { label: 'patients.shared.status.onHold', className: 'bg-amber-100 text-amber-700' },
-  stopped: { label: 'patients.shared.status.stopped', className: 'bg-red-100 text-red-700' },
-  completed: { label: 'patients.shared.status.completed', className: 'bg-blue-100 text-blue-700' },
+const ORDER_STATUS: Record<
+  string,
+  {
+    label: string;
+    className: string;
+  }
+> = {
+  active: {
+    label: 'patients.shared.status.active',
+    className: 'bg-green-100 text-green-700',
+  },
+  on_hold: {
+    label: 'patients.shared.status.onHold',
+    className: 'bg-amber-100 text-amber-700',
+  },
+  stopped: {
+    label: 'patients.shared.status.stopped',
+    className: 'bg-red-100 text-red-700',
+  },
+  completed: {
+    label: 'patients.shared.status.completed',
+    className: 'bg-blue-100 text-blue-700',
+  },
 };
-
 interface MedicationOrderGroupProps {
   order: IMedicationOrder;
   visitId: number;
   onEdit: (order: IMedicationOrder) => void;
 }
-
 const MedicationOrderGroup = ({
   order,
   visitId,
   onEdit,
 }: MedicationOrderGroupProps) => {
-  const { t } = useTranslation();
+  const t = text;
   const { openAlert } = useModal();
-
   const statusBadge = ORDER_STATUS[order.status] ?? ORDER_STATUS.active;
-  const medicineName = order.medicine?.name ?? t('patients.shared.unknown');
+  const medicineName = order.medicine?.name ?? 'Unknown';
   const unitPrice = order.medicine?.unit_price;
-
   const hasAdministrationActivity = order.administrations.some(
     (d) =>
       d.status === 'provided' ||
@@ -49,48 +62,44 @@ const MedicationOrderGroup = ({
   const canEdit =
     !hasAdministrationActivity &&
     (order.status === 'active' || order.status === 'on_hold');
-
   const totalDoses = order.duration ?? 0;
-
   const handleStop = () => {
     openAlert({
-      message: t('patients.shared.order.stopTitle', { name: medicineName }),
-      description: t('patients.shared.order.stopDesc'),
+      message: 'Stop {{name}}?'.replace('{{name}}', String(medicineName)),
+      description: 'All pending doses will be cancelled.',
       variant: 'danger',
-      confirmLabel: t('patients.shared.action.stop'),
+      confirmLabel: 'Stop',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${order.id}/stop`, {}),
     });
   };
-
   const handleContinue = () => {
     openAlert({
-      message: t('patients.shared.order.continueTitle', { name: medicineName }),
-      description: t('patients.shared.order.continueDesc', {
-        cycleNo: order.cycle_no + 1,
-      }),
+      message: 'Continue {{name}}?'.replace('{{name}}', String(medicineName)),
+      description:
+        'Start a new cycle (cycle {{cycleNo}}) with the same order.'.replace(
+          '{{cycleNo}}',
+          String(order.cycle_no + 1),
+        ),
       variant: 'info',
-      confirmLabel: t('patients.shared.action.continue'),
+      confirmLabel: 'Continue',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${order.id}/continue`, {}),
     });
   };
-
   const handleHold = () => {
     openAlert({
-      message: t('patients.shared.order.holdTitle', { name: medicineName }),
-      description: t('patients.shared.order.holdDesc'),
+      message: 'Hold {{name}}?'.replace('{{name}}', String(medicineName)),
+      description: 'Pending doses will be paused until the order is resumed.',
       variant: 'warning',
-      confirmLabel: t('patients.shared.action.hold'),
+      confirmLabel: 'Hold',
       onConfirm: () =>
         router.post(`/visits/${visitId}/medications/${order.id}/hold`, {}),
     });
   };
-
   const handleResume = () => {
     router.post(`/visits/${visitId}/medications/${order.id}/resume`, {});
   };
-
   const administrationsByCycle = order.administrations.reduce<
     Record<number, IMedicationAdministration[]>
   >((acc, admin) => {
@@ -99,11 +108,9 @@ const MedicationOrderGroup = ({
     acc[c].push(admin);
     return acc;
   }, {});
-
   const cycles = Object.keys(administrationsByCycle)
     .map(Number)
     .sort((a, b) => a - b);
-
   return (
     <Box
       sx={{
@@ -166,16 +173,20 @@ const MedicationOrderGroup = ({
               <>
                 <Box>&middot;</Box>
                 <Box>
-                  {t('patients.shared.order.pricePerDose', {
-                    price: Number(unitPrice).toFixed(2),
-                  })}
+                  {'${{price}} / dose'.replace(
+                    '{{price}}',
+                    String(Number(unitPrice).toFixed(2)),
+                  )}
                 </Box>
               </>
             )}
           </Box>
           {order.created_by && (
             <Box sx={{ fontSize: 12, color: '#94a3b8', mt: 0.5 }}>
-              {t('patients.shared.order.doctor', { name: order.created_by })}
+              {'Prescribed by {{name}}'.replace(
+                '{{name}}',
+                String(order.created_by),
+              )}
             </Box>
           )}
           {order.notes && (
@@ -192,8 +203,8 @@ const MedicationOrderGroup = ({
           {canEdit && (
             <IconButton
               onClick={() => onEdit(order)}
-              aria-label={t('patients.shared.order.editOrder')}
-              title={t('common.edit')}
+              aria-label={'Edit order'}
+              title={'Edit'}
             >
               <Pencil sx={{ fontSize: 14 }} />
             </IconButton>
@@ -201,37 +212,35 @@ const MedicationOrderGroup = ({
           {order.status === 'active' && (
             <>
               <Button variant="outline" size="sm" onClick={handleHold}>
-                <Pause sx={{ fontSize: 14 }} /> {t('patients.shared.action.hold')}
+                <Pause sx={{ fontSize: 14 }} /> {'Hold'}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
               </Button>
             </>
           )}
           {order.status === 'on_hold' && (
             <>
               <Button variant="outline" size="sm" onClick={handleResume}>
-                <Play sx={{ fontSize: 14 }} /> {t('patients.shared.action.resume')}
+                <Play sx={{ fontSize: 14 }} /> {'Resume'}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
               </Button>
             </>
           )}
           {order.status === 'completed' && (
             <>
               <Button variant="outline" size="sm" onClick={handleContinue}>
-                <RotateCcw sx={{ fontSize: 14 }} /> {t('patients.shared.action.continue')}
+                <RotateCcw sx={{ fontSize: 14 }} /> {'Continue'}
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {t('patients.shared.action.stop')}
+                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
               </Button>
             </>
           )}
           {order.status === 'stopped' && (
-            <Box sx={{ fontSize: 12, color: '#94a3b8' }}>
-              {t('patients.shared.status.stopped')}
-            </Box>
+            <Box sx={{ fontSize: 12, color: '#94a3b8' }}>{'Stopped'}</Box>
           )}
         </Box>
       </Box>
@@ -255,9 +264,9 @@ const MedicationOrderGroup = ({
               letterSpacing: '0.05em',
             }}
           >
-            <Box sx={{ minWidth: 120 }}>{t('patients.shared.order.cycleCol')}</Box>
-            <Box sx={{ flex: 1 }}>{t('patients.shared.order.dosesCol')}</Box>
-            <Box>{t('patients.shared.order.progressCol')}</Box>
+            <Box sx={{ minWidth: 120 }}>{'Cycle'}</Box>
+            <Box sx={{ flex: 1 }}>{'Doses'}</Box>
+            <Box>{'Progress'}</Box>
           </Box>
 
           {cycles.map((cycleNo) => {
@@ -290,11 +299,10 @@ const MedicationOrderGroup = ({
             fontSize: 13,
           }}
         >
-          {t('patients.shared.order.noDoses')}
+          {'No doses scheduled yet'}
         </Box>
       )}
     </Box>
   );
 };
-
 export default MedicationOrderGroup;

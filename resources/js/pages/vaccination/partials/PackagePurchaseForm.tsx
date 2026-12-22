@@ -2,7 +2,6 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
@@ -20,8 +19,12 @@ type PackagePurchaseFormValues = {
   amount_paid: number | null;
 };
 
-const PackagePurchaseForm = ({ patientId, visitId, packages, onClose }: Props) => {
-  const { t } = useTranslation();
+const PackagePurchaseForm = ({
+  patientId,
+  visitId,
+  packages,
+  onClose,
+}: Props) => {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, watch } = useForm<PackagePurchaseFormValues>({
@@ -31,7 +34,9 @@ const PackagePurchaseForm = ({ patientId, visitId, packages, onClose }: Props) =
     },
   });
 
-  const selectedPackage = packages.find((item) => item.id === watch('vaccine_package_id'));
+  const selectedPackage = packages.find(
+    (item) => item.id === watch('vaccine_package_id'),
+  );
 
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
@@ -45,7 +50,7 @@ const PackagePurchaseForm = ({ patientId, visitId, packages, onClose }: Props) =
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -63,19 +68,19 @@ const PackagePurchaseForm = ({ patientId, visitId, packages, onClose }: Props) =
             <Select
               control={control}
               name="vaccine_package_id"
-              label={t('patients.vaccination.package')}
+              label={'Package'}
               options={packages.map((item) => ({
                 value: item.id,
                 label: `${item.name} — $${Number(item.price).toFixed(2)}`,
               }))}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Input
               control={control}
               name="amount_paid"
-              label={t('patients.vaccination.amountPaid')}
+              label={'Amount paid'}
               type="number"
             />
           </Grid>
@@ -83,10 +88,14 @@ const PackagePurchaseForm = ({ patientId, visitId, packages, onClose }: Props) =
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing || !selectedPackage}>
-          {t('patients.vaccination.purchasePackage')}
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={isProcessing || !selectedPackage}
+        >
+          {'Purchase package'}
         </Button>
       </DialogActions>
     </Box>

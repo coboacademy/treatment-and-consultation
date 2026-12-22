@@ -8,7 +8,6 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { Box, Button, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import { useModal } from '@/components/modal';
 import { usePagination } from '@/hooks/usePagination';
 import { formatCreatedDateTime, formatDate } from '@/utils/date';
@@ -43,12 +42,11 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     dispensings: PaginatedData<IMedicineDispensing>;
     medicines: Medicine[];
   }>().props;
-  const { t } = useTranslation();
   const { data: rows, total, current_page, per_page } = dispensings;
 
   const handleCreate = () => {
     openModal({
-      title: t('patients.dispensing.createTitle'),
+      title: 'Dispense Medicine',
       content: (
         <MedicineDispensingForm
           patientId={patientId}
@@ -63,10 +61,10 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
 
   const handleDelete = (dispensing: IMedicineDispensing) => {
     openAlert({
-      message: t('patients.dispensing.deleteMessage'),
-      description: t('common.deleteDescription'),
+      message: 'Delete this dispensing record?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () =>
         router.delete(`/patients/${patientId}/dispensings/${dispensing.id}`),
     });
@@ -81,7 +79,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
   const columns: GridColDef[] = [
     {
       field: 'dispensed_at',
-      headerName: t('patients.dispensing.colDate'),
+      headerName: 'Date',
       flex: 1,
       minWidth: 160,
       valueGetter: (_value, row: IMedicineDispensing) =>
@@ -89,7 +87,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     },
     {
       field: 'medicine',
-      headerName: t('patients.dispensing.colMedicine'),
+      headerName: 'Medicine',
       flex: 1.5,
       minWidth: 180,
       valueGetter: (_value, row: IMedicineDispensing) =>
@@ -97,7 +95,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     },
     {
       field: 'quantity',
-      headerName: t('patients.dispensing.colQuantity'),
+      headerName: 'Quantity',
       flex: 1,
       minWidth: 110,
       valueGetter: (_value, row: IMedicineDispensing) =>
@@ -105,7 +103,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     },
     {
       field: 'visit',
-      headerName: t('patients.dispensing.colVisit'),
+      headerName: 'Visit',
       flex: 1,
       minWidth: 160,
       valueGetter: (_value, row: IMedicineDispensing) =>
@@ -115,7 +113,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     },
     {
       field: 'dispensed_by',
-      headerName: t('patients.dispensing.colDispensedBy'),
+      headerName: 'Dispensed By',
       flex: 1,
       minWidth: 140,
       renderCell: (params: GridRenderCellParams<IMedicineDispensing>) =>
@@ -127,7 +125,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     },
     {
       field: 'notes',
-      headerName: t('patients.dispensing.colNote'),
+      headerName: 'Note',
       flex: 1.5,
       minWidth: 180,
       renderCell: (params: GridRenderCellParams<IMedicineDispensing>) =>
@@ -140,13 +138,13 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('patients.dispensing.colActions'),
+      headerName: 'Actions',
       width: 90,
       getActions: (params) => [
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('patients.dispensing.deleteAction')}
+          label={'Delete dispensing'}
           onClick={() => handleDelete(params.row as IMedicineDispensing)}
           showInMenu={false}
         />,
@@ -166,14 +164,14 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
         }}
       >
         <Typography variant="subtitle2" color="textSecondary">
-          {t('patients.dispensing.subtitle')}
+          {'Medicines dispensed to this patient'}
         </Typography>
         <Button
           variant="contained"
           startIcon={<Plus sx={{ fontSize: 16 }} />}
           onClick={handleCreate}
         >
-          {t('patients.dispensing.newDispensing')}
+          {'Dispense Medicine'}
         </Button>
       </Box>
 

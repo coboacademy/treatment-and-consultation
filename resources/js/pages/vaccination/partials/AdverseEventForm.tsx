@@ -2,20 +2,18 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { text } from '@/text';
 import { useToast } from '@/components/toast';
 import Checkbox from '@/components/form/checkbox';
 import Select from '@/components/form/select';
 import Textarea from '@/components/form/textarea';
 import { IPatientVaccination } from '@/interfaces/IPatientVaccination';
-
 type Props = {
   patientId: number;
   visitId: number;
   vaccinations: IPatientVaccination[];
   onClose: () => void;
 };
-
 type AdverseEventFormValues = {
   patient_vaccination_id: number | null;
   reaction: string;
@@ -23,9 +21,13 @@ type AdverseEventFormValues = {
   action_taken: string;
   reported: boolean;
 };
-
-const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) => {
-  const { t } = useTranslation();
+const AdverseEventForm = ({
+  patientId,
+  visitId,
+  vaccinations,
+  onClose,
+}: Props) => {
+  const t = text;
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<AdverseEventFormValues>({
@@ -37,7 +39,6 @@ const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) 
       reported: false,
     },
   });
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -46,7 +47,7 @@ const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) 
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -55,7 +56,6 @@ const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) 
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
@@ -67,9 +67,7 @@ const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) 
               label={t('patients.vaccination.doseRecord')}
               options={vaccinations.map((vaccination) => ({
                 value: vaccination.id,
-                label: `${vaccination.vaccine?.name ?? ''} — ${t('patients.vaccination.doseCell', {
-                  dose_number: vaccination.dose_number,
-                })}`,
+                label: `${vaccination.vaccine?.name ?? ''} — ${'Dose {{dose_number}}'.replace('{{dose_number}}', String(vaccination.dose_number))}`,
               }))}
               clearable
             />
@@ -78,41 +76,44 @@ const AdverseEventForm = ({ patientId, visitId, vaccinations, onClose }: Props) 
             <Select
               control={control}
               name="severity"
-              label={t('patients.vaccination.severity')}
+              label={'Severity'}
               options={[
-                { value: 'mild', label: t('patients.vaccination.severityMild') },
-                { value: 'moderate', label: t('patients.vaccination.severityModerate') },
-                { value: 'severe', label: t('patients.vaccination.severitySevere') },
+                { value: 'mild', label: 'Mild' },
+                { value: 'moderate', label: 'Moderate' },
+                { value: 'severe', label: 'Severe' },
               ]}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="reported" label={t('patients.vaccination.reported')} />
+            <Checkbox control={control} name="reported" label={'Reported'} />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Textarea
               control={control}
               name="reaction"
-              label={t('patients.vaccination.reaction')}
-              rules={{ required: t('common.required') }}
+              label={'Reaction'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="action_taken" label={t('patients.vaccination.actionTaken')} />
+            <Textarea
+              control={control}
+              name="action_taken"
+              label={'Action taken'}
+            />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('common.save')}
+          {'Save'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
-
 export default AdverseEventForm;

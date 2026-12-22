@@ -1,16 +1,24 @@
-import { Box, Button, DialogActions, DialogContent, Grid, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+  Typography,
+} from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/toast';
 import Checkbox from '@/components/form/checkbox';
 import DateInput from '@/components/form/date';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
 import Textarea from '@/components/form/textarea';
-import { IVaccinationStatus, IVaccinationWorkflowVaccine } from '@/interfaces/IVaccination';
-
+import {
+  IVaccinationStatus,
+  IVaccinationWorkflowVaccine,
+} from '@/interfaces/IVaccination';
 type Props = {
   patientId: number;
   visitId: number;
@@ -20,7 +28,6 @@ type Props = {
   status: IVaccinationStatus;
   onClose: () => void;
 };
-
 type AdministerFormValues = {
   vaccine_lot_id: number | null;
   dose_number: number | null;
@@ -29,7 +36,6 @@ type AdministerFormValues = {
   use_package: boolean;
   notes: string;
 };
-
 const AdministerDoseForm = ({
   patientId,
   visitId,
@@ -39,7 +45,6 @@ const AdministerDoseForm = ({
   status,
   onClose,
 }: Props) => {
-  const { t } = useTranslation();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, watch } = useForm<AdministerFormValues>({
@@ -52,9 +57,7 @@ const AdministerDoseForm = ({
       notes: '',
     },
   });
-
   const usePackage = watch('use_package');
-
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
@@ -73,7 +76,7 @@ const AdministerDoseForm = ({
       {
         onSuccess: () => onClose(),
         onError: (errors) => {
-          toast(t('patients.vaccination.saveError'), {
+          toast('Unable to save vaccination', {
             variant: 'error',
             description: Object.values(errors)[0] as string,
           });
@@ -82,7 +85,6 @@ const AdministerDoseForm = ({
       },
     );
   });
-
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
@@ -91,35 +93,37 @@ const AdministerDoseForm = ({
             <Select
               control={control}
               name="vaccine_lot_id"
-              label={t('patients.vaccination.vaccineLot')}
+              label={'Vaccine lot'}
               options={vaccine.usable_lots.map((lot) => ({
                 value: lot.id,
-                label: `${lot.lot_number} — ${lot.remaining_quantity} ${t('patients.vaccination.remaining')}`,
+                label: `${lot.lot_number} — ${lot.remaining_quantity} ${'remaining'}`,
               }))}
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Typography variant="caption" color="text.secondary">
-              {t('patients.vaccination.lotExpiry')}:{' '}
-              {vaccine.usable_lots.find((lot) => lot.id === watch('vaccine_lot_id'))?.expiry_date ?? '—'}
+              {'Expiry'}:{' '}
+              {vaccine.usable_lots.find(
+                (lot) => lot.id === watch('vaccine_lot_id'),
+              )?.expiry_date ?? '—'}
             </Typography>
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="dose_number"
-              label={t('patients.vaccination.doseNumberLabel')}
+              label={'Dose number'}
               type="number"
-              rules={{ required: t('common.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <DateInput
               control={control}
               name="administered_date"
-              label={t('patients.vaccination.dateAdministeredLabel')}
-              rules={{ required: t('common.required') }}
+              label={'Date administered'}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
@@ -128,11 +132,16 @@ const AdministerDoseForm = ({
               name="use_package"
               label={
                 vaccine.package_coverage
-                  ? t('patients.vaccination.usePackage', {
-                    package: vaccine.package_coverage.package_name,
-                    remaining: vaccine.package_coverage.remaining_doses,
-                  })
-                  : t('patients.vaccination.noPackage')
+                  ? 'Use {{package}} ({{remaining}} remaining)'
+                      .replace(
+                        '{{package}}',
+                        String(vaccine.package_coverage.package_name),
+                      )
+                      .replace(
+                        '{{remaining}}',
+                        String(vaccine.package_coverage.remaining_doses),
+                      )
+                  : 'No package coverage'
               }
               disabled={!vaccine.package_coverage}
             />
@@ -141,26 +150,25 @@ const AdministerDoseForm = ({
             <Input
               control={control}
               name="fee"
-              label={t('patients.vaccination.doseFee')}
+              label={'Dose fee'}
               type="number"
               disabled={usePackage}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={t('patients.shared.form.notes')} />
+            <Textarea control={control} name="notes" label={'Notes'} />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {t('common.cancel')}
+          {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
-          {t('patients.vaccination.administer')}
+          {'Administer dose'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
-
 export default AdministerDoseForm;

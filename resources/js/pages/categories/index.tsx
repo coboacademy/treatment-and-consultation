@@ -16,10 +16,7 @@ import SearchBar from '@/components/searchBar';
 import { formatCreatedDateTime } from '@/utils/date';
 import { Box, Typography, Button, Stack } from '@mui/material';
 import { IPagination } from '@/interfaces/IPagination';
-import { useTranslation } from 'react-i18next';
-
 const Category = () => {
-  const { t } = useTranslation();
   const { openModal, openAlert } = useModal();
   const { categories, search: searchProp } = usePage<{
     categories: IPagination<ICategory>;
@@ -29,54 +26,49 @@ const Category = () => {
     route: '/settings/categories',
     searchProp,
   });
-
   const handlePaginationModelChange = usePagination({
     route: '/settings/categories',
     search: searchProp,
   });
-
   const handleCreate = () => {
     openModal({
-      title: t('categories.createTitle'),
+      title: 'New Category',
       content: <CategoryForm />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
-
   const handleEdit = (category: ICategory) => {
     openModal({
-      title: t('categories.editTitle'),
+      title: 'Edit Category',
       content: <CategoryForm category={category} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
-
   const handleDelete = (category: ICategory) => {
     openAlert({
-      message: t('categories.deleteMessage'),
-      description: t('common.deleteDescription'),
+      message: 'Delete this category?',
+      description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: t('common.delete'),
+      confirmLabel: 'Delete',
       onConfirm: () => router.delete(`/settings/categories/${category.id}`),
     });
   };
-
   const columns: GridColDef[] = [
     {
       field: 'name',
-      headerName: t('categories.columnName'),
+      headerName: 'Name',
       flex: 1,
       minWidth: 180,
     },
     {
       field: 'description',
-      headerName: t('categories.columnDescription'),
+      headerName: 'Description',
       flex: 1,
-      minWidth: 220
+      minWidth: 220,
     },
     {
       field: 'created_at',
-      headerName: t('categories.columnCreated'),
+      headerName: 'Created',
       flex: 1,
       minWidth: 180,
       valueGetter: (_value, row: ICategory) =>
@@ -85,33 +77,30 @@ const Category = () => {
     {
       field: 'actions',
       type: 'actions',
-      headerName: t('categories.columnActions'),
+      headerName: 'Actions',
       width: 150,
       getActions: (params) => [
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={t('categories.editAction', { name: params.row.name })}
+          label={'Edit {{name}}'.replace('{{name}}', String(params.row.name))}
           onClick={() => handleEdit(params.row as ICategory)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('categories.deleteAction', { name: params.row.name })}
+          label={'Delete {{name}}'.replace('{{name}}', String(params.row.name))}
           onClick={() => handleDelete(params.row as ICategory)}
           showInMenu={false}
         />,
       ],
     },
   ];
-
   return (
     <>
-      <Head title={t('categories.title')} />
-      <Stack
-        sx={{ p: 4, height: '100%' }}
-      >
+      <Head title={'Categories'} />
+      <Stack sx={{ p: 4, height: '100%' }}>
         <Box
           sx={{
             display: 'flex',
@@ -119,7 +108,7 @@ const Category = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{t('categories.title')}</Typography>
+          <Typography variant="h5">{'Categories'}</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -130,14 +119,14 @@ const Category = () => {
             <SearchBar
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('categories.searchPlaceholder')}
+              placeholder={'Search category'}
             />
             <Button
               onClick={handleCreate}
               variant="contained"
               startIcon={<Plus sx={{ fontSize: 16 }} />}
             >
-              {t('categories.new')}
+              {'New'}
             </Button>
           </Box>
         </Box>
@@ -162,5 +151,4 @@ const Category = () => {
     </>
   );
 };
-
 export default Category;
