@@ -47,7 +47,7 @@ class PatientController extends Controller
         Patient::create($request->validated());
 
         return redirect()->route('patients.index')
-            ->with('success', 'patients.created');
+            ->with('success', 'Patient created successfully');
     }
 
     public function show(Request $request, Patient $patient, VaccinationStatusService $schedules)
@@ -323,7 +323,7 @@ class PatientController extends Controller
         ));
 
         return redirect()->route('patients.index')
-            ->with('success', 'patients.updated');
+            ->with('success', 'Patient updated successfully');
     }
 
     public function destroy(Patient $patient)
@@ -331,7 +331,7 @@ class PatientController extends Controller
         $patient->delete();
 
         return redirect()->route('patients.index')
-            ->with('success', 'patients.deleted');
+            ->with('success', 'Patient deleted successfully');
     }
 
     public function uploadAttachment(Request $request, Patient $patient)

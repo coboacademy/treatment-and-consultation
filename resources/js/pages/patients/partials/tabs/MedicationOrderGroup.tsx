@@ -1,3 +1,4 @@
+import { ORDER_STATUS } from '@/config/statusBadges';
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
@@ -13,30 +14,6 @@ import type { IMedicationAdministration } from '@/interfaces/IMedicationAdminist
 import CycleRow from './CycleRow';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/button/iconButton';
-const ORDER_STATUS: Record<
-  string,
-  {
-    label: string;
-    className: string;
-  }
-> = {
-  active: {
-    label: 'Active',
-    className: 'bg-green-100 text-green-700',
-  },
-  on_hold: {
-    label: 'On Hold',
-    className: 'bg-amber-100 text-amber-700',
-  },
-  stopped: {
-    label: 'Stopped',
-    className: 'bg-red-100 text-red-700',
-  },
-  completed: {
-    label: 'Completed',
-    className: 'bg-blue-100 text-blue-700',
-  },
-};
 interface MedicationOrderGroupProps {
   order: IMedicationOrder;
   visitId: number;
@@ -132,8 +109,8 @@ const MedicationOrderGroup = ({
               {medicineName}
             </Box>
             <Box
-              className={statusBadge.className}
               sx={{
+                ...statusBadge.sx,
                 display: 'inline-block',
                 px: 2,
                 py: 0.25,

@@ -22,8 +22,6 @@ import { formatPhoneNumber } from '@/utils/phone';
 
 type Props = {
   patient: IPatient;
-  className?: string;
-  gridClassName?: string;
   compact?: boolean;
   latestWeight?: number | null;
   activeAllergies?: string[];
@@ -133,7 +131,6 @@ const PatientInfo = ({
           <Stack spacing={1} sx={{ alignItems: 'start', p: 2 }}>
             <Typography
               sx={{
-                fontFamily: 'var(--font-khmer)',
                 fontSize: 18,
                 fontWeight: 650,
               }}

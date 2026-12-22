@@ -23,7 +23,7 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid'; // X packages: nam
 - Style props go in `sx`: `<Stack sx={{ alignItems: 'center' }}>`, never `<Box mt={2}>`.
 - Responsive: `sx={{ p: { xs: 2, md: 3 } }}`, not `useMediaQuery`, unless the rendered tree differs.
 - Inner parts: `slotProps={{ htmlInput: { maxLength: 80 } }}`; swap with `slots`.
-- No inline `style` for theme values. No Tailwind unless the project uses it; then keep each in its established role.
+- Use MUI theme tokens and `sx` for component styles. Keep global styles, keyframes and print rules in `resources/css/app.css`.
 
 ## Layout
 - `Stack` for one direction, `Grid` for 2D, `Box` for the rest.

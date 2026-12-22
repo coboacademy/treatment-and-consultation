@@ -111,10 +111,7 @@ const EditConsultation = ({
               sx={{ display: 'flex', gap: 0.5, color: 'text.secondary' }}
             >
               <span>Patient</span>
-              <Box
-                component="span"
-                sx={{ fontWeight: 500, fontFamily: 'var(--font-khmer)' }}
-              >
+              <Box component="span" sx={{ fontWeight: 500 }}>
                 {patient.khmer_last_name} {patient.khmer_first_name}
               </Box>
             </Typography>

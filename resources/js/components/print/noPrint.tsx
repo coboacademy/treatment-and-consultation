@@ -1,14 +1,14 @@
-import React from 'react';
-import { Box, SxProps, Theme } from '@mui/material';
+import type { ReactNode } from 'react';
+import { Box, type SxProps, type Theme } from '@mui/material';
 
 type Props = {
-  children: React.ReactNode;
-  className?: string;
+  children: ReactNode;
   sx?: SxProps<Theme>;
 };
-const NoPrint = ({ children, className, sx }: Props) => {
+
+const NoPrint = ({ children, sx }: Props) => {
   return (
-    <Box className={`no-print ${className}`} sx={sx}>
+    <Box className="no-print" sx={sx}>
       {children}
     </Box>
   );

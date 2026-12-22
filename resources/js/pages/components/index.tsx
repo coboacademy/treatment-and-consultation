@@ -1,3 +1,4 @@
+import { DOSE_STATUS, ORDER_STATUS } from '@/config/statusBadges';
 import { useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
@@ -119,21 +120,6 @@ const FAKE_ORDERS: {
   },
 ];
 
-const ORDER_STATUS: Record<string, { label: string; className: string }> = {
-  active: { label: 'Active', className: 'bg-green-100 text-green-700' },
-  on_hold: { label: 'On Hold', className: 'bg-amber-100 text-amber-700' },
-  stopped: { label: 'Stopped', className: 'bg-red-100 text-red-700' },
-  completed: { label: 'Completed', className: 'bg-blue-100 text-blue-700' },
-};
-
-const DOSE_STATUS: Record<string, { label: string; className: string }> = {
-  pending: { label: 'Pending', className: 'bg-blue-100 text-blue-700' },
-  provided: { label: 'Provided', className: 'bg-green-100 text-green-700' },
-  missed: { label: 'Missed', className: 'bg-orange-100 text-orange-700' },
-  refused: { label: 'Refused', className: 'bg-purple-100 text-purple-700' },
-  cancelled: { label: 'Cancelled', className: 'bg-gray-100 text-gray-500' },
-};
-
 type Order = (typeof FAKE_ORDERS)[number];
 
 const OrderRow = ({ order }: { order: Order }) => {
@@ -164,8 +150,8 @@ const OrderRow = ({ order }: { order: Order }) => {
         </TableCell>
         <TableCell>
           <Box
-            className={badge.className}
             sx={{
+              ...badge.sx,
               display: 'inline-block',
               px: 2,
               py: 0.25,
@@ -313,8 +299,8 @@ const OrderRow = ({ order }: { order: Order }) => {
                         </Box>
                         <Box component="td" sx={{ p: 1 }}>
                           <Box
-                            className={doseB.className}
                             sx={{
+                              ...doseB.sx,
                               display: 'inline-block',
                               px: 1.5,
                               py: 0.25,

@@ -1,3 +1,4 @@
+import { PAYMENT_STATUS } from '@/config/statusBadges';
 import { Box, Typography, Paper, Button, TextField } from '@mui/material';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -22,26 +23,6 @@ interface BillingData {
 }
 type Props = {
   visitId: number;
-};
-const PAYMENT_STATUS: Record<
-  string,
-  {
-    label: string;
-    className: string;
-  }
-> = {
-  Unpaid: {
-    label: 'Unpaid',
-    className: 'bg-red-100 text-red-700',
-  },
-  Partial: {
-    label: 'Partial',
-    className: 'bg-amber-100 text-amber-700',
-  },
-  Paid: {
-    label: 'Paid',
-    className: 'bg-green-100 text-green-700',
-  },
 };
 const formatCurrency = (val: number) => `$${val.toFixed(2)}`;
 const BillingTab = ({ visitId }: Props) => {
@@ -116,8 +97,8 @@ const BillingTab = ({ visitId }: Props) => {
           </Typography>
         </Box>
         <Box
-          className={statusBadge.className}
           sx={{
+            ...statusBadge.sx,
             display: 'inline-block',
             px: 2.5,
             py: 0.5,

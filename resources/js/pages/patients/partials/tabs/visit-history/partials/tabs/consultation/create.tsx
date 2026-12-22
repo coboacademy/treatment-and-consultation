@@ -91,10 +91,7 @@ const CreateConsultation = ({
             >
               New Consultation
             </Typography>
-            <Typography
-              variant="body1"
-              sx={{ color: 'text.secondary', fontFamily: 'var(--font-khmer)' }}
-            >
+            <Typography variant="body1" color="text.secondary">
               {patient.khmer_last_name} {patient.khmer_first_name}
             </Typography>
           </Box>

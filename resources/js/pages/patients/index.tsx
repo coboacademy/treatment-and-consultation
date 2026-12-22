@@ -168,7 +168,7 @@ const PatientList = ({ patients, search }: Props) => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h6">Patient List</Typography>
+          <Typography variant="h5">Patient List</Typography>
           <Box
             sx={{
               display: 'flex',

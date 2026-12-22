@@ -16,6 +16,7 @@ import {
   Box,
   Button,
   Stack,
+  styled,
   Tab,
   Tabs,
   Table,
@@ -36,6 +37,17 @@ import {
 } from './types';
 import Overview from './overview';
 import HistoryDialog from './historyDialog';
+
+const SourceLink = styled(Link)(({ theme }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.5),
+  fontWeight: 500,
+  color: theme.palette.info.dark,
+  textDecoration: 'none',
+  '&:hover': { textDecoration: 'underline' },
+}));
+
 type Props = {
   patientId: number;
 };
@@ -112,14 +124,11 @@ const MedicalHistory = ({ patientId }: Props) => {
           : null;
     if (!url) return source;
     return (
-      <Link
-        href={url}
-        className="inline-flex items-center gap-1 font-medium text-sky-800 hover:underline"
-      >
+      <SourceLink href={url}>
         <LinkIcon sx={{ fontSize: 16 }} />
         {source}
         {record.source === 'consultation' && ` #C-${record.sourceId}`}
-      </Link>
+      </SourceLink>
     );
   };
   return (

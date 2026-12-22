@@ -1,3 +1,4 @@
+import { ORDER_STATUS } from '@/config/statusBadges';
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
@@ -15,30 +16,6 @@ import MarGridCell from './MarGridCell';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/button/iconButton';
 import { formatDob } from '@/utils/date';
-const ORDER_STATUS: Record<
-  string,
-  {
-    label: string;
-    className: string;
-  }
-> = {
-  active: {
-    label: 'Active',
-    className: 'bg-green-100 text-green-700',
-  },
-  on_hold: {
-    label: 'On Hold',
-    className: 'bg-amber-100 text-amber-700',
-  },
-  stopped: {
-    label: 'Stopped',
-    className: 'bg-red-100 text-red-700',
-  },
-  completed: {
-    label: 'Completed',
-    className: 'bg-blue-100 text-blue-700',
-  },
-};
 const DOSE_TIMES: Record<string, string[]> = {
   QD: ['08:00'],
   BID: ['08:00', '20:00'],
@@ -338,8 +315,8 @@ const MarTable = ({
                             {medicineName}
                           </Box>
                           <Box
-                            className={statusBadge.className}
                             sx={{
+                              ...statusBadge.sx,
                               display: 'inline-block',
                               px: 1.5,
                               py: 0.125,

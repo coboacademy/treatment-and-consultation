@@ -1,3 +1,5 @@
+import { ORDER_STATUS } from '@/config/statusBadges';
+import { amber, purple, red } from '@mui/material/colors';
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
@@ -228,7 +230,11 @@ const MedicationOrderCard = ({
               variant="outline"
               size="sm"
               onClick={handleMissedClick}
-              className="text-amber-600 border-amber-300 hover:bg-amber-50"
+              sx={{
+                color: 'warning.main',
+                borderColor: amber[300],
+                '&:hover': { bgcolor: amber[50] },
+              }}
             >
               <AlertTriangle sx={{ fontSize: 14 }} /> Missed
             </Button>
@@ -236,7 +242,11 @@ const MedicationOrderCard = ({
               variant="outline"
               size="sm"
               onClick={handleRefusedClick}
-              className="text-purple-600 border-purple-300 hover:bg-purple-50"
+              sx={{
+                color: purple[800],
+                borderColor: purple[300],
+                '&:hover': { bgcolor: purple[50] },
+              }}
             >
               Refused
             </Button>
@@ -262,7 +272,7 @@ const MedicationOrderCard = ({
             variant="ghost"
             size="sm"
             onClick={handleStop}
-            className="text-red-600 hover:bg-red-50"
+            sx={{ color: 'error.dark', '&:hover': { bgcolor: red[50] } }}
           >
             <StopCircle sx={{ fontSize: 14 }} /> Stop
           </Button>
@@ -273,18 +283,12 @@ const MedicationOrderCard = ({
 };
 
 function StatusChip({ status }: { status: string }) {
-  const config: Record<string, { label: string; className: string }> = {
-    active: { label: 'Active', className: 'bg-green-100 text-green-700' },
-    on_hold: { label: 'On Hold', className: 'bg-amber-100 text-amber-700' },
-    stopped: { label: 'Stopped', className: 'bg-red-100 text-red-700' },
-    completed: { label: 'Completed', className: 'bg-blue-100 text-blue-700' },
-  };
-  const badge = config[status] ?? config.active;
+  const badge = ORDER_STATUS[status] ?? ORDER_STATUS.active;
 
   return (
     <Box
-      className={badge.className}
       sx={{
+        ...badge.sx,
         display: 'inline-block',
         px: 1.5,
         py: 0.125,

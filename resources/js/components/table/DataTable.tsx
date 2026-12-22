@@ -17,10 +17,6 @@ import { PaginationMeta } from '@/interfaces/IPagination';
 export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
-  classNames?: {
-    header?: string;
-    body?: string;
-  };
 }
 
 type Props<T> = {

@@ -20,7 +20,7 @@ When implementing a new feature, limit context reading to these directories/file
 - Use descriptive variable names
 - Follow existing patterns in the codebase
 - Extract complex conditions into meaningful boolean variables
-- Use `import { cn } from '@/utils/cn'` for class name merging (shared utility, do not define inline)
+- Use MUI component props and conditional `sx` styles.
 - Define React component props with the `type` keyword and name them `Props` (e.g., `type Props = { ... }`)
 
 ## Architecture Notes
@@ -37,52 +37,23 @@ Key conventions: Inertia.js for all server communication, modal-based forms (no 
 
 ## Design System & Styling Guide
 
-### Tech Stack
-- **CSS**: Tailwind CSS v4 (`@import 'tailwindcss'` syntax)
-- **Icons**: @mui/icons-material
-- **UI Primitives**: @headlessui/react (Combobox), @floating-ui/react (popovers/dropdowns)
-- **Fonts**: Poppins (sans, primary), Battambang (Khmer)
-- **Page background**: `#efefef` (`var(--background)`)
-
-### Color Palette (from `resources/css/app.css`)
-| Scale | Usage |
-|-------|-------|
-| Primary (blue) | Brand, active states, focus rings, primary buttons |
-| Secondary (teal) | Secondary accent, calming elements |
-| Accent (orange) | CTAs, highlights, warnings |
-| Sidebar | white bg, `#1e293b` text, `#f1f5f9` hover, `#64748b` muted, `#cbd5e1` border |
+### Styling
+- Use Material UI components and `@mui/icons-material`. Prefer component props, then `sx` for local styles.
+- Use the palette, spacing and typography in `resources/js/theme.ts`. Put shared component defaults and overrides in the theme.
+- Let `CssBaseline` and the theme supply the default font stack, including Siemreap for Khmer.
+- Keep global styles, animation keyframes and print rules in `resources/css/app.css`. Preserve scoped print selectors such as `.no-print` and `.prescription-printable`.
 
 ### Component Patterns
-
-**Form Inputs** (RHF-integrated — `input.tsx`, `select.tsx`, `textarea.tsx`, `serverAutocomplete.tsx`):
-```
-base:  "w-full rounded-lg border px-3 py-2.5 outline-none text-sm focus:ring-2"
-default state:  "border-gray-300 focus:ring-primary-500/20 focus:border-primary-500"
-error state:  "border-red-500 focus:border-red-500 focus:ring-red-500/20"
-label:  "block text-sm font-medium text-gray-700 mb-1"
-error msg:  "mt-1 text-sm text-red-500"
-```
-
-**Buttons** (`button.tsx`):
-- Variants: `contained` | `outlined` | `text`
-- Colors: `primary` | `secondary` | `error`
-- Sizes: `small` (`px-3 py-1.5 text-xs`) | `medium` (`px-4 py-2 text-sm`) | `large` (`px-6 py-3 text-base`)
-- `fullWidth`, `startIcon`/`endIcon`, `disableRipple` props
-- Ripple animation via `animate-ripple` (900ms)
-
-### Animation Utilities (defined in `@theme`)
-- **Ripple animation**: framer-motion `motion.span` with `initial/animate/transition` (700ms ease-out)
-- `animate-toast-slide-in` — toast notification slide (300ms ease-out)
-- Standard transition: `transition duration-150 ease-in-out`
-- Modal: backdrop `transition-opacity duration-150`, panel `transition-all duration-200` with `scale-100` ↔ `scale-95`
-- Checkbox: SVG check `transition-all duration-150` (scale-50 → scale-100)
+- Use shared React Hook Form fields with MUI labels, focus states, error styling and helper text.
+- Use MUI button variants (`contained`, `outlined`, `text`), sizes (`small`, `medium`, `large`) and theme colors.
+- Prefer built-in MUI transitions and ripple behavior for interactive controls.
 
 ### Form Components List
 - `resources/js/components/form/input.tsx` — Text input (RHF)
 - `resources/js/components/form/select.tsx` — Native select (RHF)
 - `resources/js/components/form/textarea.tsx` — Textarea (RHF)
 - `resources/js/components/form/checkbox.tsx` — Button-style checkbox (RHF)
-- `resources/js/components/form/serverAutocomplete.tsx` — Searchable combobox (Headless UI)
+- `resources/js/components/form/serverAutocomplete.tsx` — Searchable combobox (MUI)
 - `resources/js/components/inputLabel.tsx` — Label component
 - `resources/js/components/inputError.tsx` — Error message component
 
@@ -100,10 +71,9 @@ When creating form field components with react-hook-form:
 - Make the component generic over `FieldValues` (`<T extends FieldValues = FieldValues>`) so `control` and `name` stay type-safe
 - Accept `control: Control<T>`, `name: Path<T>`, `rules`, and `label` as props
 - Extend the native HTML element attributes (omit `className` since it's managed internally by the component)
-- Use a `cn` helper for conditional class name merging
 - Show an asterisk (`*`) on the label when `rules.required` is truthy
 - Render `{error && <span>{error.message}</span>}` below the field when validation fails
-- Apply distinct focus/ring styles for error state vs default state (e.g., `primary-500` for default, `red-500` for error)
+- Use the theme’s focus styles and set the MUI `error` prop for invalid fields.
 
 ## Common Workflows
 Document frequently used workflows and commands here.

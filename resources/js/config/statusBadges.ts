@@ -1,0 +1,51 @@
+import {
+  amber,
+  blue,
+  green,
+  grey,
+  orange,
+  purple,
+  red,
+} from '@mui/material/colors';
+import { darken } from '@mui/material/styles';
+
+type StatusBadge = {
+  label: string;
+  sx: { bgcolor: string; color: string };
+};
+
+const success = { bgcolor: green[50], color: 'success.dark' };
+const warning = { bgcolor: amber[50], color: 'warning.dark' };
+const error = { bgcolor: red[50], color: 'error.dark' };
+const info = { bgcolor: blue[50], color: blue[900] };
+
+export const ORDER_STATUS: Record<string, StatusBadge> = {
+  active: { label: 'Active', sx: success },
+  on_hold: { label: 'On Hold', sx: warning },
+  stopped: { label: 'Stopped', sx: error },
+  completed: { label: 'Completed', sx: info },
+};
+
+export const DOSE_STATUS: Record<string, StatusBadge> = {
+  pending: { label: 'Pending', sx: info },
+  provided: { label: 'Provided', sx: success },
+  missed: {
+    label: 'Missed',
+    sx: { bgcolor: orange[50], color: darken(orange[900], 0.35) },
+  },
+  refused: {
+    label: 'Refused',
+    sx: { bgcolor: purple[50], color: purple[800] },
+  },
+  cancelled: {
+    label: 'Cancelled',
+    sx: { bgcolor: grey[100], color: grey[700] },
+  },
+  overdue: { label: 'Overdue', sx: error },
+};
+
+export const PAYMENT_STATUS: Record<string, StatusBadge> = {
+  Unpaid: { label: 'Unpaid', sx: error },
+  Partial: { label: 'Partial', sx: warning },
+  Paid: { label: 'Paid', sx: success },
+};
