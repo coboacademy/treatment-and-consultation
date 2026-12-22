@@ -130,32 +130,7 @@ const MedicalHistory = ({ patientId }: Props) => {
         value={section}
         onChange={(_, value) => setSection(value)}
         aria-label="Medical History"
-        sx={{
-          px: 1.5,
-          py: 1,
-          borderBottom: '1px solid #d7dee7',
-          minHeight: 0,
-          '& .MuiTabs-indicator': { display: 'none' },
-          '& .MuiTabs-list': { gap: 0.75 },
-          '& .MuiTab-root': {
-            border: '1px solid #cbd5e1',
-            borderRadius: '7px',
-            textTransform: 'none',
-            minHeight: 34,
-            minWidth: 0,
-            px: 1.25,
-            py: 0.75,
-            fontSize: 13,
-            color: '#415065',
-            '&:hover': { bgcolor: '#edf6f5' },
-            '&.Mui-selected': {
-              color: 'white',
-              bgcolor: '#006963',
-              borderColor: '#006963',
-            },
-            '&.Mui-focusVisible': { boxShadow: 'inset 0 0 0 2px #38bdf8' },
-          },
-        }}
+        sx={{ pt: 1, px: 1.5 }}
       >
         {Object.entries(icons).map(([key, Icon]) => (
           <Tab

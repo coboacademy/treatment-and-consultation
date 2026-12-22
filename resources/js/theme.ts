@@ -182,12 +182,41 @@ const theme = createTheme({
       ],
     },
 
-    // Inset ring: the tab list clips anything drawn outside a tab.
+    MuiTabs: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          minHeight: 0,
+          boxShadow: `inset 0 -1px ${theme.palette.divider}`,
+        }),
+        indicator: { display: 'none' },
+      },
+    },
+
     MuiTab: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
+          ...theme.typography.body1,
+          minHeight: 0,
+          minWidth: 0,
+          padding: theme.spacing(1, 2),
+          textTransform: 'none',
+          color: theme.palette.primary.main,
+          border: '1px solid transparent',
+          borderTopLeftRadius: theme.shape.borderRadius,
+          borderTopRightRadius: theme.shape.borderRadius,
+          '&:hover': {
+            color: theme.palette.primary.dark,
+            borderColor: theme.palette.divider,
+          },
+          '&.Mui-selected': {
+            backgroundColor: theme.palette.background.paper,
+            color: theme.palette.text.primary,
+            borderColor: theme.palette.divider,
+            borderBottomColor: theme.palette.background.paper,
+          },
+          // The scrollable tab list clips focus rings outside the tab.
           '&.Mui-focusVisible': { boxShadow: `inset ${focusRing(blue)}` },
-        },
+        }),
       },
     },
 

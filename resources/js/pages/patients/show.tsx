@@ -287,35 +287,30 @@ const PatientShow = ({ patient }: Props) => {
           />
         </Box>
 
-        <Stack
-          sx={{
-            border: 1,
-            borderColor: '#D1D5DB',
-            borderRadius: 1,
-            overflow: 'hidden',
-          }}
-        >
+        <Stack>
           <Tabs
+            aria-label="Patient sections"
             value={activeSection}
             onChange={handleSectionChange}
-            sx={{ borderBottom: 1, borderColor: '#D1D5DB' }}
+            variant="scrollable"
+            scrollButtons="auto"
           >
             <Tab
               id="patient-medical-history-tab"
               value="medical-history"
-              iconPosition="start"
+              aria-controls="patient-detail-panel"
               label="Medical History"
             />
             <Tab
               id="patient-visit-history-tab"
               value="visit-history"
-              iconPosition="start"
+              aria-controls="patient-detail-panel"
               label="Visit History"
             />
             <Tab
               id="patient-vaccination-tab"
               value="vaccination"
-              iconPosition="start"
+              aria-controls="patient-detail-panel"
               label="Vaccination"
             />
           </Tabs>
@@ -324,7 +319,17 @@ const PatientShow = ({ patient }: Props) => {
             role="tabpanel"
             id="patient-detail-panel"
             aria-labelledby={`patient-${activeSection}-tab`}
-            sx={{ minWidth: 0 }}
+            sx={{
+              minWidth: 0,
+              bgcolor: 'background.paper',
+              border: 1,
+              borderTop: 0,
+              borderColor: 'divider',
+              borderRadius: 1,
+              borderTopLeftRadius: 0,
+              borderTopRightRadius: 0,
+              overflow: 'hidden',
+            }}
           >
             {activeSection === 'medical-history' ? (
               <Deferred data="medicalHistory" fallback={<TabLoading />}>
@@ -503,23 +508,7 @@ const PatientShow = ({ patient }: Props) => {
                     onChange={handleTabChange}
                     variant="scrollable"
                     scrollButtons="auto"
-                    sx={{
-                      minHeight: 40,
-                      borderBottom: 1,
-                      borderColor: '#d9e1e8',
-                      bgcolor: '#f6faf9',
-                      '& .MuiTabs-indicator': { bgcolor: '#006963' },
-                      '& .MuiTab-root': {
-                        minHeight: 40,
-                        minWidth: 'auto',
-                        px: 1.5,
-                        py: 0.75,
-                        textTransform: 'none',
-                        color: '#49586b',
-                        '&:hover': { bgcolor: '#eff5f5' },
-                        '&.Mui-selected': { color: '#006963', fontWeight: 600 },
-                      },
-                    }}
+                    sx={{ pt: 1, px: 1.5 }}
                   >
                     {visibleTabs.map(
                       ({ key, label, icon: Icon, requiresIpd }, index) => {
@@ -534,11 +523,7 @@ const PatientShow = ({ patient }: Props) => {
                             label={label}
                             icon={<Icon sx={{ fontSize: 18 }} />}
                             iconPosition="start"
-                            sx={
-                              startsIpdGroup
-                                ? { borderLeft: 1, borderColor: '#d9e1e8' }
-                                : undefined
-                            }
+                            sx={startsIpdGroup ? { ml: 1.5 } : undefined}
                           />
                         );
                       },
