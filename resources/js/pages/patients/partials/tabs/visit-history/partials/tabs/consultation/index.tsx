@@ -1,9 +1,9 @@
 import { router, usePage, Link as InertiaLink } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
-  Edit as Pencil,
-  Add as Plus,
-  Visibility as Eye,
+  Edit,
+  Add,
+  Visibility,
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { IConsultation } from '@/interfaces/IConsultation';
@@ -120,7 +120,7 @@ const ConsultationTab = ({
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ color: 'secondary.main' }} />}
+          icon={<Visibility sx={{ color: 'secondary.main' }} />}
           label={t('patients.consultation.actionView')}
           onClick={() =>
             router.visit(
@@ -131,7 +131,7 @@ const ConsultationTab = ({
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
+          icon={<Edit sx={{ color: 'info.main' }} />}
           label={t('patients.consultation.actionEdit')}
           onClick={() =>
             router.visit(
@@ -167,7 +167,7 @@ const ConsultationTab = ({
           component={InertiaLink as React.ElementType}
           href={`/patients/${patientId}/consultations/create${visitId ? `?visit=${visitId}` : ''}`}
           variant="contained"
-          startIcon={<Plus />}
+          startIcon={<Add />}
         >
           {'New Consultation'}
         </Button>

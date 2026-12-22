@@ -2,9 +2,9 @@ import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { useModal } from '@/components/modal';
 import {
-  Edit as Pencil,
-  Add as Plus,
-  Visibility as Eye,
+  Edit,
+  Add,
+  Visibility,
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PatientForm from './partials/createOrEdit';
@@ -142,7 +142,7 @@ const Patient = () => {
       getActions: (params) => [
         <GridActionsCellItem
           key={`view-${params.id}`}
-          icon={<Eye sx={{ color: 'text.secondary' }} />}
+          icon={<Visibility sx={{ color: 'text.secondary' }} />}
           label={'View {{khmer_first_name}}'.replace(
             '{{khmer_first_name}}',
             String(params.row.khmer_first_name),
@@ -152,7 +152,7 @@ const Patient = () => {
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
+          icon={<Edit sx={{ color: 'info.main' }} />}
           label={'Edit {{khmer_first_name}}'.replace(
             '{{khmer_first_name}}',
             String(params.row.khmer_first_name),
@@ -204,7 +204,7 @@ const Patient = () => {
             <Button
               onClick={handleCreate}
               variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
+              startIcon={<Add sx={{ fontSize: 16 }} />}
             >
               {'New Patient'}
             </Button>
