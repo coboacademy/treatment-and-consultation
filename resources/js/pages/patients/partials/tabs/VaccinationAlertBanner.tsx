@@ -1,6 +1,5 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { text } from '@/text';
 import {
   WarningAmber as AlertTriangle,
   AccessTime as Clock,
@@ -11,7 +10,6 @@ interface VaccinationAlertBannerProps {
   alerts: IVaccinationAlert[];
 }
 const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
-  const t = text;
   const [dismissed, setDismissed] = useState(false);
   if (dismissed || alerts.length === 0) return null;
   const overdue = alerts.filter(
@@ -26,20 +24,16 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
         <Box>
           <AlertTriangle sx={{ fontSize: 20 }} />
           <Box>
-            <Box>{t('patients.vaccination.alertsTitle')}</Box>
+            <Box>Vaccination alerts</Box>
             {overdue.length > 0 && (
               <Box>
-                <Box>{'Overdue'}</Box>
+                <Box>Overdue</Box>
                 <Box>
                   {overdue.map((a) => (
                     <Box key={`${a.vaccine.id}-${a.next_dose_number}`}>
                       <AlertTriangle sx={{ fontSize: 12 }} />
                       <Box>
-                        {t('patients.vaccination.alertOverdueDose', {
-                          vaccine: a.vaccine,
-                          next_dose_number: a.next_dose_number,
-                          next_dose_due_date: a.next_dose_due_date,
-                        })}
+                        {`${a.vaccine.name} dose ${a.next_dose_number} is overdue (due ${a.next_dose_due_date})`}
                       </Box>
                     </Box>
                   ))}
@@ -48,17 +42,13 @@ const VaccinationAlertBanner = ({ alerts }: VaccinationAlertBannerProps) => {
             )}
             {upcoming.length > 0 && (
               <Box>
-                <Box>{t('patients.vaccination.dueSoon')}</Box>
+                <Box>Due soon</Box>
                 <Box>
                   {upcoming.map((a) => (
                     <Box key={`${a.vaccine.id}-${a.next_dose_number}`}>
                       <Clock sx={{ fontSize: 12 }} />
                       <Box>
-                        {t('patients.vaccination.alertDueSoonDose', {
-                          vaccine: a.vaccine,
-                          next_dose_number: a.next_dose_number,
-                          next_dose_due_date: a.next_dose_due_date,
-                        })}
+                        {`${a.vaccine.name} dose ${a.next_dose_number} is due on ${a.next_dose_due_date}`}
                       </Box>
                     </Box>
                   ))}

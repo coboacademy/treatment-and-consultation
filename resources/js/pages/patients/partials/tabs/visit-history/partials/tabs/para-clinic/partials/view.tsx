@@ -16,7 +16,6 @@ import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useModal } from '@/components/modal';
 import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
-import { text } from '@/text';
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,
@@ -27,7 +26,6 @@ type Props = {
   requestId: number;
 };
 const ParaClinicView = ({ requestId }: Props) => {
-  const t = text;
   const [data, setData] = useState<IParaClinicRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -52,7 +50,7 @@ const ParaClinicView = ({ requestId }: Props) => {
       })
       .finally(() => setIsLoading(false));
     return () => controller.abort();
-  }, [requestId, toast, t]);
+  }, [requestId, toast]);
   const applyStatus = (status: string) => {
     setIsUpdating(true);
     router.patch(
@@ -74,14 +72,11 @@ const ParaClinicView = ({ requestId }: Props) => {
   };
   const changeStatus = (status: string) => {
     const statusLabel = STATUS_OPTIONS[status]
-      ? t(STATUS_OPTIONS[status])
+      ? STATUS_OPTIONS[status]
       : status;
     if (status === 'cancelled' || status === 'completed') {
       openAlert({
-        message: 'Change status to {{status}}?'.replace(
-          '{{status}}',
-          String(statusLabel),
-        ),
+        message: `Change status to ${statusLabel}?`,
         description: 'This updates the request workflow status.',
         variant: status === 'cancelled' ? 'danger' : 'warning',
         confirmLabel: 'Confirm',
@@ -121,7 +116,7 @@ const ParaClinicView = ({ requestId }: Props) => {
             size="small"
             label={
               STATUS_OPTIONS[data.status]
-                ? t(STATUS_OPTIONS[data.status])
+                ? STATUS_OPTIONS[data.status]
                 : data.status
             }
             color={STATUS_COLORS[data.status] ?? 'default'}
@@ -137,14 +132,7 @@ const ParaClinicView = ({ requestId }: Props) => {
                   startIcon={<CheckCircle sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus(nextStatus)}
                 >
-                  {'Mark as {{status}}'.replace(
-                    '{{status}}',
-                    String(
-                      STATUS_OPTIONS[nextStatus]
-                        ? t(STATUS_OPTIONS[nextStatus])
-                        : nextStatus,
-                    ),
-                  )}
+                  {`Mark as ${STATUS_OPTIONS[nextStatus] ?? nextStatus}`}
                 </Button>
               )}
               {canCancel && (
@@ -156,7 +144,7 @@ const ParaClinicView = ({ requestId }: Props) => {
                   startIcon={<Cancel sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus('cancelled')}
                 >
-                  {'Cancelled'}
+                  Cancelled
                 </Button>
               )}
             </Stack>
@@ -164,37 +152,37 @@ const ParaClinicView = ({ requestId }: Props) => {
         </Box>
 
         <Typography variant="h6" sx={{ mt: 2 }}>
-          {'General Information'}
+          General Information
         </Typography>
 
         <Stack spacing={1}>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {'Request Date & Time'}
+              Request Date & Time
             </Typography>
             <Typography>{data.request_date || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {'Diagnosis'}
+              Diagnosis
             </Typography>
             <Typography>{data.provisional_diagnosis || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {'Clinical Reason'}
+              Clinical Reason
             </Typography>
             <Typography>{data.clinical_reason || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {'Notes'}
+              Notes
             </Typography>
             <Typography>{data.notes || '—'}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" color="textSecondary">
-              {'Diagnostic Tests'}
+              Diagnostic Tests
             </Typography>
             {tests.length > 0 ? (
               <ul style={{ marginTop: 0 }}>
@@ -216,10 +204,7 @@ const ParaClinicView = ({ requestId }: Props) => {
           variant="subtitle1"
           sx={{ pt: 1, borderTop: 1, borderColor: 'divider', fontWeight: 600 }}
         >
-          {'Total: ${{amount}}'.replace(
-            '{{amount}}',
-            String(totalFee.toFixed(2)),
-          )}
+          {`Total: $${totalFee.toFixed(2)}`}
         </Typography>
       </Stack>
     </DialogContent>

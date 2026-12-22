@@ -15,7 +15,6 @@ import { formatCreatedDateTime } from '@/utils/date';
 import { Box, Typography, Button } from '@mui/material';
 import SurveillanceForm from './partials/SurveillanceForm';
 import { O2_OPTIONS } from '@/config/surveillance';
-import { text } from '@/text';
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -34,7 +33,6 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
   const { surveillance } = usePage<{
     surveillance: PaginatedData<ISurveillance>;
   }>().props;
-  const t = text;
   const { data: rows, total, current_page, per_page } = surveillance;
   const handleCreate = () => {
     openModal({
@@ -80,7 +78,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
   });
   const renderO2Supply = (value: string | null) => {
     const option = O2_OPTIONS.find((opt) => opt.value == value);
-    return option ? t(option.label) : undefined;
+    return option?.label;
   };
   const columns: GridColDef[] = [
     {
@@ -171,14 +169,14 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={'Edit surveillance'}
+          label="Edit surveillance"
           onClick={() => handleEdit(params.row as ISurveillance)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete surveillance'}
+          label="Delete surveillance"
           onClick={() => handleDelete(params.row as ISurveillance)}
           showInMenu={false}
         />,
@@ -196,14 +194,14 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         }}
       >
         <Typography variant="subtitle2" color="textSecondary">
-          {'Vital sign records for this patient'}
+          Vital sign records for this patient
         </Typography>
         <Button
           variant="contained"
           startIcon={<Plus sx={{ fontSize: 16 }} />}
           onClick={handleCreate}
         >
-          {'New Record'}
+          New Record
         </Button>
       </Box>
 

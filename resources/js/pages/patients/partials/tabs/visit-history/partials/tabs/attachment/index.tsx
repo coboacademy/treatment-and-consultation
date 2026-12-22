@@ -22,7 +22,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { CircularProgress as Loader2 } from '@mui/material';
 import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import { formatCreatedDateTime } from '@/utils/date';
-import { text } from '@/text';
 interface Attachment {
   id: number;
   file_name: string;
@@ -41,7 +40,7 @@ const fileMeta = (type: string) => {
       icon: <Image sx={{ fontSize: 20 }} />,
       bg: '#eff6ff',
       color: '#2563eb',
-      label: 'patients.attachment.image',
+      label: 'Image',
     };
   }
   if (type.includes('pdf')) {
@@ -49,14 +48,14 @@ const fileMeta = (type: string) => {
       icon: <FileText sx={{ fontSize: 20 }} />,
       bg: '#fef2f2',
       color: '#dc2626',
-      label: 'patients.attachment.pdf',
+      label: 'PDF',
     };
   }
   return {
     icon: <File sx={{ fontSize: 20 }} />,
     bg: '#f1f5f9',
     color: '#64748b',
-    label: 'patients.attachment.file',
+    label: 'File',
   };
 };
 const formatSize = (bytes: number) => {
@@ -107,7 +106,6 @@ type Props = {
   selectedVisit: IVisitWithMetaData | null;
 };
 const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
-  const t = text;
   const { toast } = useToast();
   const { openAlert } = useModal();
   const [isUploading, setIsUploading] = useState(false);
@@ -222,7 +220,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       flex: 1,
       minWidth: 110,
       renderCell: (params: GridRenderCellParams<Attachment>) =>
-        t(fileMeta(params.row.file_type).label),
+        fileMeta(params.row.file_type).label,
     },
     {
       field: 'file_size',
@@ -261,14 +259,14 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         <GridActionsCellItem
           key={`view-${params.id}`}
           icon={<Eye sx={{ color: 'secondary.main' }} />}
-          label={'Preview'}
+          label="Preview"
           onClick={() => setPreview(params.row as Attachment)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete'}
+          label="Delete"
           onClick={() => handleDelete(params.row as Attachment)}
           showInMenu={false}
         />,
@@ -286,7 +284,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         }}
       >
         <Typography variant="subtitle2" color="textSecondary">
-          {'Attachments for this patient belong to selected visit'}
+          Attachments for this patient belong to selected visit
         </Typography>
         <Button
           variant="contained"
@@ -398,7 +396,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {'Download file'}
+                Download file
               </Button>
             </Box>
           )}

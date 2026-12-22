@@ -15,7 +15,6 @@ import MarGridCell from './MarGridCell';
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/button/iconButton';
 import { formatDob } from '@/utils/date';
-import { text } from '@/text';
 const ORDER_STATUS: Record<
   string,
   {
@@ -24,19 +23,19 @@ const ORDER_STATUS: Record<
   }
 > = {
   active: {
-    label: 'patients.shared.status.active',
+    label: 'Active',
     className: 'bg-green-100 text-green-700',
   },
   on_hold: {
-    label: 'patients.shared.status.onHold',
+    label: 'On Hold',
     className: 'bg-amber-100 text-amber-700',
   },
   stopped: {
-    label: 'patients.shared.status.stopped',
+    label: 'Stopped',
     className: 'bg-red-100 text-red-700',
   },
   completed: {
-    label: 'patients.shared.status.completed',
+    label: 'Completed',
     className: 'bg-blue-100 text-blue-700',
   },
 };
@@ -132,14 +131,13 @@ const MarTable = ({
   showActions = true,
 }: MarGridProps) => {
   const { openAlert } = useModal();
-  const t = text;
   const allAdministrations = orders.flatMap((m) => m.administrations);
   const dateColumns = buildDateRange(allAdministrations);
   const initialsMap = collectInitials(orders);
   const orderName = (m: IMedicationOrder) => m.medicine?.name ?? 'Medication';
   const handleStop = (m: IMedicationOrder) => {
     openAlert({
-      message: 'Stop {{name}}?'.replace('{{name}}', String(orderName(m))),
+      message: `Stop ${orderName(m)}?`,
       description: 'All pending doses will be cancelled.',
       variant: 'danger',
       confirmLabel: 'Stop',
@@ -149,12 +147,8 @@ const MarTable = ({
   };
   const handleContinue = (m: IMedicationOrder) => {
     openAlert({
-      message: 'Continue {{name}}?'.replace('{{name}}', String(orderName(m))),
-      description:
-        'Start a new cycle (cycle {{cycleNo}}) with the same order.'.replace(
-          '{{cycleNo}}',
-          String(m.cycle_no + 1),
-        ),
+      message: `Continue ${orderName(m)}?`,
+      description: `Start a new cycle (cycle ${m.cycle_no + 1}) with the same order.`,
       variant: 'info',
       confirmLabel: 'Continue',
       onConfirm: () =>
@@ -163,7 +157,7 @@ const MarTable = ({
   };
   const handleHold = (m: IMedicationOrder) => {
     openAlert({
-      message: 'Hold {{name}}?'.replace('{{name}}', String(orderName(m))),
+      message: `Hold ${orderName(m)}?`,
       description: 'Pending doses will be paused until the order is resumed.',
       variant: 'warning',
       confirmLabel: 'Hold',
@@ -197,20 +191,12 @@ const MarTable = ({
         </Box>
         {patient.first_name && (
           <Box>
-            {'{{last_name}}{{first_name}}'
-              .replace(
-                '{{last_name}}',
-                String(patient.last_name ? `${patient.last_name} ` : ''),
-              )
-              .replace('{{first_name}}', String(patient.first_name))}
+            {`${patient.last_name ? `${patient.last_name} ` : ''}${patient.first_name}`}
           </Box>
         )}
         <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
         <Box>
-          {'DOB {{date}}'.replace(
-            '{{date}}',
-            String(formatDob(patient.date_of_birth)),
-          )}
+          {`DOB ${formatDob(patient.date_of_birth)}`}
         </Box>
         {patient.blood_group && (
           <>
@@ -222,19 +208,18 @@ const MarTable = ({
           <>
             <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
             <Box sx={{ color: '#ef4444' }}>
-              {'Allergy: {{allergy}}'.replace(
-                '{{allergy}}',
-                String(patient.allergy),
-              )}
+              {`Allergy: ${patient.allergy}`}
             </Box>
           </>
         )}
         {dateColumns.length > 0 && (
           <>
             <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
-            <Box>
-              {dateColumns[0].slice(5)} –{' '}
-              {dateColumns[dateColumns.length - 1].slice(5)}
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              <Box component="span">{dateColumns[0].slice(5)} –</Box>
+              <Box component="span">
+                {dateColumns[dateColumns.length - 1].slice(5)}
+              </Box>
             </Box>
           </>
         )}
@@ -265,7 +250,7 @@ const MarTable = ({
                   fontSize: 12,
                 }}
               >
-                {'Medication'}
+                Medication
               </th>
               {dateColumns.map((dateKey) => (
                 <th
@@ -363,7 +348,7 @@ const MarTable = ({
                               fontWeight: 500,
                             }}
                           >
-                            {t(statusBadge.label)}
+                            {statusBadge.label}
                           </Box>
                         </Box>
                         <Box
@@ -387,10 +372,7 @@ const MarTable = ({
                             <>
                               <Box>&middot;</Box>
                               <Box>
-                                {'${{price}} / dose'.replace(
-                                  '{{price}}',
-                                  String(Number(unitPrice).toFixed(2)),
-                                )}
+                                {`$${Number(unitPrice).toFixed(2)} / dose`}
                               </Box>
                             </>
                           )}
@@ -399,10 +381,7 @@ const MarTable = ({
                           <Box
                             sx={{ fontSize: 11, color: '#94a3b8', mt: 0.25 }}
                           >
-                            {'Prescribed by {{name}}'.replace(
-                              '{{name}}',
-                              String(order.created_by),
-                            )}
+                            {`Prescribed by ${order.created_by}`}
                           </Box>
                         )}
                         {order.notes && (
@@ -427,8 +406,8 @@ const MarTable = ({
                             {canEdit && (
                               <IconButton
                                 onClick={() => onEdit?.(order)}
-                                aria-label={'Edit order'}
-                                title={'Edit'}
+                                aria-label="Edit order"
+                                title="Edit"
                               >
                                 <Pencil sx={{ fontSize: 14 }} />
                               </IconButton>
@@ -440,14 +419,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleHold(order)}
                                 >
-                                  <Pause sx={{ fontSize: 14 }} /> {'Hold'}
+                                  <Pause sx={{ fontSize: 14 }} /> Hold
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                                  <StopCircle sx={{ fontSize: 14 }} /> Stop
                                 </Button>
                               </>
                             )}
@@ -458,14 +437,14 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleResume(order)}
                                 >
-                                  <Play sx={{ fontSize: 14 }} /> {'Resume'}
+                                  <Play sx={{ fontSize: 14 }} /> Resume
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                                  <StopCircle sx={{ fontSize: 14 }} /> Stop
                                 </Button>
                               </>
                             )}
@@ -476,21 +455,21 @@ const MarTable = ({
                                   size="sm"
                                   onClick={() => handleContinue(order)}
                                 >
-                                  <RotateCcw sx={{ fontSize: 14 }} />{' '}
-                                  {'Continue'}
+                                  <RotateCcw sx={{ fontSize: 14, mr: 0.5 }} />
+                                  Continue
                                 </Button>
                                 <Button
                                   variant="destructive"
                                   size="sm"
                                   onClick={() => handleStop(order)}
                                 >
-                                  <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                                  <StopCircle sx={{ fontSize: 14 }} /> Stop
                                 </Button>
                               </>
                             )}
                             {order.status === 'stopped' && (
                               <Box sx={{ fontSize: 11, color: '#94a3b8' }}>
-                                {'Stopped'}
+                                Stopped
                               </Box>
                             )}
                           </Box>
@@ -546,7 +525,7 @@ const MarTable = ({
             flexWrap: 'wrap',
           }}
         >
-          <Box sx={{ fontWeight: 600, color: '#475569' }}>{'Given by:'}</Box>
+          <Box sx={{ fontWeight: 600, color: '#475569' }}>Given by:</Box>
           {Array.from(initialsMap.entries()).map(([initials, name], i) => (
             <Box
               key={initials}
@@ -554,7 +533,7 @@ const MarTable = ({
             >
               {i > 0 && <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>}
               <Box sx={{ fontWeight: 600, color: '#334155' }}>
-                {'{{initials}} \u2013 {{name}}'}
+                {`${initials} – ${name}`}
               </Box>
             </Box>
           ))}

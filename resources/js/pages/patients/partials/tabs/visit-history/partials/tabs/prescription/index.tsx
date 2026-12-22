@@ -225,9 +225,9 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   if (!selectedVisit) {
     return (
       <Box>
-        <Typography component="h3">{'Prescriptions'}</Typography>
+        <Typography component="h3">Prescriptions</Typography>
         <Typography component="p" sx={{ mt: 0.5 }}>
-          {'Select a visit to manage prescriptions.'}
+          Select a visit to manage prescriptions.
         </Typography>
       </Box>
     );
@@ -245,14 +245,14 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           textAlign: 'center',
         }}
       >
-        <Typography>{'No Prescription'}</Typography>
+        <Typography>No Prescription</Typography>
         {!isVisitClosed && (
           <Button
             variant="contained"
             onClick={openAddModal}
             startIcon={<Plus sx={{ fontSize: 16 }} />}
           >
-            {'Start Prescription'}
+            Start Prescription
           </Button>
         )}
       </Box>
@@ -335,7 +335,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     startIcon={<Printer sx={{ fontSize: 16 }} />}
                     onClick={() => setOpenPrint(true)}
                   >
-                    {'Print'}
+                    Print
                   </Button>
                   {!isVisitClosed && (
                     <Button
@@ -343,7 +343,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                       startIcon={<Pencil sx={{ fontSize: 16 }} />}
                       onClick={() => setIsEditing(true)}
                     >
-                      {'Edit'}
+                      Edit
                     </Button>
                   )}
                 </Box>
@@ -356,7 +356,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                       onClick={cancelEditing}
                       disabled={isSaving}
                     >
-                      {'Cancel'}
+                      Cancel
                     </Button>
                   )}
                   <Button
@@ -365,7 +365,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     onClick={savePrescription}
                     disabled={isSaving}
                   >
-                    {'Save'}
+                    Save
                   </Button>
                   <Button
                     onClick={openAddModal}
@@ -374,7 +374,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     startIcon={<Plus sx={{ fontSize: 16 }} />}
                     disabled={isSaving}
                   >
-                    {'Add Medicine'}
+                    Add Medicine
                   </Button>
                 </Box>
               )}
@@ -393,10 +393,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
               },
               {
                 label: 'Age',
-                value: '{{age}} years old'.replace(
-                  '{{age}}',
-                  String(calculateAge(patient.date_of_birth)),
-                ),
+                value: `${calculateAge(patient.date_of_birth)} years old`,
               },
               {
                 label: 'Name',
@@ -461,12 +458,12 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   }}
                 >
                   <TableCell width="5%" align="center">
-                    {'No.'}
+                    No.
                   </TableCell>
-                  <TableCell width="30%">{'Medicine Name'}</TableCell>
-                  <TableCell width="10%">{'Quantity'}</TableCell>
-                  <TableCell width="40%">{'Usage'}</TableCell>
-                  <TableCell width="10%">{'Days'}</TableCell>
+                  <TableCell width="30%">Medicine Name</TableCell>
+                  <TableCell width="10%">Quantity</TableCell>
+                  <TableCell width="40%">Usage</TableCell>
+                  <TableCell width="10%">Days</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -491,16 +488,32 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                       {field.quantity} {field.unit?.name}
                     </TableCell>
                     <TableCell>
-                      {field.instruction?.label}{' '}
-                      {field.morning &&
-                        `${'Morning'} ${field.morning} ${field.unit.name}`}{' '}
-                      {field.afternoon &&
-                        `${'Afternoon'} ${field.afternoon} ${field.unit.name}`}{' '}
-                      {field.evening &&
-                        `${'Evening'} ${field.evening} ${field.unit.name}`}{' '}
-                      {field.night &&
-                        `${'Night'} ${field.night} ${field.unit.name}`}
-                      , {field.notes}
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {field.instruction?.label && (
+                          <Box component="span">{field.instruction.label}</Box>
+                        )}
+                        {field.morning && (
+                          <Box component="span">
+                            {`Morning ${field.morning} ${field.unit.name}`}
+                          </Box>
+                        )}
+                        {field.afternoon && (
+                          <Box component="span">
+                            {`Afternoon ${field.afternoon} ${field.unit.name}`}
+                          </Box>
+                        )}
+                        {field.evening && (
+                          <Box component="span">
+                            {`Evening ${field.evening} ${field.unit.name}`}
+                          </Box>
+                        )}
+                        {field.night && (
+                          <Box component="span">
+                            {`Night ${field.night} ${field.unit.name}`}
+                          </Box>
+                        )}
+                        {field.notes && <Box component="span">{field.notes}</Box>}
+                      </Box>
                     </TableCell>
                     <TableCell>{field.numberOfDay}</TableCell>
                   </TableRow>
@@ -510,7 +523,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           </TableContainer>
           <Box sx={{ height: '100px' }}>
             <Typography sx={{ fontSize: 14, textAlign: 'end' }}>
-              {'Treating Physician'}
+              Treating Physician
             </Typography>
           </Box>
         </Box>

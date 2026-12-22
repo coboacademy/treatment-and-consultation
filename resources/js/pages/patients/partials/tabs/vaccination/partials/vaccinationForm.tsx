@@ -82,7 +82,7 @@ const VaccinationForm = ({
             <Select
               control={control}
               name="vaccine_id"
-              label={'Vaccine'}
+              label="Vaccine"
               options={vaccines.map((v) => ({ value: v.id, label: v.name }))}
               rules={{ required: 'This field is required' }}
             />
@@ -91,9 +91,9 @@ const VaccinationForm = ({
             <Input
               control={control}
               name="dose_number"
-              label={'Dose number'}
+              label="Dose number"
               type="number"
-              placeholder={'e.g. 1'}
+              placeholder="e.g. 1"
               rules={{
                 required: 'This field is required',
                 validate: (value, form) => {
@@ -111,13 +111,10 @@ const VaccinationForm = ({
                     ? vaccination.dose_number - 1
                     : vaccine.doses_completed;
                   if (dose <= highestDose) {
-                    return 'Dose must be higher than {{highestDose}}';
+                    return `Dose must be higher than ${highestDose}`;
                   }
                   if (vaccine.total_doses > 0 && dose > vaccine.total_doses) {
-                    return 'Dose cannot exceed {{total_doses}}'.replace(
-                      '{{total_doses}}',
-                      String(vaccine.total_doses),
-                    );
+                    return `Dose cannot exceed ${vaccine.total_doses}`;
                   }
                   return true;
                 },
@@ -128,18 +125,18 @@ const VaccinationForm = ({
             <DateInput
               control={control}
               name="administered_date"
-              label={'Date administered'}
+              label="Date administered"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={'Notes'} />
+            <Textarea control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={onClose} variant="outlined">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button type="submit" disabled={isProcessing} variant="contained">
           {vaccination ? 'Save' : 'Record'}

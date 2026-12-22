@@ -23,7 +23,6 @@ import { CheckBoxOutlineBlank, CheckBox } from '@mui/icons-material';
 import DateTimeField from '@/components/form/dateTime';
 import { useModal } from '@/components/modal';
 import { IDiagnosticTestAutocomplete } from '@/interfaces/IDiagnosticTest';
-import { text } from '@/text';
 type FormData = {
   patient_id: number | null;
   visit_id: number | null;
@@ -112,7 +111,7 @@ const ParaClinicForm = ({
         }
       });
     return () => controller.abort();
-  }, [requestId, patientId, reset, toast, t]);
+  }, [requestId, patientId, reset, toast]);
   const diagnosticTestIds = watch('diagnostic_test_ids');
   const totalFee = diagnosticTestIds.reduce((sum, id) => {
     const test = diagnosisTests.find((t) => t.value === id);
@@ -153,12 +152,12 @@ const ParaClinicForm = ({
       <DialogContent dividers>
         <Stack spacing={2}>
           <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
-            {'General Information'}
+            General Information
           </Typography>
           <DateTimeField
             control={control}
             name="request_date"
-            label={'Request Date & Time'}
+            label="Request Date & Time"
             rules={{ required: 'Request date is required' }}
           />
           <Autocomplete
@@ -174,29 +173,29 @@ const ParaClinicForm = ({
             renderInput={(params) => (
               <TextField
                 {...params}
-                label={'Diagnosis'}
-                placeholder={'Enter diagnosis'}
+                label="Diagnosis"
+                placeholder="Enter diagnosis"
                 variant="standard"
                 fullWidth
               />
             )}
           />
           <Textarea
-            label={'Clinical Reason'}
+            label="Clinical Reason"
             control={control}
             name="clinical_reason"
-            placeholder={'Enter clinical reason'}
+            placeholder="Enter clinical reason"
           />
           <Textarea
-            label={'Notes'}
+            label="Notes"
             control={control}
             name="notes"
-            placeholder={'Enter any additional notes'}
+            placeholder="Enter any additional notes"
           />
           <MultiAutocomplete
             control={control}
             name="diagnostic_test_ids"
-            label={'Diagnostic Tests'}
+            label="Diagnostic Tests"
             options={diagnosisTests}
             rules={{ required: 'Please select at least one test' }}
             renderOption={(props: any, option: any, { selected }: any) => {
@@ -222,16 +221,13 @@ const ParaClinicForm = ({
             }}
           />
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {'Total: ${{amount}}'.replace(
-              '{{amount}}',
-              String(totalFee.toFixed(2)),
-            )}
+            {`Total: $${totalFee.toFixed(2)}`}
           </Typography>
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={closeModal} type="button" variant="outlined">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button
           type="button"

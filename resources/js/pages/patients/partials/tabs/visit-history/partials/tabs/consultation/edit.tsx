@@ -2,7 +2,6 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState, useEffect } from 'react';
-import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import {
   type IConsultation,
@@ -17,7 +16,6 @@ const EditConsultation = ({
   patient: IPatient;
   consultation: IConsultation;
 }) => {
-  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, reset } = useForm<IConsultationFormData>();
   useEffect(() => {
@@ -75,7 +73,7 @@ const EditConsultation = ({
   });
   return (
     <>
-      <Head title={'Edit Consultation'} />
+      <Head title="Edit Consultation" />
       <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box
           sx={{
@@ -96,7 +94,7 @@ const EditConsultation = ({
               )
             }
             size="small"
-            aria-label={t('patients.shared.back')}
+            aria-label="Go back"
             sx={{ color: 'text.secondary' }}
           >
             <ArrowLeft sx={{ fontSize: 20 }} />
@@ -106,10 +104,13 @@ const EditConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {'Edit Consultation'}
+              Edit Consultation
             </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              {'Patient'}{' '}
+            <Typography
+              variant="body1"
+              sx={{ display: 'flex', gap: 0.5, color: 'text.secondary' }}
+            >
+              <span>Patient</span>
               <Box
                 component="span"
                 sx={{ fontWeight: 500, fontFamily: 'var(--font-khmer)' }}
@@ -143,14 +144,14 @@ const EditConsultation = ({
                       )
                     }
                   >
-                    {'Cancel'}
+                    Cancel
                   </Button>
                   <Button
                     type="submit"
                     variant="contained"
                     disabled={isProcessing}
                   >
-                    {'Save'}
+                    Save
                   </Button>
                 </Box>
               </Box>

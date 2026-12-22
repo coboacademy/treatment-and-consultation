@@ -52,7 +52,7 @@ const Print = ({
             startIcon={<Printer sx={{ fontSize: 16 }} />}
             onClick={() => window.print()}
           >
-            {'Print Again'}
+            Print Again
           </Button>
           <Button
             onClick={onClose}
@@ -60,7 +60,7 @@ const Print = ({
             variant="contained"
             color="error"
           >
-            {'Close'}
+            Close
           </Button>
         </NoPrint>
 
@@ -105,39 +105,36 @@ const Print = ({
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField
-            label={'Khmer Name'}
+            label="Khmer Name"
             value={`${patient.khmer_first_name} ${patient.khmer_last_name}`}
           />
           <PatientField
-            label={'Full Name'}
+            label="Full Name"
             value={`${patient.first_name} ${patient.last_name}`}
           />
           <PatientField
-            label={'Age'}
-            value={'{{age}} years old'.replace(
-              '{{age}}',
-              String(calculateAge(patient.date_of_birth)),
-            )}
+            label="Age"
+            value={`${calculateAge(patient.date_of_birth)} years old`}
           />
           <PatientField
-            label={'Gender'}
+            label="Gender"
             value={patient.gender === 'male' ? 'Male' : 'Female'}
           />
           <PatientField
-            label={'Phone'}
+            label="Phone"
             value={formatPhoneNumber(patient.phone_number)}
           />
           <PatientField
-            label={'Blood Group'}
+            label="Blood Group"
             value={patient.blood_group ?? ''}
           />
           <PatientField
-            label={'Date'}
+            label="Date"
             value={formatDob(
               prescription?.created_at ?? new Date().toISOString(),
             )}
           />
-          <PatientField label={'Diagnosis'} value={diagnoses.join(', ')} />
+          <PatientField label="Diagnosis" value={diagnoses.join(', ')} />
         </div>
 
         <TableContainer sx={{ mt: 1 }}>
@@ -156,13 +153,13 @@ const Print = ({
             <TableHead>
               <TableRow>
                 <TableCell width="5%" align="center">
-                  {'No.'}
+                  No.
                 </TableCell>
-                <TableCell width="30%">{'Medicine Name'}</TableCell>
-                <TableCell width="10%">{'Quantity'}</TableCell>
-                <TableCell width="40%">{'Usage'}</TableCell>
+                <TableCell width="30%">Medicine Name</TableCell>
+                <TableCell width="10%">Quantity</TableCell>
+                <TableCell width="40%">Usage</TableCell>
                 <TableCell width="10%" align="center">
-                  {'Days'}
+                  Days
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -173,18 +170,35 @@ const Print = ({
                   <TableCell>{item.medicine?.name}</TableCell>
                   <TableCell>{item.quantity}</TableCell>
                   <TableCell>
-                    {instructionOptions.find(
-                      (opt) => opt.value === item.medicine_instruction_id,
-                    )?.label ?? ''}{' '}
-                    {item.morning &&
-                      `${'Morning'} ${item.morning} ${item.unit?.name}`}{' '}
-                    {item.afternoon &&
-                      `${'Afternoon'} ${item.afternoon} ${item.unit?.name}`}{' '}
-                    {item.evening &&
-                      `${'Evening'} ${item.evening} ${item.unit?.name}`}{' '}
-                    {item.night &&
-                      `${'Night'} ${item.night} ${item.unit?.name}`}
-                    , {item.notes}
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      <Box component="span">
+                        {instructionOptions.find(
+                          (option) =>
+                            option.value === item.medicine_instruction_id,
+                        )?.label}
+                      </Box>
+                      {item.morning && (
+                        <Box component="span">
+                          {`Morning ${item.morning} ${item.unit?.name}`}
+                        </Box>
+                      )}
+                      {item.afternoon && (
+                        <Box component="span">
+                          {`Afternoon ${item.afternoon} ${item.unit?.name}`}
+                        </Box>
+                      )}
+                      {item.evening && (
+                        <Box component="span">
+                          {`Evening ${item.evening} ${item.unit?.name}`}
+                        </Box>
+                      )}
+                      {item.night && (
+                        <Box component="span">
+                          {`Night ${item.night} ${item.unit?.name}`}
+                        </Box>
+                      )}
+                      {item.notes && <Box component="span">{item.notes}</Box>}
+                    </Box>
                   </TableCell>
                   <TableCell align="center">12</TableCell>
                 </TableRow>
@@ -195,7 +209,7 @@ const Print = ({
       </Box>
 
       <Box sx={{ height: '150px' }}>
-        <p style={{ textAlign: 'end' }}>{'Treating Physician'}</p>
+        <p style={{ textAlign: 'end' }}>Treating Physician</p>
       </Box>
     </Box>
   );

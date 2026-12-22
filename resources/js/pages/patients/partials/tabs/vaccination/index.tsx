@@ -18,7 +18,6 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { text } from '@/text';
 import type { IPatient } from '@/interfaces/IPatient';
 import type {
   CourseAction,
@@ -41,8 +40,17 @@ const colors = {
   closed: ['#536174', '#edf0f4'],
   upcoming: ['#536174', '#edf0f4'],
 };
+const statusLabels: Record<VaccineCourse['status'] | CourseDose['status'], string> = {
+  progress: 'In Progress',
+  scheduled: 'Scheduled',
+  completed: 'Completed',
+  administered: 'Administered',
+  waived: 'Waived',
+  ended: 'Ended with waived doses',
+  closed: 'Closed',
+  upcoming: 'Upcoming',
+};
 const VaccinationTab = ({ patient }: Props) => {
-  const t = text;
   const { vaccineCourses, vaccineOptions } = usePage<{
     vaccineCourses: VaccineCourse[];
     vaccineOptions: VaccineOption[];
@@ -65,7 +73,7 @@ const VaccinationTab = ({ patient }: Props) => {
           whiteSpace: 'nowrap',
         }}
       >
-        {t(`vaccineCourses.${status}`)}
+        {statusLabels[status]}
       </Box>
     );
   };
@@ -109,14 +117,14 @@ const VaccinationTab = ({ patient }: Props) => {
           component="h2"
           sx={{ fontSize: 20, fontWeight: 600, color: '#1e293b' }}
         >
-          {'Vaccination Management'}
+          Vaccination Management
         </Typography>
         <Button
           variant="contained"
           startIcon={<Add />}
           onClick={() => setAction({ kind: 'add' })}
         >
-          {'Add Vaccine'}
+          Add Vaccine
         </Button>
       </Stack>
       {!vaccineCourses.length && (
@@ -131,7 +139,7 @@ const VaccinationTab = ({ patient }: Props) => {
           }}
         >
           <VaccinesOutlined sx={{ fontSize: 32, color: '#006963' }} />
-          <Typography variant="body2">{'No vaccine schedules yet'}</Typography>
+          <Typography variant="body2">No vaccine schedules yet</Typography>
         </Stack>
       )}
       {vaccineCourses.map((course, index) => {
@@ -183,7 +191,7 @@ const VaccinationTab = ({ patient }: Props) => {
                   component="span"
                   sx={{ fontSize: 12, color: 'text.secondary' }}
                 >
-                  {t(`vaccineCourses.${course.schedule_type}`)}
+                  {course.schedule_type === 'standard' ? 'Standard' : 'Custom'}
                 </Typography>
               </Stack>
               <Stack direction="row" sx={{ gap: 1 }}>
@@ -197,7 +205,7 @@ const VaccinationTab = ({ patient }: Props) => {
                       setAction({ kind: 'close', course, dose: next })
                     }
                   >
-                    {'Close'}
+                    Close
                   </Button>
                 )}
                 <Button
@@ -206,7 +214,7 @@ const VaccinationTab = ({ patient }: Props) => {
                   startIcon={<DescriptionOutlined />}
                   onClick={() => setCard(course)}
                 >
-                  {'Show Card'}
+                  Show Card
                 </Button>
               </Stack>
             </Stack>
@@ -239,14 +247,14 @@ const VaccinationTab = ({ patient }: Props) => {
                 <TableHead>
                   <TableRow>
                     {[
-                      'vaccineCourses.number',
-                      'vaccineCourses.scheduleDate',
-                      'vaccineCourses.adminDate',
-                      'vaccineCourses.status',
-                      'common.note',
-                      'common.action',
-                    ].map((key) => (
-                      <TableCell key={key}>{t(key)}</TableCell>
+                      'Dose number',
+                      'Scheduled date',
+                      'Administered date',
+                      'Status',
+                      'Note',
+                      'Action',
+                    ].map((label) => (
+                      <TableCell key={label}>{label}</TableCell>
                     ))}
                   </TableRow>
                 </TableHead>
@@ -254,10 +262,7 @@ const VaccinationTab = ({ patient }: Props) => {
                   {course.doses.map((dose) => (
                     <TableRow key={dose.id} hover>
                       <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 500 }}>
-                        {'Dose {{number}}'.replace(
-                          '{{number}}',
-                          String(dose.number),
-                        )}
+                        {`Dose ${dose.number}`}
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {dose.scheduled}
@@ -279,7 +284,7 @@ const VaccinationTab = ({ patient }: Props) => {
                       <TableCell>
                         {dose.status === 'administered' && (
                           <Box component="span" sx={{ color: '#64748b' }}>
-                            {'Recorded'}
+                            Recorded
                           </Box>
                         )}
                         {dose.status === 'scheduled' && (
@@ -291,7 +296,7 @@ const VaccinationTab = ({ patient }: Props) => {
                                 setAction({ kind: 'record', course, dose })
                               }
                             >
-                              {'Record Dose'}
+                              Record Dose
                             </Button>
                             <Button
                               size="small"
@@ -300,7 +305,7 @@ const VaccinationTab = ({ patient }: Props) => {
                                 setAction({ kind: 'waive', course, dose })
                               }
                             >
-                              {'Waive'}
+                              Waive
                             </Button>
                           </Stack>
                         )}

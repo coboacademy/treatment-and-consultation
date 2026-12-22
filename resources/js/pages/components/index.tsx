@@ -368,8 +368,7 @@ const ComponentPages = () => {
           Collapsible Table — Medication Orders
         </Typography>
         <Typography sx={{ mb: 3, color: '#94a3b8', fontSize: 14 }}>
-          Click a row to expand and see the administration record. Uses MUI{' '}
-          <code>Collapse</code> inside <code>TableRow</code>.
+          Click a row to expand and see the administration record. Uses MUI <code>Collapse</code> inside <code>TableRow</code>.
         </Typography>
 
         <TableContainer

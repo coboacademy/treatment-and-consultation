@@ -11,7 +11,6 @@ import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import Autocomplete from '@/components/form/autocomplete';
 import { O2_OPTIONS } from '@/config/surveillance';
-import { text } from '@/text';
 type Props = {
   patientId: number;
   surveillance?: ISurveillance;
@@ -28,7 +27,6 @@ const SurveillanceForm = ({
 }: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
-  const t = text;
   const { control, handleSubmit } = useForm<ISurveillanceFormData>({
     defaultValues: {
       visit_id: surveillance?.visit_id ?? defaultVisitId ?? undefined,
@@ -74,20 +72,20 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="systolic"
-              label={'Systolic'}
+              label="Systolic"
               type="number"
-              placeholder={'e.g. 120'}
+              placeholder="e.g. 120"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 0, max: 300 } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
                 max: {
                   value: 300,
-                  message: 'Max {{max}}'.replace('{{max}}', String(300)),
+                  message: 'Max 300',
                 },
               }}
             />
@@ -96,20 +94,20 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="diastolic"
-              label={'Diastolic'}
+              label="Diastolic"
               type="number"
-              placeholder={'e.g. 80'}
+              placeholder="e.g. 80"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 0, max: 200 } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
                 max: {
                   value: 200,
-                  message: 'Max {{max}}'.replace('{{max}}', String(200)),
+                  message: 'Max 200',
                 },
               }}
             />
@@ -118,20 +116,20 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="pulse"
-              label={'Pulse'}
+              label="Pulse"
               type="number"
-              placeholder={'e.g. 72'}
+              placeholder="e.g. 72"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 0, max: 300 } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
                 max: {
                   value: 300,
-                  message: 'Max {{max}}'.replace('{{max}}', String(300)),
+                  message: 'Max 300',
                 },
               }}
             />
@@ -140,20 +138,20 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="temperature"
-              label={'Temperature (°C)'}
+              label="Temperature (°C)"
               type="number"
-              placeholder={'e.g. 37.0'}
+              placeholder="e.g. 37.0"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 30, max: 45, step: '0.1' } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 30,
-                  message: 'Min {{min}}'.replace('{{min}}', String(30)),
+                  message: 'Min 30',
                 },
                 max: {
                   value: 45,
-                  message: 'Max {{max}}'.replace('{{max}}', String(45)),
+                  message: 'Max 45',
                 },
               }}
             />
@@ -162,20 +160,20 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="rr"
-              label={'Respiratory Rate'}
+              label="Respiratory Rate"
               type="number"
-              placeholder={'e.g. 18'}
+              placeholder="e.g. 18"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 0, max: 100 } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
                 max: {
                   value: 100,
-                  message: 'Max {{max}}'.replace('{{max}}', String(100)),
+                  message: 'Max 100',
                 },
               }}
             />
@@ -184,19 +182,19 @@ const SurveillanceForm = ({
             <Input
               control={control}
               name="spo2"
-              label={'SpO₂ (%)'}
+              label="SpO₂ (%)"
               type="number"
-              placeholder={'e.g. 98'}
+              placeholder="e.g. 98"
               disabled={viewOnly}
               slotProps={{ htmlInput: { min: 0, max: 100 } }}
               rules={{
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
                 max: {
                   value: 100,
-                  message: 'Max {{max}}'.replace('{{max}}', String(100)),
+                  message: 'Max 100',
                 },
               }}
             />
@@ -205,10 +203,10 @@ const SurveillanceForm = ({
             <Autocomplete
               control={control}
               name="o2_supply"
-              label={'O₂ Supply'}
+              label="O₂ Supply"
               options={O2_OPTIONS.map((option) => ({
                 ...option,
-                label: t(option.label),
+                label: option.label,
               }))}
             />
           </Grid>
@@ -216,8 +214,8 @@ const SurveillanceForm = ({
             <Textarea
               control={control}
               name="note"
-              label={'Note'}
-              placeholder={'Enter any additional notes'}
+              label="Note"
+              placeholder="Enter any additional notes"
               disabled={viewOnly}
               rules={{
                 maxLength: {
@@ -231,7 +229,7 @@ const SurveillanceForm = ({
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {'Cancel'}
+          Cancel
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
           {surveillance ? 'Save' : 'Create'}

@@ -8,15 +8,14 @@ import {
   IMedicationOrderFormData,
 } from '@/interfaces/IMedicationOrder';
 import { useState } from 'react';
-import { text } from '@/text';
 import { router } from '@inertiajs/react';
 const INTERVAL_OPTIONS = [
-  { value: 'QD', label: 'patients.medication.interval.qd' },
-  { value: 'BID', label: 'patients.medication.interval.bid' },
-  { value: 'TID', label: 'patients.medication.interval.tid' },
-  { value: 'QID', label: 'patients.medication.interval.qid' },
-  { value: 'QHS', label: 'patients.medication.interval.qhs' },
-  { value: 'PRN', label: 'patients.medication.interval.prn' },
+  { value: 'QD', label: 'QD (once daily)' },
+  { value: 'BID', label: 'BID (twice daily)' },
+  { value: 'TID', label: 'TID (three times daily)' },
+  { value: 'QID', label: 'QID (four times daily)' },
+  { value: 'QHS', label: 'QHS (at bedtime)' },
+  { value: 'PRN', label: 'PRN (as needed)' },
 ];
 interface MedicationFormProps {
   patientId: number;
@@ -47,7 +46,6 @@ const MarForm = ({
   selectedVisitId,
   onClose,
 }: MedicationFormProps) => {
-  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -121,7 +119,7 @@ const MarForm = ({
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Autocomplete
-              label={'Medicine'}
+              label="Medicine"
               control={control}
               name="medicine_id"
               options={medicineOptions}
@@ -130,7 +128,7 @@ const MarForm = ({
           </Grid>
           <Grid size={{ md: 6 }}>
             <Autocomplete
-              label={'Route'}
+              label="Route"
               control={control}
               name="route_id"
               options={routes.map((route) => ({
@@ -142,73 +140,73 @@ const MarForm = ({
           </Grid>
           <Grid size={{ md: 6 }}>
             <Autocomplete
-              label={'Interval'}
+              label="Interval"
               control={control}
               name="interval"
               options={INTERVAL_OPTIONS.map((option) => ({
                 ...option,
-                label: t(option.label),
+                label: option.label,
               }))}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <NumberInput
-              label={'Dosage'}
+              label="Dosage"
               control={control}
               slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
-              placeholder={'e.g. 1'}
+              placeholder="e.g. 1"
               name="dosage"
               rules={{
-                required: t('patients.shared.form.required'),
+                required: 'This field is required',
                 min: {
                   value: 0,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0)),
+                  message: 'Min 0',
                 },
               }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
-              label={'Unit'}
+              label="Unit"
               control={control}
               type="text"
-              placeholder={'e.g. tablet'}
+              placeholder="e.g. tablet"
               name="unit"
-              rules={{ required: t('patients.shared.form.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <NumberInput
-              label={'Duration (days)'}
+              label="Duration (days)"
               control={control}
               slotProps={{ htmlInput: { min: 1, max: 365 } }}
-              placeholder={'e.g. 5'}
+              placeholder="e.g. 5"
               name="duration"
               rules={{
-                required: t('patients.shared.form.required'),
+                required: 'This field is required',
                 min: {
                   value: 1,
-                  message: 'Min {{min}}'.replace('{{min}}', String(1)),
+                  message: 'Min 1',
                 },
               }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Input
-              label={'Starts At'}
+              label="Starts At"
               control={control}
               type="datetime-local"
               name="starts_at"
-              rules={{ required: t('patients.shared.form.required') }}
+              rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Input
-              label={'Notes'}
+              label="Notes"
               control={control}
               name="notes"
-              placeholder={'Enter any additional notes'}
+              placeholder="Enter any additional notes"
               multiline
               rows={3}
             />
@@ -216,7 +214,7 @@ const MarForm = ({
         </Grid>
         <DialogActions>
           <Button type="button" onClick={() => onClose()} variant="outlined">
-            {'Cancel'}
+            Cancel
           </Button>
           <Button type="submit" disabled={isProcessing} variant="contained">
             {order ? 'Save' : 'Create'}

@@ -15,7 +15,6 @@ import {
   Typography,
 } from '@mui/material';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { text } from '@/text';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
 import type { CourseAction, ScheduleType, VaccineOption } from './types';
@@ -35,7 +34,6 @@ type FormData = {
   note: string;
 };
 const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
-  const t = text;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const { control, handleSubmit } = useForm<FormData>({
@@ -57,16 +55,16 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
     (!selected || (standard && !selected.dates.length));
   const required = { required: 'This field is required' };
   const titles = {
-    add: 'add',
-    record: 'administeredDose',
-    close: 'closeTitle',
-    waive: 'waiveTitle',
+    add: 'Add Vaccine',
+    record: 'Administered Dose',
+    close: 'Close this vaccination schedule?',
+    waive: 'Waive this dose?',
   };
   const confirmLabels = {
-    add: 'vaccineCourses.add',
-    record: 'common.save',
-    close: 'vaccineCourses.closeCourse',
-    waive: 'vaccineCourses.waive',
+    add: 'Add Vaccine',
+    record: 'Save',
+    close: 'Close schedule',
+    waive: 'Waive',
   };
   const submit = (data: FormData) => {
     if (saving || cannotAdd) return;
@@ -85,7 +83,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
       ],
       onSuccess: onClose,
       onError: (errors: Record<string, string>) =>
-        setError(t(Object.values(errors)[0])),
+        setError(Object.values(errors)[0]),
       onFinish: () => setSaving(false),
     };
     if (action.kind === 'add') {
@@ -133,11 +131,11 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           fontWeight: 600,
         }}
       >
-        {t(`vaccineCourses.${titles[action.kind]}`)}
+        {titles[action.kind]}
         <IconButton
           disabled={saving}
           onClick={onClose}
-          aria-label={'Close'}
+          aria-label="Close"
           size="small"
         >
           <Close fontSize="small" />
@@ -159,7 +157,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                 fullWidth
                 size="small"
                 value={mode}
-                aria-label={'Schedule type'}
+                aria-label="Schedule type"
                 onChange={(_, value: ScheduleType | null) => {
                   if (value) {
                     setMode(value);
@@ -174,14 +172,14 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                   },
                 }}
               >
-                <ToggleButton value="standard">{'Standard'}</ToggleButton>
-                <ToggleButton value="custom">{'Custom'}</ToggleButton>
+                <ToggleButton value="standard">Standard</ToggleButton>
+                <ToggleButton value="custom">Custom</ToggleButton>
               </ToggleButtonGroup>
               <Select
                 control={control}
                 name="vaccineId"
                 variant="outlined"
-                label={'Vaccine name'}
+                label="Vaccine name"
                 rules={required}
                 options={vaccines.map(({ id, name }) => ({
                   value: id,
@@ -190,14 +188,14 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
               />
               {!vaccines.length && (
                 <Alert severity="info">
-                  {'Add a vaccine in Vaccines before creating a schedule.'}
+                  Add a vaccine in Vaccines before creating a schedule.
                 </Alert>
               )}
               <Input
                 control={control}
                 name="route"
                 variant="outlined"
-                label={'Route of administration'}
+                label="Route of administration"
                 slotProps={{ htmlInput: { maxLength: 50 } }}
               />
               {standard ? (
@@ -205,7 +203,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                 (selected.dates.length ? (
                   <Stack
                     role="list"
-                    aria-label={'Scheduled date'}
+                    aria-label="Scheduled date"
                     sx={{
                       border: '1px solid #d7dee7',
                       borderRadius: 2,
@@ -225,10 +223,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                         }}
                       >
                         <Typography variant="body2">
-                          {'Dose {{number}}'.replace(
-                            '{{number}}',
-                            String(index + 1),
-                          )}
+                          {`Dose ${index + 1}`}
                         </Typography>
                         <Typography
                           component="time"
@@ -260,10 +255,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                         control={control}
                         name={`dates.${index}.date`}
                         variant="outlined"
-                        label={'Dose {{number}} scheduled date'.replace(
-                          '{{number}}',
-                          String(index + 1),
-                        )}
+                        label={`Dose ${index + 1} scheduled date`}
                         rules={required}
                         slotProps={{
                           htmlInput: { type: 'date' },
@@ -273,10 +265,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                       {fields.length > 1 && (
                         <IconButton
                           onClick={() => remove(index)}
-                          aria-label={'Remove dose {{number}}'.replace(
-                            '{{number}}',
-                            String(index + 1),
-                          )}
+                          aria-label={`Remove dose ${index + 1}`}
                         >
                           <RemoveCircleOutlined />
                         </IconButton>
@@ -289,7 +278,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                     startIcon={<Add />}
                     onClick={() => append({ date: '' })}
                   >
-                    {'Add dose'}
+                    Add dose
                   </Button>
                 </>
               )}
@@ -301,17 +290,13 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
               >
                 {action.course.name}
                 {action.kind !== 'close' &&
-                  ' · ' +
-                    'Dose {{number}}'.replace(
-                      '{{number}}',
-                      String(action.dose.number),
-                    )}
+                  ` · Dose ${action.dose.number}`}
               </Typography>
               {action.kind === 'record' ? (
                 <Input
                   control={control}
                   name="administered"
-                  label={'Administered date'}
+                  label="Administered date"
                   variant="outlined"
                   rules={required}
                   slotProps={{
@@ -321,11 +306,9 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                 />
               ) : (
                 <Typography variant="body2">
-                  {t(
-                    action.kind === 'close'
-                      ? 'vaccineCourses.closeHelp'
-                      : 'vaccineCourses.waiveHelp',
-                  )}
+                  {action.kind === 'close'
+                    ? 'This will close all remaining appointments and keep the recorded doses. You cannot reopen this schedule.'
+                    : 'This dose will be marked as waived, not administered. This cannot be undone.'}
                 </Typography>
               )}
               {action.kind !== 'close' && (
@@ -335,7 +318,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
                   control={control}
                   name="note"
                   variant="outlined"
-                  label={'Note'}
+                  label="Note"
                   slotProps={{ htmlInput: { maxLength: 2000 } }}
                 />
               )}
@@ -350,7 +333,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           disabled={saving}
           onClick={onClose}
         >
-          {'Cancel'}
+          Cancel
         </Button>
         <Button
           type="submit"
@@ -365,7 +348,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
               : { bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }
           }
         >
-          {t(confirmLabels[action.kind])}
+          {confirmLabels[action.kind]}
         </Button>
       </DialogActions>
     </Dialog>

@@ -33,7 +33,6 @@ import {
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 import { useToast } from '@/components/toast';
-import { text } from '@/text';
 const StatusCell = ({
   request,
   isUpdating,
@@ -43,11 +42,10 @@ const StatusCell = ({
   isUpdating: boolean;
   onChange: (request: IParaClinicRequest, status: string) => void;
 }) => {
-  const t = text;
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const transitions = getStatusTransitions(request.status);
   const label = STATUS_OPTIONS[request.status]
-    ? t(STATUS_OPTIONS[request.status])
+    ? STATUS_OPTIONS[request.status]
     : request.status;
   return (
     <>
@@ -86,7 +84,7 @@ const StatusCell = ({
               color: status === 'cancelled' ? 'error.main' : 'text.primary',
             }}
           >
-            {STATUS_OPTIONS[status] ? t(STATUS_OPTIONS[status]) : status}
+            {STATUS_OPTIONS[status] ?? status}
           </MenuItem>
         ))}
       </Menu>
@@ -109,7 +107,6 @@ const ParaClinicByPatientTab = ({
   patientId: number;
   selectedVisitId: number | null;
 }) => {
-  const t = text;
   const { openAlert, openModal } = useModal();
   const { toast } = useToast();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -136,14 +133,11 @@ const ParaClinicByPatientTab = ({
   };
   const handleStatusChange = (request: IParaClinicRequest, status: string) => {
     const statusLabel = STATUS_OPTIONS[status]
-      ? t(STATUS_OPTIONS[status])
+      ? STATUS_OPTIONS[status]
       : status;
     if (status === 'cancelled' || status === 'completed') {
       openAlert({
-        message: 'Change status to {{status}}?'.replace(
-          '{{status}}',
-          String(statusLabel),
-        ),
+        message: `Change status to ${statusLabel}?`,
         description: 'This updates the request workflow status.',
         variant: status === 'cancelled' ? 'danger' : 'warning',
         confirmLabel: 'Confirm',
@@ -170,10 +164,7 @@ const ParaClinicByPatientTab = ({
   };
   const handleEdit = (request: IParaClinicRequest) => {
     openModal({
-      title: 'Edit {{request_number}}'.replace(
-        '{{request_number}}',
-        String(request.request_number),
-      ),
+      title: `Edit ${request.request_number}`,
       content: (
         <ParaClinicForm
           requestId={request.id}
@@ -266,21 +257,21 @@ const ParaClinicByPatientTab = ({
         <GridActionsCellItem
           key={`view-${params.id}`}
           icon={<Eye sx={{ color: 'secondary.main' }} />}
-          label={'View request'}
+          label="View request"
           onClick={() => handleView(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={'Edit request'}
+          label="Edit request"
           onClick={() => handleEdit(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete request'}
+          label="Delete request"
           onClick={() => handleDelete(params.row as IParaClinicRequest)}
           showInMenu={false}
         />,
@@ -298,14 +289,14 @@ const ParaClinicByPatientTab = ({
         }}
       >
         <Typography variant="subtitle2" color="textSecondary">
-          {'Para clinic test requests for this patient'}
+          Para clinic test requests for this patient
         </Typography>
         <Button
           onClick={openRequestForm}
           variant="contained"
           startIcon={<Plus sx={{ fontSize: 16 }} />}
         >
-          {'New Request'}
+          New Request
         </Button>
       </Box>
 

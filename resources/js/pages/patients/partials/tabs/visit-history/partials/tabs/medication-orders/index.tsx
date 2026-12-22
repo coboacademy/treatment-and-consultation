@@ -116,7 +116,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           <Box
             component="input"
             type="text"
-            placeholder={'Search medicine'}
+            placeholder="Search medicine"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{
@@ -140,14 +140,14 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           startIcon={<Plus sx={{ fontSize: 16 }} />}
           variant="contained"
         >
-          {'Add Medicine'}
+          Add Medicine
         </Button>
       </Box>
 
       {filteredData.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
-            {'No Medication Orders'}
+            No Medication Orders
           </Box>
           <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
             {searchTerm

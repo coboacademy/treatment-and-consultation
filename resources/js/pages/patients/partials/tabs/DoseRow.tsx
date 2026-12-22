@@ -74,13 +74,12 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
         {administration.status === 'provided' &&
           administration.administered_by && (
             <Box sx={{ fontSize: 13, color: '#64748b' }}>
-              {'by {{name}}'.replace(
-                '{{name}}',
-                String(administration.administered_by),
-              )}
+              {`by ${administration.administered_by}`}
               {administration.unit_price != null && (
                 <Box component="span" sx={{ color: '#94a3b8' }}>
-                  &nbsp;&mdash;&nbsp;$
+                  <Box component="span" sx={{ mx: 0.5 }}>
+                    — $
+                  </Box>
                   {Number(administration.unit_price).toFixed(2)}
                 </Box>
               )}
@@ -104,23 +103,23 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <IconButton
             onClick={handleProvide}
-            aria-label={'Provide dose'}
-            title={'Provide'}
+            aria-label="Provide dose"
+            title="Provide"
           >
             <Check sx={{ fontSize: 16, color: '#15803d' }} />
           </IconButton>
           <IconButton
             onClick={handleMissed}
-            aria-label={'Record missed dose'}
-            title={'Missed'}
+            aria-label="Record missed dose"
+            title="Missed"
           >
             <AlertTriangle sx={{ fontSize: 16, color: '#c2410c' }} />
           </IconButton>
           <IconButton
             color="error"
             onClick={handleRefused}
-            aria-label={'Record refused dose'}
-            title={'Refused'}
+            aria-label="Record refused dose"
+            title="Refused"
           >
             <X sx={{ fontSize: 16, color: '#7e22ce' }} />
           </IconButton>

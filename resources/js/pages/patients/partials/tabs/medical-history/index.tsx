@@ -26,8 +26,14 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { text } from '@/text';
-import type { HistoryRecord, Section } from './types';
+import {
+  FIELD_LABELS,
+  SECTION_LABELS,
+  STATUS_LABELS,
+  ADD_LABELS,
+  type HistoryRecord,
+  type Section,
+} from './types';
 import Overview from './overview';
 import HistoryDialog from './historyDialog';
 type Props = {
@@ -59,7 +65,6 @@ const badgeColors: Record<string, [string, string]> = {
   critical: ['#b91c1c', '#fff'],
 };
 const MedicalHistory = ({ patientId }: Props) => {
-  const t = text;
   const { medicalHistory: records } = usePage<{
     medicalHistory: HistoryRecord[];
   }>().props;
@@ -71,7 +76,8 @@ const MedicalHistory = ({ patientId }: Props) => {
   const rows = records.filter((row) => row.section === section);
   const hasSeverity = section === 'conditions' || section === 'allergies';
   const hasClinician = section !== 'family' && section !== 'social';
-  const nameLabel = t(`medicalHistory.fields.${section}`);
+  const nameLabel =
+    section === 'overview' ? '' : FIELD_LABELS[section];
   const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
   const clinicianLabel =
     section === 'conditions' ? 'Diagnosed By' : 'Clinician';
@@ -91,12 +97,12 @@ const MedicalHistory = ({ patientId }: Props) => {
           whiteSpace: 'nowrap',
         }}
       >
-        {t(`medicalHistory.${key}`)}
+        {STATUS_LABELS[key] ?? SECTION_LABELS[key as Section | 'overview'] ?? key}
       </Box>
     );
   };
   const sourceLink = (record: HistoryRecord) => {
-    const source = t(`medicalHistory.${record.source}`);
+    const source = STATUS_LABELS[record.source] ?? record.source;
     const tab = visitTabs[record.source];
     const url =
       record.source === 'vaccination'
@@ -123,7 +129,7 @@ const MedicalHistory = ({ patientId }: Props) => {
         scrollButtons="auto"
         value={section}
         onChange={(_, value) => setSection(value)}
-        aria-label={'Medical History'}
+        aria-label="Medical History"
         sx={{
           px: 1.5,
           py: 1,
@@ -159,7 +165,7 @@ const MedicalHistory = ({ patientId }: Props) => {
             iconPosition="start"
             icon={<Icon sx={{ fontSize: 16 }} />}
             value={key}
-            label={t('medicalHistory.' + key)}
+            label={SECTION_LABELS[key as Section | 'overview'] ?? key}
           />
         ))}
       </Tabs>
@@ -187,7 +193,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                   component="h2"
                   sx={{ fontSize: 19, fontWeight: 600, color: '#1e293b' }}
                 >
-                  {t('medicalHistory.' + section)}
+                  {SECTION_LABELS[section]}
                 </Typography>
                 {section === 'conditions' && (
                   <Typography variant="body2" color="text.secondary">
@@ -204,13 +210,13 @@ const MedicalHistory = ({ patientId }: Props) => {
                 sx={{ bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }}
                 onClick={() => setDialog({ readOnly: false })}
               >
-                {t('medicalHistory.add.' + section)}
+                {ADD_LABELS[section]}
               </Button>
             </Stack>
             <TableContainer>
               <Table
                 size="small"
-                aria-label={t('medicalHistory.' + section)}
+                aria-label={SECTION_LABELS[section]}
                 sx={{
                   '& .MuiTableCell-root': {
                     px: 1.75,
@@ -241,11 +247,11 @@ const MedicalHistory = ({ patientId }: Props) => {
                   <TableRow>
                     <TableCell>{nameLabel}</TableCell>
                     <TableCell>{dateLabel}</TableCell>
-                    <TableCell>{'Status'}</TableCell>
-                    {hasSeverity && <TableCell>{'Severity'}</TableCell>}
+                    <TableCell>Status</TableCell>
+                    {hasSeverity && <TableCell>Severity</TableCell>}
                     {hasClinician && <TableCell>{clinicianLabel}</TableCell>}
-                    <TableCell>{'Source'}</TableCell>
-                    <TableCell align="right">{'Action'}</TableCell>
+                    <TableCell>Source</TableCell>
+                    <TableCell align="right">Action</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -262,10 +268,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                         {record.name}
                         {record.dose && (
                           <Typography component="div" variant="caption">
-                            {'Dose {{number}}'.replace(
-                              '{{number}}',
-                              String(record.dose),
-                            )}
+                            {`Dose ${record.dose}`}
                           </Typography>
                         )}
                       </TableCell>
@@ -298,7 +301,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                               setDialog({ record, readOnly: true })
                             }
                           >
-                            {'View Details'}
+                            View Details
                           </Button>
                           {record.editable && (
                             <Button
@@ -308,7 +311,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                                 setDialog({ record, readOnly: false })
                               }
                             >
-                              {'Edit'}
+                              Edit
                             </Button>
                           )}
                         </Stack>
@@ -326,7 +329,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                           color="text.secondary"
                           variant="body2"
                         >
-                          {'No records yet'}
+                          No records yet
                         </Typography>
                       </TableCell>
                     </TableRow>

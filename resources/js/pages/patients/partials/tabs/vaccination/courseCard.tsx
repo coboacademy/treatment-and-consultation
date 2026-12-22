@@ -95,8 +95,8 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           fontWeight: 600,
         }}
       >
-        {'Show Vaccination Card'}
-        <IconButton onClick={onClose} aria-label={'Close'} size="small">
+        Show Vaccination Card
+        <IconButton onClick={onClose} aria-label="Close" size="small">
           <Close fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -191,7 +191,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
       </DialogContent>
       <DialogActions sx={{ px: 2, py: 1.5 }}>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          {'Close'}
+          Close
         </Button>
         <Button
           variant="contained"
@@ -200,7 +200,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           startIcon={<Print />}
           onClick={() => window.print()}
         >
-          {'Print'}
+          Print
         </Button>
       </DialogActions>
     </Dialog>

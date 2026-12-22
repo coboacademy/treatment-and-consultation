@@ -1,6 +1,5 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { text } from '@/text';
 import { ExpandMore as ChevronDown } from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import DoseRow from './DoseRow';
@@ -19,6 +18,13 @@ const DOSE_INDICATOR_COLORS: Record<string, string> = {
   refused: '#7e22ce',
   cancelled: '#475569',
 };
+const DOSE_STATUS_LABELS: Record<string, string> = {
+  pending: 'Pending',
+  provided: 'Provided',
+  missed: 'Missed',
+  refused: 'Refused',
+  cancelled: 'Cancelled',
+};
 const CycleRow = ({
   cycleNo,
   administrations,
@@ -26,7 +32,6 @@ const CycleRow = ({
   visitId,
   orderStatus,
 }: CycleRowProps) => {
-  const t = text;
   const [expanded, setExpanded] = useState(() => {
     return administrations.some((d) => d.status === 'pending');
   });
@@ -66,7 +71,7 @@ const CycleRow = ({
           }}
         >
           <Box sx={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
-            {'Cycle {{cycleNo}}'}
+            {`Cycle ${cycleNo}`}
           </Box>
           {hasPending && (
             <Box
@@ -102,18 +107,15 @@ const CycleRow = ({
             const color = isOverdue
               ? DOSE_INDICATOR_COLORS.overdue
               : (DOSE_INDICATOR_COLORS[admin.status] ?? '#d1d5db');
+            const statusLabel = DOSE_STATUS_LABELS[admin.status] ?? admin.status;
             return (
               <Box
                 key={admin.id}
-                title={t(
+                title={
                   isOverdue
-                    ? 'patients.medicationOrders.doseTooltipOverdue'
-                    : 'patients.medicationOrders.doseTooltip',
-                  {
-                    no: admin.administration_no ?? '?',
-                    status: t(`patients.shared.status.${admin.status}`),
-                  },
-                )}
+                    ? `Dose ${admin.administration_no ?? '?'} — Overdue`
+                    : `Dose ${admin.administration_no ?? '?'} — ${statusLabel}`
+                }
                 sx={{
                   width: 24,
                   height: 24,

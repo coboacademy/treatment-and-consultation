@@ -221,14 +221,14 @@ const PatientForm = ({ patient }: Props) => {
     <>
       <DialogContent dividers>
         <Typography variant="h6" sx={{ mb: 3 }}>
-          {'General Information'}
+          General Information
         </Typography>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Input
               control={control}
               name="khmer_first_name"
-              label={'Khmer First Name'}
+              label="Khmer First Name"
               sx={{
                 '& .MuiInputBase-input': { fontFamily: 'var(--font-khmer)' },
               }}
@@ -246,7 +246,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="khmer_last_name"
-              label={'Khmer Last Name'}
+              label="Khmer Last Name"
               sx={{
                 '& .MuiInputBase-input': { fontFamily: 'var(--font-khmer)' },
               }}
@@ -264,7 +264,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="first_name"
-              label={'First Name'}
+              label="First Name"
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>
@@ -272,7 +272,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="last_name"
-              label={'Last Name'}
+              label="Last Name"
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>
@@ -280,7 +280,7 @@ const PatientForm = ({ patient }: Props) => {
             <DateInput
               control={control}
               name="date_of_birth"
-              label={'Date of Birth'}
+              label="Date of Birth"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -288,7 +288,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="phone_number"
-              label={'Phone Number'}
+              label="Phone Number"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -296,7 +296,7 @@ const PatientForm = ({ patient }: Props) => {
             <Select
               control={control}
               name="gender"
-              label={'Gender'}
+              label="Gender"
               rules={{ required: 'This field is required' }}
               options={[
                 { value: 'male', label: 'Male' },
@@ -308,27 +308,27 @@ const PatientForm = ({ patient }: Props) => {
             <Select
               control={control}
               name="blood_group"
-              label={'Blood Group'}
+              label="Blood Group"
               options={BLOOD_GROUPS}
               clearable
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input control={control} name="national_id" label={'National ID'} />
+            <Input control={control} name="national_id" label="National ID" />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="allergy" label={'Allergy'} />
+            <Input control={control} name="allergy" label="Allergy" />
           </Grid>
         </Grid>
         <Typography variant="h6" sx={{ my: 3 }}>
-          {'Address'}
+          Address
         </Typography>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Autocomplete
               control={control}
               name="province_code"
-              label={'Province'}
+              label="Province"
               options={provinces.map((province) => ({
                 value: province.code,
                 label: province.name_in_khmer,
@@ -345,7 +345,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="district_code"
-              label={'District'}
+              label="District"
               options={districts.map((district) => ({
                 value: district.code,
                 label: district.name_in_khmer,
@@ -362,7 +362,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="commune_code"
-              label={'Commune'}
+              label="Commune"
               options={communes.map((commune) => ({
                 value: commune.code,
                 label: commune.name_in_khmer,
@@ -378,7 +378,7 @@ const PatientForm = ({ patient }: Props) => {
             <Autocomplete
               control={control}
               name="village_code"
-              label={'Village'}
+              label="Village"
               options={villages.map((village) => ({
                 value: village.code,
                 label: village.name_in_khmer,
@@ -393,7 +393,7 @@ const PatientForm = ({ patient }: Props) => {
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={closeModal} variant="outlined">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button
           onClick={onSubmit}

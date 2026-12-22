@@ -126,9 +126,12 @@ const AdministrationHistoryDialog = ({
                       <Box sx={{ fontSize: 12, color: '#64748b' }}>
                         by {admin.administered_by}
                         {admin.unit_price != null && (
-                          <Box component="span" sx={{ color: '#94a3b8' }}>
-                            &nbsp;&mdash;&nbsp;$
-                            {Number(admin.unit_price).toFixed(2)}
+                          <Box
+                            component="span"
+                            sx={{ display: 'inline-flex', gap: 0.5, color: '#94a3b8' }}
+                          >
+                            <span>— $</span>
+                            <span>{Number(admin.unit_price).toFixed(2)}</span>
                           </Box>
                         )}
                       </Box>

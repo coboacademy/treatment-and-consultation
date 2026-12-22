@@ -58,8 +58,11 @@ export default function UpdateProfileInformation({
         />
         {mustVerifyEmail && user && user.email_verified_at === null && (
           <Stack spacing={1}>
-            <Typography variant="body2">
-              Your email address is unverified.{' '}
+            <Typography
+              variant="body2"
+              sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 0.5 }}
+            >
+              Your email address is unverified.
               <MuiLink
                 component={Link as React.ElementType}
                 href={route('verification.send')}

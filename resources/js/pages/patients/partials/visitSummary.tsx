@@ -1,12 +1,10 @@
 import type { IVisitWithMetaData } from '@/interfaces/IVisit';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import { Box, Stack, Typography } from '@mui/material';
-import { text } from '@/text';
 type Props = {
   visit: IVisitWithMetaData;
 };
 const VisitSummary = ({ visit }: Props) => {
-  const t = text;
   const isActive = visit.status === 'active';
   const isInpatient = visit.type === 'IPD';
   const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -18,7 +16,7 @@ const VisitSummary = ({ visit }: Props) => {
   const end = dateFormat.format(new Date(visit.closed_at ?? visit.updated_at));
   const closedDates = start === end ? start : `${start} – ${end}`;
   const dates = isActive
-    ? 'Started {{date}}'.replace('{{date}}', String(start))
+    ? `Started ${start}`
     : closedDates;
   return (
     <Stack sx={{ minWidth: 0, gap: 0.625 }}>
@@ -35,7 +33,7 @@ const VisitSummary = ({ visit }: Props) => {
             color: '#172b38',
           }}
         >
-          {'Visit #{{id}}'.replace('{{id}}', String(visit.id))}
+          {`Visit #${visit.id}`}
         </Typography>
         <Box
           component="span"
@@ -60,7 +58,7 @@ const VisitSummary = ({ visit }: Props) => {
             },
           }}
         >
-          {t(isActive ? 'patients.show.ongoing' : 'patients.show.discharged')}
+          {isActive ? 'Ongoing' : 'Discharged'}
         </Box>
       </Stack>
       <Stack
@@ -82,11 +80,7 @@ const VisitSummary = ({ visit }: Props) => {
             color: isInpatient ? '#905b16' : '#006963',
           }}
         >
-          {t(
-            isInpatient
-              ? 'patients.show.inpatientVisit'
-              : 'patients.show.outpatientVisit',
-          )}
+          {isInpatient ? 'IPD' : 'OPD'}
         </Box>
         <Box
           component="span"

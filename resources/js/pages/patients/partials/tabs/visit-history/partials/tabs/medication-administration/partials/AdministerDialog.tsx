@@ -4,7 +4,6 @@ import Input from '@/components/form/input';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useState } from 'react';
-import { text } from '@/text';
 import { Button } from '@/components/ui/button';
 import { VerifiedUser as ShieldCheck } from '@mui/icons-material';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
@@ -24,7 +23,6 @@ const AdministerDialog = ({
   visitId,
   onClose,
 }: AdministerDialogProps) => {
-  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const { control, handleSubmit } = useForm<AdministerFormData>({
@@ -54,7 +52,7 @@ const AdministerDialog = ({
           toast(
             typeof message === 'string'
               ? message
-              : t('patients.medicationAdministration.administerError'),
+              : 'Unable to record medication administration.',
             { variant: 'error' },
           );
         },
@@ -80,7 +78,7 @@ const AdministerDialog = ({
             >
               <ShieldCheck sx={{ fontSize: 16, color: '#16a34a' }} />
               <Box sx={{ fontSize: 13, fontWeight: 600, color: '#166534' }}>
-                {t('patients.medicationAdministration.verifyTitle')}
+                Verify medication administration
               </Box>
             </Box>
             <Box
@@ -94,15 +92,15 @@ const AdministerDialog = ({
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
-                <Box>
-                  {t('patients.medicationAdministration.labelMedicine')}{' '}
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  <span>Medicine:</span>
                   <strong>{medicineName}</strong>
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
-                <Box>
-                  {t('patients.medicationAdministration.labelDose')}{' '}
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  <span>Dose:</span>
                   <strong>
                     {order.dosage} {order.unit}
                   </strong>
@@ -110,15 +108,15 @@ const AdministerDialog = ({
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
-                <Box>
-                  {t('patients.medicationAdministration.labelRoute')}{' '}
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  <span>Route:</span>
                   <strong>{order.route?.name}</strong>
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
-                <Box>
-                  {t('patients.medicationAdministration.labelScheduled')}{' '}
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  <span>Scheduled:</span>
                   <strong>{scheduledTime}</strong>
                 </Box>
               </Box>
@@ -127,12 +125,10 @@ const AdministerDialog = ({
 
           {/* Notes */}
           <Input
-            label={t('patients.medicationAdministration.notesOptional')}
+            label="Notes (optional)"
             control={control}
             name="note"
-            placeholder={t(
-              'patients.medicationAdministration.observationsPlaceholder',
-            )}
+            placeholder="Enter administration notes"
             multiline
             rows={2}
           />
@@ -140,10 +136,10 @@ const AdministerDialog = ({
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={onClose} variant="outline">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button type="submit" disabled={isProcessing} variant="default">
-          {t('patients.medicationAdministration.confirmAdminister')}
+          Confirm and administer
         </Button>
       </DialogActions>
     </Box>

@@ -1,5 +1,4 @@
 import { Box, DialogContent } from '@mui/material';
-import { text } from '@/text';
 import { IPatient } from '@/interfaces/IPatient';
 import { calculateAge } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
@@ -10,27 +9,35 @@ interface VaccineCardProps {
   cardData: IVaccineCardItem[];
 }
 const VaccineCard = ({ patient }: VaccineCardProps) => {
-  const t = text;
   return (
     <>
       <DialogContent dividers>
         {/* Patient info */}
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           <LabelValue
-            label={'Name'}
+            label="Name"
             value={`${patient.first_name} ${patient.last_name}`}
           />
-          <LabelValue label={'Gender'} value={t(`common.${patient.gender}`)} />
           <LabelValue
-            label={'Age'}
-            value={`${calculateAge(patient.date_of_birth)} ${'Years'}`}
+            label="Gender"
+            value={
+              patient.gender === 'male'
+                ? 'Male'
+                : patient.gender === 'female'
+                  ? 'Female'
+                  : patient.gender
+            }
           />
           <LabelValue
-            label={'Phone'}
+            label="Age"
+            value={`${calculateAge(patient.date_of_birth)} Years`}
+          />
+          <LabelValue
+            label="Phone"
             value={formatPhoneNumber(patient.phone_number)}
           />
           <LabelValue
-            label={'Address'}
+            label="Address"
             value={[
               patient.province?.name_in_khmer,
               patient.district?.name_in_khmer,

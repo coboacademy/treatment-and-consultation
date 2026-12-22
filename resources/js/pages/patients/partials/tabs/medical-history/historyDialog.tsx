@@ -14,10 +14,17 @@ import {
   Typography,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { text } from '@/text';
 import Input from '@/components/form/input';
 import Select from '@/components/form/select';
-import { statuses, type HistoryRecord, type Section } from './types';
+import {
+  ADD_LABELS,
+  EDIT_LABELS,
+  FIELD_LABELS,
+  STATUS_LABELS,
+  statuses,
+  type HistoryRecord,
+  type Section,
+} from './types';
 type Props = {
   patientId: number;
   section: Section;
@@ -43,7 +50,6 @@ const HistoryDialog = ({
   suggestions,
   onClose,
 }: Props) => {
-  const t = text;
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const { control, handleSubmit } = useForm<FormData>({
@@ -59,11 +65,11 @@ const HistoryDialog = ({
   });
   const required = { required: 'This field is required' };
   const options = (values: readonly string[]) =>
-    values.map((value) => ({ value, label: t('medicalHistory.' + value) }));
+    values.map((value) => ({ value, label: STATUS_LABELS[value] ?? value }));
   const hasSeverity = section === 'conditions' || section === 'allergies';
   const hasClinician = section !== 'family' && section !== 'social';
   const requiresDate = section === 'conditions' || section === 'vaccinations';
-  const nameLabel = t('medicalHistory.fields.' + section);
+  const nameLabel = FIELD_LABELS[section];
   const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
   const clinicianLabel =
     section === 'conditions' ? 'Diagnosed By' : 'Clinician';
@@ -87,7 +93,9 @@ const HistoryDialog = ({
   };
   const title = readOnly
     ? 'View Details'
-    : t(`medicalHistory.${record ? 'edit' : 'add'}.${section}`);
+    : record
+      ? EDIT_LABELS[section]
+      : ADD_LABELS[section];
   const pair = {
     display: 'grid',
     gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' },
@@ -126,7 +134,7 @@ const HistoryDialog = ({
           size="small"
           onClick={onClose}
           disabled={saving}
-          aria-label={'Close'}
+          aria-label="Close"
         >
           <Close fontSize="small" />
         </IconButton>
@@ -137,13 +145,14 @@ const HistoryDialog = ({
             {[
               [nameLabel, record.name],
               [dateLabel, record.date],
-              ['Status', t('medicalHistory.' + record.status)],
+              ['Status', STATUS_LABELS[record.status] ?? record.status],
               [
                 'Severity',
-                record.severity && t('medicalHistory.' + record.severity),
+                record.severity &&
+                  (STATUS_LABELS[record.severity] ?? record.severity),
               ],
               [clinicianLabel, record.clinician],
-              ['Source', t('medicalHistory.' + record.source)],
+              ['Source', STATUS_LABELS[record.source] ?? record.source],
               ['Clinical Notes', record.notes],
             ].map(
               ([label, value]) =>
@@ -215,7 +224,7 @@ const HistoryDialog = ({
                 control={control}
                 name="status"
                 variant="outlined"
-                label={'Status'}
+                label="Status"
                 rules={required}
                 options={options(statuses[section])}
               />
@@ -225,7 +234,7 @@ const HistoryDialog = ({
                   name="severity"
                   variant="outlined"
                   clearable
-                  label={'Severity'}
+                  label="Severity"
                   options={options(['mild', 'moderate', 'severe', 'critical'])}
                 />
               )}
@@ -243,7 +252,7 @@ const HistoryDialog = ({
               control={control}
               name="source"
               variant="outlined"
-              label={'Source'}
+              label="Source"
               rules={required}
               options={options(['external', 'reported', 'clinic'])}
             />
@@ -251,7 +260,7 @@ const HistoryDialog = ({
               control={control}
               name="notes"
               variant="outlined"
-              label={'Clinical Notes'}
+              label="Clinical Notes"
               multiline
               rows={4}
               slotProps={{ htmlInput: { maxLength: 5000 } }}
@@ -266,7 +275,7 @@ const HistoryDialog = ({
           disabled={saving}
           onClick={onClose}
         >
-          {t(readOnly ? 'common.close' : 'common.cancel')}
+          {readOnly ? 'Close' : 'Cancel'}
         </Button>
         {!readOnly && (
           <Button

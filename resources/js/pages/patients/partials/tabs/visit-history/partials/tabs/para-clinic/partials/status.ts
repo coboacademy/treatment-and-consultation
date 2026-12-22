@@ -3,10 +3,10 @@ import type { ChipProps } from '@mui/material';
 export type StatusColor = ChipProps['color'];
 
 export const STATUS_OPTIONS: Record<string, string> = {
-  pending: 'patients.paraClinic.status.pending',
-  requested: 'patients.paraClinic.status.requested',
-  completed: 'patients.paraClinic.status.completed',
-  cancelled: 'patients.paraClinic.status.cancelled',
+  pending: 'Pending',
+  requested: 'Requested',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 };
 
 export const STATUS_COLORS: Record<string, StatusColor> = {

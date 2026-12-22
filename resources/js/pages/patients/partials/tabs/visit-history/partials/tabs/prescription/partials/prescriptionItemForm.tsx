@@ -134,7 +134,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Autocomplete
               control={control}
               name="medicine"
-              label={'Medicine'}
+              label="Medicine"
               options={medicines.map((medicine) => ({
                 label: medicine.name,
                 value: medicine.id,
@@ -146,7 +146,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Select
               control={control}
               name="route_id"
-              label={'Route'}
+              label="Route"
               options={routes.map((route) => ({
                 value: route.id,
                 label: route.name,
@@ -158,13 +158,13 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="quantity"
-              label={'Quantity'}
+              label="Quantity"
               type="number"
               rules={{
                 required: 'Quantity is required',
                 min: {
                   value: 1,
-                  message: 'Min {{min}}'.replace('{{min}}', String(1)),
+                  message: 'Min 1',
                 },
                 valueAsNumber: true,
               }}
@@ -179,7 +179,7 @@ const PrescriptionItemForm: FC<Props> = ({
                 marginBottom: '0.25rem',
               }}
             >
-              {'Unit'}
+              Unit
             </label>
             <Typography variant="body1" color="text.secondary">
               {watch('unit') || '—'}
@@ -195,7 +195,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="morning"
-              label={'Morning'}
+              label="Morning"
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -204,7 +204,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="afternoon"
-              label={'Afternoon'}
+              label="Afternoon"
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -213,7 +213,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="evening"
-              label={'Evening'}
+              label="Evening"
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -222,7 +222,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="night"
-              label={'Night'}
+              label="Night"
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -231,7 +231,7 @@ const PrescriptionItemForm: FC<Props> = ({
             <Input
               control={control}
               name="numberOfDay"
-              label={'Number of Days'}
+              label="Number of Days"
               type="number"
               rules={{ valueAsNumber: true }}
             />
@@ -240,18 +240,18 @@ const PrescriptionItemForm: FC<Props> = ({
             <Autocomplete
               control={control}
               name="instruction"
-              label={'Instruction'}
+              label="Instruction"
               options={instructions}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="notes" label={'Notes'} />
+            <Input control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={closeModal} variant="outlined">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button type="submit" variant="contained">
           {defaultValues ? 'Save' : 'Add'}

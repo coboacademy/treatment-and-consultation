@@ -5,7 +5,6 @@ import Select from '@/components/form/select';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/toast';
 import { useState } from 'react';
-import { text } from '@/text';
 import { Button } from '@/components/ui/button';
 import type { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import type { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
@@ -44,14 +43,13 @@ const NotAdministeredDialog = ({
   variant,
   onClose,
 }: NotAdministeredDialogProps) => {
-  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const reasons = variant === 'missed' ? MISSED_REASONS : REFUSED_REASONS;
   const title =
     variant === 'missed'
-      ? t('patients.medicationAdministration.recordMissed')
-      : t('patients.medicationAdministration.recordRefused');
+      ? 'Record as missed'
+      : 'Record as refused';
   const endpoint = variant === 'missed' ? 'missed' : 'refused';
   const { control, handleSubmit } = useForm<NotAdministeredFormData>({
     defaultValues: { reason: '', note: '' },
@@ -81,9 +79,7 @@ const NotAdministeredDialog = ({
           toast(
             typeof message === 'string'
               ? message
-              : t('patients.medicationAdministration.recordDoseError', {
-                  variant,
-                }),
+              : `Unable to record this dose as ${variant}.`,
             { variant: 'error' },
           );
         },
@@ -118,22 +114,22 @@ const NotAdministeredDialog = ({
                 gap: 0.5,
               }}
             >
-              <Box>
-                {t('patients.medicationAdministration.labelMedicine')}{' '}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                <span>Medicine:</span>
                 <strong>{medicineName}</strong>
               </Box>
-              <Box>
-                {t('patients.medicationAdministration.labelDose')}{' '}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                <span>Dose:</span>
                 <strong>
                   {order.dosage} {order.unit}
                 </strong>
               </Box>
-              <Box>
-                {t('patients.medicationAdministration.labelRoute')}{' '}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                <span>Route:</span>
                 <strong>{order.route?.name}</strong>
               </Box>
-              <Box>
-                {t('patients.medicationAdministration.labelScheduled')}{' '}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                <span>Scheduled:</span>
                 <strong>{scheduledTime}</strong>
               </Box>
             </Box>
@@ -141,23 +137,21 @@ const NotAdministeredDialog = ({
 
           {/* Reason */}
           <Select
-            label={t('patients.medicationAdministration.reason')}
+            label="Reason"
             control={control}
             name="reason"
             options={reasons}
             rules={{
-              required: t('patients.medicationAdministration.selectReason'),
+              required: 'Select a reason',
             }}
           />
 
           {/* Notes */}
           <Input
-            label={t('patients.medicationAdministration.notesOptional')}
+            label="Notes (optional)"
             control={control}
             name="note"
-            placeholder={t(
-              'patients.medicationAdministration.detailsPlaceholder',
-            )}
+            placeholder="Enter additional details"
             multiline
             rows={2}
           />

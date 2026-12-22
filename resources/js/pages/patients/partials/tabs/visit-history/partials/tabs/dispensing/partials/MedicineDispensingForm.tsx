@@ -107,7 +107,7 @@ const MedicineDispensingForm = ({
       ];
     });
     toast(
-      '{{name}} added to cart.'.replace('{{name}}', String(medicine.name)),
+      `${medicine.name} added to cart.`,
       {
         variant: 'success',
       },
@@ -158,8 +158,8 @@ const MedicineDispensingForm = ({
             <Autocomplete
               control={itemControl}
               name="medicine_id"
-              label={'Medicine'}
-              placeholder={'Search medicine'}
+              label="Medicine"
+              placeholder="Search medicine"
               options={medicines.map((medicine) => ({
                 label: medicine.name,
                 value: medicine.id,
@@ -172,7 +172,7 @@ const MedicineDispensingForm = ({
               fullWidth
               size="small"
               variant="standard"
-              label={'Unit'}
+              label="Unit"
               value={selectedMedicine?.unit?.name ?? ''}
               slotProps={{ htmlInput: { readOnly: true } }}
             />
@@ -181,15 +181,15 @@ const MedicineDispensingForm = ({
             <Input
               control={itemControl}
               name="quantity"
-              label={'Quantity'}
+              label="Quantity"
               type="number"
-              placeholder={'e.g. 10'}
+              placeholder="e.g. 10"
               slotProps={{ htmlInput: { min: 0.01, step: '0.01' } }}
               rules={{
                 required: 'This field is required',
                 min: {
                   value: 0.01,
-                  message: 'Min {{min}}'.replace('{{min}}', String(0.01)),
+                  message: 'Min 0.01',
                 },
               }}
             />
@@ -202,7 +202,7 @@ const MedicineDispensingForm = ({
               fullWidth
               sx={{ mt: { md: 2 } }}
             >
-              {'Add to Cart'}
+              Add to Cart
             </Button>
           </Grid>
         </Grid>
@@ -211,10 +211,10 @@ const MedicineDispensingForm = ({
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>{'Medicine'}</TableCell>
-                <TableCell>{'Quantity'}</TableCell>
-                <TableCell>{'Unit'}</TableCell>
-                <TableCell align="right">{'Actions'}</TableCell>
+                <TableCell>Medicine</TableCell>
+                <TableCell>Quantity</TableCell>
+                <TableCell>Unit</TableCell>
+                <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -225,7 +225,7 @@ const MedicineDispensingForm = ({
                       variant="body2"
                       sx={{ color: 'text.secondary', py: 1 }}
                     >
-                      {'No medicines added yet.'}
+                      No medicines added yet.
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -239,7 +239,7 @@ const MedicineDispensingForm = ({
                       <IconButton
                         size="small"
                         color="error"
-                        aria-label={'Remove from cart'}
+                        aria-label="Remove from cart"
                         onClick={() => handleRemove(item.medicine_id)}
                       >
                         <DeleteIcon fontSize="small" />
@@ -256,8 +256,8 @@ const MedicineDispensingForm = ({
           <Textarea
             control={control}
             name="notes"
-            label={'Note'}
-            placeholder={'Enter any additional notes'}
+            label="Note"
+            placeholder="Enter any additional notes"
             rules={{
               maxLength: {
                 value: 1000,
@@ -269,14 +269,14 @@ const MedicineDispensingForm = ({
       </DialogContent>
       <DialogActions>
         <Button type="button" variant="outlined" onClick={onClose}>
-          {'Cancel'}
+          Cancel
         </Button>
         <Button
           type="submit"
           variant="contained"
           disabled={isProcessing || cart.length === 0}
         >
-          {'Dispense ({{count}})'.replace('{{count}}', String(cart.length))}
+          {`Dispense (${cart.length})`}
         </Button>
       </DialogActions>
     </Box>

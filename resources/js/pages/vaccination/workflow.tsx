@@ -265,10 +265,14 @@ const VaccinationWorkflow = () => {
               <Typography variant="h6">
                 {patient.khmer_first_name} {patient.khmer_last_name}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {patient.first_name} {patient.last_name} ·{' '}
-                {formatDob(patient.date_of_birth)} ·{' '}
-                {formatPhoneNumber(patient.phone_number)}
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
+              >
+                <span>{patient.first_name} {patient.last_name} ·</span>
+                <span>{formatDob(patient.date_of_birth)} ·</span>
+                <span>{formatPhoneNumber(patient.phone_number)}</span>
               </Typography>
             </Box>
           </Stack>
@@ -308,14 +312,19 @@ const VaccinationWorkflow = () => {
           </Alert>
         ) : (
           <Alert severity={outcome ? 'success' : 'info'}>
-            {'Visit #{{id}} is active'.replace(
-              '{{id}}',
-              String(selectedVisit.id),
-            )}{' '}
-            ·{' '}
-            {outcome
-              ? t(`patients.vaccination.outcomeLabel.${outcome.outcome}`)
-              : 'No outcome recorded yet'}
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{ flexWrap: 'wrap' }}
+            >
+              <span>{`Visit #${selectedVisit.id} is active`}</span>
+              <span>·</span>
+              <span>
+                {outcome
+                  ? t(`patients.vaccination.outcomeLabel.${outcome.outcome}`)
+                  : 'No outcome recorded yet'}
+              </span>
+            </Stack>
           </Alert>
         )}
 
@@ -615,13 +624,10 @@ const VaccinationWorkflow = () => {
                           <Box>
                             <Typography
                               variant="body2"
-                              sx={{ fontWeight: 500 }}
+                              sx={{ display: 'flex', gap: 0.5, fontWeight: 500 }}
                             >
-                              {'Dose {{dose_number}}'.replace(
-                                '{{dose_number}}',
-                                String(dose.dose_number),
-                              )}{' '}
-                              · {formatDate(dose.administered_date)}
+                              <span>{`Dose ${dose.dose_number}`}</span>
+                              <span>· {formatDate(dose.administered_date)}</span>
                             </Typography>
                             <Typography
                               variant="caption"

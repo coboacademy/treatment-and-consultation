@@ -14,7 +14,6 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/usePagination';
-import { text } from '@/text';
 import type React from 'react';
 import { formatCreatedDateTime } from '@/utils/date';
 import { Box, Button, Typography } from '@mui/material';
@@ -27,14 +26,13 @@ const ConsultationTab = ({
   visitId: number | null;
 }) => {
   const { openAlert } = useModal();
-  const t = text;
   const { consultations } = usePage<{
     consultations: IPagination<IConsultation>;
   }>().props;
   const { data: rows, total, current_page, per_page } = consultations;
   const handleDelete = (consultation: IConsultation) => {
     openAlert({
-      message: t('patients.consultation.deleteConfirm'),
+      message: 'Delete this consultation?',
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
@@ -121,7 +119,7 @@ const ConsultationTab = ({
         <GridActionsCellItem
           key={`view-${params.id}`}
           icon={<Visibility sx={{ color: 'secondary.main' }} />}
-          label={t('patients.consultation.actionView')}
+          label="View consultation"
           onClick={() =>
             router.visit(
               `/patients/${patientId}/consultations/${params.row.id}`,
@@ -132,7 +130,7 @@ const ConsultationTab = ({
         <GridActionsCellItem
           key={`edit-${params.id}`}
           icon={<Edit sx={{ color: 'info.main' }} />}
-          label={t('patients.consultation.actionEdit')}
+          label="Edit consultation"
           onClick={() =>
             router.visit(
               `/patients/${patientId}/consultations/${params.row.id}/edit`,
@@ -143,7 +141,7 @@ const ConsultationTab = ({
         <GridActionsCellItem
           key={`delete-${params.id}`}
           icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={t('patients.consultation.actionDelete')}
+          label="Delete consultation"
           onClick={() => handleDelete(params.row as IConsultation)}
           showInMenu={false}
         />,
@@ -169,7 +167,7 @@ const ConsultationTab = ({
           variant="contained"
           startIcon={<Add />}
         >
-          {'New Consultation'}
+          New Consultation
         </Button>
       </Box>
 

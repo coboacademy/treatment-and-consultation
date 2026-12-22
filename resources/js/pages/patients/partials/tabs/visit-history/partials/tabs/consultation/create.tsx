@@ -2,7 +2,6 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import { IConsultationFormData } from '@/interfaces/IConsultation';
 import type { IPatient } from '@/interfaces/IPatient';
@@ -14,7 +13,6 @@ const CreateConsultation = ({
   patient: IPatient;
   visitId: number | null;
 }) => {
-  const t = text;
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<IConsultationFormData>({
     defaultValues: {
@@ -65,7 +63,7 @@ const CreateConsultation = ({
   });
   return (
     <>
-      <Head title={'New Consultation'} />
+      <Head title="New Consultation" />
       <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box
           sx={{
@@ -81,7 +79,7 @@ const CreateConsultation = ({
           <IconButton
             onClick={() => router.visit(backUrl)}
             size="small"
-            aria-label={t('patients.shared.back')}
+            aria-label="Go back"
             sx={{ color: 'text.secondary' }}
           >
             <ArrowLeft sx={{ fontSize: 20 }} />
@@ -91,7 +89,7 @@ const CreateConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {'New Consultation'}
+              New Consultation
             </Typography>
             <Typography
               variant="body1"
@@ -121,14 +119,14 @@ const CreateConsultation = ({
                     variant="outlined"
                     onClick={() => router.visit(backUrl)}
                   >
-                    {'Cancel'}
+                    Cancel
                   </Button>
                   <Button
                     type="submit"
                     variant="contained"
                     disabled={isProcessing}
                   >
-                    {'Create'}
+                    Create
                   </Button>
                 </Box>
               </Box>

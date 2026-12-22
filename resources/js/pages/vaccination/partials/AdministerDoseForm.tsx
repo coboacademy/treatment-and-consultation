@@ -102,11 +102,17 @@ const AdministerDoseForm = ({
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Typography variant="caption" color="text.secondary">
-              {'Expiry'}:{' '}
-              {vaccine.usable_lots.find(
-                (lot) => lot.id === watch('vaccine_lot_id'),
-              )?.expiry_date ?? '—'}
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: 'flex', gap: 0.5 }}
+            >
+              <span>Expiry:</span>
+              <span>
+                {vaccine.usable_lots.find(
+                  (lot) => lot.id === watch('vaccine_lot_id'),
+                )?.expiry_date ?? '—'}
+              </span>
             </Typography>
           </Grid>
           <Grid size={{ md: 6 }}>

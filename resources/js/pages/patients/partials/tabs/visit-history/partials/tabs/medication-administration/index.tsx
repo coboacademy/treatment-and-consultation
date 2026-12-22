@@ -6,7 +6,6 @@ import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
 import { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
 import Pagination from '@/components/table/Pagination';
 import { useState, useMemo } from 'react';
-import { text } from '@/text';
 import MedicationOrderCard from './partials/MedicationOrderCard';
 import AdministerDialog from './partials/AdministerDialog';
 import NotAdministeredDialog from './partials/NotAdministeredDialog';
@@ -24,7 +23,6 @@ type Props = {
   visitId: number;
 };
 const MedicationAdministrationTab = ({ visitId }: Props) => {
-  const t = text;
   const { medicationOrders } = usePage<{
     medicationOrders: PaginatedData<IMedicationOrder>;
   }>().props;
@@ -43,7 +41,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
     administration: IMedicationAdministration,
   ) => {
     openModal({
-      title: t('patients.medicationAdministration.confirmTitle'),
+      title: 'Confirm medication administration',
       content: (
         <AdministerDialog
           order={order}
@@ -62,8 +60,8 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
   ) => {
     const title =
       variant === 'missed'
-        ? t('patients.medicationAdministration.recordMissed')
-        : t('patients.medicationAdministration.recordRefused');
+        ? 'Record as missed'
+        : 'Record as refused';
     openModal({
       title,
       content: (
@@ -80,9 +78,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
   };
   const handleViewHistory = (order: IMedicationOrder) => {
     openModal({
-      title: t('patients.medicationAdministration.historyTitle', {
-        name: order.medicine?.name ?? 'Medication',
-      }),
+      title: `Administration history: ${order.medicine?.name ?? 'Medication'}`,
       content: (
         <AdministrationHistoryDialog
           order={order}
@@ -114,7 +110,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
           <Box
             component="input"
             type="text"
-            placeholder={'Search medicine'}
+            placeholder="Search medicine"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{
@@ -138,12 +134,12 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       {filteredData.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
-            {t('patients.medicationAdministration.emptyTitle')}
+            No medication administrations yet
           </Box>
           <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
             {searchTerm
               ? 'Try a different search term'
-              : t('patients.medicationAdministration.emptyHint')}
+              : 'Medication administrations will appear here.'}
           </Box>
         </Box>
       ) : (

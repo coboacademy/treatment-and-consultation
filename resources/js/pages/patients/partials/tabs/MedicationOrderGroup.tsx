@@ -1,6 +1,5 @@
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
-import { text } from '@/text';
 import { useModal } from '@/components/modal';
 import {
   Edit as Pencil,
@@ -22,19 +21,19 @@ const ORDER_STATUS: Record<
   }
 > = {
   active: {
-    label: 'patients.shared.status.active',
+    label: 'Active',
     className: 'bg-green-100 text-green-700',
   },
   on_hold: {
-    label: 'patients.shared.status.onHold',
+    label: 'On Hold',
     className: 'bg-amber-100 text-amber-700',
   },
   stopped: {
-    label: 'patients.shared.status.stopped',
+    label: 'Stopped',
     className: 'bg-red-100 text-red-700',
   },
   completed: {
-    label: 'patients.shared.status.completed',
+    label: 'Completed',
     className: 'bg-blue-100 text-blue-700',
   },
 };
@@ -48,7 +47,6 @@ const MedicationOrderGroup = ({
   visitId,
   onEdit,
 }: MedicationOrderGroupProps) => {
-  const t = text;
   const { openAlert } = useModal();
   const statusBadge = ORDER_STATUS[order.status] ?? ORDER_STATUS.active;
   const medicineName = order.medicine?.name ?? 'Unknown';
@@ -65,7 +63,7 @@ const MedicationOrderGroup = ({
   const totalDoses = order.duration ?? 0;
   const handleStop = () => {
     openAlert({
-      message: 'Stop {{name}}?'.replace('{{name}}', String(medicineName)),
+      message: `Stop ${medicineName}?`,
       description: 'All pending doses will be cancelled.',
       variant: 'danger',
       confirmLabel: 'Stop',
@@ -75,12 +73,8 @@ const MedicationOrderGroup = ({
   };
   const handleContinue = () => {
     openAlert({
-      message: 'Continue {{name}}?'.replace('{{name}}', String(medicineName)),
-      description:
-        'Start a new cycle (cycle {{cycleNo}}) with the same order.'.replace(
-          '{{cycleNo}}',
-          String(order.cycle_no + 1),
-        ),
+      message: `Continue ${medicineName}?`,
+      description: `Start a new cycle (cycle ${order.cycle_no + 1}) with the same order.`,
       variant: 'info',
       confirmLabel: 'Continue',
       onConfirm: () =>
@@ -89,7 +83,7 @@ const MedicationOrderGroup = ({
   };
   const handleHold = () => {
     openAlert({
-      message: 'Hold {{name}}?'.replace('{{name}}', String(medicineName)),
+      message: `Hold ${medicineName}?`,
       description: 'Pending doses will be paused until the order is resumed.',
       variant: 'warning',
       confirmLabel: 'Hold',
@@ -148,7 +142,7 @@ const MedicationOrderGroup = ({
                 fontWeight: 500,
               }}
             >
-              {t(statusBadge.label)}
+              {statusBadge.label}
             </Box>
           </Box>
           {/* Dosage / Route / Interval */}
@@ -173,20 +167,14 @@ const MedicationOrderGroup = ({
               <>
                 <Box>&middot;</Box>
                 <Box>
-                  {'${{price}} / dose'.replace(
-                    '{{price}}',
-                    String(Number(unitPrice).toFixed(2)),
-                  )}
+                  {`$${Number(unitPrice).toFixed(2)} / dose`}
                 </Box>
               </>
             )}
           </Box>
           {order.created_by && (
             <Box sx={{ fontSize: 12, color: '#94a3b8', mt: 0.5 }}>
-              {'Prescribed by {{name}}'.replace(
-                '{{name}}',
-                String(order.created_by),
-              )}
+              {`Prescribed by ${order.created_by}`}
             </Box>
           )}
           {order.notes && (
@@ -203,8 +191,8 @@ const MedicationOrderGroup = ({
           {canEdit && (
             <IconButton
               onClick={() => onEdit(order)}
-              aria-label={'Edit order'}
-              title={'Edit'}
+              aria-label="Edit order"
+              title="Edit"
             >
               <Pencil sx={{ fontSize: 14 }} />
             </IconButton>
@@ -212,35 +200,35 @@ const MedicationOrderGroup = ({
           {order.status === 'active' && (
             <>
               <Button variant="outline" size="sm" onClick={handleHold}>
-                <Pause sx={{ fontSize: 14 }} /> {'Hold'}
+                <Pause sx={{ fontSize: 14 }} /> Hold
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                <StopCircle sx={{ fontSize: 14 }} /> Stop
               </Button>
             </>
           )}
           {order.status === 'on_hold' && (
             <>
               <Button variant="outline" size="sm" onClick={handleResume}>
-                <Play sx={{ fontSize: 14 }} /> {'Resume'}
+                <Play sx={{ fontSize: 14 }} /> Resume
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                <StopCircle sx={{ fontSize: 14 }} /> Stop
               </Button>
             </>
           )}
           {order.status === 'completed' && (
             <>
               <Button variant="outline" size="sm" onClick={handleContinue}>
-                <RotateCcw sx={{ fontSize: 14 }} /> {'Continue'}
+                <RotateCcw sx={{ fontSize: 14 }} /> Continue
               </Button>
               <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> {'Stop'}
+                <StopCircle sx={{ fontSize: 14 }} /> Stop
               </Button>
             </>
           )}
           {order.status === 'stopped' && (
-            <Box sx={{ fontSize: 12, color: '#94a3b8' }}>{'Stopped'}</Box>
+            <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Stopped</Box>
           )}
         </Box>
       </Box>
@@ -264,9 +252,9 @@ const MedicationOrderGroup = ({
               letterSpacing: '0.05em',
             }}
           >
-            <Box sx={{ minWidth: 120 }}>{'Cycle'}</Box>
-            <Box sx={{ flex: 1 }}>{'Doses'}</Box>
-            <Box>{'Progress'}</Box>
+            <Box sx={{ minWidth: 120 }}>Cycle</Box>
+            <Box sx={{ flex: 1 }}>Doses</Box>
+            <Box>Progress</Box>
           </Box>
 
           {cycles.map((cycleNo) => {
@@ -299,7 +287,7 @@ const MedicationOrderGroup = ({
             fontSize: 13,
           }}
         >
-          {'No doses scheduled yet'}
+          No doses scheduled yet
         </Box>
       )}
     </Box>

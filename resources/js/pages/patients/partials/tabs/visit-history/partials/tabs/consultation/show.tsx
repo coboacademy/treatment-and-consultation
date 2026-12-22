@@ -3,7 +3,6 @@ import KeyboardBackspaceIcon from '@mui/icons-material/KeyboardBackspace';
 import EditIcon from '@mui/icons-material/Edit';
 import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
-import { text } from '@/text';
 import ConsultationForm from './partials/ConsultationForm';
 import type {
   IConsultation,
@@ -18,7 +17,6 @@ const ShowConsultation = ({
   patient: IPatient;
   consultation: IConsultation;
 }) => {
-  const t = text;
   const { control, reset } = useForm<IConsultationFormData>();
   useEffect(() => {
     reset({
@@ -60,7 +58,7 @@ const ShowConsultation = ({
   }, [consultation, reset]);
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Head title={'Consultation Details'} />
+      <Head title="Consultation Details" />
       <Box
         sx={{
           borderBottom: '1px solid #cbd5e1',
@@ -80,7 +78,7 @@ const ShowConsultation = ({
               )
             }
             size="small"
-            aria-label={t('patients.shared.back')}
+            aria-label="Go back"
             sx={{ color: 'text.secondary' }}
           >
             <KeyboardBackspaceIcon />
@@ -90,10 +88,13 @@ const ShowConsultation = ({
               variant="h6"
               sx={{ fontWeight: 700, color: 'text.primary' }}
             >
-              {'Consultation Details'}
+              Consultation Details
             </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              {'Patient'}{' '}
+            <Typography
+              variant="body1"
+              sx={{ display: 'flex', gap: 0.5, color: 'text.secondary' }}
+            >
+              <span>Patient</span>
               <Box
                 component="span"
                 sx={{ fontWeight: 500, fontFamily: 'var(--font-khmer)' }}
@@ -112,7 +113,7 @@ const ShowConsultation = ({
             )
           }
         >
-          {'Edit'}
+          Edit
         </Button>
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto' }}>

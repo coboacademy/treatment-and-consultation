@@ -7,9 +7,13 @@ import {
   WarningAmberOutlined,
 } from '@mui/icons-material';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { text } from '@/text';
 import { formatDate } from '@/utils/date';
-import type { HistoryRecord, Section } from './types';
+import {
+  SECTION_LABELS,
+  STATUS_LABELS,
+  type HistoryRecord,
+  type Section,
+} from './types';
 type Props = {
   records: HistoryRecord[];
   onManage: (section: Section) => void;
@@ -34,7 +38,6 @@ const latestDate = (records: HistoryRecord[]) => {
   return latest ? formatDate(latest) : '—';
 };
 const Overview = ({ records, onManage }: Props) => {
-  const t = text;
   const sectionRecords = (section: Section) =>
     records.filter((record) => record.section === section);
   const conditions = sectionRecords('conditions');
@@ -120,7 +123,7 @@ const Overview = ({ records, onManage }: Props) => {
       }}
     >
       <Typography component="h2" sx={{ fontSize: 20, fontWeight: 600 }}>
-        {'Medical Summary'}
+        Medical Summary
       </Typography>
       <Box
         sx={{
@@ -179,11 +182,11 @@ const Overview = ({ records, onManage }: Props) => {
         <Stack direction="row" sx={{ gap: 1, alignItems: 'center', mb: 1.5 }}>
           <HealthAndSafetyOutlined sx={{ color: '#185078', fontSize: 20 }} />
           <Typography component="h3" sx={heading}>
-            {'Important Clinical Alerts'}
+            Important Clinical Alerts
           </Typography>
         </Stack>
         {!alerts.length && (
-          <Typography sx={secondary}>{'No alerts recorded'}</Typography>
+          <Typography sx={secondary}>No alerts recorded</Typography>
         )}
         <Box
           sx={{
@@ -217,10 +220,12 @@ const Overview = ({ records, onManage }: Props) => {
                     {record.name}
                   </Typography>
                   <Typography sx={{ fontSize: 13 }}>
-                    {t(`medicalHistory.${record.section}`)} ·{' '}
-                    {t(`medicalHistory.${status}`)}
+                    <Box component="span" sx={{ mr: 0.5 }}>
+                      {SECTION_LABELS[record.section]} ·
+                    </Box>
+                    {STATUS_LABELS[status] ?? status}
                     {record.severity &&
-                      ` · ${t(`medicalHistory.${record.severity}`)}`}
+                      ` · ${STATUS_LABELS[record.severity] ?? record.severity}`}
                   </Typography>
                   {record.notes && record.notes !== record.name && (
                     <Typography sx={{ fontSize: 13 }}>
@@ -256,16 +261,16 @@ const Overview = ({ records, onManage }: Props) => {
               </Typography>
               <Button
                 size="small"
-                aria-label={`${'Manage'} ${label}`}
+                aria-label={`Manage ${label}`}
                 onClick={() => onManage(section)}
                 sx={{ color: '#185078' }}
               >
-                {'Manage'}
+                Manage
               </Button>
             </Stack>
             {!items.length && (
               <Typography sx={{ ...secondary, mt: 1 }}>
-                {'No records yet'}
+                No records yet
               </Typography>
             )}
             {items.map((record) => (
@@ -306,7 +311,7 @@ const Overview = ({ records, onManage }: Props) => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {t(`medicalHistory.${record.status}`)}
+                  {STATUS_LABELS[record.status] ?? record.status}
                 </Box>
               </Stack>
             ))}

@@ -184,7 +184,9 @@ const AlertItem = ({ alert }: { alert: IDashboardVaccinationAlert }) => {
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="body2" noWrap sx={{ fontWeight: 'medium' }}>
-            {patientName}{' '}
+            <Box component="span" sx={{ mr: 0.5 }}>
+              {patientName}
+            </Box>
             {englishName && (
               <Typography
                 component="span"

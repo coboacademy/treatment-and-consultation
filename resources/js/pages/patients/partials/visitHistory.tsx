@@ -53,7 +53,7 @@ const VisitHistory = ({
           fontSize: 14,
         }}
       >
-        {'No visits yet'}
+        No visits yet
       </Typography>
     );
   }
@@ -117,10 +117,7 @@ const VisitHistory = ({
                     color: isSelected ? 'text.primary' : 'text.secondary',
                   }}
                 >
-                  {'Started {{date}}'.replace(
-                    '{{date}}',
-                    String(formatCreatedDateTime(v.created_at)),
-                  )}
+                  {`Started ${formatCreatedDateTime(v.created_at)}`}
                 </Typography>
                 {v.status !== 'active' && (
                   <Typography
@@ -130,12 +127,7 @@ const VisitHistory = ({
                       color: 'text.secondary',
                     }}
                   >
-                    {'Ended {{date}}'.replace(
-                      '{{date}}',
-                      String(
-                        formatCreatedDateTime(v.closed_at ?? v.updated_at),
-                      ),
-                    )}
+                    {`Ended ${formatCreatedDateTime(v.closed_at ?? v.updated_at)}`}
                   </Typography>
                 )}
               </Box>
@@ -165,7 +157,7 @@ const VisitHistory = ({
                     }}
                     sx={{ fontSize: 12, py: 0.375 }}
                   >
-                    {'Admit'}
+                    Admit
                   </Button>
                 )}
                 <Button
@@ -178,7 +170,7 @@ const VisitHistory = ({
                   }}
                   sx={{ fontSize: 12, py: 0.375 }}
                 >
-                  {'Close'}
+                  Close
                 </Button>
               </Box>
             )}

@@ -6,6 +6,7 @@ import {
 } from '@mui/icons-material';
 import {
   Alert,
+  Box,
   Card,
   Chip,
   Grid,
@@ -103,9 +104,13 @@ const PatientInfo = ({
         )}
       </Stack>
       <Alert severity="warning" sx={{ width: '100%' }}>
-        {'Allergies'}:{' '}
-        {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
-          'No allergy recorded'}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          <Box component="span">Allergies:</Box>
+          <Box component="span">
+            {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
+              'No allergy recorded'}
+          </Box>
+        </Box>
       </Alert>
     </Stack>
   );

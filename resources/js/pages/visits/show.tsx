@@ -258,7 +258,7 @@ const VisitShow = ({
                     <Box>
                       <Box>{item.medicine ?? '—'}</Box>
                       <Box>{item.route}</Box>
-                      <Box>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
                         {[
                           item.morning,
                           item.afternoon,
@@ -266,8 +266,8 @@ const VisitShow = ({
                           item.night,
                         ]
                           .filter((v) => Number(v) > 0)
-                          .join('/')}{' '}
-                        {item.unit}
+                          .join('/')}
+                        <Box component="span">{item.unit}</Box>
                       </Box>
                       {item.number_of_day && <Box>{item.number_of_day}d</Box>}
                       {item.quantity && <Box>Qty: {item.quantity}</Box>}
