@@ -20,13 +20,23 @@ const toDays = (
 const AgeRule = ({ control, ageRuleIndex, onRemove, units }: Props) => {
   const validateWholeNumber =
     (label: string) =>
-    (value: unknown): true | string => {
-      const number = Number(value);
-      if (!Number.isFinite(number)) return '{{label}} must be a number';
-      if (number < 0) return '{{label}} cannot be negative';
-      if (!Number.isInteger(number)) return '{{label}} must be a whole number';
-      return true;
-    };
+      (value: unknown): true | string => {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return `${label} must be a number`;
+        }
+
+        if (number < 0) {
+          return `${label} cannot be negative`;
+        }
+
+        if (!Number.isInteger(number)) {
+          return `${label} must be a whole number`;
+        }
+
+        return true;
+      };
   const validateMaxAge = (
     maxAgeValue: unknown,
     formValues: IVaccineFormData,

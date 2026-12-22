@@ -15,16 +15,7 @@ type Props = {
   onAdmit: (visitId: number) => void;
   onClose: (visitId: number) => void;
 };
-const TYPE_COLORS: Record<
-  IVisit['type'],
-  {
-    main: string;
-    tint: string;
-  }
-> = {
-  IPD: { main: '#a66a19', tint: '#fff5e4' },
-  OPD: { main: '#006963', tint: '#edf9f7' },
-};
+
 // Reveal an older visit after navigation without scrolling the patient page.
 const revealSelectedVisit = (item: HTMLElement | null) => {
   if (!item?.parentElement) return;
@@ -70,7 +61,7 @@ const VisitHistory = ({
       {allVisits.map((v) => {
         const isSelected = selectedVisit?.id === v.id;
         const isActive = v.status === 'active';
-        const { main, tint } = TYPE_COLORS[v.type];
+
         return (
           <ListItemButton
             key={v.id}

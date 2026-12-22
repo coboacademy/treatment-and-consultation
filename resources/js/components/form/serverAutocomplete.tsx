@@ -72,9 +72,9 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
     () =>
       hasInitialOption
         ? {
-            value: initialOptionValue,
-            label: initialOptionLabel,
-          }
+          value: initialOptionValue,
+          label: initialOptionLabel,
+        }
         : null,
     [hasInitialOption, initialOptionLabel, initialOptionValue],
   );
@@ -120,11 +120,11 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
         .then((data: IOption<any>[]) => {
           const nextOptions = normalizedInitialOption
             ? [
-                normalizedInitialOption,
-                ...data.filter(
-                  (option) => option.value !== normalizedInitialOption.value,
-                ),
-              ]
+              normalizedInitialOption,
+              ...data.filter(
+                (option) => option.value !== normalizedInitialOption.value,
+              ),
+            ]
             : data;
 
           setOptions(nextOptions);

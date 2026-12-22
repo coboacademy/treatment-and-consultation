@@ -9,6 +9,8 @@ Existing formatter and lint config win (Pint, Prettier, ESLint, TypeScript). Nev
 ## Blank lines around control flow (PHP and TS)
 One blank line above and one below every `if`, `switch`, `match`, `for`, `foreach`, `while`, `do`, `try` block.
 
+Apply the same spacing to every function and method: keep exactly one blank line before its declaration and one blank line after its closing brace. This includes named functions, class methods, and function expressions assigned to variables or passed as callbacks. Do not add blank lines immediately inside the function's opening or closing braces. At the start or end of a file, omit the blank line where no surrounding code exists.
+
 ```php
 public function sync(Patient $patient): void
 {
@@ -58,6 +60,7 @@ If the project already uses other file casing (e.g. kebab-case), follow it. Avoi
 
 ## TypeScript / React
 - `interface` for props and object contracts; `type` for unions and small aliases. No `React.FC`.
+- In JSX, write static string props with double quotes and no expression braces (for example, `<Head title="Patient List" />`, not `<Head title={'Patient List'} />`). Render static text directly (for example, `<Typography>Patient List</Typography>`, not `<Typography>{'Patient List'}</Typography>`). Use braces only when a prop or child needs a JavaScript expression.
 - `import type` for types. No `any`: use `unknown` and narrow.
 - `const` by default, never `var`. `===`. Early returns. Use `?.` and `??`, but do not hide real errors.
 - `async`/`await` with error handling. No `console.log`.

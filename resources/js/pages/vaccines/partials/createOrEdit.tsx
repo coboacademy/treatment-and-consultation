@@ -58,10 +58,10 @@ const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
     defaultValues: vaccine
       ? { ...vaccine }
       : {
-          name: '',
-          description: '',
-          age_rules: [],
-        },
+        name: '',
+        description: '',
+        age_rules: [],
+      },
   });
 
   const {

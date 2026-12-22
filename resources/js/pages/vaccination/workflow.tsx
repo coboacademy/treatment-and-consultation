@@ -414,13 +414,13 @@ const VaccinationWorkflow = () => {
                   <VaccineStatusCard status={status} />
                   {status.status === 'too_early' &&
                     status.next_dose_due_date && (
-                      <Alert severity="info" sx={{ mt: 2 }}>
-                        {'Next dose cannot be given before {{date}}.'.replace(
-                          '{{date}}',
-                          String(status.next_dose_due_date),
-                        )}
-                      </Alert>
-                    )}
+                    <Alert severity="info" sx={{ mt: 2 }}>
+                      {'Next dose cannot be given before {{date}}.'.replace(
+                        '{{date}}',
+                        String(status.next_dose_due_date),
+                      )}
+                    </Alert>
+                  )}
                   {status.status === 'complete' && (
                     <Alert severity="success" sx={{ mt: 2 }}>
                       {'This patient has completed all recommended doses.'}
@@ -453,19 +453,19 @@ const VaccinationWorkflow = () => {
                       <Typography variant="body2" color="text.secondary">
                         {selectedVaccine.package_coverage
                           ? '{{package}} \u2014 {{remaining}} dose(s) remaining'
-                              .replace(
-                                '{{package}}',
-                                String(
-                                  selectedVaccine.package_coverage.package_name,
-                                ),
-                              )
-                              .replace(
-                                '{{remaining}}',
-                                String(
-                                  selectedVaccine.package_coverage
-                                    .remaining_doses,
-                                ),
-                              )
+                            .replace(
+                              '{{package}}',
+                              String(
+                                selectedVaccine.package_coverage.package_name,
+                              ),
+                            )
+                            .replace(
+                              '{{remaining}}',
+                              String(
+                                selectedVaccine.package_coverage
+                                  .remaining_doses,
+                              ),
+                            )
                           : 'No active package covers this vaccine.'}
                       </Typography>
                     </Box>
@@ -599,10 +599,10 @@ const VaccinationWorkflow = () => {
                   )}
                   {canAdminister &&
                     selectedVaccine.usable_lots.length === 0 && (
-                      <Alert severity="error" sx={{ mb: 2 }}>
-                        {'No usable vaccine lots. Receive a lot first.'}
-                      </Alert>
-                    )}
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                      {'No usable vaccine lots. Receive a lot first.'}
+                    </Alert>
+                  )}
                   {vaccineDoses.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                       {'No doses recorded for this vaccine.'}
@@ -635,13 +635,13 @@ const VaccinationWorkflow = () => {
                             >
                               {dose.source === 'external'
                                 ? 'External \u2014 {{facility}}'.replace(
-                                    '{{facility}}',
-                                    String(dose.source_facility ?? '—'),
-                                  )
+                                  '{{facility}}',
+                                  String(dose.source_facility ?? '—'),
+                                )
                                 : 'Clinic \u2014 lot {{lot}}'.replace(
-                                    '{{lot}}',
-                                    String(dose.lot?.lot_number ?? '—'),
-                                  )}
+                                  '{{lot}}',
+                                  String(dose.lot?.lot_number ?? '—'),
+                                )}
                               {dose.fee > 0
                                 ? ` · $${Number(dose.fee).toFixed(2)}`
                                 : ''}

@@ -41,19 +41,19 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
   const { control, handleSubmit, watch } = useForm<IAppointmentFormData>({
     defaultValues: appointment
       ? {
-          patient_id: appointment.patient?.id ?? null,
-          appointment_date: appointment.appointment_date,
-          appointment_time: appointment.appointment_time ?? '',
-          type: appointment.type,
-          notes: appointment.notes ?? '',
-        }
+        patient_id: appointment.patient?.id ?? null,
+        appointment_date: appointment.appointment_date,
+        appointment_time: appointment.appointment_time ?? '',
+        type: appointment.type,
+        notes: appointment.notes ?? '',
+      }
       : {
-          patient_id: null,
-          appointment_date: '',
-          appointment_time: '',
-          type: 'consultation',
-          notes: '',
-        },
+        patient_id: null,
+        appointment_date: '',
+        appointment_time: '',
+        type: 'consultation',
+        notes: '',
+      },
   });
 
   const { field: dateField, fieldState: dateFieldState } = useController({

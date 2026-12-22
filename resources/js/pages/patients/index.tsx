@@ -1,181 +1,163 @@
-import { usePage, router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
-import {
-  Edit,
-  Add,
-  Visibility,
-} from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import PatientForm from './partials/createOrEdit';
-import { IPatient } from '@/interfaces/IPatient';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
+  GridActionsCellItem,
   type GridColDef,
   type GridRenderCellParams,
-  GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
+
+import { useModal } from '@/components/modal';
 import SearchBar from '@/components/searchBar';
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
+import { usePagination } from '@/hooks/usePagination';
+import type { IPagination } from '@/interfaces/IPagination';
+import type { IPatient } from '@/interfaces/IPatient';
 import { formatDob } from '@/utils/date';
 import { formatPhoneNumber } from '@/utils/phone';
-import { Box, Typography, Button } from '@mui/material';
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
-const Patient = () => {
+import PatientForm from './partials/createOrEdit';
+
+type Props = {
+  patients: IPagination<IPatient>;
+  search: string | null;
+};
+
+const getKhmerName = (patient: IPatient) =>
+  `${patient.khmer_first_name} ${patient.khmer_last_name}`;
+
+const renderOptionalText = ({
+  value,
+}: GridRenderCellParams<IPatient, string | null>) =>
+  value ?? (
+    <Typography component="span" color="text.disabled">
+      &mdash;
+    </Typography>
+  );
+
+const PatientList = ({ patients, search }: Props) => {
   const { openModal, openAlert } = useModal();
-  const { patients, search: searchProp } = usePage<{
-    patients: PaginatedData<IPatient>;
-    search: string | null;
-  }>().props;
+  const indexUrl = route('patients.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/patients',
-    searchProp,
+    route: indexUrl,
+    searchProp: search,
   });
+
   const handlePaginationModelChange = usePagination({
-    route: '/patients',
-    search: searchProp,
+    route: indexUrl,
+    search,
   });
-  const handleCreate = () => {
+
+  const openPatientForm = (patient?: IPatient) => {
     openModal({
-      title: 'New Patient',
-      content: <PatientForm />,
-      config: { preventClickAway: true, maxWidth: '4xl' },
-    });
-  };
-  const handleEdit = (patient: IPatient) => {
-    openModal({
-      title: `Edit ${patient.khmer_first_name} ${patient.khmer_last_name}`,
+      title: patient ? `Edit ${getKhmerName(patient)}` : 'New Patient',
       content: <PatientForm patient={patient} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
+
   const handleDelete = (patient: IPatient) => {
     openAlert({
       message: 'Delete Patient',
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/patients/${patient.id}`),
+      onConfirm: () => router.delete(route('patients.destroy', patient.id)),
     });
   };
-  const columns: GridColDef[] = [
+
+  const columns: GridColDef<IPatient>[] = [
     {
       field: 'khmer_name',
       headerName: 'Khmer Name',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: IPatient) =>
-        `${row.khmer_first_name} ${row.khmer_last_name}`,
+      valueGetter: (_value, row) => getKhmerName(row),
     },
     {
       field: 'english_name',
       headerName: 'English Name',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: IPatient) =>
-        row.first_name ? `${row.first_name} ${row.last_name} `.trim() : null,
-      renderCell: (params: GridRenderCellParams<IPatient>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      valueGetter: (_value, row) =>
+        row.first_name
+          ? `${row.first_name} ${row.last_name ?? ''}`.trim()
+          : null,
+      renderCell: renderOptionalText,
     },
     {
       field: 'phone_number',
       headerName: 'Phone',
       flex: 1,
       minWidth: 160,
-      renderCell: (params: GridRenderCellParams<IPatient>) =>
-        formatPhoneNumber(params.row.phone_number),
+      renderCell: ({ row }) => formatPhoneNumber(row.phone_number),
     },
     {
       field: 'gender',
       headerName: 'Gender',
       flex: 1,
       minWidth: 90,
-      renderCell: (params: GridRenderCellParams<IPatient>) => (
-        <Typography
-          component="span"
-          sx={{
-            textTransform: 'capitalize',
-            color: params.value === 'male' ? 'info.main' : 'error.main',
-          }}
-        >
-          {params.value === 'male' ? 'Male' : 'Female'}
-        </Typography>
-      ),
+      renderCell: ({ row }) => {
+        const isMale = row.gender === 'male';
+
+        return (
+          <Typography
+            component="span"
+            color={isMale ? 'info.main' : 'error.main'}
+          >
+            {isMale ? 'Male' : 'Female'}
+          </Typography>
+        );
+      },
     },
     {
       field: 'date_of_birth',
       headerName: 'DOB',
       flex: 1,
       minWidth: 130,
-      valueGetter: (_value, row: IPatient) => formatDob(row.date_of_birth),
+      valueGetter: (_value, row) => formatDob(row.date_of_birth),
     },
     {
       field: 'blood_group',
       headerName: 'Blood Group',
       flex: 1,
       minWidth: 110,
-      renderCell: (params: GridRenderCellParams<IPatient>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: renderOptionalText,
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) => [
+      getActions: ({ row }) => [
         <GridActionsCellItem
-          key={`view-${params.id}`}
+          key={`view-${row.id}`}
           icon={<Visibility sx={{ color: 'text.secondary' }} />}
-          label={'View {{khmer_first_name}}'.replace(
-            '{{khmer_first_name}}',
-            String(params.row.khmer_first_name),
-          )}
-          onClick={() => router.visit(`/patients/${params.id}`)}
+          label={`View ${row.khmer_first_name}`}
+          onClick={() => router.visit(route('patients.show', row.id))}
           showInMenu={false}
         />,
         <GridActionsCellItem
-          key={`edit-${params.id}`}
+          key={`edit-${row.id}`}
           icon={<Edit sx={{ color: 'info.main' }} />}
-          label={'Edit {{khmer_first_name}}'.replace(
-            '{{khmer_first_name}}',
-            String(params.row.khmer_first_name),
-          )}
-          onClick={() => handleEdit(params.row as IPatient)}
+          label={`Edit ${row.khmer_first_name}`}
+          onClick={() => openPatientForm(row)}
           showInMenu={false}
         />,
         <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete {{khmer_first_name}}'.replace(
-            '{{khmer_first_name}}',
-            String(params.row.khmer_first_name),
-          )}
-          onClick={() => handleDelete(params.row as IPatient)}
+          key={`delete-${row.id}`}
+          icon={<Delete sx={{ color: 'error.main' }} />}
+          label={`Delete ${row.khmer_first_name}`}
+          onClick={() => handleDelete(row)}
           showInMenu={false}
         />,
       ],
     },
   ];
+
   return (
     <>
-      <Head title={'Patient List'} />
+      <Head title="Patient List" />
       <Box
         sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
@@ -186,7 +168,7 @@ const Patient = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h6">{'Patient List'}</Typography>
+          <Typography variant="h6">Patient List</Typography>
           <Box
             sx={{
               display: 'flex',
@@ -199,14 +181,14 @@ const Patient = () => {
               sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={'Search patients'}
+              placeholder="Search patients"
             />
             <Button
-              onClick={handleCreate}
+              onClick={() => openPatientForm()}
               variant="contained"
               startIcon={<Add sx={{ fontSize: 16 }} />}
             >
-              {'New Patient'}
+              New Patient
             </Button>
           </Box>
         </Box>
@@ -222,7 +204,7 @@ const Patient = () => {
               pageSize: patients.per_page,
             }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[20]}
+            pageSizeOptions={[patients.per_page]}
             disableRowSelectionOnClick
             sx={{ height: '100%' }}
           />
@@ -231,4 +213,5 @@ const Patient = () => {
     </>
   );
 };
-export default Patient;
+
+export default PatientList;

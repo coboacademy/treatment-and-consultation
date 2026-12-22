@@ -139,14 +139,14 @@ const AdministerDoseForm = ({
               label={
                 vaccine.package_coverage
                   ? 'Use {{package}} ({{remaining}} remaining)'
-                      .replace(
-                        '{{package}}',
-                        String(vaccine.package_coverage.package_name),
-                      )
-                      .replace(
-                        '{{remaining}}',
-                        String(vaccine.package_coverage.remaining_doses),
-                      )
+                    .replace(
+                      '{{package}}',
+                      String(vaccine.package_coverage.package_name),
+                    )
+                    .replace(
+                      '{{remaining}}',
+                      String(vaccine.package_coverage.remaining_doses),
+                    )
                   : 'No package coverage'
               }
               disabled={!vaccine.package_coverage}

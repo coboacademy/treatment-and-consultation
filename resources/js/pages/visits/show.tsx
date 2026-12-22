@@ -345,12 +345,12 @@ const VisitShow = ({
           prescriptions.length === 0 &&
           surveillance.length === 0 &&
           paraclinicRequests.length === 0 && (
-            <Box>
-              <Calendar sx={{ fontSize: 40 }} />
-              <Box>No records</Box>
-              <Box>This visit has no associated records.</Box>
-            </Box>
-          )}
+          <Box>
+            <Calendar sx={{ fontSize: 40 }} />
+            <Box>No records</Box>
+            <Box>This visit has no associated records.</Box>
+          </Box>
+        )}
       </Box>
     </>
   );
