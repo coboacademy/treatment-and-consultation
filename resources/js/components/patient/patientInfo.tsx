@@ -118,7 +118,7 @@ const PatientInfo = ({
   return (
     <Card
       variant="outlined"
-      sx={{ borderColor: '#cfd8df', borderRadius: '11px', boxShadow: 'none' }}
+      sx={{ borderColor: '#cfd8df', borderRadius: 1, boxShadow: 'none' }}
     >
       <Grid container sx={{ bgcolor: '#FAFAFA' }}>
         <Grid

@@ -291,7 +291,7 @@ const PatientShow = ({ patient }: Props) => {
           sx={{
             border: 1,
             borderColor: '#D1D5DB',
-            borderRadius: 3,
+            borderRadius: 1,
             overflow: 'hidden',
           }}
         >
@@ -344,7 +344,7 @@ const PatientShow = ({ patient }: Props) => {
                   minHeight: 620,
                   overflow: 'hidden',
                   borderColor: '#cfd8df',
-                  borderRadius: '11px',
+                  borderRadius: 3,
                   boxShadow: 'none',
                   bgcolor: '#fff',
                   '@media (max-width:900px)': { minHeight: 560 },
