@@ -59,19 +59,19 @@ const Sidebar = () => {
     router.post('/logout');
   };
   const activeItemSx = {
-    color: '#006963',
-    bgcolor: '#e2f3ef',
+    color: theme.palette.primary.dark,
+    bgcolor: alpha(theme.palette.primary.main, 0.1),
     fontWeight: 600,
     '&:hover': {
-      color: '#006963',
-      bgcolor: '#d9eeea',
+      color: theme.palette.primary.dark,
+      bgcolor: alpha(theme.palette.primary.main, 0.15),
     },
   };
   const inactiveItemSx = {
-    color: '#5a697d',
+    color: theme.palette.text.secondary,
     '&:hover': {
-      color: '#006963',
-      bgcolor: '#eff5f5',
+      color: theme.palette.primary.dark,
+      bgcolor: alpha(theme.palette.primary.main, 0.06),
     },
   };
   const renderBadge = (badge?: number, isActive?: boolean) =>
@@ -107,8 +107,9 @@ const Sidebar = () => {
           <ListItem disablePadding>
             <ListItemButton
               onClick={() => toggleSection(item.label)}
+              aria-label={t(item.label)}
               sx={{
-                borderRadius: 1.5,
+                borderRadius: 1,
                 px: 1.625,
                 py: 1.25,
                 minHeight: 44,
@@ -148,8 +149,9 @@ const Sidebar = () => {
         <ListItemButton
           component={SidebarLink as React.ElementType}
           href={item.path!}
+          aria-label={t(item.label)}
           sx={{
-            borderRadius: 1.5,
+            borderRadius: 1,
             px: 1.625,
             py: 1.25,
             minHeight: 44,
@@ -185,7 +187,8 @@ const Sidebar = () => {
         minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        bgcolor: '#f5faf9',
+        bgcolor: 'background.paper',
+        borderRight: `1px solid ${theme.palette.divider}`,
         zIndex: 30,
         width: 'clamp(195px, 16.8vw, 258px)',
         transition: 'width 200ms ease, transform 200ms ease',
@@ -219,8 +222,8 @@ const Sidebar = () => {
             display: 'grid',
             placeItems: 'center',
             flexShrink: 0,
-            borderRadius: '8px',
-            bgcolor: '#070908',
+            borderRadius: 2,
+            bgcolor: theme.palette.primary.main,
             color: '#fff',
           }}
         >
@@ -245,7 +248,7 @@ const Sidebar = () => {
           <Typography
             sx={{
               fontFamily: 'Inter, system-ui, sans-serif',
-              color: '#080b0e',
+              color: theme.palette.text.primary,
               fontSize: 17,
               fontWeight: 700,
               lineHeight: 1.3,
@@ -264,14 +267,38 @@ const Sidebar = () => {
           minHeight: 0,
           overflowY: 'auto',
           px: 1.5,
+          py: 0.5,
+          '&::-webkit-scrollbar': { width: 5 },
+          '&::-webkit-scrollbar-thumb': {
+            borderRadius: 999,
+            bgcolor: alpha(theme.palette.text.secondary, 0.25),
+          },
           '@media (max-width:1170px)': {
             px: 0.75,
             '& .MuiListItemText-root': { display: 'none' },
+            '& .MuiListItemButton-root:hover::after, & .MuiListItemButton-root:focus-visible::after': {
+              content: 'attr(aria-label)',
+              position: 'absolute',
+              left: 'calc(100% + 10px)',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              zIndex: 50,
+              px: 1.25,
+              py: 0.75,
+              borderRadius: 1.5,
+              bgcolor: theme.palette.text.primary,
+              color: theme.palette.background.paper,
+              fontSize: 12,
+              whiteSpace: 'nowrap',
+              boxShadow: theme.shadows[3],
+              pointerEvents: 'none',
+            },
             '& .MuiListItemIcon-root': {
               minWidth: 0,
               justifyContent: 'center',
             },
             '& .MuiListItemButton-root': {
+              position: 'relative',
               justifyContent: 'center',
               px: 0.5,
               py: 1.25,
@@ -303,13 +330,14 @@ const Sidebar = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <ListItemButton
             onClick={() => router.visit('/profile')}
+            aria-label={`Profile: ${user?.name ?? 'User'}`}
             sx={{
-              borderRadius: 1.5,
+              borderRadius: 2,
               px: 1.5,
               py: 1,
               flex: 1,
               minWidth: 0,
-              '&:hover': { bgcolor: '#eff5f5' },
+              '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.06) },
             }}
           >
             <Avatar
@@ -317,7 +345,7 @@ const Sidebar = () => {
                 width: 36,
                 height: 36,
                 flexShrink: 0,
-                bgcolor: '#006963',
+                bgcolor: theme.palette.primary.main,
                 fontSize: 12,
                 fontWeight: 600,
                 mr: 1.5,
