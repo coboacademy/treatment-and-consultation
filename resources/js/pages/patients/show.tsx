@@ -9,7 +9,7 @@ import {
   MedicalServices,
   Medication,
   MonitorHeart,
-  PlayArrow as Play,
+  PlayArrow,
   ReceiptLong,
   ViewSidebarOutlined,
 } from '@mui/icons-material';
@@ -45,7 +45,6 @@ import VisitHistory from './partials/visitHistory';
 import VisitSummary from './partials/visitSummary';
 import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
 import { useToast } from '@/components/toast';
-import { text } from '@/text';
 import MedicalHistory from '@/pages/patients/partials/tabs/medical-history';
 type Tab =
   | 'consultation'
@@ -68,49 +67,49 @@ type PatientSection = 'medical-history' | 'visit-history' | 'vaccination';
 const ALL_TABS: TabDef[] = [
   {
     key: 'consultation',
-    label: 'patients.show.tabs.consultation',
+    label: 'Consultation',
     icon: ConsultationIcon,
   },
   {
     key: 'prescription',
-    label: 'patients.show.tabs.prescription',
+    label: 'Prescription',
     icon: Assignment,
   },
   {
     key: 'dispensing',
-    label: 'patients.show.tabs.dispensing',
+    label: 'Dispensing',
     icon: LocalPharmacy,
   },
   {
     key: 'para-clinic',
-    label: 'patients.show.tabs.paraClinic',
+    label: 'Para Clinic',
     icon: BiotechIcon,
   },
   {
     key: 'attachment',
-    label: 'patients.show.tabs.attachment',
+    label: 'Attachment',
     icon: AttachFile,
   },
   {
     key: 'billing',
-    label: 'patients.show.tabs.billing',
+    label: 'Billing',
     icon: ReceiptLong,
   },
   {
     key: 'medication-orders',
-    label: 'patients.show.tabs.medicationOrders',
+    label: 'Medication Orders',
     icon: Medication,
     requiresIpd: true,
   },
   {
     key: 'medication-administration',
-    label: 'patients.show.tabs.medicationAdministration',
+    label: 'Medication Administration',
     icon: MedicalServices,
     requiresIpd: true,
   },
   {
     key: 'surveillance',
-    label: 'patients.show.tabs.surveillance',
+    label: 'Surveillance',
     icon: MonitorHeart,
     requiresIpd: true,
   },
@@ -157,7 +156,6 @@ const PatientShow = ({ patient }: Props) => {
   });
   const { openAlert } = useModal();
   const { toast } = useToast();
-  const t = text;
   const [isVisitPanelOpen, setVisitPanelOpen] = useState(true);
   const [isVisitDrawerOpen, setVisitDrawerOpen] = useState(false);
   const [isStartingVisit, setIsStartingVisit] = useState(false);
@@ -187,7 +185,7 @@ const PatientShow = ({ patient }: Props) => {
               toast(
                 typeof message === 'string'
                   ? message
-                  : t('patients.show.unableToCloseVisit'),
+                  : 'Unable to close this visit.',
                 { variant: 'error' },
               );
             },
@@ -223,7 +221,7 @@ const PatientShow = ({ patient }: Props) => {
       {
         onSuccess: () => setVisitDrawerOpen(false),
         onError: () => {
-          toast(t('patients.show.unableToStartVisit'), { variant: 'error' });
+          toast('Unable to start a new visit.', { variant: 'error' });
         },
         onFinish: () => setIsStartingVisit(false),
       },
@@ -233,11 +231,7 @@ const PatientShow = ({ patient }: Props) => {
     if (hasActiveVisit || isStartingVisit) return;
     openAlert({
       message: 'Start a new visit?',
-      description:
-        'This will start a new outpatient visit (OPD) for {{name}}.'.replace(
-          '{{name}}',
-          String(`${patient.khmer_first_name} ${patient.khmer_last_name}`),
-        ),
+      description: `This will start a new outpatient visit (OPD) for ${patient.khmer_first_name} ${patient.khmer_last_name}`,
       variant: 'info',
       confirmLabel: 'Start New Visit',
       onConfirm: startNewVisit,
@@ -248,17 +242,11 @@ const PatientShow = ({ patient }: Props) => {
       <Button
         fullWidth
         variant="contained"
-        startIcon={<Play sx={{ fontSize: 16 }} />}
+        startIcon={<PlayArrow />}
         onClick={handleStartNewVisit}
         disabled={hasActiveVisit || isStartingVisit}
-        sx={{
-          flexShrink: 0,
-          mb: 0.75,
-          bgcolor: '#006963',
-          '&:hover': { bgcolor: '#005650' },
-        }}
       >
-        {'Start New Visit'}
+        Start New Visit
       </Button>
       <VisitHistory
         allVisits={allVisits}
@@ -279,7 +267,7 @@ const PatientShow = ({ patient }: Props) => {
         position: 'relative',
       }}
     >
-      <Head title={'Patient Detail'} />
+      <Head title="Patient Detail" />
 
       <Box
         sx={{
@@ -316,19 +304,19 @@ const PatientShow = ({ patient }: Props) => {
               id="patient-medical-history-tab"
               value="medical-history"
               iconPosition="start"
-              label={'Medical History'}
+              label="Medical History"
             />
             <Tab
               id="patient-visit-history-tab"
               value="visit-history"
               iconPosition="start"
-              label={'Visit History'}
+              label="Visit History"
             />
             <Tab
               id="patient-vaccination-tab"
               value="vaccination"
               iconPosition="start"
-              label={'Vaccination'}
+              label="Vaccination"
             />
           </Tabs>
 
@@ -365,7 +353,7 @@ const PatientShow = ({ patient }: Props) => {
                 <Box
                   component="aside"
                   id="visit-history-panel"
-                  aria-label={'Visit History'}
+                  aria-label="Visit History"
                   aria-hidden={!isVisitPanelOpen}
                   inert={!isVisitPanelOpen}
                   sx={{
@@ -373,7 +361,6 @@ const PatientShow = ({ patient }: Props) => {
                     width: isVisitPanelOpen ? VISIT_HISTORY_WIDTH : 0,
                     flex: '0 0 auto',
                     flexDirection: 'column',
-                    // Let the visit details determine the panel height.
                     contain: 'size',
                     overflow: 'hidden',
                     borderRight: isVisitPanelOpen ? 1 : 0,
@@ -402,11 +389,11 @@ const PatientShow = ({ patient }: Props) => {
                       }}
                     >
                       <Typography sx={{ fontSize: 18, fontWeight: 650 }}>
-                        {'Visits'}
+                        Visits
                       </Typography>
-                      <Tooltip title={'Collapse visit history'}>
+                      <Tooltip title="Collapse visit history">
                         <Button
-                          aria-label={'Collapse visit history'}
+                          aria-label="Collapse visit history"
                           aria-expanded={isVisitPanelOpen}
                           aria-controls="visit-history-panel"
                           onClick={() => setVisitPanelOpen(false)}
@@ -450,9 +437,9 @@ const PatientShow = ({ patient }: Props) => {
                       sx={{ minWidth: 0, alignItems: 'center', gap: 1.5 }}
                     >
                       {!isVisitPanelOpen && (
-                        <Tooltip title={'Visit History'}>
+                        <Tooltip title="Visit History">
                           <Button
-                            aria-label={'Visit History'}
+                            aria-label="Visit History"
                             aria-expanded={isVisitPanelOpen}
                             aria-controls="visit-history-panel"
                             onClick={() => setVisitPanelOpen(true)}
@@ -489,7 +476,7 @@ const PatientShow = ({ patient }: Props) => {
                         variant="outlined"
                         onClick={() => setVisitDrawerOpen(true)}
                       >
-                        {'Visit History'}
+                        Visit History
                       </Button>
                       {!hasActiveVisit && (
                         <Button
@@ -501,17 +488,17 @@ const PatientShow = ({ patient }: Props) => {
                           }}
                           variant="contained"
                           size="small"
-                          startIcon={<Play sx={{ fontSize: 16 }} />}
+                          startIcon={<PlayArrow />}
                           onClick={handleStartNewVisit}
                           disabled={isStartingVisit}
                         >
-                          {'Start New Visit'}
+                          Start New Visit
                         </Button>
                       )}
                     </Box>
                   </Box>
                   <Tabs
-                    aria-label={'Visit History'}
+                    aria-label="Visit History"
                     value={activeTab}
                     onChange={handleTabChange}
                     variant="scrollable"
@@ -544,7 +531,7 @@ const PatientShow = ({ patient }: Props) => {
                             id={`visit-${key}-tab`}
                             aria-controls="visit-tab-panel"
                             value={key}
-                            label={t(label)}
+                            label={label}
                             icon={<Icon sx={{ fontSize: 18 }} />}
                             iconPosition="start"
                             sx={
@@ -591,17 +578,17 @@ const PatientShow = ({ patient }: Props) => {
                 }}
               >
                 <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
-                  {'No visits yet'}
+                  No visits yet
                 </Typography>
                 {!hasActiveVisit && (
                   <Button
                     variant="contained"
                     size="small"
-                    startIcon={<Play sx={{ fontSize: 16 }} />}
+                    startIcon={<PlayArrow />}
                     onClick={handleStartNewVisit}
                     disabled={isStartingVisit}
                   >
-                    {'Start New Visit'}
+                    Start New Visit
                   </Button>
                 )}
               </Paper>
@@ -634,7 +621,7 @@ const PatientShow = ({ patient }: Props) => {
           >
             <History />
             <Typography variant="h6" sx={{ textAlign: 'center', py: 1 }}>
-              {'Visit History'}
+              Visit History
             </Typography>
           </Box>
           <Divider />

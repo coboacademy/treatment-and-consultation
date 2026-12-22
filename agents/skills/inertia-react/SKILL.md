@@ -63,6 +63,12 @@ Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` on
 - Every page sets `<Head title="..." />`.
 - Flash: follow the project's convention. v3 server: `Inertia::flash('toast', ['type' => 'success', 'message' => ...])`. Client: `usePage().flash`, shown by one global toast component.
 
+## English only strings
+- This project uses English only. Do not add translation keys, locale files, `text()` calls, or `t()` calls.
+- Put English labels directly in data such as tab definitions, then render the label as-is (for example, `label: 'Consultation'` and `label={label}`).
+- In JSX, write visible text as plain JSX text (`Start New Visit`) or use a plain string for props (`title="Patient Detail"`, `label="Visit History"`). Do not wrap static strings in braces.
+- For dynamic English text, use a template literal or interpolate into the string directly (for example, `` `Started for ${patient.name}` ``).
+
 ## Deferred
 ```tsx
 <Deferred data="stats" fallback={<Skeleton variant="rounded" height={120} />}>
