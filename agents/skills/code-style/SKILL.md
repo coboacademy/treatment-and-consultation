@@ -65,6 +65,7 @@ If the project already uses other file casing (e.g. kebab-case), follow it. Avoi
 - State stays local. Compute derived values during render, do not store them.
 - `useEffect` only for external sync (subscriptions, timers, DOM), with correct dependencies and cleanup.
 - No `useMemo`/`useCallback` by default; only for a measured problem or required stability.
+- Import MUI icons using their exported names directly; avoid aliases. For example, use `Edit` instead of `Edit as Pencil`, and update JSX usages to `<Edit />`.
 - List keys are stable ids, not the index. Functional updates when state depends on its previous value.
 - Composition over many boolean props. No wrapper such as `CustomButton` without a real need.
 
