@@ -1,0 +1,72 @@
+---
+name: code-style
+description: Coding style for PHP and TypeScript/React - blank lines around control flow, formatting, naming, types, props and hooks. Use before writing, editing or reviewing any PHP, TS or TSX code.
+---
+# Code style
+
+Existing formatter and lint config win (Pint, Prettier, ESLint, TypeScript). Never reformat unrelated code.
+
+## Blank lines around control flow (PHP and TS)
+One blank line above and one below every `if`, `switch`, `match`, `for`, `foreach`, `while`, `do`, `try` block.
+
+```php
+public function sync(Patient $patient): void
+{
+    $patient->refresh();
+
+    if ($patient->isArchived()) {
+        return;
+    }
+
+    foreach ($patient->visits as $visit) {
+        $visit->touch();
+    }
+
+    $patient->markSynced();
+}
+```
+- None right after an opening `{` or right before a closing `}`.
+- None inside a chain: `} else {`, `} catch {`, `} finally {`.
+- One blank line between methods and logical sections; never two. No trailing spaces; one final newline.
+
+## Layout
+- PHP: PSR-12, 4 spaces. TS: formatter config, else 2 spaces. Lines under 100-120 characters.
+- Always use braces, even for one line. Break long chains one call per line.
+
+## Naming
+| Thing | Style | Example |
+|---|---|---|
+| Model / table | singular Pascal / plural snake | `ProjectTask` / `project_tasks` |
+| DB columns, props from Laravel | snake_case, not remapped | `created_at` |
+| Controller, policy | singular | `ProjectController` |
+| Form Request | verb + model | `StoreProjectRequest` |
+| Route URI / name | plural kebab / dotted | `project-tasks.store` |
+| Permission | snake_case `{action}_{resource}` | `view_patient` |
+| Component and its file | PascalCase | `PatientTable.tsx` |
+| Hook, helper, variable | camelCase | `useDebounce`, `applyServerErrors.ts` |
+| Props type | `ComponentNameProps` | `PatientTableProps` |
+| True constant | UPPER_SNAKE_CASE | `MAX_ROWS` |
+| Boolean | is/has/can | `isActive`, `canEdit` |
+| Handler / callback prop | `handleX` / `onX` | `handleSubmit`, `onPatientSaved` |
+
+If the project already uses other file casing (e.g. kebab-case), follow it. Avoid abbreviations.
+
+## PHP
+- Type parameters, properties and returns. Constructor injection; no manual construction of services.
+- Early returns over nesting. `===` / `!==`. Small, focused methods. No magic values: use enums or constants.
+- One class per file; import classes. PHPDoc only for what types cannot say (generics, array shapes).
+
+## TypeScript / React
+- `interface` for props and object contracts; `type` for unions and small aliases. No `React.FC`.
+- `import type` for types. No `any`: use `unknown` and narrow.
+- `const` by default, never `var`. `===`. Early returns. Use `?.` and `??`, but do not hide real errors.
+- `async`/`await` with error handling. No `console.log`.
+- One main component per file; small private helpers may stay with it.
+- State stays local. Compute derived values during render, do not store them.
+- `useEffect` only for external sync (subscriptions, timers, DOM), with correct dependencies and cleanup.
+- No `useMemo`/`useCallback` by default; only for a measured problem or required stability.
+- List keys are stable ids, not the index. Functional updates when state depends on its previous value.
+- Composition over many boolean props. No wrapper such as `CustomButton` without a real need.
+
+## Comments
+Only when the reason is not clear from the code. Remove dead code and unused imports.

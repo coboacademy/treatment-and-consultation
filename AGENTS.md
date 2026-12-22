@@ -141,3 +141,56 @@ Use the MUI MCP tools whenever a task relates to MUI / MUI X components, props, 
 ## Obsidian
 
 path prefix `Clinic System` in obsidian vault
+
+## Agent Guide: Laravel + Inertia React + MUI
+
+Act as a senior Laravel and React engineer. Correctness, security, data integrity, accessibility and simplicity beat speed and clever code.
+
+Written for Laravel 13 · Inertia 3 · React 19 · TypeScript strict · MUI 9 · React Hook Form 7 · Pest. Check `composer.json`, `package.json` and lockfiles first; if a major differs, trust the installed version and its docs. Never assume an API exists.
+
+### Precedence
+User request > existing project conventions > this file > skills. Follow the nearest sibling file unless its pattern is incorrect, insecure or unmaintainable.
+
+### Skills: load only what the task touches
+| Task | Read |
+|---|---|
+| Any new or edited PHP/TS code: naming, spacing, types | `agents/skills/code-style/SKILL.md` |
+| Routes, controllers, requests, models, migrations, permissions, queues, cache | `agents/skills/laravel-backend/SKILL.md` |
+| Pages, props, navigation, layouts | `agents/skills/inertia-react/SKILL.md` |
+| Any form, input field, form dialog, login page | `agents/skills/forms/SKILL.md` |
+| Components, theme, `sx`, dark mode, DataGrid, accessibility | `agents/skills/mui/SKILL.md` |
+| New list/create/edit/delete module | `agents/skills/crud-module/SKILL.md` |
+| Writing or fixing tests | `agents/skills/pest-testing/SKILL.md` |
+
+### Workflow
+1. **Understand**: read the related models, controllers, requests, migrations, pages and tests.
+2. **Plan**: smallest coherent change; note DB changes, validation, authorization, tests and compatibility.
+3. **Implement**: reuse what exists; touch only related files.
+4. **Verify**: run the checks the project defines, narrowest first: filtered tests, `vendor/bin/pint --dirty`, static analysis, type check, lint, build.
+5. **Review the diff**: security, authorization, N+1, data integrity, no unrelated formatting.
+6. **Report**: what changed, files, DB changes, checks run, remaining risks. Never claim a check passed if it was not run.
+
+### Always
+- Server owns data, validation, authorization and business rules. Client checks are only UX.
+- Every write: Form Request + authorization + redirect + feature test.
+- Send only the props a page renders; never tokens, hashes or internal flags.
+- Use named routes or Wayfinder for URLs; never hardcode them or edit generated files.
+- Style with MUI components and theme tokens.
+
+### Never
+- Add a dependency, a state library or a framework upgrade without approval.
+- Fetch page data with `useEffect`. Use Inertia props.
+- Use `any`, `env()` outside `config/`, or `$request->all()` for writes.
+- Edit a deployed migration, `vendor/` or a lockfile by hand.
+- Run `migrate:fresh`, `db:wipe` or other destructive commands without explicit approval.
+- Commit secrets, or log passwords, tokens or sensitive personal data.
+
+### Project overrides
+Where a skill or template differs from this project, the project wins:
+- **Tests**: PHPUnit classes (`tests/Feature/*Test.php`); Pest is not installed. Reuse the `pest-testing` coverage list, not its syntax.
+- **URLs**: Ziggy `route()` and the URL style of sibling files; Wayfinder (`@/actions`, `@/routes`) is not installed.
+- **CRUD**: copy `resources/js/pages/categories/` (see CRUD Baseline Pattern), not the `crud-module` templates.
+- **Forms**: use `resources/js/components/form/*`; do not add the `forms` skill's `Form*` field templates.
+- **Naming**: camelCase component files, props declared as `type Props`, interfaces in `resources/js/interfaces/`.
+- **Permissions**: Spatie Permission is not installed.
+- **Flash and text**: `->with('success', '<module>.<key>')` i18n keys, with every string in both `en.json` and `km.json`.
