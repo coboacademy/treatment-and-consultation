@@ -164,12 +164,14 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
               <div id={descriptionId}>{content}</div>
             ) : (
               <>
-                <DialogTitle id={titleId}>
+                <DialogTitle
+                  id={titleId}
+                  sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pr: 1 }}
+                >
                   {dialog.title}
                   <IconButton
                     aria-label="close"
                     onClick={() => closeModal()}
-                    sx={{ position: 'absolute', right: 8, top: 15 }}
                   >
                     <X sx={{ fontSize: 18 }} />
                   </IconButton>

@@ -53,18 +53,7 @@ const Patient = () => {
   };
   const handleEdit = (patient: IPatient) => {
     openModal({
-      title: (
-        <Typography variant="h5" sx={{ fontWeight: 'medium' }}>
-          {'Edit'}{' '}
-          <Typography
-            variant="h6"
-            component="span"
-            sx={{ fontFamily: 'var(--font-khmer)' }}
-          >
-            {patient.khmer_first_name} {patient.khmer_last_name}
-          </Typography>
-        </Typography>
-      ),
+      title: `Edit ${patient.khmer_first_name} ${patient.khmer_last_name}`,
       content: <PatientForm patient={patient} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
