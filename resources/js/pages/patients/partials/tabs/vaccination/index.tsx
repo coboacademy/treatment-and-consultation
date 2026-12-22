@@ -83,7 +83,6 @@ const VaccinationTab = ({ patient }: Props) => {
         p: 2,
         gap: 2,
         bgcolor: 'white',
-        minHeight: 390,
         '& .MuiButton-root': {
           textTransform: 'none',
           minWidth: 0,

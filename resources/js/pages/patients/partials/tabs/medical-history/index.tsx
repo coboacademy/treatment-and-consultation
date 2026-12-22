@@ -132,7 +132,7 @@ const MedicalHistory = ({ patientId }: Props) => {
     );
   };
   return (
-    <Box sx={{ bgcolor: 'white', minWidth: 0, minHeight: 420 }}>
+    <Box sx={{ bgcolor: 'white', minWidth: 0 }}>
       <Tabs
         variant="scrollable"
         scrollButtons="auto"

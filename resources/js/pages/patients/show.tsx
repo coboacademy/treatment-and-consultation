@@ -6,11 +6,13 @@ import {
   Assignment,
   History,
   LocalPharmacy,
+  MedicalInformation,
   MedicalServices,
   Medication,
   MonitorHeart,
   PlayArrow,
   ReceiptLong,
+  Vaccines,
   ViewSidebarOutlined,
 } from '@mui/icons-material';
 import BiotechIcon from '@mui/icons-material/Biotech';
@@ -274,12 +276,13 @@ const PatientShow = ({ patient }: Props) => {
           flex: 1,
           minWidth: 0,
           minHeight: 0,
-          overflowY: 'auto',
-          overflowX: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
           p: 3,
         }}
       >
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: 3, flexShrink: 0, maxHeight: '50%', overflowY: 'auto' }}>
           <PatientInfo
             patient={patient}
             latestWeight={latestWeight}
@@ -287,9 +290,10 @@ const PatientShow = ({ patient }: Props) => {
           />
         </Box>
 
-        <Stack>
+        <Stack sx={{ flex: 1, minHeight: 0 }}>
           <Tabs
             aria-label="Patient sections"
+            sx={{ flexShrink: 0 }}
             value={activeSection}
             onChange={handleSectionChange}
             variant="scrollable"
@@ -300,26 +304,35 @@ const PatientShow = ({ patient }: Props) => {
               value="medical-history"
               aria-controls="patient-detail-panel"
               label="Medical History"
+              icon={<MedicalInformation sx={{ fontSize: 18 }} />}
+              iconPosition="start"
             />
             <Tab
               id="patient-visit-history-tab"
               value="visit-history"
               aria-controls="patient-detail-panel"
               label="Visit History"
+              icon={<History sx={{ fontSize: 18 }} />}
+              iconPosition="start"
             />
             <Tab
               id="patient-vaccination-tab"
               value="vaccination"
               aria-controls="patient-detail-panel"
               label="Vaccination"
+              icon={<Vaccines sx={{ fontSize: 18 }} />}
+              iconPosition="start"
             />
           </Tabs>
 
           <Box
+            key={activeSection}
             role="tabpanel"
             id="patient-detail-panel"
             aria-labelledby={`patient-${activeSection}-tab`}
             sx={{
+              flex: 1,
+              minHeight: 0,
               minWidth: 0,
               bgcolor: 'background.paper',
               border: 1,
@@ -328,7 +341,9 @@ const PatientShow = ({ patient }: Props) => {
               borderRadius: 1,
               borderTopLeftRadius: 0,
               borderTopRightRadius: 0,
-              overflow: 'hidden',
+              overflow: 'auto',
+              scrollbarGutter:
+                activeSection === 'visit-history' ? 'auto' : 'stable',
             }}
           >
             {activeSection === 'medical-history' ? (
@@ -346,13 +361,13 @@ const PatientShow = ({ patient }: Props) => {
               <Paper
                 sx={{
                   display: 'flex',
-                  minHeight: 620,
+                  height: '100%',
+                  minHeight: 320,
                   overflow: 'hidden',
                   borderColor: '#cfd8df',
                   borderRadius: 3,
                   boxShadow: 'none',
                   bgcolor: '#fff',
-                  '@media (max-width:900px)': { minHeight: 560 },
                 }}
               >
                 <Box
@@ -381,7 +396,6 @@ const PatientShow = ({ patient }: Props) => {
                       flexDirection: 'column',
                       flex: 1,
                       minHeight: 0,
-                      maxHeight: '100dvh',
                     }}
                   >
                     <Box
@@ -442,27 +456,20 @@ const PatientShow = ({ patient }: Props) => {
                       sx={{ minWidth: 0, alignItems: 'center', gap: 1.5 }}
                     >
                       {!isVisitPanelOpen && (
-                        <Tooltip title="Visit History">
-                          <Button
-                            aria-label="Visit History"
-                            aria-expanded={isVisitPanelOpen}
-                            aria-controls="visit-history-panel"
-                            onClick={() => setVisitPanelOpen(true)}
-                            sx={{
-                              display: { xs: 'none', md: 'inline-flex' },
-                              minWidth: 36,
-                              height: 36,
-                              p: 0,
-                              flexShrink: 0,
-                              borderRadius: '9px',
-                              color: '#006963',
-                              bgcolor: '#edf7f5',
-                              '&:hover': { bgcolor: '#dcefeb' },
-                            }}
-                          >
-                            <ViewSidebarOutlined sx={{ fontSize: 20 }} />
-                          </Button>
-                        </Tooltip>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<History />}
+                          aria-expanded={isVisitPanelOpen}
+                          aria-controls="visit-history-panel"
+                          onClick={() => setVisitPanelOpen(true)}
+                          sx={{
+                            display: { xs: 'none', md: 'inline-flex' },
+                            flexShrink: 0,
+                          }}
+                        >
+                          Visit History
+                        </Button>
                       )}
                       <VisitSummary visit={selectedVisit} />
                     </Stack>
@@ -479,6 +486,7 @@ const PatientShow = ({ patient }: Props) => {
                         sx={{ display: { xs: 'inline-flex', md: 'none' } }}
                         size="small"
                         variant="outlined"
+                        startIcon={<History />}
                         onClick={() => setVisitDrawerOpen(true)}
                       >
                         Visit History
@@ -508,7 +516,7 @@ const PatientShow = ({ patient }: Props) => {
                     onChange={handleTabChange}
                     variant="scrollable"
                     scrollButtons="auto"
-                    sx={{ pt: 1, px: 1.5 }}
+                    sx={{ pt: 1, px: 1.5, flexShrink: 0 }}
                   >
                     {visibleTabs.map(
                       ({ key, label, icon: Icon, requiresIpd }, index) => {
@@ -536,7 +544,9 @@ const PatientShow = ({ patient }: Props) => {
                     sx={{
                       p: { xs: 2, md: 3 },
                       minWidth: 0,
-                      overflowX: 'auto',
+                      minHeight: 0,
+                      overflow: 'auto',
+                      scrollbarGutter: 'stable',
                       flex: 1,
                     }}
                   >
