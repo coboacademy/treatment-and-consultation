@@ -333,23 +333,14 @@ const theme = createTheme({
             '& .MuiDataGrid-columnHeaders:not(:hover) .MuiDataGrid-columnSeparator':
               { opacity: 0 },
           },
-          // `.pagination`: joined, bordered page links
           '& .MuiTablePagination-actions .MuiIconButton-root': {
-            padding: '5px 10px',
             color: blue,
-            border: `1px solid ${borderColor}`,
-            borderRadius: 0,
-            '&:first-of-type': {
-              borderRadius: `${radius.base}px 0 0 ${radius.base}px`,
-            },
-            '&:last-of-type': {
-              marginLeft: -1,
-              borderRadius: `0 ${radius.base}px ${radius.base}px 0`,
-            },
-            '&:hover': { backgroundColor: '#e9ecef' },
+            border: 0,
+            backgroundColor: 'transparent',
+            '&:hover': { backgroundColor: 'transparent' },
             '&.Mui-disabled': {
               color: '#6c757d',
-              backgroundColor: '#e9ecef',
+              backgroundColor: 'transparent',
             },
           },
         },
