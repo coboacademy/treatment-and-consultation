@@ -28,7 +28,7 @@ const revealSelectedVisit = (item: HTMLElement | null) => {
     list.scrollTop = bottom - list.clientHeight;
   }
 };
-const VisitHistory = ({
+const VisitList = ({
   allVisits,
   selectedVisit,
   onVisitSelect,
@@ -172,4 +172,4 @@ const VisitHistory = ({
     </List>
   );
 };
-export default VisitHistory;
+export default VisitList;

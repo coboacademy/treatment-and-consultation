@@ -44,6 +44,14 @@ export const DOSE_STATUS: Record<string, StatusBadge> = {
   overdue: { label: 'Overdue', sx: error },
 };
 
+export const VISIT_STATUS = {
+  active: { label: 'Ongoing', sx: success },
+  closed: {
+    label: 'Discharged',
+    sx: { bgcolor: grey[100], color: grey[700] },
+  },
+} satisfies Record<string, StatusBadge>;
+
 export const PAYMENT_STATUS: Record<string, StatusBadge> = {
   Unpaid: { label: 'Unpaid', sx: error },
   Partial: { label: 'Partial', sx: warning },
