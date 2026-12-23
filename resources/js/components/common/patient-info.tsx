@@ -66,7 +66,7 @@ const PatientInfo = ({
         <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
           <Typography variant="caption">{'Phone Number'}</Typography>
           <Stack direction="row" spacing={0.5}>
-            <Typography>
+            <Typography variant="body2">
               {formatPhoneNumber(patient.phone_number) || '—'}
             </Typography>
             {patient.phone_number && (
@@ -89,13 +89,15 @@ const PatientInfo = ({
             <PlaceOutlined
               sx={{ color: 'text.secondary', fontSize: 18, mt: '2px' }}
             />
-            <Typography>{address || patient.address || '—'}</Typography>
+            <Typography variant="body2">
+              {address || patient.address || '—'}
+            </Typography>
           </Stack>
         </Stack>
         {latestWeight != null && (
           <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
             <Typography variant="caption">{'Weight'}</Typography>
-            <Typography sx={{ fontWeight: 'bold' }}>
+            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
               {latestWeight} kg
             </Typography>
           </Stack>
@@ -105,8 +107,9 @@ const PatientInfo = ({
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
           <Box component="span">Allergies:</Box>
           <Box component="span">
-            {[patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
-              'No allergy recorded'}
+            {[patient.allergy, ...activeAllergies]
+              .filter(Boolean)
+              .join(' · ') || 'No allergy recorded'}
           </Box>
         </Box>
       </Alert>
@@ -138,7 +141,7 @@ const PatientInfo = ({
               {fullName}
             </Typography>
             {englishName && (
-              <Typography sx={{ color: 'text.secondary' }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {englishName}
               </Typography>
             )}
@@ -159,9 +162,9 @@ const PatientInfo = ({
                   variant="outlined"
                 />
               )}
-              <Typography sx={{ color: 'text.secondary' }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {formatDob(patient.date_of_birth)}
-                <Typography component="span" sx={{ ml: 1 }}>
+                <Typography component="span" variant="body2" sx={{ ml: 1 }}>
                   ({calculateAge(patient.date_of_birth)} yrs)
                 </Typography>
               </Typography>

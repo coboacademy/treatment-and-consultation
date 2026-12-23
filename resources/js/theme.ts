@@ -14,7 +14,6 @@ declare module '@mui/material/Button' {
   }
 }
 
-// Bootstrap 5.3 design tokens; buttons and tabs follow Bootstrap 6
 const blue = '#0d6efd';
 const red = '#dc3545';
 const bodyColor = '#212529';
@@ -24,14 +23,11 @@ const translucentBorder = '1px solid rgba(0, 0, 0, 0.175)';
 const shadow = '0 0.5rem 1rem rgba(0, 0, 0, 0.15)';
 const focusRing = (color: string) => `0 0 0 0.25rem ${alpha(color, 0.25)}`;
 
-// `.text-bg-warning`
 const yellow = '#ffc107';
 const warningFill: CSSObject = { color: '#000', backgroundColor: yellow };
 
 const radius = { sm: 4, base: 6, lg: 8, xl: 12 };
 
-// Bootstrap 6 color scale: 100 is 80% white, 300 is 40% white, 600 is 16% black.
-// Mixed in oklab because mixing with black or white in oklch shifts the hue.
 const tint = (color: string, percent: number) =>
   `color-mix(in oklab, #fff ${percent}%, ${color})`;
 const shade = (color: string, percent: number) =>
@@ -41,7 +37,6 @@ const hoverShade = (color: string) =>
 const activeShade = (color: string) =>
   `oklch(from ${color} calc(l * 0.9) calc(c * 1.15) h)`;
 
-// Bootstrap 6 `.theme-*` color roles, read by the button variants below
 const buttonColors = (
   base: string,
   roles: { bg?: string; contrast?: string; fg?: string } = {},
@@ -55,7 +50,6 @@ const buttonColors = (
   '--btn-focus-ring': tint(base, 50),
 });
 
-// `.theme-secondary` is a light gray fill with dark text
 const neutralButtonColors = (theme: Theme, fg?: string): CSSObject => {
   const gray = theme.palette.secondary.main;
 
@@ -76,13 +70,11 @@ const buttonStyle = (
   active: CSSObject,
 ): CSSObject => ({
   ...base,
-  // Disabled buttons keep their colors and fade instead of turning gray.
   '&.Mui-disabled': { ...base, opacity: 0.65 },
   '@media (hover: hover)': { '&:hover': hover },
   '&:active': active,
 });
 
-// `.form-control`
 const formControl: CSSObject = {
   backgroundColor: '#fff',
   border: `1px solid ${borderColor}`,
@@ -97,14 +89,12 @@ const formControl: CSSObject = {
   '&.Mui-disabled': { backgroundColor: '#e9ecef' },
 };
 
-// `.dropdown-menu`
 const dropdownMenu: CSSObject = {
   border: translucentBorder,
   borderRadius: radius.base,
   boxShadow: shadow,
 };
 
-// `.alert-*`
 const alertVariant = (
   severity: 'success' | 'info' | 'warning' | 'error',
   color: string,
@@ -141,16 +131,12 @@ const theme = createTheme({
       dark: '#157347',
       contrastText: '#fff',
     },
-    // cyan-700, not Bootstrap's cyan-500: `info.main` is used as text color
-    // (icons, prescription headings), where cyan-500 is illegible on white.
     info: {
       main: '#087990',
       light: '#3dd5f3',
       dark: '#055160',
       contrastText: '#fff',
     },
-    // Dark amber because `warning.main` is used as text color too; filled
-    // buttons and chips use Bootstrap's yellow (`warningFill`).
     warning: {
       main: '#856404',
       light: '#ffda6a',
@@ -174,7 +160,6 @@ const theme = createTheme({
   },
 
   typography: {
-    // Siemreap supplies the Khmer glyphs missing from the Latin fonts.
     fontFamily:
       'system-ui, -apple-system, "Segoe UI", "Roboto Variable", "Helvetica Neue", "Noto Sans", "Siemreap", Arial, sans-serif',
     fontSize: 14,
@@ -190,7 +175,6 @@ const theme = createTheme({
   shape: { borderRadius: radius.base },
 
   components: {
-    // Bootstrap has no ripple; keyboard focus is shown with its focus ring.
     MuiButtonBase: {
       defaultProps: { disableRipple: true },
       styleOverrides: {
@@ -202,8 +186,6 @@ const theme = createTheme({
       },
     },
 
-    // Bootstrap 6 buttons: `contained` is `.btn-solid`, `outlined` is
-    // `.btn-outline`, `subtle` is `.btn-subtle` and `text` is `.btn-text`.
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
@@ -234,7 +216,6 @@ const theme = createTheme({
           padding: '7px 16px',
           borderRadius: radius.xl,
         },
-        // The button's `gap` spaces the icons.
         startIcon: { margin: 0 },
         endIcon: { margin: 0 },
       },
@@ -310,12 +291,10 @@ const theme = createTheme({
       ],
     },
 
-    // `.btn-icon`: a rounded square instead of a circle
     MuiIconButton: {
       styleOverrides: { root: { borderRadius: radius.lg } },
     },
 
-    // Bootstrap 6 `.nav-tabs`
     MuiTabs: {
       styleOverrides: {
         root: ({ theme }) => ({
@@ -334,6 +313,7 @@ const theme = createTheme({
 
           return {
             ...theme.typography.body1,
+            fontSize: '0.875rem',
             minHeight: 0,
             minWidth: 0,
             maxWidth: 'none',
@@ -358,7 +338,6 @@ const theme = createTheme({
               borderColor: theme.palette.divider,
               borderBottomColor: theme.palette.background.paper,
             },
-            // The scrollable tab list clips focus rings outside the tab.
             '&.Mui-focusVisible': {
               boxShadow: 'none',
               outline: `3px solid ${tint(theme.palette.primary.main, 50)}`,
@@ -373,8 +352,6 @@ const theme = createTheme({
       defaultProps: { size: 'small' },
     },
 
-    // The shared form fields use the `standard` variant: render it as a
-    // Bootstrap form control with a static label above the box.
     MuiInputLabel: {
       variants: [
         {
@@ -406,7 +383,6 @@ const theme = createTheme({
         input: {
           padding: '6px 12px',
           minHeight: 24,
-          // The label never overlaps the field, so placeholders stay visible.
           'label[data-shrink=false] + .MuiInputBase-formControl &': {
             '&::placeholder': { opacity: '0.5 !important' },
           },
@@ -422,7 +398,6 @@ const theme = createTheme({
           minHeight: 38,
           padding: '0 12px',
           'label + &': { marginTop: 0 },
-          // Keep the date format visible while the field is empty.
           'label[data-shrink=false] + & .MuiPickersInputBase-sectionsContainer':
             { opacity: 0.5 },
         },
@@ -486,12 +461,10 @@ const theme = createTheme({
       },
     },
 
-    // `.table .table-striped .table-hover` with a `.table-light` header
     MuiDataGrid: {
       defaultProps: {
         rowHeight: 44,
         columnHeaderHeight: 44,
-        // Class-based stripes: `:nth-child` would shift as rows virtualize.
         getRowClassName: ({ indexRelativeToCurrentPage }) =>
           indexRelativeToCurrentPage % 2 === 0 ? 'row-striped' : '',
       },
@@ -503,7 +476,6 @@ const theme = createTheme({
           '& .row-striped:not(.Mui-selected)': {
             backgroundColor: 'rgba(0, 0, 0, 0.05)',
           },
-          // The resize handle stays usable but only shows over the header.
           '@media (hover: hover)': {
             '& .MuiDataGrid-row:not(.Mui-selected):hover': {
               backgroundColor: 'rgba(0, 0, 0, 0.075)',
