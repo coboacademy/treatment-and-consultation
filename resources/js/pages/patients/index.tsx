@@ -5,7 +5,6 @@ import {
   DataGrid,
   GridActionsCellItem,
   type GridColDef,
-  type GridRenderCellParams,
 } from '@mui/x-data-grid';
 
 import { useModal } from '@/components/ui/modal';
@@ -15,6 +14,7 @@ import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IPatient } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
+
 import PatientForm from './partials/create-or-edit';
 
 type Props = {
@@ -24,15 +24,6 @@ type Props = {
 
 const getKhmerName = (patient: IPatient) =>
   `${patient.khmer_first_name} ${patient.khmer_last_name}`;
-
-const renderOptionalText = ({
-  value,
-}: GridRenderCellParams<IPatient, string | null>) =>
-  value ?? (
-    <Typography component="span" color="text.disabled">
-      &mdash;
-    </Typography>
-  );
 
 const PatientList = ({ patients, search }: Props) => {
   const { openModal, openAlert } = useModal();
@@ -83,7 +74,6 @@ const PatientList = ({ patients, search }: Props) => {
         row.first_name
           ? `${row.first_name} ${row.last_name ?? ''}`.trim()
           : null,
-      renderCell: renderOptionalText,
     },
     {
       field: 'phone_number',
@@ -122,7 +112,6 @@ const PatientList = ({ patients, search }: Props) => {
       headerName: 'Blood Group',
       flex: 1,
       minWidth: 110,
-      renderCell: renderOptionalText,
     },
     {
       field: 'actions',
@@ -183,7 +172,6 @@ const PatientList = ({ patients, search }: Props) => {
             }}
           >
             <SearchBar
-              sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search patients"
