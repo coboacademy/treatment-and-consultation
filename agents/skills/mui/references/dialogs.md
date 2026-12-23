@@ -60,7 +60,33 @@ openAlert({
 });
 ```
 
+## `DialogActions`
+Keep MUI's default layout: buttons in a row on the right, with the default padding and gap. Most dialogs need no props: `<DialogActions>`.
+
+- Do not set `disableSpacing`, `gap`, `px`/`py`, `flexDirection` or button heights in one dialog. If the spacing must change, change it for every dialog in `resources/js/theme.ts`.
+- The only `sx` in the confirmation dialog is the divider: `borderTop: 1, borderColor: 'divider'`. A form with `DialogContent dividers` already has that line, so do not add it again.
+- Order: the safe button first (`outlined`), the main action last (`contained`).
+- Cancel is `color="secondary"` in the confirmation dialog, not `inherit`: the theme only styles outlined buttons in palette colors. Form dialogs leave out `color`.
+- Form buttons: Cancel has `type="button"`; the main action has `type="submit"` and `disabled={isProcessing}`.
+- Read-only: show one button, `Close`, and leave out the main action.
+
+```tsx
+<DialogActions>
+  <Button type="button" onClick={() => closeModal()} variant="outlined">
+    Cancel
+  </Button>
+  <Button
+    type="submit"
+    disabled={isProcessing}
+    variant="contained"
+    startIcon={<Save sx={{ fontSize: 16 }} />}
+  >
+    {category ? 'Save' : 'Create'}
+  </Button>
+</DialogActions>
+```
+
 ## Already handled by `openAlert`
-Do not rebuild these in a page: focus starts on the safe button, a backdrop click does not close it, Esc closes without confirming, buttons stack at full width on phones, and the title, description and details are linked for screen readers.
+Do not rebuild these in a page: focus starts on the safe button, a backdrop click does not close it, Esc closes without confirming, and the title, description and details are linked for screen readers.
 
 A confirmation is only UX: the server still authorizes and validates the action.
