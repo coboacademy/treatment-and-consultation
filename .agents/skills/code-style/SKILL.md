@@ -105,7 +105,7 @@ export default PatientForm;
 
 ## No comments
 Comments are banned in all code: PHP, TS, TSX and CSS. No `//`, `/* */`, `{/* */}` or `#` notes, and no section labels such as `{/* Action Buttons */}`.
-- Never write a comment. Use clear names or extract a named function or component; explain reasons in your reply.
-- Remove every existing comment in any file you edit. Before finishing, search those files and confirm none remain.
+- Never write a comment, including in new files. Use clear names or extract a named function or component; explain reasons in your reply.
+- In lines or blocks you change, remove existing comments. Leave comments in untouched code alone so the diff stays focused.
 - Only exception, because tools read them: PHPDoc types (generics, array shapes) and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
 - Remove dead code and unused imports.

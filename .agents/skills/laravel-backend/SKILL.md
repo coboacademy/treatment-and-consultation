@@ -88,4 +88,4 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - Log useful context, never passwords, tokens or personal data.
 - Check for IDOR, mass assignment, privilege escalation, XSS and SQL injection. Read secrets through `config()`; never send them to the client.
 
-Use Laravel Boost's version-aware docs tools when available.
+If Laravel Boost tools are available, use them for version-aware docs; otherwise read the installed package code under `vendor/laravel/framework`.

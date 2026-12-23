@@ -77,9 +77,16 @@ const onSubmit = handleSubmit((data) => {
 - React to another field with `useWatch` or the field's `onChange`, not an effect.
 - Password show/hide button: `aria-label` says what a click does ("Show password" while hidden), and it stays reachable with Tab.
 
+## Field component standard
+Every field in `resources/js/components/forms/`:
+- Uses `useController`, not the `<Controller>` render prop.
+- Is generic over `FieldValues` (`<T extends FieldValues = FieldValues>`) so `control: Control<T>` and `name: Path<T>` stay type-safe; the shared prop shape is `FieldProps<T>` from `@/types/form`.
+- Accepts `control`, `name`, `rules` and `label`; omits `className` from extended HTML attributes because it is managed internally.
+- Shows `*` on the label when `rules.required` is truthy, sets MUI `error` for invalid fields, shows `fieldState.error?.message` as helper text and uses the theme's focus styles.
+
 ## Adding a field type
 Only when no shared field fits. Connect the MUI component; do not rebuild it.
-1. If it is a kind of text field, wrap `input.tsx` like `number.tsx`, `textarea.tsx` and `select.tsx` do. Otherwise use `useController({ name, control, rules })` with `FieldProps<T>` from `@/types/form`.
+1. If it is a kind of text field, wrap `input.tsx` like `number.tsx`, `textarea.tsx` and `select.tsx` do. Otherwise use `useController({ name, control, rules })` with `FieldProps<T>`.
 2. Put `field.ref` on the real input, never the root, so RHF can focus and scroll to it on error: `inputRef` for `TextField`, `Select` and pickers, `slotProps.input.ref` for `Checkbox`.
-3. Connect `field.onBlur`. Pass other MUI props through, and call the caller's `onChange`/`onBlur` after RHF's; show `fieldState.error?.message` as helper text.
+3. Connect `field.onBlur`. Pass other MUI props through, and call the caller's `onChange`/`onBlur` after RHF's.
 4. No colors, sizes or business rules inside the field.

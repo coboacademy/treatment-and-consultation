@@ -1,5 +1,5 @@
 ---
-name: pest-testing
+name: testing
 description: PHPUnit feature tests for Laravel + Inertia - page props, validation, authorization, flash, deferred props and fakes. Use when writing, fixing or reviewing tests, or after changing a route, request, policy or controller.
 ---
 # Testing (PHPUnit)

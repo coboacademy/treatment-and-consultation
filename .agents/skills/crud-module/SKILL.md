@@ -56,7 +56,7 @@ const openPatientForm = (patient?: IPatient) => {
 };
 ```
 
-5. `handleDelete(model)` opens `openAlert` with `variant: 'danger'`, a title that names the record (`Delete ${getKhmerName(patient)}?`) and a verb + noun button (`Delete patient`); wording rules are in `agents/skills/mui/references/dialogs.md`; `onConfirm` calls `router.delete(route(...))`.
+5. `handleDelete(model)` opens `openAlert` with `variant: 'danger'`, a title that names the record (`Delete ${getKhmerName(patient)}?`) and a verb + noun button (`Delete patient`); wording rules are in `.agents/skills/mui/references/dialogs.md`; `onConfirm` calls `router.delete(route(...))`.
 6. `columns: GridColDef<IPatient>[]`. `valueGetter` for text, `renderCell` for JSX, and `getActions: ({ row }) => [...]` with a stable `key` and a `label` that names the record.
 7. Markup: `<Head>`, then the title row with `SearchBar` and the "New" button, then the `DataGrid` in a `flex: 1, minHeight: 0` box. `pageSizeOptions={[patients.per_page]}`, not a fixed number.
 
@@ -73,4 +73,4 @@ const openPatientForm = (patient?: IPatient) => {
 ## Before finishing
 - [ ] Every area in "Consistency with Patient" compared; reads like the patient files: same order, naming and spacing.
 - [ ] No duplicated create/edit code, hardcoded URLs, `as` casts on rows, `{'static text'}` or icon aliases.
-- [ ] `npm run lint:fix`, `npx tsc --noEmit`, and the module's test. Report failures that were there before separately.
+- [ ] `php artisan test tests/Feature/<Name>Test.php` (or `--filter=`), `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint`. Report failures that were there before separately.

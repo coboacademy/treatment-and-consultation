@@ -1,1 +1,51 @@
-### Hello I am a developer and I want to contribute to this project. I have some questions about the development environment and how to set it up. Can you provide me with some guidance on how to get started?
+# Development
+
+Clinic management app built with Laravel 13, Inertia 3, React 19, TypeScript, MUI 9 and React Hook Form.
+
+## Requirements
+PHP 8.4+, Composer, Node.js with npm, `sqlite3`.
+
+## Setup
+```bash
+composer setup
+```
+Or step by step:
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+npm install
+npm run build
+```
+
+## Run
+```bash
+composer dev
+```
+Starts `php artisan serve` (with 20M upload limit), `php artisan queue:listen` and Vite together.
+
+## Checks
+```bash
+php artisan test tests/Feature/PatientResponseTest.php
+php artisan test --filter=<test_name>
+composer test
+vendor/bin/pint --dirty
+npx tsc --noEmit
+npm run lint
+npm run lint:fix
+npm run build
+```
+No static analyzer is configured. Tests use in-memory SQLite (`phpunit.xml`).
+
+## Database
+Development uses `database/database.sqlite`.
+```bash
+composer db:dump
+composer db:restore
+```
+
+## Docs
+- Agent rules and skill router: `AGENTS.md`
+- Skills: `.agents/skills/`
