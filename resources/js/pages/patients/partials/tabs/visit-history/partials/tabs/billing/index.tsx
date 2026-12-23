@@ -114,7 +114,6 @@ const BillingTab = ({ visitId }: Props) => {
         </Box>
       </Box>
 
-      {/* Breakdown */}
       <Paper variant="outlined" sx={{ p: 3, mb: 3, borderRadius: 2 }}>
         <Typography
           sx={{
@@ -293,7 +292,6 @@ const BillingTab = ({ visitId }: Props) => {
         </Box>
       </Paper>
 
-      {/* Totals */}
       <Box
         sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 3 }}
       >
@@ -419,7 +417,6 @@ const BillingTab = ({ visitId }: Props) => {
         </Paper>
       </Box>
 
-      {/* Action Buttons */}
       {canUpdate && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Button

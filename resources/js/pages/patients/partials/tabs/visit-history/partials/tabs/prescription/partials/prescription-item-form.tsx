@@ -76,7 +76,6 @@ const PrescriptionItemForm: FC<Props> = ({
           instruction: null,
         },
     });
-  // Watch medicine changes to auto-set unit and dosage
   const medicineId = watch('medicine');
   useEffect(() => {
     if (medicineId) {

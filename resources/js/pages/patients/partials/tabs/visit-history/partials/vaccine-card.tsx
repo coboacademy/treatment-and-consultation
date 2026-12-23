@@ -11,7 +11,6 @@ const VaccineCard = ({ patient }: VaccineCardProps) => {
   return (
     <>
       <DialogContent dividers>
-        {/* Patient info */}
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           <LabelValue
             label="Name"
@@ -43,7 +42,7 @@ const VaccineCard = ({ patient }: VaccineCardProps) => {
               patient.commune?.name_in_khmer,
               patient.village?.name_in_khmer,
             ]
-              .filter(Boolean)
+              .filter(Boolean)/
               .join(', ')}
           />
         </Box>

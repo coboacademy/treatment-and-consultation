@@ -125,7 +125,6 @@ const MedicationOrderCard = ({
         opacity: isStopped ? 0.6 : 1,
       }}
     >
-      {/* Card Header */}
       <Box sx={{ px: 3, py: 2.5, borderBottom: '1px solid #f1f5f9' }}>
         <Box
           sx={{
@@ -136,7 +135,6 @@ const MedicationOrderCard = ({
           }}
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            {/* Medicine name + status */}
             <Box
               sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}
             >
@@ -145,7 +143,6 @@ const MedicationOrderCard = ({
               </Box>
               <StatusChip status={order.status} />
             </Box>
-            {/* Dosage / Route / Interval */}
             <Box
               sx={{
                 display: 'flex',
@@ -173,7 +170,6 @@ const MedicationOrderCard = ({
         </Box>
       </Box>
 
-      {/* Timing Info */}
       <Box sx={{ px: 3, py: 2, display: 'flex', gap: 3, flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Clock sx={{ fontSize: 14, color: '#94a3b8' }} />
@@ -210,7 +206,6 @@ const MedicationOrderCard = ({
         </Box>
       </Box>
 
-      {/* Action Buttons */}
       <Box
         sx={{
           px: 3,

@@ -17,7 +17,6 @@ type Props = {
   onClose: (visitId: number) => void;
 };
 
-// Reveal an older visit after navigation without scrolling the patient page.
 const revealSelectedVisit = (item: HTMLElement | null) => {
   if (!item?.parentElement) return;
   const list = item.parentElement;

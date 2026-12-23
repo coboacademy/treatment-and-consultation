@@ -62,7 +62,6 @@ const AdministerDialog = ({
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-          {/* Verification Checklist */}
           <Box
             sx={{
               p: 2,
@@ -121,7 +120,6 @@ const AdministerDialog = ({
             </Box>
           </Box>
 
-          {/* Notes */}
           <Input
             label="Notes (optional)"
             control={control}

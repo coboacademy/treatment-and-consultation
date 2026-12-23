@@ -49,7 +49,6 @@ const CycleRow = ({
   const hasPending = administrations.some((d) => d.status === 'pending');
   return (
     <Box>
-      {/* Cycle Header Row */}
       <Box
         onClick={() => setExpanded(!expanded)}
         sx={{
@@ -90,7 +89,6 @@ const CycleRow = ({
           )}
         </Box>
 
-        {/* Dose Indicators */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1 }}>
           {administrations.map((admin) => {
             const labels: Record<string, string> = {
@@ -135,7 +133,6 @@ const CycleRow = ({
           })}
         </Box>
 
-        {/* Progress */}
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 'auto' }}
         >
@@ -172,7 +169,6 @@ const CycleRow = ({
         </Box>
       </Box>
 
-      {/* Expanded Administration Rows */}
       {expanded && (
         <Box sx={{ bgcolor: '#f8fafc' }}>
           <Box>

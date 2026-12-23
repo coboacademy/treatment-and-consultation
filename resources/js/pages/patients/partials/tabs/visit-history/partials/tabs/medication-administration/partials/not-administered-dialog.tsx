@@ -89,7 +89,6 @@ const NotAdministeredDialog = ({
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-          {/* Medication Summary */}
           <Box
             sx={{
               p: 2,
@@ -133,7 +132,6 @@ const NotAdministeredDialog = ({
             </Box>
           </Box>
 
-          {/* Reason */}
           <Select
             label="Reason"
             control={control}
@@ -144,7 +142,6 @@ const NotAdministeredDialog = ({
             }}
           />
 
-          {/* Notes */}
           <Input
             label="Notes (optional)"
             control={control}

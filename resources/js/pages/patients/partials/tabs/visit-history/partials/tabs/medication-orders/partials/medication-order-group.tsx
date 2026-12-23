@@ -91,7 +91,6 @@ const MedicationOrderGroup = ({
         overflow: 'hidden',
       }}
     >
-      {/* Order Header */}
       <Box
         sx={{
           display: 'flex',
@@ -103,7 +102,6 @@ const MedicationOrderGroup = ({
         }}
       >
         <Box>
-          {/* Medicine name + status badge */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 0.5 }}>
             <Box sx={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>
               {medicineName}
@@ -122,7 +120,6 @@ const MedicationOrderGroup = ({
               {statusBadge.label}
             </Box>
           </Box>
-          {/* Dosage / Route / Interval */}
           <Box
             sx={{
               display: 'flex',
@@ -159,7 +156,6 @@ const MedicationOrderGroup = ({
           )}
         </Box>
 
-        {/* Action Buttons */}
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}
         >
@@ -244,10 +240,8 @@ const MedicationOrderGroup = ({
         </Box>
       </Box>
 
-      {/* Cycles Section */}
       {cycles.length > 0 ? (
         <Box>
-          {/* Column Headers */}
           <Box
             sx={{
               display: 'flex',

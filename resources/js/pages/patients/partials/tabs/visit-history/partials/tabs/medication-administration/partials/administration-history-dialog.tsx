@@ -26,7 +26,6 @@ const AdministrationHistoryDialog = ({
   return (
     <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {/* Summary */}
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           <Box
             sx={{
@@ -69,7 +68,6 @@ const AdministrationHistoryDialog = ({
           </Box>
         </Box>
 
-        {/* Administration List */}
         {sortedAdmins.length === 0 ? (
           <Box
             sx={{ textAlign: 'center', py: 4, color: '#94a3b8', fontSize: 13 }}
