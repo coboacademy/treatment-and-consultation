@@ -131,22 +131,15 @@ const Alert = ({
         )}
       </DialogContent>
       <DialogActions
-        disableSpacing
         sx={{
-          flexDirection: { xs: 'column-reverse', sm: 'row' },
-          alignItems: { xs: 'stretch', sm: 'center' },
-          gap: 1,
-          px: 3,
-          py: 1.5,
           borderTop: 1,
           borderColor: 'divider',
-          '& .MuiButton-root': { minHeight: { xs: 44, sm: 0 } },
         }}
       >
         <Button
           autoFocus
           variant="outlined"
-          color="inherit"
+          color="secondary"
           onClick={handleCancel}
         >
           {cancelLabel ?? 'Cancel'}
