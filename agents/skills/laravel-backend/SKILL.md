@@ -74,6 +74,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 ## Spatie Laravel Permission
 - Permission names are snake_case `{action}_{resource}`: `view_patient`, `create_patient`, `update_patient`, `delete_patient`. Never dots, hyphens, spaces or camelCase.
 - Check permissions (`can()`, `->can('…')` on the route), not role names. Roles only group permissions.
+- For now each user has one role: `role_id` in the user requests, saved with `syncRoles($role)`. The tables still allow several, so do not add a database limit; several roles may come later.
 - Use a Policy when ownership or context matters; it may call `$user->can('update_patient')`.
 - New permission: add a case to `App\Enums\Permission` and its `groups()`, mirror it in `resources/js/types/permission.ts`, run `php artisan db:seed --class=RoleSeeder`, then give it to roles in Settings > Roles. The seeder never changes existing roles.
 - Admin passes every check through `Gate::before`; the role cannot be edited or deleted, and `User::isLastActiveAdmin()` protects the last one.

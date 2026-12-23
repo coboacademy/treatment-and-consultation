@@ -5,7 +5,7 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { useForm, type Path } from 'react-hook-form';
 
 import Input from '@/components/forms/input';
-import MultiAutocomplete from '@/components/forms/multi-autocomplete';
+import Select from '@/components/forms/select';
 import { useModal } from '@/components/ui/modal';
 import type {
   IUserAccount,
@@ -14,7 +14,7 @@ import type {
 } from '@/interfaces';
 
 type Props = {
-  /** When set, only the roles can be changed: people edit their own profile. */
+  /** When set, only the role can be changed: people edit their own profile. */
   user?: IUserAccount;
   roles: IUserRole[];
 };
@@ -24,7 +24,7 @@ const getDefaultUserValues = (user?: IUserAccount): IUserAccountFormData => ({
   email: user?.email ?? '',
   password: '',
   password_confirmation: '',
-  roles: user?.roles.map((role) => role.id) ?? [],
+  role_id: user?.role?.id ?? '',
 });
 
 const UserForm = ({ user, roles }: Props) => {
@@ -52,7 +52,7 @@ const UserForm = ({ user, roles }: Props) => {
     if (user) {
       router.put(
         route('settings.users.update', user.id),
-        { roles: data.roles },
+        { role_id: data.role_id },
         visitOptions,
       );
 
@@ -112,16 +112,15 @@ const UserForm = ({ user, roles }: Props) => {
             </>
           )}
           <Grid size={12}>
-            <MultiAutocomplete
+            <Select
               control={control}
-              name="roles"
-              label="Roles"
-              placeholder="Select roles"
+              name="role_id"
+              label="Role"
               options={roles.map((role) => ({
                 label: role.name,
                 value: role.id,
               }))}
-              rules={{ required: 'Select at least one role' }}
+              rules={{ required: 'Select a role' }}
             />
           </Grid>
         </Grid>

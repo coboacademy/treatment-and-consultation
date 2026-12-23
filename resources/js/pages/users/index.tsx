@@ -36,7 +36,7 @@ const UserList = ({ users, roles, search }: Props) => {
 
   const openUserForm = (user?: IUserAccount) => {
     openModal({
-      title: user ? `Edit Roles of ${user.name}` : 'New User',
+      title: user ? `Edit Role of ${user.name}` : 'New User',
       content: <UserForm user={user} roles={roles} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
@@ -72,12 +72,11 @@ const UserList = ({ users, roles, search }: Props) => {
       minWidth: 220,
     },
     {
-      field: 'roles',
-      headerName: 'Roles',
+      field: 'role',
+      headerName: 'Role',
       flex: 1,
       minWidth: 200,
-      valueGetter: (_value, row) =>
-        row.roles.map((role) => role.name).join(', ') || 'No role',
+      valueGetter: (_value, row) => row.role?.name ?? 'No role',
     },
     {
       field: 'is_active',
@@ -107,7 +106,7 @@ const UserList = ({ users, roles, search }: Props) => {
         <GridActionsCellItem
           key={`edit-${row.id}`}
           icon={<Edit sx={{ color: 'info.main' }} />}
-          label={`Edit roles of ${row.name}`}
+          label={`Edit role of ${row.name}`}
           onClick={() => openUserForm(row)}
           showInMenu={false}
         />,

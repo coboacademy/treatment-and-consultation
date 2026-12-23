@@ -7,7 +7,7 @@ export interface IUserAccount {
   name: string;
   email: string;
   is_active: boolean;
-  roles: IUserRole[];
+  role: IUserRole | null;
   created_at: string;
 }
 
@@ -16,5 +16,5 @@ export interface IUserAccountFormData {
   email: string;
   password: string;
   password_confirmation: string;
-  roles: number[];
+  role_id: number | '';
 }

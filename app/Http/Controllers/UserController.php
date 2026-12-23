@@ -34,7 +34,7 @@ class UserController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'is_active' => $user->isActive(),
-                    'roles' => $user->roles->map(fn (Role $role) => $role->only(['id', 'name'])),
+                    'role' => $user->roles->first()?->only(['id', 'name']),
                     'created_at' => $user->created_at,
                 ]),
             'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
@@ -46,7 +46,7 @@ class UserController extends Controller
     {
         DB::transaction(function () use ($request) {
             User::create($request->safe()->only(['name', 'email', 'password']))
-                ->syncRoles(Role::query()->findMany($request->validated('roles')));
+                ->syncRoles(Role::query()->findOrFail($request->validated('role_id')));
         });
 
         return redirect()->route('settings.users.index')
@@ -55,17 +55,16 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $roles = Role::query()->findMany($request->validated('roles'));
-        $keepsAdminRole = $roles->contains(fn (Role $role) => $role->isAdmin());
+        $role = Role::query()->findOrFail($request->validated('role_id'));
 
-        DB::transaction(function () use ($user, $roles, $keepsAdminRole) {
-            if (! $keepsAdminRole && $user->isLastActiveAdmin()) {
+        DB::transaction(function () use ($user, $role) {
+            if (! $role->isAdmin() && $user->isLastActiveAdmin()) {
                 throw ValidationException::withMessages([
-                    'roles' => 'This is the last active Admin. Give another user the Admin role first.',
+                    'role_id' => 'This is the last active Admin. Give another user the Admin role first.',
                 ]);
             }
 
-            $user->syncRoles($roles);
+            $user->syncRoles($role);
         });
 
         return redirect()->route('settings.users.index')

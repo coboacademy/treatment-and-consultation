@@ -10,15 +10,14 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'roles' => ['required', 'array', 'list'],
-            'roles.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
+            'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'roles.required' => 'Select at least one role.',
+            'role_id.required' => 'Select a role.',
         ];
     }
 }

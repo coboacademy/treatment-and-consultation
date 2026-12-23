@@ -39,24 +39,24 @@ class UserManagementTest extends TestCase
                     ->has('users.data', 1)
                     ->where('users.data.0.name', 'Sok Dara')
                     ->where('users.data.0.is_active', true)
-                    ->where('users.data.0.roles.0.name', 'Nurse')
+                    ->where('users.data.0.role.name', 'Nurse')
                     ->missing('users.data.0.password'));
         }
     }
 
-    public function test_created_user_can_log_in_with_the_given_roles(): void
+    public function test_created_user_can_log_in_with_the_given_role(): void
     {
         $this->actingAs($this->admin)->post(route('settings.users.store'), [
             'name' => 'Sok Dara',
             'email' => 'dara@clinic.test',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
-            'roles' => [$this->roleId('Nurse'), $this->roleId('Receptionist')],
+            'role_id' => $this->roleId('Nurse'),
         ])->assertSessionHas('success', 'User created successfully');
 
         $user = User::firstWhere('email', 'dara@clinic.test');
-        $this->assertEqualsCanonicalizing(['Nurse', 'Receptionist'], $user->getRoleNames()->all());
-        $this->assertTrue($user->can('update_billing') && $user->can('administer_medication'));
+        $this->assertSame(['Nurse'], $user->getRoleNames()->all());
+        $this->assertTrue($user->can('administer_medication'));
 
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => 'dara@clinic.test', 'password' => 'secret-password']);
@@ -69,8 +69,9 @@ class UserManagementTest extends TestCase
             'no name' => [['name' => ''], 'name'],
             'email taken' => [['email' => 'taken@clinic.test'], 'email'],
             'password not confirmed' => [['password_confirmation' => 'other'], 'password'],
-            'no roles' => [['roles' => []], 'roles'],
-            'unknown role' => [['roles' => [9999]], 'roles.0'],
+            'no role' => [['role_id' => null], 'role_id'],
+            'several roles' => [['role_id' => [1, 2]], 'role_id'],
+            'unknown role' => [['role_id' => 9999], 'role_id'],
         ];
     }
 
@@ -81,17 +82,17 @@ class UserManagementTest extends TestCase
 
         $this->actingAs($this->admin)->post(route('settings.users.store'), [
             'name' => 'New', 'email' => 'new@clinic.test', 'password' => 'secret-password',
-            'password_confirmation' => 'secret-password', 'roles' => [$this->roleId('Nurse')], ...$input,
+            'password_confirmation' => 'secret-password', 'role_id' => $this->roleId('Nurse'), ...$input,
         ])->assertSessionHasErrors($field);
 
         $this->assertDatabaseMissing('users', ['email' => 'new@clinic.test']);
     }
 
-    public function test_roles_can_be_replaced(): void
+    public function test_role_can_be_replaced(): void
     {
         $user = User::factory()->create()->assignRole('Nurse');
 
-        $this->actingAs($this->admin)->put(route('settings.users.update', $user), ['roles' => [$this->roleId('Doctor')]])
+        $this->actingAs($this->admin)->put(route('settings.users.update', $user), ['role_id' => $this->roleId('Doctor')])
             ->assertSessionHas('success', 'User updated successfully');
 
         $this->assertSame(['Doctor'], $user->fresh()->getRoleNames()->all());
@@ -103,8 +104,8 @@ class UserManagementTest extends TestCase
         User::factory()->admin()->create()->forceFill(['deactivated_at' => now()])->save();
         $this->actingAs($this->admin);
 
-        $this->put(route('settings.users.update', $this->admin), ['roles' => [$this->roleId('Nurse')]])
-            ->assertSessionHasErrors('roles');
+        $this->put(route('settings.users.update', $this->admin), ['role_id' => $this->roleId('Nurse')])
+            ->assertSessionHasErrors('role_id');
         $this->patch(route('settings.users.status', $this->admin), ['is_active' => false])
             ->assertSessionHas('error');
         $this->delete(route('profile.destroy'), ['password' => 'password'])
@@ -118,7 +119,7 @@ class UserManagementTest extends TestCase
     {
         User::factory()->admin()->create();
 
-        $this->actingAs($this->admin)->put(route('settings.users.update', $this->admin), ['roles' => [$this->roleId('Nurse')]])
+        $this->actingAs($this->admin)->put(route('settings.users.update', $this->admin), ['role_id' => $this->roleId('Nurse')])
             ->assertSessionHasNoErrors();
         $this->assertFalse($this->admin->fresh()->isAdmin());
     }
