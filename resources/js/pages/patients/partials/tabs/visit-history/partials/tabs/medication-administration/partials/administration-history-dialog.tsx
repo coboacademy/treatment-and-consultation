@@ -1,17 +1,15 @@
 import { Box, Button, DialogContent } from '@mui/material';
+
 import DoseStatusBadge from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 import type { IMedicationOrder } from '@/interfaces';
 
-interface AdministrationHistoryDialogProps {
+type Props = {
   order: IMedicationOrder;
   onClose: () => void;
-}
+};
 
-const AdministrationHistoryDialog = ({
-  order,
-  onClose,
-}: AdministrationHistoryDialogProps) => {
+const AdministrationHistoryDialog = ({ order, onClose }: Props) => {
   const sortedAdmins = [...order.administrations].sort(
     (a, b) =>
       new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
@@ -24,7 +22,7 @@ const AdministrationHistoryDialog = ({
   ).length;
 
   return (
-    <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+    <DialogContent dividers>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           <Box
@@ -32,10 +30,10 @@ const AdministrationHistoryDialog = ({
               px: 2,
               py: 1,
               borderRadius: 1,
-              bgcolor: '#f0fdf4',
-              border: '1px solid #bbf7d0',
+              bgcolor: (theme) => theme.alpha(theme.palette.success.main, 0.08),
+              border: (theme) => `1px solid ${theme.palette.success.light}`,
               fontSize: 12,
-              color: '#166534',
+              color: 'success.dark',
             }}
           >
             <strong>{givenCount}</strong> Given
@@ -45,10 +43,10 @@ const AdministrationHistoryDialog = ({
               px: 2,
               py: 1,
               borderRadius: 1,
-              bgcolor: '#fffbeb',
-              border: '1px solid #fde68a',
+              bgcolor: (theme) => theme.alpha(theme.palette.warning.main, 0.08),
+              border: (theme) => `1px solid ${theme.palette.warning.light}`,
               fontSize: 12,
-              color: '#92400e',
+              color: 'warning.dark',
             }}
           >
             <strong>{missedCount}</strong> Missed
@@ -58,10 +56,10 @@ const AdministrationHistoryDialog = ({
               px: 2,
               py: 1,
               borderRadius: 1,
-              bgcolor: '#faf5ff',
-              border: '1px solid #e9d5ff',
+              bgcolor: (theme) => theme.alpha(theme.palette.info.main, 0.08),
+              border: (theme) => `1px solid ${theme.palette.info.light}`,
               fontSize: 12,
-              color: '#6b21a8',
+              color: 'info.dark',
             }}
           >
             <strong>{refusedCount}</strong> Refused
@@ -70,7 +68,12 @@ const AdministrationHistoryDialog = ({
 
         {sortedAdmins.length === 0 ? (
           <Box
-            sx={{ textAlign: 'center', py: 4, color: '#94a3b8', fontSize: 13 }}
+            sx={{
+              textAlign: 'center',
+              py: 4,
+              color: 'text.secondary',
+              fontSize: 13,
+            }}
           >
             No administration records yet.
           </Box>
@@ -86,7 +89,8 @@ const AdministrationHistoryDialog = ({
                     justifyContent: 'space-between',
                     py: 1.5,
                     px: 1,
-                    borderBottom: '1px solid #f1f5f9',
+                    borderBottom: (theme) =>
+                      `1px solid ${theme.palette.divider}`,
                     gap: 2,
                   }}
                 >
@@ -99,12 +103,24 @@ const AdministrationHistoryDialog = ({
                       minWidth: 0,
                     }}
                   >
-                    <Box sx={{ fontSize: 12, color: '#94a3b8', minWidth: 28 }}>
+                    <Box
+                      sx={{
+                        fontSize: 12,
+                        color: 'text.secondary',
+                        minWidth: 28,
+                      }}
+                    >
                       {admin.administration_no != null
                         ? `#${admin.administration_no}`
                         : ''}
                     </Box>
-                    <Box sx={{ fontSize: 13, color: '#475569', minWidth: 130 }}>
+                    <Box
+                      sx={{
+                        fontSize: 13,
+                        color: 'text.secondary',
+                        minWidth: 130,
+                      }}
+                    >
                       {formatCreatedDateTime(
                         admin.administered_at ?? admin.scheduled_at,
                       )}
@@ -120,12 +136,16 @@ const AdministrationHistoryDialog = ({
                     }}
                   >
                     {admin.status === 'provided' && admin.administered_by && (
-                      <Box sx={{ fontSize: 12, color: '#64748b' }}>
+                      <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
                         by {admin.administered_by}
                         {admin.unit_price != null && (
                           <Box
                             component="span"
-                            sx={{ display: 'inline-flex', gap: 0.5, color: '#94a3b8' }}
+                            sx={{
+                              display: 'inline-flex',
+                              gap: 0.5,
+                              color: 'text.secondary',
+                            }}
                           >
                             <span>— $</span>
                             <span>{Number(admin.unit_price).toFixed(2)}</span>
@@ -137,7 +157,7 @@ const AdministrationHistoryDialog = ({
                       admin.status === 'refused' ||
                       admin.status === 'cancelled') &&
                       admin.reason && (
-                      <Box sx={{ fontSize: 12, color: '#94a3b8' }}>
+                      <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
                           &mdash; {admin.reason}
                       </Box>
                     )}

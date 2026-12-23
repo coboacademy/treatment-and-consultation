@@ -1,136 +1,14 @@
-import { Head, router } from '@inertiajs/react';
-import { ArrowBack as ArrowLeft } from '@mui/icons-material';
-import { useForm } from 'react-hook-form';
-import { useState } from 'react';
-import ConsultationForm from './partials/consultation-form';
-import { IConsultationFormData, IPatient } from '@/interfaces';
-import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
-const CreateConsultation = ({
-  patient,
-  visitId,
-}: {
+import type { IPatient } from '@/interfaces';
+
+import ConsultationPage from './partials/consultation-page';
+
+type Props = {
   patient: IPatient;
   visitId: number | null;
-}) => {
-  const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<IConsultationFormData>({
-    defaultValues: {
-      weight: null,
-      chief_complaint: '',
-      respiratory_system_symptoms: [],
-      respiratory_system_others_note: '',
-      cardiovascular_symptoms: [],
-      cardiovascular_others_note: '',
-      neurological_symptoms: [],
-      neurological_others_note: '',
-      musculoskeletal_symptoms: [],
-      musculoskeletal_others_note: '',
-      digestive_symptoms: [],
-      digestive_others_note: '',
-      renal_reproductive_symptoms: [],
-      renal_reproductive_others_note: '',
-      skin_symptoms: [],
-      skin_others_note: '',
-      eye_symptoms: [],
-      eye_others_note: '',
-      ear_symptoms: [],
-      ear_others_note: '',
-      nose_symptoms: [],
-      nose_others_note: '',
-      throat_symptoms: [],
-      throat_others_note: '',
-      psychology_symptoms: [],
-      psychology_others_note: '',
-      diagnosis: '',
-      note: '',
-      fee: null,
-    },
-  });
-  const backUrl = `/patients/${patient.id}?${visitId ? `visit=${visitId}&` : ''}tab=consultation`;
-  const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
-    router.post(
-      `/patients/${patient.id}/consultations`,
-      { ...data, visit_id: visitId },
-      {
-        onSuccess: () => {
-          router.visit(backUrl);
-        },
-        onFinish: () => setIsProcessing(false),
-      },
-    );
-  });
-  return (
-    <>
-      <Head title="New Consultation" />
-      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <Box
-          sx={{
-            borderBottom: '1px solid #cbd5e1',
-            bgcolor: '#fff',
-            px: 4,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-          }}
-        >
-          <IconButton
-            onClick={() => router.visit(backUrl)}
-            size="small"
-            aria-label="Go back"
-            sx={{ color: 'text.secondary' }}
-          >
-            <ArrowLeft sx={{ fontSize: 20 }} />
-          </IconButton>
-          <Box>
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 700, color: 'text.primary' }}
-            >
-              New Consultation
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {patient.khmer_last_name} {patient.khmer_first_name}
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box sx={{ flex: 1, overflowY: 'auto' }}>
-          <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
-            <Paper variant="outlined" sx={{ p: 3 }}>
-              <Box component="form" onSubmit={onSubmit} noValidate>
-                <ConsultationForm control={control} />
-                <Box
-                  sx={{
-                    mt: 3,
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    gap: 1.5,
-                    pt: 2,
-                  }}
-                >
-                  <Button
-                    type="button"
-                    variant="outlined"
-                    onClick={() => router.visit(backUrl)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    disabled={isProcessing}
-                  >
-                    Create
-                  </Button>
-                </Box>
-              </Box>
-            </Paper>
-          </Box>
-        </Box>
-      </Box>
-    </>
-  );
 };
+
+const CreateConsultation = ({ patient, visitId }: Props) => (
+  <ConsultationPage patient={patient} visitId={visitId} />
+);
+
 export default CreateConsultation;

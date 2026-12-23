@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { usePermissions } from '@/hooks/use-permissions';
-import { Link, usePage } from '@inertiajs/react';
+import { Link as InertiaLink, usePage } from '@inertiajs/react';
 import {
   Add,
   AssignmentOutlined,
   ContentCut,
   FavoriteBorder,
   GroupsOutlined,
-  Link as LinkIcon,
+  Link,
   MedicationOutlined,
   PeopleOutlined,
   VaccinesOutlined,
@@ -16,6 +15,8 @@ import {
 import {
   Box,
   Button,
+  Chip,
+  type ChipProps,
   Stack,
   styled,
   Tab,
@@ -28,6 +29,9 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+
+import { usePermissions } from '@/hooks/use-permissions';
+
 import {
   FIELD_LABELS,
   SECTION_LABELS,
@@ -39,7 +43,7 @@ import {
 import Overview from './overview';
 import HistoryDialog from './history-dialog';
 
-const SourceLink = styled(Link)(({ theme }) => ({
+const SourceLink = styled(InertiaLink)(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   gap: theme.spacing(0.5),
@@ -68,15 +72,26 @@ const visitTabs: Record<string, string> = {
   prescription: 'prescription',
   dispensing: 'dispensing',
 };
-const badgeColors: Record<string, [string, string]> = {
-  active: ['#dcfce7', '#166534'],
-  completed: ['#dcfce7', '#166534'],
-  resolved: ['#eef2ff', '#47507d'],
-  mild: ['#e0f2fe', '#075985'],
-  moderate: ['#ffedd5', '#9a3412'],
-  severe: ['#fee2e2', '#b91c1c'],
-  critical: ['#b91c1c', '#fff'],
+const BADGE_COLORS: Record<string, ChipProps['color']> = {
+  active: 'success',
+  completed: 'success',
+  resolved: 'secondary',
+  mild: 'info',
+  moderate: 'warning',
+  severe: 'error',
+  critical: 'error',
 };
+
+const renderBadge = (key: string) => (
+  <Chip
+    size="small"
+    color={BADGE_COLORS[key] ?? 'default'}
+    variant={key === 'critical' ? 'filled' : 'outlined'}
+    label={
+      STATUS_LABELS[key] ?? SECTION_LABELS[key as Section | 'overview'] ?? key
+    }
+  />
+);
 const MedicalHistory = ({ patientId }: Props) => {
   const { medicalHistory: records } = usePage<{
     medicalHistory: HistoryRecord[];
@@ -90,51 +105,40 @@ const MedicalHistory = ({ patientId }: Props) => {
   const rows = records.filter((row) => row.section === section);
   const hasSeverity = section === 'conditions' || section === 'allergies';
   const hasClinician = section !== 'family' && section !== 'social';
-  const nameLabel =
-    section === 'overview' ? '' : FIELD_LABELS[section];
+  const nameLabel = section === 'overview' ? '' : FIELD_LABELS[section];
   const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
   const clinicianLabel =
     section === 'conditions' ? 'Diagnosed By' : 'Clinician';
-  const badge = (key: string) => {
-    const [bgcolor, color] = badgeColors[key] ?? ['#f1f5f9', '#475569'];
-    return (
-      <Box
-        component="span"
-        sx={{
-          bgcolor,
-          color,
-          fontWeight: 600,
-          borderRadius: 8,
-          px: 1,
-          py: 0.25,
-          fontSize: 12,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {STATUS_LABELS[key] ?? SECTION_LABELS[key as Section | 'overview'] ?? key}
-      </Box>
-    );
-  };
   const sourceLink = (record: HistoryRecord) => {
     const source = STATUS_LABELS[record.source] ?? record.source;
     const tab = visitTabs[record.source];
     const url =
       record.source === 'vaccination'
-        ? `/patients/${patientId}?section=vaccination`
+        ? route('patients.show', { patient: patientId, section: 'vaccination' })
         : tab && record.visitId
-          ? `/patients/${patientId}?section=visit-history&visit=${record.visitId}&tab=${tab}`
+          ? route('patients.show', {
+            patient: patientId,
+            section: 'visit-history',
+            visit: record.visitId,
+            tab,
+          })
           : null;
-    if (!url) return source;
+
+    if (!url) {
+      return source;
+    }
+
     return (
       <SourceLink href={url}>
-        <LinkIcon sx={{ fontSize: 16 }} />
+        <Link sx={{ fontSize: 16 }} />
         {source}
         {record.source === 'consultation' && ` #C-${record.sourceId}`}
       </SourceLink>
     );
   };
+
   return (
-    <Box sx={{ bgcolor: 'white', minWidth: 0 }}>
+    <Box sx={{ bgcolor: 'background.paper', minWidth: 0 }}>
       <Tabs
         variant="scrollable"
         scrollButtons="auto"
@@ -169,32 +173,25 @@ const MedicalHistory = ({ patientId }: Props) => {
               sx={{
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 1.5,
+                gap: 2,
                 flexWrap: 'wrap',
-                p: 2,
+                p: 3,
               }}
             >
               <Box>
-                <Typography
-                  component="h2"
-                  sx={{ fontSize: 19, fontWeight: 600, color: '#1e293b' }}
-                >
+                <Typography component="h2" variant="h6">
                   {SECTION_LABELS[section]}
                 </Typography>
                 {section === 'conditions' && (
                   <Typography variant="body2" color="text.secondary">
-                    {
-                      'Diagnoses from consultations and patient history records.'
-                    }
+                    Diagnoses from consultations and patient history records.
                   </Typography>
                 )}
               </Box>
               {can('create_medical_history') && (
                 <Button
                   variant="contained"
-                  color="primary"
-                  disableElevation
-                  startIcon={<Add />}
+                  startIcon={<Add sx={{ fontSize: 16 }} />}
                   onClick={() => setDialog({ readOnly: false })}
                 >
                   {ADD_LABELS[section]}
@@ -207,17 +204,16 @@ const MedicalHistory = ({ patientId }: Props) => {
                 aria-label={SECTION_LABELS[section]}
                 sx={{
                   '& .MuiTableCell-root': {
-                    px: 1.75,
+                    px: 2,
                     py: 1.5,
-                    fontSize: 13,
-                    color: '#334155',
-                    borderColor: '#e0e6ef',
+                    borderColor: 'divider',
                   },
                   '& .MuiTableCell-head': {
-                    bgcolor: '#f2f4fc',
+                    bgcolor: 'action.hover',
                     fontWeight: 600,
                     whiteSpace: 'nowrap',
-                    borderTop: '1px solid #dce3ed',
+                    borderTop: 1,
+                    borderColor: 'divider',
                     py: 1,
                   },
                 }}
@@ -254,10 +250,10 @@ const MedicalHistory = ({ patientId }: Props) => {
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {record.date || '—'}
                       </TableCell>
-                      <TableCell>{badge(record.status)}</TableCell>
+                      <TableCell>{renderBadge(record.status)}</TableCell>
                       {hasSeverity && (
                         <TableCell>
-                          {record.severity ? badge(record.severity) : '—'}
+                          {record.severity ? renderBadge(record.severity) : '—'}
                         </TableCell>
                       )}
                       {hasClinician && (
@@ -332,4 +328,5 @@ const MedicalHistory = ({ patientId }: Props) => {
     </Box>
   );
 };
+
 export default MedicalHistory;

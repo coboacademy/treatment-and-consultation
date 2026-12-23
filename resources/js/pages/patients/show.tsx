@@ -6,6 +6,8 @@ import PatientInfo from '@/components/common/patient-info';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient } from '@/interfaces';
 import type { Permission } from '@/types';
+
+import { changePatientView } from './partials/patient-navigation';
 import TabLoading from './partials/tab-loading';
 import MedicalHistory from './partials/tabs/medical-history';
 import VaccinationTab from './partials/tabs/vaccination';
@@ -21,9 +23,12 @@ type PatientSectionDefinition = {
 
 type Props = {
   patient: IPatient;
+  latestWeight: number | null;
+  activeAllergies: string[];
 };
 
-type PatientSectionContentProps = Props & {
+type PatientSectionContentProps = {
+  patient: IPatient;
   section: PatientSection;
   isVisitPanelOpen: boolean;
   onVisitPanelOpenChange: (isOpen: boolean) => void;
@@ -47,8 +52,8 @@ const PATIENT_SECTIONS: PatientSectionDefinition[] = [
   },
 ];
 
-const getRequestedSection = () => {
-  const params = new URLSearchParams(window.location.search);
+const getRequestedSection = (url: string) => {
+  const params = new URLSearchParams(url.split('?')[1]);
   const section = params.get('section');
 
   if (section) {
@@ -62,17 +67,6 @@ const getRequestedSection = () => {
   const isVisitLink = params.has('visit') || params.has('tab');
 
   return isVisitLink ? 'visit-history' : 'medical-history';
-};
-
-const getInitialSection = (
-  visibleSections: PatientSectionDefinition[],
-): PatientSection | undefined => {
-  const requestedSection = getRequestedSection();
-  const initialSection =
-    visibleSections.find(({ key }) => key === requestedSection) ??
-    visibleSections[0];
-
-  return initialSection?.key;
 };
 
 const PatientSectionContent = ({
@@ -108,22 +102,16 @@ const PatientSectionContent = ({
   }
 };
 
-const PatientShow = ({ patient }: Props) => {
-  const { latestWeight, activeAllergies } = usePage<{
-    latestWeight: number | null;
-    activeAllergies: string[];
-  }>().props;
+const PatientShow = ({ patient, latestWeight, activeAllergies }: Props) => {
   const { can } = usePermissions();
   const visibleSections = PATIENT_SECTIONS.filter(({ permission }) =>
     can(permission),
   );
-  const [activeSection, setActiveSection] = useState(() =>
-    getInitialSection(visibleSections),
-  );
+  const requestedSection = getRequestedSection(usePage().url);
+  const activeSection = visibleSections.find(({ key }) => key === requestedSection)?.key ?? visibleSections[0]?.key;
   const [isVisitPanelOpen, setIsVisitPanelOpen] = useState(false);
 
   const handleSectionChange = (_: SyntheticEvent, section: PatientSection) => {
-    setActiveSection(section);
     const url = new URL(window.location.href);
     url.searchParams.set('section', section);
 
@@ -131,7 +119,7 @@ const PatientShow = ({ patient }: Props) => {
       url.searchParams.delete('tab');
     }
 
-    window.history.replaceState({}, '', url);
+    changePatientView(url);
   };
 
   return (
@@ -189,7 +177,9 @@ const PatientShow = ({ patient }: Props) => {
             key={activeSection}
             role="tabpanel"
             id="patient-detail-panel"
-            aria-labelledby={`patient-${activeSection}-tab`}
+            aria-labelledby={
+              activeSection ? `patient-${activeSection}-tab` : undefined
+            }
             sx={{
               flex: 1,
               minHeight: 0,

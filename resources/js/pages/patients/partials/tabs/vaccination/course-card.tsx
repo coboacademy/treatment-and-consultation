@@ -9,9 +9,11 @@ import {
   GlobalStyles,
   IconButton,
 } from '@mui/material';
+
 import { type IPatient } from '@/interfaces';
 import { calculateAge } from '@/utils/helpers';
 import { formatDate } from '@/utils/format';
+
 import type { CourseDose, VaccineCourse } from './types';
 
 type Props = {
@@ -46,9 +48,18 @@ const printStyles = {
 };
 
 const doseDate = (dose: CourseDose) => {
-  if (dose.administered) return `បានចាក់ ${formatDate(dose.administered)}`;
-  if (dose.status === 'waived') return 'បានលើកលែង';
-  if (dose.status === 'closed') return 'បានបិទ';
+  if (dose.administered) {
+    return `បានចាក់ ${formatDate(dose.administered)}`;
+  }
+
+  if (dose.status === 'waived') {
+    return 'បានលើកលែង';
+  }
+
+  if (dose.status === 'closed') {
+    return 'បានបិទ';
+  }
+
   return dose.scheduled ? `ណាត់ ${formatDate(dose.scheduled)}` : '—';
 };
 
@@ -189,14 +200,14 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           </Box>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 2, py: 1.5 }}>
+      <DialogActions>
         <Button variant="outlined" color="secondary" onClick={onClose}>
           Close
         </Button>
         <Button
           variant="contained"
           disableElevation
-          startIcon={<Print />}
+          startIcon={<Print sx={{ fontSize: 16 }} />}
           onClick={() => window.print()}
         >
           Print

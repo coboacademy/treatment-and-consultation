@@ -1,26 +1,28 @@
 import { Box, Button, DialogActions, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
-import Input from '@/components/forms/input';
 import { router } from '@inertiajs/react';
-import { useToast } from '@/components/ui/toast';
 import { useState } from 'react';
-import { VerifiedUser as ShieldCheck } from '@mui/icons-material';
+import { VerifiedUser } from '@mui/icons-material';
+
+import Input from '@/components/forms/input';
+import { useToast } from '@/components/ui/toast';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+
 type AdministerFormData = {
   note: string;
 };
-interface AdministerDialogProps {
+type Props = {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
   visitId: number;
   onClose: () => void;
-}
+};
 const AdministerDialog = ({
   order,
   administration,
   visitId,
   onClose,
-}: AdministerDialogProps) => {
+}: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const { control, handleSubmit } = useForm<AdministerFormData>({
@@ -37,7 +39,7 @@ const AdministerDialog = ({
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
-      `/visits/${visitId}/doses/${administration.id}/administer`,
+      route('visits.doses.administer', [visitId, administration.id]),
       {
         ...data,
       },
@@ -58,23 +60,26 @@ const AdministerDialog = ({
       },
     );
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <DialogContent dividers>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Box
             sx={{
               p: 2,
               borderRadius: 1,
-              bgcolor: '#f0fdf4',
-              border: '1px solid #bbf7d0',
+              bgcolor: (theme) => theme.alpha(theme.palette.success.main, 0.08),
+              border: (theme) => `1px solid ${theme.palette.success.light}`,
             }}
           >
             <Box
               sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}
             >
-              <ShieldCheck sx={{ fontSize: 16, color: '#16a34a' }} />
-              <Box sx={{ fontSize: 13, fontWeight: 600, color: '#166534' }}>
+              <VerifiedUser sx={{ fontSize: 16, color: 'success.main' }} />
+              <Box
+                sx={{ fontSize: 13, fontWeight: 600, color: 'success.dark' }}
+              >
                 Verify medication administration
               </Box>
             </Box>
@@ -84,18 +89,18 @@ const AdministerDialog = ({
                 flexDirection: 'column',
                 gap: 0.75,
                 fontSize: 13,
-                color: '#1e293b',
+                color: 'text.primary',
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
+                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   <span>Medicine:</span>
                   <strong>{medicineName}</strong>
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
+                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   <span>Dose:</span>
                   <strong>
@@ -104,14 +109,14 @@ const AdministerDialog = ({
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
+                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   <span>Route:</span>
                   <strong>{order.route?.name}</strong>
                 </Box>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: '#16a34a' }}>&#10003;</Box>
+                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   <span>Scheduled:</span>
                   <strong>{scheduledTime}</strong>
@@ -131,7 +136,12 @@ const AdministerDialog = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={onClose}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
         <Button type="submit" disabled={isProcessing} variant="contained">
@@ -141,4 +151,5 @@ const AdministerDialog = ({
     </Box>
   );
 };
+
 export default AdministerDialog;

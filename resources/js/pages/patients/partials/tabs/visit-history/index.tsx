@@ -16,6 +16,7 @@ import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient, IVisit, IVisitWithMetaData } from '@/interfaces';
+
 import VisitHistoryDrawer from './partials/visit-history-drawer';
 import VisitHistoryPanel from './partials/visit-history-panel';
 import VisitList from './partials/visit-list';
@@ -81,6 +82,9 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
   const handleVisitSelect = (visitId: number) => {
     const url = new URL(window.location.href);
     url.searchParams.set('visit', String(visitId));
+    url.searchParams.set('section', 'visit-history');
+    url.searchParams.delete('page');
+    url.searchParams.delete('search');
     router.visit(url.pathname + url.search, { preserveState: true });
   };
 
@@ -119,7 +123,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
         <Button
           fullWidth
           variant="contained"
-          startIcon={<PlayArrow />}
+          startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
           onClick={handleStartNewVisit}
           disabled={!canStartVisit || isStartingVisit}
         >
@@ -156,7 +160,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
           <Button
             variant="contained"
             size="small"
-            startIcon={<PlayArrow />}
+            startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
             onClick={handleStartNewVisit}
             disabled={isStartingVisit}
           >
@@ -256,7 +260,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
                 }}
                 variant="contained"
                 size="small"
-                startIcon={<PlayArrow />}
+                startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
                 onClick={handleStartNewVisit}
                 disabled={isStartingVisit}
               >

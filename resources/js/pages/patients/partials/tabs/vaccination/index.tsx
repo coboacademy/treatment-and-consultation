@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { Add, VaccinesOutlined } from '@mui/icons-material';
 import { Button, Stack, Typography } from '@mui/material';
+
 import type { IPatient } from '@/interfaces';
 import { usePermissions } from '@/hooks/use-permissions';
+
 import type { CourseAction, VaccineCourse, VaccineOption } from './types';
 import CourseCard from './course-card';
 import CourseDialog from './course-dialog';
@@ -35,13 +37,13 @@ const VaccinationTab = ({ patient }: Props) => {
           flexWrap: 'wrap',
         }}
       >
-        <Typography variant="h5" component="h2">
+        <Typography variant="h6" component="h2">
           Vaccination Management
         </Typography>
         {can('create_vaccination') && (
           <Button
             variant="contained"
-            startIcon={<Add />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
             onClick={() => setAction({ kind: 'add' })}
           >
             Add Vaccine

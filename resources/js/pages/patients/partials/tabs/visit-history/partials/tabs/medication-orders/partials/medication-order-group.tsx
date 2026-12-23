@@ -1,27 +1,26 @@
-import { ORDER_STATUS } from '@/config/status-badges';
-import { usePermissions } from '@/hooks/use-permissions';
 import { Box, Button, IconButton } from '@mui/material';
 import { router } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
 import {
-  Edit as Pencil,
+  Edit,
   StopCircle,
-  PlayArrow as Play,
+  PlayArrow,
   Pause,
-  RestartAlt as RotateCcw,
+  RestartAlt,
 } from '@mui/icons-material';
+
+import { ORDER_STATUS } from '@/config/status-badges';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useModal } from '@/components/ui/modal';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+
 import CycleRow from './cycle-row';
-interface MedicationOrderGroupProps {
+
+type Props = {
   order: IMedicationOrder;
   visitId: number;
   onEdit: (order: IMedicationOrder) => void;
-}
-const MedicationOrderGroup = ({
-  order,
-  visitId,
-  onEdit,
-}: MedicationOrderGroupProps) => {
+};
+const MedicationOrderGroup = ({ order, visitId, onEdit }: Props) => {
   const { openAlert } = useModal();
   const { can } = usePermissions();
   const canUpdateOrder = can('update_medication_order');
@@ -45,7 +44,7 @@ const MedicationOrderGroup = ({
       variant: 'danger',
       confirmLabel: 'Stop',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/medications/${order.id}/stop`, {}),
+        router.post(route('visits.medications.stop', [visitId, order.id]), {}),
     });
   };
   const handleContinue = () => {
@@ -55,7 +54,10 @@ const MedicationOrderGroup = ({
       variant: 'info',
       confirmLabel: 'Continue',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/medications/${order.id}/continue`, {}),
+        router.post(
+          route('visits.medications.continue', [visitId, order.id]),
+          {},
+        ),
     });
   };
   const handleHold = () => {
@@ -65,29 +67,35 @@ const MedicationOrderGroup = ({
       variant: 'warning',
       confirmLabel: 'Hold',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/medications/${order.id}/hold`, {}),
+        router.post(route('visits.medications.hold', [visitId, order.id]), {}),
     });
   };
   const handleResume = () => {
-    router.post(`/visits/${visitId}/medications/${order.id}/resume`, {});
+    router.post(route('visits.medications.resume', [visitId, order.id]), {});
   };
   const administrationsByCycle = order.administrations.reduce<
     Record<number, IMedicationAdministration[]>
   >((acc, admin) => {
     const c = admin.cycle_no ?? 1;
-    if (!acc[c]) acc[c] = [];
+
+    if (!acc[c]) {
+      acc[c] = [];
+    }
+
     acc[c].push(admin);
+
     return acc;
   }, {});
   const cycles = Object.keys(administrationsByCycle)
     .map(Number)
     .sort((a, b) => a - b);
+
   return (
     <Box
       sx={{
-        border: '1px solid #e2e8f0',
+        border: (theme) => `1px solid ${theme.palette.divider}`,
         borderRadius: 2,
-        bgcolor: '#fff',
+        bgcolor: 'common.white',
         overflow: 'hidden',
       }}
     >
@@ -98,12 +106,15 @@ const MedicationOrderGroup = ({
           justifyContent: 'space-between',
           px: 3,
           py: 2.5,
-          borderBottom: cycles.length > 0 ? '1px solid #f1f5f9' : undefined,
+          borderBottom:
+            cycles.length > 0
+              ? (theme) => `1px solid ${theme.palette.divider}`
+              : undefined,
         }}
       >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 0.5 }}>
-            <Box sx={{ fontWeight: 600, fontSize: 16, color: '#1e293b' }}>
+            <Box sx={{ fontWeight: 600, fontSize: 16, color: 'text.primary' }}>
               {medicineName}
             </Box>
             <Box
@@ -125,7 +136,7 @@ const MedicationOrderGroup = ({
               display: 'flex',
               alignItems: 'center',
               gap: 1,
-              color: '#64748b',
+              color: 'text.secondary',
               fontSize: 13,
               flexWrap: 'wrap',
             }}
@@ -145,12 +156,12 @@ const MedicationOrderGroup = ({
             )}
           </Box>
           {order.created_by && (
-            <Box sx={{ fontSize: 12, color: '#94a3b8', mt: 0.5 }}>
+            <Box sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}>
               {`Prescribed by ${order.created_by}`}
             </Box>
           )}
           {order.notes && (
-            <Box sx={{ fontSize: 12, color: '#94a3b8', mt: 0.5 }}>
+            <Box sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}>
               {order.notes}
             </Box>
           )}
@@ -165,7 +176,7 @@ const MedicationOrderGroup = ({
               aria-label="Edit order"
               title="Edit"
             >
-              <Pencil sx={{ fontSize: 14 }} />
+              <Edit sx={{ fontSize: 14 }} />
             </IconButton>
           )}
           {canUpdateOrder && order.status === 'active' && (
@@ -175,7 +186,7 @@ const MedicationOrderGroup = ({
                 color="secondary"
                 size="small"
                 onClick={handleHold}
-                startIcon={<Pause />}
+                startIcon={<Pause sx={{ fontSize: 16 }} />}
               >
                 Hold
               </Button>
@@ -184,7 +195,7 @@ const MedicationOrderGroup = ({
                 color="error"
                 size="small"
                 onClick={handleStop}
-                startIcon={<StopCircle />}
+                startIcon={<StopCircle sx={{ fontSize: 16 }} />}
               >
                 Stop
               </Button>
@@ -197,7 +208,7 @@ const MedicationOrderGroup = ({
                 color="secondary"
                 size="small"
                 onClick={handleResume}
-                startIcon={<Play />}
+                startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
               >
                 Resume
               </Button>
@@ -206,7 +217,7 @@ const MedicationOrderGroup = ({
                 color="error"
                 size="small"
                 onClick={handleStop}
-                startIcon={<StopCircle />}
+                startIcon={<StopCircle sx={{ fontSize: 16 }} />}
               >
                 Stop
               </Button>
@@ -219,7 +230,7 @@ const MedicationOrderGroup = ({
                 color="secondary"
                 size="small"
                 onClick={handleContinue}
-                startIcon={<RotateCcw />}
+                startIcon={<RestartAlt sx={{ fontSize: 16 }} />}
               >
                 Continue
               </Button>
@@ -228,14 +239,14 @@ const MedicationOrderGroup = ({
                 color="error"
                 size="small"
                 onClick={handleStop}
-                startIcon={<StopCircle />}
+                startIcon={<StopCircle sx={{ fontSize: 16 }} />}
               >
                 Stop
               </Button>
             </>
           )}
           {order.status === 'stopped' && (
-            <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Stopped</Box>
+            <Box sx={{ fontSize: 12, color: 'text.secondary' }}>Stopped</Box>
           )}
         </Box>
       </Box>
@@ -248,11 +259,11 @@ const MedicationOrderGroup = ({
               alignItems: 'center',
               px: 4,
               py: 1.5,
-              bgcolor: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
+              bgcolor: 'action.hover',
+              borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
               fontSize: 11,
               fontWeight: 600,
-              color: '#94a3b8',
+              color: 'text.secondary',
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}
@@ -270,6 +281,7 @@ const MedicationOrderGroup = ({
                 new Date(a.scheduled_at).getTime() -
                 new Date(b.scheduled_at).getTime(),
             );
+
             return (
               <CycleRow
                 key={cycleNo}
@@ -288,7 +300,7 @@ const MedicationOrderGroup = ({
             px: 3,
             py: 4,
             textAlign: 'center',
-            color: '#94a3b8',
+            color: 'text.secondary',
             fontSize: 13,
           }}
         >
@@ -298,4 +310,5 @@ const MedicationOrderGroup = ({
     </Box>
   );
 };
+
 export default MedicationOrderGroup;

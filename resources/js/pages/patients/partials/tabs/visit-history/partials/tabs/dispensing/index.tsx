@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Delete, Add } from '@mui/icons-material';
 import {
   DataGrid,
   type GridColDef,
@@ -8,11 +7,13 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { Box, Button, Typography } from '@mui/material';
+
 import { useModal } from '@/components/ui/modal';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime, formatDate } from '@/utils/format';
-import { IMedicineDispensing } from '@/interfaces';
+import { type IMedicineDispensing } from '@/interfaces';
+
 import MedicineDispensingForm from './partials/medicine-dispensing-form';
 
 interface PaginatedData<T> {
@@ -34,7 +35,7 @@ type Medicine = {
 
 type Props = {
   patientId: number;
-  visitId: number | null;
+  visitId: number;
 };
 
 const DispensingTab = ({ patientId, visitId }: Props) => {
@@ -68,17 +69,19 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: () =>
-        router.delete(`/patients/${patientId}/dispensings/${dispensing.id}`),
+        router.delete(
+          route('patients.dispensings.destroy', [patientId, dispensing.id]),
+        ),
     });
   };
 
   const handlePaginationModelChange = usePagination({
-    route: `/patients/${patientId}`,
-    extraParams: { tab: 'dispensing' },
+    route: route('patients.show', patientId),
+    extraParams: { section: 'visit-history', tab: 'dispensing', visit: visitId },
     only: ['dispensings'],
   });
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<IMedicineDispensing>[] = [
     {
       field: 'dispensed_at',
       headerName: 'Date',
@@ -147,9 +150,9 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
           can('delete_dispensing') && (
             <GridActionsCellItem
               key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              icon={<Delete sx={{ color: 'error.main' }} />}
               label="Delete dispensing"
-              onClick={() => handleDelete(params.row as IMedicineDispensing)}
+              onClick={() => handleDelete(params.row)}
               showInMenu={false}
             />
           ),
@@ -161,20 +164,20 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     <>
       <Box
         sx={{
-          mb: 2,
+          mb: 3,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 2,
         }}
       >
-        <Typography variant="subtitle2" color="textSecondary">
+        <Typography variant="h6">
           Medicines dispensed to this patient
         </Typography>
         {can('create_dispensing') && (
           <Button
             variant="contained"
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
             onClick={handleCreate}
           >
             Dispense Medicine
@@ -189,7 +192,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
         paginationMode="server"
         paginationModel={{ page: current_page - 1, pageSize: per_page }}
         onPaginationModelChange={handlePaginationModelChange}
-        pageSizeOptions={[10]}
+        pageSizeOptions={[per_page]}
         disableRowSelectionOnClick
         autoHeight
       />

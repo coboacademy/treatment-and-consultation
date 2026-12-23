@@ -1,22 +1,25 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { ExpandMore as ChevronDown } from '@mui/icons-material';
+import { ExpandMore } from '@mui/icons-material';
+
 import type { IMedicationAdministration } from '@/interfaces';
+
 import DoseRow from './dose-row';
-interface CycleRowProps {
+
+type Props = {
   cycleNo: number;
   administrations: IMedicationAdministration[];
   totalDoses: number;
   visitId: number;
   orderStatus: string;
-}
+};
 const DOSE_INDICATOR_COLORS: Record<string, string> = {
-  pending: '#1d4ed8',
-  overdue: '#b91c1c',
-  provided: '#15803d',
-  missed: '#c2410c',
-  refused: '#7e22ce',
-  cancelled: '#475569',
+  pending: 'primary.dark',
+  overdue: 'error.dark',
+  provided: 'success.dark',
+  missed: 'warning.dark',
+  refused: 'info.dark',
+  cancelled: 'text.secondary',
 };
 const DOSE_STATUS_LABELS: Record<string, string> = {
   pending: 'Pending',
@@ -31,7 +34,7 @@ const CycleRow = ({
   totalDoses,
   visitId,
   orderStatus,
-}: CycleRowProps) => {
+}: Props) => {
   const [expanded, setExpanded] = useState(() => {
     return administrations.some((d) => d.status === 'pending');
   });
@@ -47,6 +50,7 @@ const CycleRow = ({
       ? Math.min(100, Math.round((actioned / cycleTotal) * 100))
       : 0;
   const hasPending = administrations.some((d) => d.status === 'pending');
+
   return (
     <Box>
       <Box
@@ -57,8 +61,8 @@ const CycleRow = ({
           py: 2,
           px: 2,
           cursor: 'pointer',
-          '&:hover': { bgcolor: '#f8fafc' },
-          borderBottom: '1px solid #f1f5f9',
+          '&:hover': { bgcolor: 'action.hover' },
+          borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
         }}
       >
         <Box
@@ -69,7 +73,7 @@ const CycleRow = ({
             minWidth: 120,
           }}
         >
-          <Box sx={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
+          <Box sx={{ fontSize: 13, fontWeight: 600, color: 'text.primary' }}>
             {`Cycle ${cycleNo}`}
           </Box>
           {hasPending && (
@@ -78,7 +82,7 @@ const CycleRow = ({
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                bgcolor: '#3b82f6',
+                bgcolor: 'primary.main',
                 animation: 'pulse 2s infinite',
                 '@keyframes pulse': {
                   '0%, 100%': { opacity: 1 },
@@ -104,8 +108,10 @@ const CycleRow = ({
               new Date(admin.scheduled_at) < new Date();
             const color = isOverdue
               ? DOSE_INDICATOR_COLORS.overdue
-              : (DOSE_INDICATOR_COLORS[admin.status] ?? '#d1d5db');
-            const statusLabel = DOSE_STATUS_LABELS[admin.status] ?? admin.status;
+              : (DOSE_INDICATOR_COLORS[admin.status] ?? 'divider');
+            const statusLabel =
+              DOSE_STATUS_LABELS[admin.status] ?? admin.status;
+
             return (
               <Box
                 key={admin.id}
@@ -123,7 +129,7 @@ const CycleRow = ({
                   borderRadius: '50%',
                   fontSize: 11,
                   fontWeight: 600,
-                  color: '#fff',
+                  color: 'common.white',
                   bgcolor: color,
                 }}
               >
@@ -141,7 +147,7 @@ const CycleRow = ({
               width: 80,
               height: 6,
               borderRadius: 10,
-              bgcolor: '#e2e8f0',
+              bgcolor: 'divider',
               overflow: 'hidden',
             }}
           >
@@ -150,27 +156,28 @@ const CycleRow = ({
                 width: `${progressPercent}%`,
                 height: '100%',
                 borderRadius: 10,
-                bgcolor: progressPercent === 100 ? '#22c55e' : '#3b82f6',
+                bgcolor:
+                  progressPercent === 100 ? 'success.main' : 'primary.main',
                 transition: 'width 0.3s ease',
               }}
             />
           </Box>
-          <Box sx={{ fontSize: 12, color: '#64748b', minWidth: 36 }}>
+          <Box sx={{ fontSize: 12, color: 'text.secondary', minWidth: 36 }}>
             {actioned}/{cycleTotal}
           </Box>
-          <ChevronDown
-            style={{
-              color: '#94a3b8',
+          <ExpandMore
+            sx={{
+              fontSize: 16,
+              color: 'text.secondary',
               transition: 'transform 0.2s ease',
               transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
             }}
-            sx={{ fontSize: 16 }}
           />
         </Box>
       </Box>
 
       {expanded && (
-        <Box sx={{ bgcolor: '#f8fafc' }}>
+        <Box sx={{ bgcolor: 'action.hover' }}>
           <Box>
             {administrations.map((admin) => (
               <DoseRow
@@ -186,4 +193,5 @@ const CycleRow = ({
     </Box>
   );
 };
+
 export default CycleRow;

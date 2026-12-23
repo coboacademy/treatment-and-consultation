@@ -1,26 +1,7 @@
-import { usePage } from '@inertiajs/react';
-import { router } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { usePermissions } from '@/hooks/use-permissions';
-import {
-  Edit as Pencil,
-  Add as Plus,
-  Print as Printer,
-  Save,
-  Close as X,
-} from '@mui/icons-material';
+import { router, usePage } from '@inertiajs/react';
+import { Edit, Add, Print, Save, Close } from '@mui/icons-material';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  IPrescription,
-  IPrescriptionFormData,
-  IPatient,
-  IVisitWithMetaData,
-} from '@/interfaces';
-import MedicineItemForm from './partials/prescription-item-form';
-import { calculateAge } from '@/utils/helpers';
-import { formatDob, formatPhoneNumber } from '@/utils/format';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
 import {
   Box,
   Button,
@@ -34,8 +15,23 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import Print from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/print';
-import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/patient-field';
+
+import { useModal } from '@/components/ui/modal';
+import { usePermissions } from '@/hooks/use-permissions';
+import {
+  type IPrescription,
+  type IPrescriptionFormData,
+  type IPatient,
+  type IVisitWithMetaData,
+} from '@/interfaces';
+import { calculateAge } from '@/utils/helpers';
+import { formatDob, formatPhoneNumber } from '@/utils/format';
+import { useToast } from '@/components/ui/toast';
+
+import PatientField from './partials/patient-field';
+import MedicineItemForm from './partials/prescription-item-form';
+import PrescriptionPrint from './partials/print';
+
 type Props = {
   patient: IPatient;
   selectedVisit: IVisitWithMetaData | null;
@@ -92,6 +88,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         const medicine = medicines.find(
           (medicine) => medicine.id === item.medicine?.id,
         );
+
         return {
           medicine: medicine ?? item.medicine ?? { id: 0, name: '' },
           quantity: item.quantity ?? 0,
@@ -128,12 +125,16 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     const existingMedicineIds = new Set(
       fields.map((field) => field.medicine?.id),
     );
+
     return medicines.filter(
       (medicine) => !existingMedicineIds.has(medicine.id),
     );
   }, [medicines, fields]);
   const openAddModal = () => {
-    if (!isEditing) return;
+    if (!isEditing) {
+      return;
+    }
+
     openModal({
       title: 'Add Medicine',
       content: (
@@ -152,7 +153,10 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     });
   };
   const openEditModal = (index: number) => {
-    if (!isEditing) return;
+    if (!isEditing) {
+      return;
+    }
+
     const item = fields[index];
     openModal({
       title: 'Edit Medicine',
@@ -180,15 +184,19 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     if (!selectedVisit || !canEdit || fields.length === 0) {
       return;
     }
+
     const hasInvalidItem = fields.some(
       (item) => !item.medicine?.id || !item.unit?.name,
     );
+
     if (hasInvalidItem) {
       toast('Each medicine must have a medicine and unit selected.', {
         variant: 'error',
       });
+
       return;
     }
+
     const payload = {
       visit_id: selectedVisit.id,
       notes: prescription?.notes ?? null,
@@ -217,16 +225,22 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       },
       onFinish: () => setIsSaving(false),
     };
+
     if (prescription) {
       router.put(
-        `/patients/${patient.id}/prescriptions/${prescription.id}`,
+        route('patients.prescriptions.update', [patient.id, prescription.id]),
         payload,
         options,
       );
     } else {
-      router.post(`/patients/${patient.id}/prescriptions`, payload, options);
+      router.post(
+        route('patients.prescriptions.store', patient.id),
+        payload,
+        options,
+      );
     }
   };
+
   if (!selectedVisit) {
     return (
       <Box>
@@ -237,6 +251,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       </Box>
     );
   }
+
   if (!prescription && fields.length === 0) {
     return (
       <Box
@@ -255,7 +270,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           <Button
             variant="contained"
             onClick={openAddModal}
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
           >
             Start Prescription
           </Button>
@@ -263,6 +278,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
       </Box>
     );
   }
+
   return (
     <>
       <Paper
@@ -337,7 +353,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                 <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>
                   <Button
                     variant="outlined"
-                    startIcon={<Printer sx={{ fontSize: 16 }} />}
+                    startIcon={<Print sx={{ fontSize: 16 }} />}
                     onClick={() => setOpenPrint(true)}
                   >
                     Print
@@ -345,7 +361,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   {canEdit && (
                     <Button
                       variant="contained"
-                      startIcon={<Pencil sx={{ fontSize: 16 }} />}
+                      startIcon={<Edit sx={{ fontSize: 16 }} />}
                       onClick={() => setIsEditing(true)}
                     >
                       Edit
@@ -357,7 +373,8 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   {prescription && (
                     <Button
                       variant="outlined"
-                      startIcon={<X sx={{ fontSize: 16 }} />}
+                      color="secondary"
+                      startIcon={<Close sx={{ fontSize: 16 }} />}
                       onClick={cancelEditing}
                       disabled={isSaving}
                     >
@@ -376,7 +393,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                     onClick={openAddModal}
                     variant="contained"
                     color="info"
-                    startIcon={<Plus sx={{ fontSize: 16 }} />}
+                    startIcon={<Add sx={{ fontSize: 16 }} />}
                     disabled={isSaving}
                   >
                     Add Medicine
@@ -517,7 +534,9 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                             {`Night ${field.night} ${field.unit.name}`}
                           </Box>
                         )}
-                        {field.notes && <Box component="span">{field.notes}</Box>}
+                        {field.notes && (
+                          <Box component="span">{field.notes}</Box>
+                        )}
                       </Box>
                     </TableCell>
                     <TableCell>{field.numberOfDay}</TableCell>
@@ -547,7 +566,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         }}
         scroll="body"
       >
-        <Print
+        <PrescriptionPrint
           onClose={() => setOpenPrint(false)}
           patient={patient}
           prescription={prescription!}
@@ -558,4 +577,5 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     </>
   );
 };
+
 export default PrescriptionTab;

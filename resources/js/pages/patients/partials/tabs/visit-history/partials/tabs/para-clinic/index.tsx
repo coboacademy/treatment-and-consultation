@@ -1,21 +1,12 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { useModal } from '@/components/ui/modal';
-import {
-  Add as Plus,
-  Visibility as Eye,
-  Edit as Pencil,
-} from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { IParaClinicRequest } from '@/interfaces';
+import { Delete, Add, Visibility, Edit } from '@mui/icons-material';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/use-pagination';
-import { usePermissions } from '@/hooks/use-permissions';
 import {
   Box,
   Button,
@@ -26,6 +17,11 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+
+import { useModal } from '@/components/ui/modal';
+import { type IParaClinicRequest } from '@/interfaces';
+import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import ParaClinicForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/create-or-edit';
 import ParaClinicView from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/view';
 import {
@@ -36,6 +32,7 @@ import {
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 import { useToast } from '@/components/ui/toast';
+
 const StatusCell = ({
   request,
   isUpdating,
@@ -52,6 +49,7 @@ const StatusCell = ({
   const label = STATUS_OPTIONS[request.status]
     ? STATUS_OPTIONS[request.status]
     : request.status;
+
   return (
     <>
       <Tooltip title={transitions.length > 0 ? 'Change status' : ''}>
@@ -110,7 +108,7 @@ const ParaClinicByPatientTab = ({
   selectedVisitId,
 }: {
   patientId: number;
-  selectedVisitId: number | null;
+  selectedVisitId: number;
 }) => {
   const { openAlert, openModal } = useModal();
   const { can } = usePermissions();
@@ -124,7 +122,7 @@ const ParaClinicByPatientTab = ({
   const applyStatus = (request: IParaClinicRequest, status: string) => {
     setUpdatingId(request.id);
     router.patch(
-      `/para-clinic-requests/${request.id}/status`,
+      route('para-clinic-requests.update-status', request.id),
       { status },
       {
         preserveScroll: true,
@@ -145,6 +143,7 @@ const ParaClinicByPatientTab = ({
         ...confirmation,
         onConfirm: () => applyStatus(request, status),
       });
+
       return;
     }
 
@@ -157,7 +156,8 @@ const ParaClinicByPatientTab = ({
       details: getRequestDetails(request),
       variant: 'danger',
       confirmLabel: 'Delete request',
-      onConfirm: () => router.delete(`/para-clinic-requests/${request.id}`),
+      onConfirm: () =>
+        router.delete(route('para-clinic-requests.destroy', request.id)),
     });
   };
   const handleView = (request: IParaClinicRequest) => {
@@ -199,11 +199,11 @@ const ParaClinicByPatientTab = ({
     });
   };
   const handlePaginationModelChange = usePagination({
-    route: `/patients/${patientId}`,
-    extraParams: { tab: 'para-clinic' },
+    route: route('patients.show', patientId),
+    extraParams: { section: 'visit-history', tab: 'para-clinic', visit: selectedVisitId },
     only: ['paraClinicRequests'],
   });
-  const columns: GridColDef[] = [
+  const columns: GridColDef<IParaClinicRequest>[] = [
     {
       field: 'request_number',
       headerName: 'Request No.',
@@ -261,56 +261,57 @@ const ParaClinicByPatientTab = ({
     {
       field: 'actions',
       type: 'actions',
-      headerName: 'Action',
-      width: 130,
+      headerName: 'Actions',
+      width: 150,
       getActions: (params) =>
         [
           <GridActionsCellItem
             key={`view-${params.id}`}
-            icon={<Eye sx={{ color: 'secondary.main' }} />}
+            icon={<Visibility sx={{ color: 'text.secondary' }} />}
             label="View request"
-            onClick={() => handleView(params.row as IParaClinicRequest)}
+            onClick={() => handleView(params.row)}
             showInMenu={false}
           />,
           can('update_para_clinic_request') && (
             <GridActionsCellItem
               key={`edit-${params.id}`}
-              icon={<Pencil sx={{ color: 'info.main' }} />}
+              icon={<Edit sx={{ color: 'info.main' }} />}
               label="Edit request"
-              onClick={() => handleEdit(params.row as IParaClinicRequest)}
+              onClick={() => handleEdit(params.row)}
               showInMenu={false}
             />
           ),
           can('delete_para_clinic_request') && (
             <GridActionsCellItem
               key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              icon={<Delete sx={{ color: 'error.main' }} />}
               label="Delete request"
-              onClick={() => handleDelete(params.row as IParaClinicRequest)}
+              onClick={() => handleDelete(params.row)}
               showInMenu={false}
             />
           ),
         ].filter((action) => action !== false),
     },
   ];
+
   return (
     <>
       <Box
         sx={{
-          mb: 2,
+          mb: 3,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="subtitle2" color="textSecondary">
+        <Typography variant="h6">
           Para clinic test requests for this patient
         </Typography>
         {can('create_para_clinic_request') && (
           <Button
             onClick={openRequestForm}
             variant="contained"
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
           >
             New Request
           </Button>
@@ -324,11 +325,12 @@ const ParaClinicByPatientTab = ({
         paginationMode="server"
         paginationModel={{ page: current_page - 1, pageSize: per_page }}
         onPaginationModelChange={handlePaginationModelChange}
-        pageSizeOptions={[10]}
+        pageSizeOptions={[per_page]}
         disableRowSelectionOnClick
         autoHeight
       />
     </>
   );
 };
+
 export default ParaClinicByPatientTab;

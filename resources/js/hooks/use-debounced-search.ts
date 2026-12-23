@@ -6,6 +6,7 @@ type Options = {
   searchProp: string | null | undefined;
   delay?: number;
   extraParams?: Record<string, string | number>;
+  only?: string[];
   onBeforeNavigate?: () => void;
 };
 
@@ -14,6 +15,7 @@ export function useDebouncedSearch({
   searchProp,
   delay = 300,
   extraParams,
+  only,
   onBeforeNavigate,
 }: Options) {
   const [searchTerm, setSearchTerm] = useState(searchProp ?? '');
@@ -37,11 +39,12 @@ export function useDebouncedSearch({
       router.get(route, params, {
         preserveState: true,
         replace: true,
+        only,
       });
     }, delay);
 
     return () => clearTimeout(timeout);
-  }, [route, searchTerm, searchProp, delay, serializedExtraParams, onBeforeNavigate]);
+  }, [route, searchTerm, searchProp, delay, serializedExtraParams, onBeforeNavigate, only]);
 
   return { searchTerm, setSearchTerm };
 }

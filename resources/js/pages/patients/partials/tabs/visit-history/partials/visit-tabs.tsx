@@ -10,12 +10,13 @@ import {
   ReceiptLong,
 } from '@mui/icons-material';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
-import { useState, type ElementType, type SyntheticEvent } from 'react';
+import type { ElementType, SyntheticEvent } from 'react';
 
 import ConsultationIcon from '@/components/common/icons/consultation';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient, IPrescription, IVisitWithMetaData } from '@/interfaces';
 import TabLoading from '@/pages/patients/partials/tab-loading';
+import { changePatientView } from '@/pages/patients/partials/patient-navigation';
 import type { Permission } from '@/types';
 import AttachmentsTab from './tabs/attachment';
 import BillingTab from './tabs/billing';
@@ -194,9 +195,7 @@ const VisitTabs = ({ patient, visit }: Props) => {
   const { prescription } = usePage<{ prescription: IPrescription | null }>()
     .props;
   const { can } = usePermissions();
-  const [requestedTab, setRequestedTab] = useState(() =>
-    new URLSearchParams(window.location.search).get('tab'),
-  );
+  const requestedTab = new URLSearchParams(usePage().url.split('?')[1]).get('tab');
 
   const visibleTabs = VISIT_TABS.filter(
     ({ permission, requiresIpd }) =>
@@ -208,10 +207,11 @@ const VisitTabs = ({ patient, visit }: Props) => {
   const activeTab = (requestedVisibleTab ?? visibleTabs[0])?.key;
 
   const handleTabChange = (_: SyntheticEvent, tab: VisitTab) => {
-    setRequestedTab(tab);
     const url = new URL(window.location.href);
+    url.searchParams.set('section', 'visit-history');
+    url.searchParams.set('visit', String(visit.id));
     url.searchParams.set('tab', tab);
-    window.history.replaceState({}, '', url);
+    changePatientView(url);
   };
 
   return (

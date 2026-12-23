@@ -1,7 +1,9 @@
 import { type ReactNode } from 'react';
 import { useWatch, type Control } from 'react-hook-form';
 import { Box, Chip, DialogContent, Typography } from '@mui/material';
-import { IConsultationFormData } from '@/interfaces';
+
+import { type IConsultationFormData } from '@/interfaces';
+
 import {
   cardiovascularSymptoms,
   digestiveSymptoms,
@@ -154,7 +156,9 @@ const SummaryRow = ({
       alignItems: 'flex-start',
       gap: 1,
       py: 0.75,
-      '&:not(:last-of-type)': { borderBottom: '1px dashed #e2e8f0' },
+      '&:not(:last-of-type)': {
+        borderBottom: (theme) => `1px dashed ${theme.palette.divider}`,
+      },
     }}
   >
     <Typography
@@ -201,9 +205,9 @@ const ValueChip = ({
         sx={{
           ...VALUE_CHIP_SX,
           fontWeight: 600,
-          bgcolor: '#dcfce7',
-          color: '#15803d',
-          border: '1px solid #bbf7d0',
+          bgcolor: (theme) => theme.alpha(theme.palette.success.main, 0.08),
+          color: 'success.dark',
+          border: (theme) => `1px solid ${theme.palette.success.light}`,
         }}
       />
     );
@@ -218,7 +222,7 @@ const ValueChip = ({
         sx={{
           ...VALUE_CHIP_SX,
           fontStyle: 'italic',
-          borderColor: '#cbd5e1',
+          borderColor: 'divider',
           color: 'text.secondary',
         }}
       />
@@ -232,9 +236,9 @@ const ValueChip = ({
       sx={{
         ...VALUE_CHIP_SX,
         fontWeight: 500,
-        bgcolor: '#f1f5f9',
+        bgcolor: 'action.hover',
         color: 'text.primary',
-        border: '1px solid #e2e8f0',
+        border: (theme) => `1px solid ${theme.palette.divider}`,
       }}
     />
   );
@@ -263,7 +267,13 @@ const ConsultationSummary = ({ control }: Props) => {
   const isEmpty = itemCount === 0;
 
   return (
-    <DialogContent sx={{ borderTop: '1px solid #e2e8f0', px: 2, py: 1 }}>
+    <DialogContent
+      sx={{
+        borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+        px: 2,
+        py: 1,
+      }}
+    >
       <Typography
         variant="caption"
         sx={{
@@ -302,9 +312,9 @@ const ConsultationSummary = ({ control }: Props) => {
               minHeight: 22,
               py: 0.25,
               fontSize: '0.75rem',
-              bgcolor: '#f1f5f9',
+              bgcolor: 'action.hover',
               color: 'text.primary',
-              border: '1px solid #e2e8f0',
+              border: (theme) => `1px solid ${theme.palette.divider}`,
               '& .MuiChip-label': { whiteSpace: 'normal' },
             }}
           />
@@ -344,9 +354,9 @@ const ConsultationSummary = ({ control }: Props) => {
               py: 0.25,
               fontSize: '0.75rem',
               fontWeight: 500,
-              bgcolor: '#eff6ff',
-              color: '#1d4ed8',
-              border: '1px solid #bfdbfe',
+              bgcolor: (theme) => theme.alpha(theme.palette.info.main, 0.08),
+              color: 'primary.dark',
+              border: (theme) => `1px solid ${theme.palette.primary.light}`,
               '& .MuiChip-label': { whiteSpace: 'normal' },
             }}
           />

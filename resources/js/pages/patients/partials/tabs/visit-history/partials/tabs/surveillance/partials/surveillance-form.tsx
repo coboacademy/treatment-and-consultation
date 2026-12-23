@@ -1,13 +1,16 @@
+import { Save } from '@mui/icons-material';
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
+
 import Input from '@/components/forms/input';
 import Textarea from '@/components/forms/textarea';
-import { ISurveillance, ISurveillanceFormData } from '@/interfaces';
-import { router } from '@inertiajs/react';
+import { type ISurveillance, type ISurveillanceFormData } from '@/interfaces';
 import { useToast } from '@/components/ui/toast';
 import Autocomplete from '@/components/forms/autocomplete';
 import { O2_OPTIONS } from '@/utils/constants';
+
 type Props = {
   patientId: number;
   surveillance?: ISurveillance;
@@ -51,20 +54,26 @@ const SurveillanceForm = ({
       },
       onFinish: () => setIsProcessing(false),
     };
+
     if (surveillance) {
       router.put(
-        `/patients/${patientId}/surveillance/${surveillance.id}`,
+        route('patients.surveillance.update', [patientId, surveillance.id]),
         { ...data, visit_id: surveillance.visit_id },
         options,
       );
     } else {
-      router.post(`/patients/${patientId}/surveillance`, { ...data }, options);
+      router.post(
+        route('patients.surveillance.store', patientId),
+        { ...data },
+        options,
+      );
     }
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
           <Grid size={{ md: 4 }}>
             <Input
               control={control}
@@ -225,14 +234,25 @@ const SurveillanceForm = ({
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outlined"
+          color="secondary"
+          onClick={onClose}
+        >
           Cancel
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing}>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={isProcessing}
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
           {surveillance ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
+
 export default SurveillanceForm;

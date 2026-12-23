@@ -1,21 +1,22 @@
-import { usePage } from '@inertiajs/react';
-import { router } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { ISurveillance } from '@/interfaces';
+import { router, usePage } from '@inertiajs/react';
+import { Delete, Edit, Add } from '@mui/icons-material';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
+import { Box, Typography, Button } from '@mui/material';
+
+import { useModal } from '@/components/ui/modal';
+import { type ISurveillance } from '@/interfaces';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
-import { Box, Typography, Button } from '@mui/material';
-import SurveillanceForm from './partials/surveillance-form';
 import { O2_OPTIONS } from '@/utils/constants';
+
+import SurveillanceForm from './partials/surveillance-form';
+
 interface PaginatedData<T> {
   data: T[];
   current_page: number;
@@ -27,7 +28,7 @@ interface PaginatedData<T> {
 }
 type Props = {
   patientId: number;
-  visitId: number | null;
+  visitId: number;
 };
 const SurveillanceTab = ({ patientId, visitId }: Props) => {
   const { openModal, closeModal, openAlert } = useModal();
@@ -70,19 +71,22 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: () =>
-        router.delete(`/patients/${patientId}/surveillance/${s.id}`),
+        router.delete(
+          route('patients.surveillance.destroy', [patientId, s.id]),
+        ),
     });
   };
   const handlePaginationModelChange = usePagination({
-    route: `/patients/${patientId}`,
-    extraParams: { tab: 'surveillance' },
+    route: route('patients.show', patientId),
+    extraParams: { section: 'visit-history', tab: 'surveillance', visit: visitId },
     only: ['surveillance'],
   });
   const renderO2Supply = (value: string | null) => {
     const option = O2_OPTIONS.find((opt) => opt.value == value);
+
     return option?.label;
   };
-  const columns: GridColDef[] = [
+  const columns: GridColDef<ISurveillance>[] = [
     {
       field: 'created_at',
       headerName: 'Date',
@@ -172,41 +176,42 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
           can('update_surveillance') && (
             <GridActionsCellItem
               key={`edit-${params.id}`}
-              icon={<Pencil sx={{ color: 'info.main' }} />}
+              icon={<Edit sx={{ color: 'info.main' }} />}
               label="Edit surveillance"
-              onClick={() => handleEdit(params.row as ISurveillance)}
+              onClick={() => handleEdit(params.row)}
               showInMenu={false}
             />
           ),
           can('delete_surveillance') && (
             <GridActionsCellItem
               key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              icon={<Delete sx={{ color: 'error.main' }} />}
               label="Delete surveillance"
-              onClick={() => handleDelete(params.row as ISurveillance)}
+              onClick={() => handleDelete(params.row)}
               showInMenu={false}
             />
           ),
         ].filter((action) => action !== false),
     },
   ];
+
   return (
     <>
       <Box
         sx={{
-          mb: 2,
+          mb: 3,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="subtitle2" color="textSecondary">
+        <Typography variant="h6">
           Vital sign records for this patient
         </Typography>
         {can('create_surveillance') && (
           <Button
             variant="contained"
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
             onClick={handleCreate}
           >
             New Record
@@ -221,11 +226,12 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         paginationMode="server"
         paginationModel={{ page: current_page - 1, pageSize: per_page }}
         onPaginationModelChange={handlePaginationModelChange}
-        pageSizeOptions={[10]}
+        pageSizeOptions={[per_page]}
         disableRowSelectionOnClick
         autoHeight
       />
     </>
   );
 };
+
 export default SurveillanceTab;

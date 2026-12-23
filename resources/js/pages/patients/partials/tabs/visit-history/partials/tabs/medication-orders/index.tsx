@@ -1,13 +1,15 @@
-import { Box, Button } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { usePage } from '@inertiajs/react';
+import { Add } from '@mui/icons-material';
+
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
-import { Add as Plus, Search } from '@mui/icons-material';
+import SearchBar from '@/components/common/search-bar';
 import MarForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/mar-form';
 import MedicationOrderGroup from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/medication-order-group';
-import { IMedicationOrder } from '@/interfaces';
+import { type IMedicationOrder } from '@/interfaces';
 import Pagination from '@/components/ui/table/pagination';
-import { useState, useMemo } from 'react';
+import { useMedicationSearch } from '../../use-medication-search';
 
 interface PaginatedData<T> {
   data: T[];
@@ -40,15 +42,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
       medicationRoutes: { id: number; name: string }[];
     }>().props;
 
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredData = useMemo(() => {
-    if (!searchTerm.trim()) return medicationOrders.data;
-    const q = searchTerm.toLowerCase();
-    return medicationOrders.data.filter(
-      (m) => m.medicine?.name.toLowerCase().includes(q) ?? false,
-    );
-  }, [medicationOrders.data, searchTerm]);
+  const { searchTerm, setSearchTerm, baseUrl } = useMedicationSearch(visitId, 'medication-orders');
 
   const { data, ...pagination } = medicationOrders;
 
@@ -94,53 +88,21 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          mb: 2,
+          mb: 3,
           gap: 2,
           flexWrap: 'wrap',
         }}
       >
-        <Box
-          sx={{ position: 'relative', flex: 1, minWidth: 200, maxWidth: 360 }}
-        >
-          <Box
-            component="span"
-            sx={{
-              position: 'absolute',
-              left: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: '#94a3b8',
-              display: 'flex',
-            }}
-          >
-            <Search />
-          </Box>
-          <Box
-            component="input"
-            type="text"
-            placeholder="Search medicine"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            sx={{
-              width: '100%',
-              pl: 4,
-              pr: 2,
-              py: 1,
-              borderRadius: 1,
-              border: '1px solid #cbd5e1',
-              fontSize: 14,
-              outline: 'none',
-              '&:focus': {
-                borderColor: '#5a8f5a',
-                boxShadow: '0 0 0 1px rgba(90,143,90,0.2)',
-              },
-            }}
-          />
-        </Box>
+        <SearchBar
+          sx={{ width: 350, maxWidth: '100%' }}
+          placeholder="Search medicine"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
         {can('create_medication_order') && (
           <Button
             onClick={handleCreate}
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            startIcon={<Add sx={{ fontSize: 16 }} />}
             variant="contained"
           >
             Add Medicine
@@ -148,20 +110,20 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         )}
       </Box>
 
-      {filteredData.length === 0 ? (
+      {data.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
-          <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
+          <Typography variant="h6" sx={{ mb: 1 }}>
             No Medication Orders
-          </Box>
-          <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
             {searchTerm
               ? 'Try a different search term'
               : 'No medication orders have been added to this visit yet.'}
-          </Box>
+          </Typography>
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {filteredData.map((order) => (
+          {data.map((order) => (
             <MedicationOrderGroup
               key={order.id}
               order={order}
@@ -172,7 +134,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         </Box>
       )}
 
-      {!searchTerm.trim() && data.length > 0 && (
+      {pagination.last_page > 1 && (
         <Box sx={{ mt: 2 }}>
           <Pagination
             meta={{
@@ -183,7 +145,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
               from: pagination.from,
               to: pagination.to,
             }}
-            baseUrl={window.location.pathname + window.location.search}
+            baseUrl={baseUrl}
             only={['medicationOrders']}
           />
         </Box>

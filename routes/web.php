@@ -107,10 +107,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::resource('medicines', MedicineController::class)
-        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->only(['index', 'store', 'update', 'destroy'])
         ->middlewareFor('index', 'can:view_medicine')
         ->middlewareFor('store', 'can:create_medicine')
-        ->middlewareFor(['edit', 'update'], 'can:update_medicine')
+        ->middlewareFor('update', 'can:update_medicine')
         ->middlewareFor('destroy', 'can:delete_medicine');
 
     Route::resource('vaccines', VaccineController::class)

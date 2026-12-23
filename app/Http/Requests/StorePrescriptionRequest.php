@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesPrescriptionDoses;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StorePrescriptionRequest extends FormRequest
 {
+    use ValidatesPrescriptionDoses;
+
     public function rules(): array
     {
         return [

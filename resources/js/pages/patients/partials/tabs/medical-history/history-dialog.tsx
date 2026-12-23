@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Close } from '@mui/icons-material';
+import { Close, Save } from '@mui/icons-material';
 import {
   Alert,
   Box,
@@ -14,8 +14,10 @@ import {
   Typography,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
+
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
+
 import {
   ADD_LABELS,
   EDIT_LABELS,
@@ -25,6 +27,7 @@ import {
   type HistoryRecord,
   type Section,
 } from './types';
+
 type Props = {
   patientId: number;
   section: Section;
@@ -74,10 +77,12 @@ const HistoryDialog = ({
   const clinicianLabel =
     section === 'conditions' ? 'Diagnosed By' : 'Clinician';
   const submit = (values: FormData) => {
-    if (saving || readOnly) return;
+    if (saving || readOnly) {
+      return;
+    }
+
     setSaving(true);
     setError('');
-    const url = `/patients/${patientId}/medical-history`;
     const data = { ...values, section };
     const config = {
       preserveScroll: true,
@@ -88,8 +93,22 @@ const HistoryDialog = ({
         setError(Object.values(errors)[0]),
       onFinish: () => setSaving(false),
     };
-    if (record) router.put(`${url}/${record.id}`, data, config);
-    else router.post(url, data, config);
+
+    if (record) {
+      router.put(
+        route('patients.medical-history.update', [patientId, record.id]),
+        data,
+        config,
+      );
+
+      return;
+    }
+
+    router.post(
+      route('patients.medical-history.store', patientId),
+      data,
+      config,
+    );
   };
   const title = readOnly
     ? 'View Details'
@@ -99,8 +118,9 @@ const HistoryDialog = ({
   const pair = {
     display: 'grid',
     gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' },
-    gap: 2.5,
+    gap: 3,
   };
+
   return (
     <Dialog
       open
@@ -108,22 +128,10 @@ const HistoryDialog = ({
       maxWidth="sm"
       aria-labelledby="history-dialog-title"
       onClose={saving ? undefined : onClose}
-      slotProps={{
-        paper: {
-          sx: {
-            borderRadius: '10px',
-            m: 2,
-            maxWidth: 580,
-            width: 'calc(100% - 32px)',
-          },
-        },
-      }}
     >
       <DialogTitle
         id="history-dialog-title"
         sx={{
-          fontSize: 17,
-          fontWeight: 600,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -190,7 +198,7 @@ const HistoryDialog = ({
             id="history-entry"
             noValidate
             onSubmit={handleSubmit(submit)}
-            sx={{ gap: 2.5, py: 1 }}
+            spacing={3}
           >
             {error && <Alert severity="error">{error}</Alert>}
             <Input
@@ -268,7 +276,7 @@ const HistoryDialog = ({
           </Stack>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 2.5, py: 1.5 }}>
+      <DialogActions>
         <Button
           color="secondary"
           variant="outlined"
@@ -280,8 +288,7 @@ const HistoryDialog = ({
         {!readOnly && (
           <Button
             variant="contained"
-            color="primary"
-            disableElevation
+            startIcon={<Save sx={{ fontSize: 16 }} />}
             disabled={saving}
             type="submit"
             form="history-entry"
@@ -293,4 +300,5 @@ const HistoryDialog = ({
     </Dialog>
   );
 };
+
 export default HistoryDialog;

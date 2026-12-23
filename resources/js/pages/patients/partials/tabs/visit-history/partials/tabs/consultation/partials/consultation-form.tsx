@@ -1,6 +1,10 @@
 import { type Control } from 'react-hook-form';
+import { Grid, Typography } from '@mui/material';
+
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
+import { type IConsultationFormData } from '@/interfaces';
+
 import ConsultationSection from './consultation-section';
 import {
   respiratorySymptoms,
@@ -16,8 +20,6 @@ import {
   throatSymptoms,
   psychologySymptoms,
 } from '../consultation-template';
-import { IConsultationFormData } from '@/interfaces';
-import { Grid, Typography } from '@mui/material';
 
 type Props = {
   control: Control<IConsultationFormData>;
@@ -26,7 +28,7 @@ type Props = {
 
 const ConsultationForm = ({ control, viewOnly }: Props) => {
   return (
-    <Grid container spacing={2}>
+    <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 2 }}>
         <Input
           control={control}

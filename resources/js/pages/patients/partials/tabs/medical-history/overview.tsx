@@ -6,27 +6,30 @@ import {
   VaccinesOutlined,
   WarningAmberOutlined,
 } from '@mui/icons-material';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
+
 import { formatDate } from '@/utils/format';
+
 import {
   SECTION_LABELS,
   STATUS_LABELS,
   type HistoryRecord,
   type Section,
 } from './types';
+
 type Props = {
   records: HistoryRecord[];
   onManage: (section: Section) => void;
 };
 const panel = {
-  bgcolor: 'white',
-  border: '1px solid #d7dee7',
-  borderRadius: '12px',
+  bgcolor: 'background.paper',
+  border: 1,
+  borderColor: 'divider',
+  borderRadius: 1,
   minWidth: 0,
   p: 2,
 };
-const heading = { fontSize: 16, fontWeight: 600 };
-const secondary = { fontSize: 13, color: '#536174' };
+const secondary = { typography: 'body2', color: 'text.secondary' };
 const isActive = (record: HistoryRecord) => record.status === 'active';
 const isHighSeverity = (record: HistoryRecord) =>
   record.severity === 'severe' || record.severity === 'critical';
@@ -35,6 +38,7 @@ const latestDate = (records: HistoryRecord[]) => {
     (date, record) => (record.date && record.date > date ? record.date : date),
     '',
   );
+
   return latest ? formatDate(latest) : '—';
 };
 const Overview = ({ records, onManage }: Props) => {
@@ -49,7 +53,11 @@ const Overview = ({ records, onManage }: Props) => {
   const currentMedications = medications.filter(isActive);
   const alerts = records.filter((record) => {
     const isAllergy = record.section === 'allergies';
-    if (isAllergy && record.source === 'profile') return true;
+
+    if (isAllergy && record.source === 'profile') {
+      return true;
+    }
+
     return isActive(record) && (isAllergy || isHighSeverity(record));
   });
   const summary = [
@@ -59,8 +67,7 @@ const Overview = ({ records, onManage }: Props) => {
       detail: 'Resolved',
       value: conditions.filter((record) => record.status === 'resolved').length,
       icon: MonitorHeartOutlined,
-      color: '#185078',
-      bg: '#e6f2ff',
+      color: 'info',
     },
     {
       label: 'Allergy Records',
@@ -68,8 +75,7 @@ const Overview = ({ records, onManage }: Props) => {
       detail: 'Active',
       value: allergies.filter(isActive).length,
       icon: WarningAmberOutlined,
-      color: '#b42328',
-      bg: '#ffe4e4',
+      color: 'error',
     },
     {
       label: 'Current Medications',
@@ -77,8 +83,7 @@ const Overview = ({ records, onManage }: Props) => {
       detail: 'Stopped',
       value: medications.filter((record) => record.status === 'stopped').length,
       icon: MedicationOutlined,
-      color: '#167449',
-      bg: '#dcfce7',
+      color: 'success',
     },
     {
       label: 'Vaccination History',
@@ -86,8 +91,7 @@ const Overview = ({ records, onManage }: Props) => {
       detail: 'Latest',
       value: latestDate(vaccinations),
       icon: VaccinesOutlined,
-      color: '#185078',
-      bg: '#e6f2ff',
+      color: 'info',
     },
     {
       label: 'Surgical History',
@@ -95,10 +99,9 @@ const Overview = ({ records, onManage }: Props) => {
       detail: 'Latest',
       value: latestDate(surgeries),
       icon: MedicalServicesOutlined,
-      color: '#6747af',
-      bg: '#f1eaff',
+      color: 'primary',
     },
-  ];
+  ] as const;
   const lists = [
     {
       section: 'conditions',
@@ -111,18 +114,17 @@ const Overview = ({ records, onManage }: Props) => {
       items: currentMedications,
     },
   ] as const;
+
   return (
     <Stack
       sx={{
-        p: 2,
-        gap: 2,
-        color: '#1e293b',
-        bgcolor: '#fff',
+        p: 3,
+        gap: 3,
         overflowWrap: 'anywhere',
         containerType: 'inline-size',
       }}
     >
-      <Typography component="h2" sx={{ fontSize: 20, fontWeight: 600 }}>
+      <Typography component="h2" variant="h6">
         Medical Summary
       </Typography>
       <Box
@@ -139,49 +141,45 @@ const Overview = ({ records, onManage }: Props) => {
           },
         }}
       >
-        {summary.map(
-          ({ label, count, detail, value, icon: Icon, color, bg }) => (
-            <Box key={label} sx={panel}>
-              <Stack
-                direction="row"
+        {summary.map(({ label, count, detail, value, icon: Icon, color }) => (
+          <Box key={label} sx={panel}>
+            <Stack
+              direction="row"
+              sx={{
+                gap: 1,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Typography component="h3" sx={{ ...secondary, fontWeight: 500 }}>
+                {label}
+              </Typography>
+              <Box
                 sx={{
-                  gap: 1,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  borderRadius: 1,
+                  p: 0.75,
+                  display: 'flex',
+                  color: `${color}.dark`,
+                  bgcolor: (theme) =>
+                    theme.alpha(theme.palette[color].main, 0.08),
                 }}
               >
-                <Typography
-                  component="h3"
-                  sx={{ ...secondary, fontWeight: 500 }}
-                >
-                  {label}
-                </Typography>
-                <Box
-                  sx={{
-                    borderRadius: '8px',
-                    p: 0.75,
-                    display: 'flex',
-                    color,
-                    bgcolor: bg,
-                  }}
-                >
-                  <Icon sx={{ fontSize: 19 }} />
-                </Box>
-              </Stack>
-              <Typography sx={{ fontSize: 28, fontWeight: 700 }}>
-                {count}
-              </Typography>
-              <Typography sx={secondary}>
-                {detail} · {value}
-              </Typography>
-            </Box>
-          ),
-        )}
+                <Icon sx={{ fontSize: 19 }} />
+              </Box>
+            </Stack>
+            <Typography sx={{ fontSize: 28, fontWeight: 700 }}>
+              {count}
+            </Typography>
+            <Typography sx={secondary}>
+              {detail} · {value}
+            </Typography>
+          </Box>
+        ))}
       </Box>
       <Box component="section" sx={panel}>
         <Stack direction="row" sx={{ gap: 1, alignItems: 'center', mb: 1.5 }}>
-          <HealthAndSafetyOutlined sx={{ color: '#185078', fontSize: 20 }} />
-          <Typography component="h3" sx={heading}>
+          <HealthAndSafetyOutlined color="info" fontSize="small" />
+          <Typography component="h3" variant="subtitle1">
             Important Clinical Alerts
           </Typography>
         </Stack>
@@ -200,40 +198,26 @@ const Overview = ({ records, onManage }: Props) => {
             const highSeverity = isHighSeverity(record);
             const status =
               record.source === 'profile' ? 'recorded' : record.status;
+
             return (
-              <Stack
-                direction="row"
+              <Alert
                 key={record.id}
-                sx={{
-                  gap: 1.25,
-                  p: 1.5,
-                  borderRadius: '9px',
-                  border: '1px solid',
-                  borderColor: highSeverity ? '#fecaca' : '#fed7aa',
-                  bgcolor: highSeverity ? '#fff2f2' : '#fff7ed',
-                  color: highSeverity ? '#9f1c24' : '#92400e',
-                }}
+                role="note"
+                severity={highSeverity ? 'error' : 'warning'}
               >
-                <WarningAmberOutlined sx={{ mt: 0.25, fontSize: 20 }} />
-                <Box>
-                  <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-                    {record.name}
-                  </Typography>
-                  <Typography sx={{ fontSize: 13 }}>
-                    <Box component="span" sx={{ mr: 0.5 }}>
-                      {SECTION_LABELS[record.section]} ·
-                    </Box>
-                    {STATUS_LABELS[status] ?? status}
-                    {record.severity &&
-                      ` · ${STATUS_LABELS[record.severity] ?? record.severity}`}
-                  </Typography>
-                  {record.notes && record.notes !== record.name && (
-                    <Typography sx={{ fontSize: 13 }}>
-                      {record.notes}
-                    </Typography>
-                  )}
-                </Box>
-              </Stack>
+                <Typography variant="subtitle2">{record.name}</Typography>
+                <Typography variant="body2">
+                  <Box component="span" sx={{ mr: 0.5 }}>
+                    {SECTION_LABELS[record.section]} ·
+                  </Box>
+                  {STATUS_LABELS[status] ?? status}
+                  {record.severity &&
+                    ` · ${STATUS_LABELS[record.severity] ?? record.severity}`}
+                </Typography>
+                {record.notes && record.notes !== record.name && (
+                  <Typography variant="body2">{record.notes}</Typography>
+                )}
+              </Alert>
             );
           })}
         </Box>
@@ -256,7 +240,7 @@ const Overview = ({ records, onManage }: Props) => {
                 justifyContent: 'space-between',
               }}
             >
-              <Typography component="h3" sx={heading}>
+              <Typography component="h3" variant="subtitle1">
                 {label}
               </Typography>
               <Button
@@ -281,7 +265,7 @@ const Overview = ({ records, onManage }: Props) => {
                   gap: 1,
                   justifyContent: 'space-between',
                   py: 1.5,
-                  '& + &': { borderTop: '1px solid #e2e8f0' },
+                  '& + &': { borderTop: 1, borderColor: 'divider' },
                 }}
               >
                 <Box>
@@ -297,21 +281,12 @@ const Overview = ({ records, onManage }: Props) => {
                     <Typography sx={secondary}>{record.notes}</Typography>
                   )}
                 </Box>
-                <Box
-                  component="span"
-                  sx={{
-                    bgcolor: '#dcfce7',
-                    color: '#166534',
-                    fontSize: 12,
-                    fontWeight: 500,
-                    px: 1,
-                    py: 0.25,
-                    borderRadius: 4,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {STATUS_LABELS[record.status] ?? record.status}
-                </Box>
+                <Chip
+                  size="small"
+                  color="success"
+                  variant="outlined"
+                  label={STATUS_LABELS[record.status] ?? record.status}
+                />
               </Stack>
             ))}
           </Box>
@@ -320,4 +295,5 @@ const Overview = ({ records, onManage }: Props) => {
     </Stack>
   );
 };
+
 export default Overview;

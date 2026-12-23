@@ -1,21 +1,21 @@
 import { Box, IconButton } from '@mui/material';
 import { router } from '@inertiajs/react';
+import { Check, Close, WarningAmber } from '@mui/icons-material';
+
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
-import {
-  Check,
-  Close as X,
-  WarningAmber as AlertTriangle,
-} from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces';
-import DoseStatusBadge, { getEffectiveStatus } from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
+import DoseStatusBadge, {
+  getEffectiveStatus,
+} from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
-interface DoseRowProps {
+
+type Props = {
   administration: IMedicationAdministration;
   visitId: number;
   orderStatus: string;
-}
-const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
+};
+const DoseRow = ({ administration, visitId, orderStatus }: Props) => {
   const { openAlert } = useModal();
   const { can } = usePermissions();
   const effective = getEffectiveStatus(administration);
@@ -24,7 +24,10 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
     orderStatus === 'active' &&
     (effective === 'pending' || effective === 'overdue');
   const handleProvide = () => {
-    router.post(`/visits/${visitId}/doses/${administration.id}/administer`, {});
+    router.post(
+      route('visits.doses.administer', [visitId, administration.id]),
+      {},
+    );
   };
   const handleMissed = () => {
     openAlert({
@@ -33,9 +36,12 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
       variant: 'warning',
       confirmLabel: 'Patient absent',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/doses/${administration.id}/missed`, {
-          reason: 'Patient absent',
-        }),
+        router.post(
+          route('visits.doses.missed', [visitId, administration.id]),
+          {
+            reason: 'Patient absent',
+          },
+        ),
     });
   };
   const handleRefused = () => {
@@ -45,11 +51,15 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
       variant: 'warning',
       confirmLabel: 'Patient declined',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/doses/${administration.id}/refused`, {
-          reason: 'Patient declined',
-        }),
+        router.post(
+          route('visits.doses.refused', [visitId, administration.id]),
+          {
+            reason: 'Patient declined',
+          },
+        ),
     });
   };
+
   return (
     <Box
       sx={{
@@ -58,16 +68,16 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
         justifyContent: 'space-between',
         py: 1.5,
         px: 2,
-        borderBottom: '1px solid #f1f5f9',
+        borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ fontSize: 13, color: '#475569', minWidth: 36 }}>
+        <Box sx={{ fontSize: 13, color: 'text.secondary', minWidth: 36 }}>
           {administration.administration_no != null
             ? `#${administration.administration_no}`
             : ''}
         </Box>
-        <Box sx={{ fontSize: 13, color: '#64748b', minWidth: 140 }}>
+        <Box sx={{ fontSize: 13, color: 'text.secondary', minWidth: 140 }}>
           {formatCreatedDateTime(
             administration.administered_at ?? administration.scheduled_at,
           )}
@@ -75,10 +85,10 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
         <DoseStatusBadge administration={administration} />
         {administration.status === 'provided' &&
           administration.administered_by && (
-          <Box sx={{ fontSize: 13, color: '#64748b' }}>
+          <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
             {`by ${administration.administered_by}`}
             {administration.unit_price != null && (
-              <Box component="span" sx={{ color: '#94a3b8' }}>
+              <Box component="span" sx={{ color: 'text.secondary' }}>
                 <Box component="span" sx={{ mx: 0.5 }}>
                     — $
                 </Box>
@@ -91,12 +101,12 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
           administration.status === 'refused' ||
           administration.status === 'cancelled') &&
           administration.reason && (
-          <Box sx={{ fontSize: 13, color: '#94a3b8' }}>
+          <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
               &mdash; {administration.reason}
           </Box>
         )}
         {administration.note && (
-          <Box sx={{ fontSize: 13, color: '#94a3b8' }}>
+          <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
             {administration.note}
           </Box>
         )}
@@ -108,14 +118,14 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
             aria-label="Provide dose"
             title="Provide"
           >
-            <Check sx={{ fontSize: 16, color: '#15803d' }} />
+            <Check sx={{ fontSize: 16, color: 'success.dark' }} />
           </IconButton>
           <IconButton
             onClick={handleMissed}
             aria-label="Record missed dose"
             title="Missed"
           >
-            <AlertTriangle sx={{ fontSize: 16, color: '#c2410c' }} />
+            <WarningAmber sx={{ fontSize: 16, color: 'warning.dark' }} />
           </IconButton>
           <IconButton
             color="error"
@@ -123,11 +133,12 @@ const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
             aria-label="Record refused dose"
             title="Refused"
           >
-            <X sx={{ fontSize: 16, color: '#7e22ce' }} />
+            <Close sx={{ fontSize: 16, color: 'info.dark' }} />
           </IconButton>
         </Box>
       )}
     </Box>
   );
 };
+
 export default DoseRow;

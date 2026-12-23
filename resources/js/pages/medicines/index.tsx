@@ -1,173 +1,162 @@
-import { usePage, router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MedicineForm from './partials/create-or-edit';
-import { IMedicine, IUnit } from '@/interfaces';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
+  GridActionsCellItem,
   type GridColDef,
   type GridRenderCellParams,
-  GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/use-pagination';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import { usePermissions } from '@/hooks/use-permissions';
+
 import SearchBar from '@/components/common/search-bar';
-import { formatDate } from '@/utils/format';
-import { Box, Typography, Button } from '@mui/material';
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
-const Medicine = () => {
+import { useModal } from '@/components/ui/modal';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
+import type { ICategory, IMedicine, IPagination, IUnit } from '@/interfaces';
+import { formatCreatedDateTime } from '@/utils/format';
+import MedicineForm from './partials/create-or-edit';
+
+type Props = {
+  medicines: IPagination<IMedicine>;
+  categories: Pick<ICategory, 'id' | 'name'>[];
+  units: Pick<IUnit, 'id' | 'name'>[];
+  search: string | null;
+};
+
+const renderOptionalText = ({
+  value,
+}: GridRenderCellParams<IMedicine, string | null>) =>
+  value ?? (
+    <Typography component="span" color="text.disabled">
+      &mdash;
+    </Typography>
+  );
+
+const MedicineList = ({ medicines, categories, units, search }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
-  const {
-    medicines,
-    units,
-    search: searchProp,
-  } = usePage<{
-    medicines: PaginatedData<IMedicine>;
-    units: IUnit[];
-    search: string | null;
-  }>().props;
+  const indexUrl = route('medicines.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/medicines',
-    searchProp,
+    route: indexUrl,
+    searchProp: search,
   });
+
   const handlePaginationModelChange = usePagination({
-    route: '/medicines',
-    search: searchProp,
+    route: indexUrl,
+    search,
   });
-  const handleCreate = () => {
+
+  const openMedicineForm = (medicine?: IMedicine) => {
     openModal({
-      title: (
-        <Typography variant="h5" sx={{ fontWeight: 'medium' }}>
-          {'New Medicine'}
-        </Typography>
+      title: medicine ? `Edit ${medicine.name}` : 'New Medicine',
+      content: (
+        <MedicineForm
+          medicine={medicine}
+          categories={categories}
+          units={units}
+        />
       ),
-      content: <MedicineForm units={units} />,
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-  const handleEdit = (medicine: IMedicine) => {
-    openModal({
-      title: 'Edit {{name}}'.replace('{{name}}', String(medicine.name)),
-      content: <MedicineForm medicine={medicine} units={units} />,
-      config: { preventClickAway: true, maxWidth: '2xl' },
-    });
-  };
-  const handleDelete = (med: IMedicine) => {
+
+  const handleDelete = (medicine: IMedicine) => {
     openAlert({
-      message: 'Delete this medicine?',
+      message: `Delete ${medicine.name}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/medicines/${med.id}`),
+      confirmLabel: 'Delete medicine',
+      onConfirm: () => router.delete(route('medicines.destroy', medicine.id)),
     });
   };
-  const columns: GridColDef[] = [
-    { field: 'name', headerName: 'Name', flex: 1, minWidth: 150 },
-    { field: 'dosage_form', headerName: 'Dosage Form', flex: 1, minWidth: 120 },
+
+  const columns: GridColDef<IMedicine>[] = [
+    {
+      field: 'name',
+      headerName: 'Name',
+      flex: 1,
+      minWidth: 150,
+    },
+    {
+      field: 'dosage_form',
+      headerName: 'Dosage Form',
+      flex: 1,
+      minWidth: 120,
+    },
     {
       field: 'category',
       headerName: 'Category',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: IMedicine) => row.category?.name ?? null,
-      renderCell: (params: GridRenderCellParams<IMedicine>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      valueGetter: (_value, row) => row.category?.name ?? null,
+      renderCell: renderOptionalText,
     },
     {
       field: 'unit',
       headerName: 'Unit',
       flex: 1,
       minWidth: 100,
-      valueGetter: (_value, row: IMedicine) => row.unit?.name ?? null,
-      renderCell: (params: GridRenderCellParams<IMedicine>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      valueGetter: (_value, row) => row.unit?.name ?? null,
+      renderCell: renderOptionalText,
     },
     {
       field: 'strength',
       headerName: 'Strength',
       flex: 1,
       minWidth: 120,
+      renderCell: renderOptionalText,
     },
     {
       field: 'unit_price',
       headerName: 'Unit Price',
       flex: 1,
       minWidth: 120,
-      valueGetter: (_value, row: IMedicine) =>
+      valueGetter: (_value, row) =>
         row.unit_price != null ? `$${Number(row.unit_price).toFixed(2)}` : null,
-      renderCell: (params: GridRenderCellParams<IMedicine>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: renderOptionalText,
     },
     {
       field: 'created_at',
-      headerName: 'Created Date',
+      headerName: 'Created',
       flex: 1,
-      minWidth: 160,
-      valueGetter: (_value, row: IMedicine) => formatDate(row.created_at),
+      minWidth: 180,
+      valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
       field: 'actions',
       type: 'actions',
-      headerName: 'Action',
-      width: 120,
-      getActions: (params) =>
+      headerName: 'Actions',
+      width: 150,
+      getActions: ({ row }) =>
         [
           can('update_medicine') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
-              icon={<Pencil sx={{ color: 'info.main' }} />}
-              label={'Edit {{name}}'.replace(
-                '{{name}}',
-                String(params.row.name),
-              )}
-              onClick={() => handleEdit(params.row as IMedicine)}
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.name}`}
+              onClick={() => openMedicineForm(row)}
               showInMenu={false}
             />
           ),
           can('delete_medicine') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-              label={'Delete {{name}}'.replace(
-                '{{name}}',
-                String(params.row.name),
-              )}
-              onClick={() => handleDelete(params.row as IMedicine)}
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.name}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
         ].filter((action) => action !== false),
     },
   ];
+
   return (
     <>
-      <Head title={'Medicines'} />
+      <Head title="Medicines" />
       <Box
-        sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
         <Box
           sx={{
@@ -176,7 +165,9 @@ const Medicine = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{'Medicines'}</Typography>
+          <Typography variant="h5" component="h1">
+            Medicines
+          </Typography>
           <Box
             sx={{
               display: 'flex',
@@ -189,15 +180,15 @@ const Medicine = () => {
               sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={'Search medicine'}
+              placeholder="Search medicines"
             />
             {can('create_medicine') && (
               <Button
-                onClick={handleCreate}
+                onClick={() => openMedicineForm()}
                 variant="contained"
-                startIcon={<Plus sx={{ fontSize: 16 }} />}
+                startIcon={<Add sx={{ fontSize: 16 }} />}
               >
-                {'New Medicine'}
+                New Medicine
               </Button>
             )}
           </Box>
@@ -214,15 +205,14 @@ const Medicine = () => {
               pageSize: medicines.per_page,
             }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[20]}
+            pageSizeOptions={[medicines.per_page]}
             disableRowSelectionOnClick
-            sx={{
-              height: '100%',
-            }}
+            sx={{ height: '100%' }}
           />
         </Box>
       </Box>
     </>
   );
 };
-export default Medicine;
+
+export default MedicineList;

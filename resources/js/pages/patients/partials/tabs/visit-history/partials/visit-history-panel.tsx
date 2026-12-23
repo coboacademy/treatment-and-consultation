@@ -26,7 +26,7 @@ const VisitHistoryPanel = ({ isOpen, onCollapse, children }: Props) => (
       overflow: 'hidden',
       borderRight: isOpen ? 1 : 0,
       borderColor: 'divider',
-      bgcolor: '#fbfdfd',
+      bgcolor: 'background.paper',
     }}
   >
     <Box

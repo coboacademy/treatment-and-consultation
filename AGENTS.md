@@ -125,6 +125,7 @@ User request > existing project conventions > this file > skills. Follow the nea
 | Pages, props, navigation, layouts | `agents/skills/inertia-react/SKILL.md` |
 | Any form, input field, form dialog, login page | `agents/skills/forms/SKILL.md` |
 | Components, theme, `sx`, DataGrid, dialogs and confirmations, accessibility | `agents/skills/mui/SKILL.md` |
+| UI styling, spacing, typography, colors, list and form layouts | `agents/skills/ui-styling/SKILL.md` |
 | New or edited list page, or list/create/edit/delete module | `agents/skills/crud-module/SKILL.md` |
 | Writing or fixing tests | `agents/skills/pest-testing/SKILL.md` |
 

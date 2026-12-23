@@ -17,7 +17,7 @@ const VisitSummary = ({ visit }: Props) => {
         direction="row"
         sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
       >
-        <Typography variant="h5" component="h2">
+        <Typography variant="h6" component="h2">
           {`Visit #${visit.id}`}
         </Typography>
         <Chip

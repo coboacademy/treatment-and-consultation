@@ -7,17 +7,18 @@ use App\Helpers\GazetteerHelper;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
 use App\Models\MedicalHistoryEntry;
+use App\Models\MedicationRoute;
 use App\Models\Medicine;
 use App\Models\MedicineInstruction;
-use App\Models\MedicationRoute;
 use App\Models\Patient;
 use App\Models\PatientAttachment;
 use App\Models\Unit;
 use App\Models\Vaccine;
-use App\Models\Visit;
 use App\Models\VaccineCourse;
+use App\Models\Visit;
 use App\Services\PatientMedicalHistory;
 use App\Services\Vaccination\VaccinationStatusService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -89,6 +90,9 @@ class PatientController extends Controller
             ?? $allVisits->first();
 
         $selectedVisitId = $selectedVisit?->id;
+        $tab = $request->query('tab');
+        $pageFor = fn (string ...$tabs) => in_array($tab, $tabs, true) ? max(1, $request->integer('page', 1)) : 1;
+        $medicineSearch = $request->string('search')->trim()->toString();
 
         $latestWeight = $user->can(Permission::ViewConsultation)
             ? $patient->consultations()->whereNotNull('weight')->latest()->value('weight')
@@ -96,7 +100,6 @@ class PatientController extends Controller
 
         return Inertia::render('patients/show', [
             'patient' => $patient,
-            // Always sent: the page header would otherwise wrongly state that there are no allergies.
             'activeAllergies' => fn () => MedicalHistoryEntry::where('patient_id', $patient->id)
                 ->where('section', 'allergies')->where('status', 'active')->pluck('name'),
             'selectedVisit' => $selectedVisit,
@@ -121,12 +124,12 @@ class PatientController extends Controller
                 }),
             ] : []),
             ...($user->can(Permission::ViewConsultation) ? [
-                'consultations' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                'consultations' => Inertia::defer(function () use ($patient, $selectedVisitId, $pageFor) {
                     return $patient->consultations()
                         ->with('createdBy')
                         ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
                         ->latest()
-                        ->paginate(10)
+                        ->paginate(10, page: $pageFor('consultation'))
                         ->withQueryString()
                         ->through(fn ($c) => [
                             'id' => $c->id,
@@ -139,7 +142,6 @@ class PatientController extends Controller
                         ]);
                 }),
             ] : []),
-            // Printed on prescriptions and offered in the request form, so it is empty rather than missing.
             'consultationDiagnoses' => Inertia::defer(function () use ($selectedVisit, $user) {
                 if (! $selectedVisit || ! $user->can(Permission::ViewConsultation)) {
                     return [];
@@ -154,12 +156,12 @@ class PatientController extends Controller
                     ->values();
             }),
             ...($user->can(Permission::ViewSurveillance) ? [
-                'surveillance' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                'surveillance' => Inertia::defer(function () use ($patient, $selectedVisitId, $pageFor) {
                     return $patient->surveillance()
                         ->with('createdBy')
                         ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
                         ->latest()
-                        ->paginate(10)
+                        ->paginate(10, page: $pageFor('surveillance'))
                         ->withQueryString()
                         ->through(fn ($s) => [
                             'id' => $s->id,
@@ -177,18 +179,18 @@ class PatientController extends Controller
                 }),
             ] : []),
             ...($user->can(Permission::ViewParaClinicRequest) ? [
-                'paraClinicRequests' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                'paraClinicRequests' => Inertia::defer(function () use ($patient, $selectedVisitId, $pageFor) {
                     return $patient->paraClinicRequests()
                         ->with(['tests'])
                         ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
                         ->latest()
-                        ->paginate(10)
+                        ->paginate(10, page: $pageFor('para-clinic'))
                         ->withQueryString()
                         ->through(fn ($r) => [
                             'id' => $r->id,
                             'request_number' => $r->request_number,
                             'external_facility_name' => $r->external_facility_name,
-                            'request_date' => $r->request_date ? \Carbon\Carbon::parse($r->request_date)->format('d-m-Y H:i') : null,
+                            'request_date' => $r->request_date ? Carbon::parse($r->request_date)->format('d-m-Y H:i') : null,
                             'clinical_reason' => $r->clinical_reason,
                             'provisional_diagnosis' => $r->provisional_diagnosis,
                             'notes' => $r->notes,
@@ -199,15 +201,18 @@ class PatientController extends Controller
                 }),
             ] : []),
             ...($user->can(Permission::ViewMedicationOrder) ? [
-                'medicationOrders' => Inertia::defer(function () use ($selectedVisit) {
+                'medicationOrders' => Inertia::defer(function () use ($selectedVisit, $medicineSearch, $pageFor) {
                     if (! $selectedVisit) {
                         return ['data' => [], 'current_page' => 1, 'last_page' => 1, 'per_page' => 10, 'total' => 0, 'from' => 0, 'to' => 0];
                     }
 
                     return $selectedVisit->medicationOrders()
+                        ->when($medicineSearch !== '', fn ($query) => $query->whereHas('medicine',
+                            fn ($medicine) => $medicine->whereLike('name', "%{$medicineSearch}%")))
                         ->with(['medicine', 'route', 'createdBy', 'administrations' => fn ($q) => $q->orderBy('scheduled_at')])
                         ->latest()
-                        ->paginate(10)
+                        ->orderByDesc('id')
+                        ->paginate(10, page: $pageFor('medication-orders', 'medication-administration'))
                         ->withQueryString()
                         ->through(fn ($m) => [
                             'id' => $m->id,
@@ -278,7 +283,7 @@ class PatientController extends Controller
                 }),
             ] : []),
             ...($user->can(Permission::ViewDispensing) ? [
-                'dispensings' => Inertia::defer(function () use ($patient) {
+                'dispensings' => Inertia::defer(function () use ($patient, $pageFor) {
                     return $patient->medicineDispensings()
                         ->with([
                             'medicine' => fn ($query) => $query->withTrashed()->with('unit'),
@@ -287,7 +292,7 @@ class PatientController extends Controller
                             'dispensedBy',
                         ])
                         ->latest('dispensed_at')
-                        ->paginate(10)
+                        ->paginate(10, page: $pageFor('dispensing'))
                         ->withQueryString()
                         ->through(fn ($dispensing) => [
                             'id' => $dispensing->id,
@@ -308,7 +313,6 @@ class PatientController extends Controller
                         ]);
                 }),
             ] : []),
-            // Lookup lists for the medication, prescription and dispensing forms
             ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing]) ? [
                 'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'strength'])->map(fn ($medicine) => [
                     'id' => $medicine->id,

@@ -1,15 +1,9 @@
 import { useForm } from 'react-hook-form';
-import MultiAutocomplete from '@/components/forms/multi-autocomplete';
-import Textarea from '@/components/forms/textarea';
-import {
-  IParaClinicRequest,
-  IParaClinicRequestTest,
-  IDiagnosticTestAutocomplete,
-} from '@/interfaces';
 import dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
 import { router, useHttp } from '@inertiajs/react';
 import {
+  Alert,
   Autocomplete,
   Button,
   DialogActions,
@@ -19,10 +13,19 @@ import {
   Typography,
   CircularProgress,
 } from '@mui/material';
+import { CheckBoxOutlineBlank, CheckBox, Save } from '@mui/icons-material';
+
+import MultiAutocomplete from '@/components/forms/multi-autocomplete';
+import Textarea from '@/components/forms/textarea';
+import {
+  type IParaClinicRequest,
+  type IParaClinicRequestTest,
+  type IDiagnosticTestAutocomplete,
+} from '@/interfaces';
 import { useToast } from '@/components/ui/toast';
-import { CheckBoxOutlineBlank, CheckBox } from '@mui/icons-material';
 import DateTimeField from '@/components/forms/date-time';
 import { useModal } from '@/components/ui/modal';
+
 type FormData = {
   patient_id: number | null;
   visit_id: number | null;
@@ -47,7 +50,9 @@ const ParaClinicForm = ({
   const { closeModal } = useModal();
   const { get } = useHttp();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>(
+    requestId ? 'loading' : 'ready',
+  );
   const [diagnosisTests, setDiagnosisTests] = useState<
     IDiagnosticTestAutocomplete[]
   >([]);
@@ -71,16 +76,27 @@ const ParaClinicForm = ({
     });
   }, [get]);
   useEffect(() => {
-    if (!requestId) {
+    if (!requestId || loadState !== 'loading') {
       return;
     }
+
     const controller = new AbortController();
-    fetch(`/para-clinic-requests/${requestId}`, {
+    fetch(route('para-clinic-requests.show', requestId), {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to load the request.');
+        }
+
+        return response.json();
+      })
       .then((data: IParaClinicRequest) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
         const savedTestIds = data.tests
           .filter(
             (
@@ -99,22 +115,20 @@ const ParaClinicForm = ({
           notes: data.notes,
           diagnostic_test_ids: savedTestIds,
         });
+        setLoadState('ready');
       })
-      .catch((error) => {
-        if (error?.name !== 'AbortError') {
-          toast('Failed to load the request.', { variant: 'error' });
-        }
-      })
-      .finally(() => {
+      .catch(() => {
         if (!controller.signal.aborted) {
-          setIsLoading(false);
+          setLoadState('failed');
         }
       });
+
     return () => controller.abort();
-  }, [requestId, patientId, reset, toast]);
+  }, [requestId, patientId, reset, loadState]);
   const diagnosticTestIds = watch('diagnostic_test_ids');
   const totalFee = diagnosticTestIds.reduce((sum, id) => {
     const test = diagnosisTests.find((t) => t.value === id);
+
     return sum + (test?.price ?? 0);
   }, 0);
   const onSubmit = handleSubmit((data) => {
@@ -134,11 +148,34 @@ const ParaClinicForm = ({
       },
       onFinish: () => setIsProcessing(false),
     };
-    if (requestId)
-      router.put(`/para-clinic-requests/${requestId}`, payload, options);
-    else router.post('/para-clinic-requests', payload, options);
+
+    if (requestId) {
+      router.put(
+        route('para-clinic-requests.update', requestId),
+        payload,
+        options,
+      );
+
+      return;
+    }
+
+    router.post(route('para-clinic-requests.store'), payload, options);
   });
-  if (isLoading) {
+
+  if (loadState === 'failed') {
+    return (
+      <DialogContent dividers>
+        <Alert
+          severity="error"
+          action={<Button onClick={() => setLoadState('loading')}>Retry</Button>}
+        >
+          Failed to load the request.
+        </Alert>
+      </DialogContent>
+    );
+  }
+
+  if (loadState === 'loading') {
     return (
       <DialogContent dividers>
         <Stack sx={{ alignItems: 'center', py: 6 }}>
@@ -147,13 +184,12 @@ const ParaClinicForm = ({
       </DialogContent>
     );
   }
+
   return (
     <>
       <DialogContent dividers>
-        <Stack spacing={2}>
-          <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
-            General Information
-          </Typography>
+        <Stack spacing={3}>
+          <Typography variant="h6">General Information</Typography>
           <DateTimeField
             control={control}
             name="request_date"
@@ -198,17 +234,16 @@ const ParaClinicForm = ({
             label="Diagnostic Tests"
             options={diagnosisTests}
             rules={{ required: 'Please select at least one test' }}
-            renderOption={(props: any, option: any, { selected }: any) => {
-              const { key, ...optionProps } = props as any;
+            renderOption={({ key, ...optionProps }, test, { selected }) => {
               const SelectionIcon = selected ? CheckBox : CheckBoxOutlineBlank;
-              const test = option as IDiagnosticTestAutocomplete;
+
               return (
                 <li key={key} {...optionProps}>
                   <SelectionIcon
                     fontSize="small"
-                    style={{
-                      marginRight: 8,
-                      padding: 9,
+                    sx={{
+                      mr: 1,
+                      p: 1,
                       boxSizing: 'content-box',
                     }}
                   />
@@ -226,12 +261,18 @@ const ParaClinicForm = ({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={closeModal} type="button" variant="outlined" color="secondary">
+        <Button
+          onClick={closeModal}
+          type="button"
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
         <Button
           type="button"
           variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
           onClick={onSubmit}
           disabled={isProcessing}
         >
@@ -241,4 +282,5 @@ const ParaClinicForm = ({
     </>
   );
 };
+
 export default ParaClinicForm;

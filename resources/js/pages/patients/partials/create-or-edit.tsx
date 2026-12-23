@@ -1,22 +1,28 @@
-import { useForm } from 'react-hook-form';
-import { useEffect, useState } from 'react';
-import Input from '@/components/forms/input';
-import Select from '@/components/forms/select';
-import DateInput from '@/components/forms/date';
-import Autocomplete from '@/components/forms/autocomplete';
-import { IPatient, IPatientFormData, IGazetteer } from '@/interfaces';
 import { router } from '@inertiajs/react';
-
+import { Save } from '@mui/icons-material';
 import {
+  Alert,
+  Box,
   DialogActions,
   DialogContent,
   Grid,
   Button,
   Typography,
 } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { useForm, useWatch, type Path } from 'react-hook-form';
+
+import Autocomplete from '@/components/forms/autocomplete';
+import DateInput from '@/components/forms/date';
+import Input from '@/components/forms/input';
+import Select from '@/components/forms/select';
 import { useModal } from '@/components/ui/modal';
+import type { IGazetteer, IPatient, IPatientFormData } from '@/interfaces';
 import { getGazetteerInfo } from '@/utils/helpers';
-import { Save } from '@mui/icons-material';
+
+type Props = {
+  patient?: IPatient;
+};
 
 const BLOOD_GROUPS = [
   { value: 'A+', label: 'A+' },
@@ -28,10 +34,6 @@ const BLOOD_GROUPS = [
   { value: 'O+', label: 'O+' },
   { value: 'O-', label: 'O-' },
 ];
-
-type Props = {
-  patient?: IPatient;
-};
 
 const getDefaultPatientValues = (patient?: IPatient): IPatientFormData => {
   if (!patient) {
@@ -100,125 +102,107 @@ const fetchGazetteers = async (
   return payload.data ?? [];
 };
 
+const useGazetteerOptions = (endpoint: string | null) => {
+  const [result, setResult] = useState<{
+    endpoint: string;
+    items: IGazetteer[];
+  }>();
+
+  useEffect(() => {
+    if (!endpoint) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    void fetchGazetteers(endpoint, controller.signal)
+      .catch(() => [])
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setResult({ endpoint, items });
+        }
+      });
+
+    return () => controller.abort();
+  }, [endpoint]);
+
+  if (result?.endpoint !== endpoint) {
+    return [];
+  }
+
+  return result.items.map(({ code, name_in_khmer }) => ({
+    value: code,
+    label: name_in_khmer,
+  }));
+};
+
 const PatientForm = ({ patient }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [provinces, setProvinces] = useState<IGazetteer[]>([]);
-  const [districts, setDistricts] = useState<IGazetteer[]>([]);
-  const [communes, setCommunes] = useState<IGazetteer[]>([]);
-  const [villages, setVillages] = useState<IGazetteer[]>([]);
-  const { control, handleSubmit, watch, setValue } = useForm<IPatientFormData>({
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm<IPatientFormData>({
     defaultValues: getDefaultPatientValues(patient),
   });
-  const provinceCode = watch('province_code');
-  const districtCode = watch('district_code');
-  const communeCode = watch('commune_code');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchGazetteers('/gazetteers/provinces', controller.signal)
-      .then((data) => {
-        setProvinces(data);
-      })
-      .catch(() => {
-        setProvinces([]);
-      });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!provinceCode) {
-      setDistricts([]);
-      return;
-    }
-    const controller = new AbortController();
-    void fetchGazetteers(
-      `/gazetteers/districts/${provinceCode}`,
-      controller.signal,
-    )
-      .then((data) => {
-        setDistricts(data);
-      })
-      .catch(() => {
-        setDistricts([]);
-      });
-    return () => controller.abort();
-  }, [provinceCode]);
-
-  useEffect(() => {
-    if (!districtCode) {
-      setCommunes([]);
-      return;
-    }
-    const controller = new AbortController();
-    void fetchGazetteers(
-      `/gazetteers/communes/${districtCode}`,
-      controller.signal,
-    )
-      .then((data) => {
-        setCommunes(data);
-      })
-      .catch(() => {
-        setCommunes([]);
-      });
-    return () => controller.abort();
-  }, [districtCode]);
-
-  useEffect(() => {
-    if (!communeCode) {
-      setVillages([]);
-      return;
-    }
-    const controller = new AbortController();
-    void fetchGazetteers(
-      `/gazetteers/villages/${communeCode}`,
-      controller.signal,
-    )
-      .then((data) => {
-        setVillages(data);
-      })
-      .catch(() => {
-        setVillages([]);
-      });
-    return () => controller.abort();
-  }, [communeCode]);
+  const [provinceCode, districtCode, communeCode] = useWatch({
+    control,
+    name: ['province_code', 'district_code', 'commune_code'],
+  });
+  const provinces = useGazetteerOptions('/gazetteers/provinces');
+  const districts = useGazetteerOptions(
+    provinceCode ? `/gazetteers/districts/${provinceCode}` : null,
+  );
+  const communes = useGazetteerOptions(
+    districtCode ? `/gazetteers/communes/${districtCode}` : null,
+  );
+  const villages = useGazetteerOptions(
+    communeCode ? `/gazetteers/villages/${communeCode}` : null,
+  );
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const payload = { ...data, address: data.village_code ?? data.address };
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (messages: Record<string, string>) => {
+        Object.entries(messages).forEach(([field, message]) => {
+          const name =
+            field !== 'address' && Object.keys(data).includes(field)
+              ? (field as Path<IPatientFormData>)
+              : 'root';
+
+          setError(name, { type: 'server', message });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    };
+
     if (patient) {
-      router.put(
-        `/patients/${patient.id}`,
-        { ...data, address: data.village_code ?? data.address },
-        {
-          onSuccess: () => {
-            closeModal();
-          },
-          onFinish: () => {
-            setIsProcessing(false);
-          },
-        },
-      );
+      router.put(route('patients.update', patient.id), payload, visitOptions);
 
       return;
     }
 
-    router.post(
-      '/patients',
-      { ...data, address: data.village_code ?? data.address },
-      {
-        onSuccess: () => {
-          closeModal();
-        },
-        onFinish: () => {
-          setIsProcessing(false);
-        },
-      },
-    );
+    router.post(route('patients.store'), payload, visitOptions);
   });
 
   return (
-    <>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
       <DialogContent dividers>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
         <Typography variant="h6" sx={{ mb: 3 }}>
           General Information
         </Typography>
@@ -322,10 +306,7 @@ const PatientForm = ({ patient }: Props) => {
               control={control}
               name="province_code"
               label="Province"
-              options={provinces.map((province) => ({
-                value: province.code,
-                label: province.name_in_khmer,
-              }))}
+              options={provinces}
               onChange={() => {
                 setValue('district_code', null);
                 setValue('commune_code', null);
@@ -339,10 +320,7 @@ const PatientForm = ({ patient }: Props) => {
               control={control}
               name="district_code"
               label="District"
-              options={districts.map((district) => ({
-                value: district.code,
-                label: district.name_in_khmer,
-              }))}
+              options={districts}
               disabled={!provinceCode}
               onChange={() => {
                 setValue('commune_code', null);
@@ -356,10 +334,7 @@ const PatientForm = ({ patient }: Props) => {
               control={control}
               name="commune_code"
               label="Commune"
-              options={communes.map((commune) => ({
-                value: commune.code,
-                label: commune.name_in_khmer,
-              }))}
+              options={communes}
               disabled={!districtCode}
               onChange={() => {
                 setValue('village_code', null);
@@ -372,10 +347,7 @@ const PatientForm = ({ patient }: Props) => {
               control={control}
               name="village_code"
               label="Village"
-              options={villages.map((village) => ({
-                value: village.code,
-                label: village.name_in_khmer,
-              }))}
+              options={villages}
               disabled={!communeCode}
               onChange={(option) => {
                 setValue('address', option?.value ?? null);
@@ -385,11 +357,16 @@ const PatientForm = ({ patient }: Props) => {
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={closeModal} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
         <Button
-          onClick={onSubmit}
+          type="submit"
           disabled={isProcessing}
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
@@ -397,7 +374,7 @@ const PatientForm = ({ patient }: Props) => {
           {patient ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
-    </>
+    </Box>
   );
 };
 

@@ -1,30 +1,33 @@
+import { Save } from '@mui/icons-material';
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
 import DateInput from '@/components/forms/date';
 import Textarea from '@/components/forms/textarea';
 import {
-  IPatientVaccination,
-  IPatientVaccinationFormData,
-  IVaccineOption,
+  type IPatientVaccination,
+  type IPatientVaccinationFormData,
+  type IVaccineOption,
 } from '@/interfaces';
-import { router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
 import { useToast } from '@/components/ui/toast';
-interface VaccinationFormProps {
+
+type Props = {
   patientId: number;
   vaccines: IVaccineOption[];
   vaccination?: IPatientVaccination;
   onClose: () => void;
-}
+};
 const VaccinationForm = ({
   patientId,
   vaccines,
   vaccination,
   onClose,
-}: VaccinationFormProps) => {
+}: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const { control, handleSubmit, watch, setValue } =
@@ -43,7 +46,9 @@ const VaccinationForm = ({
     if (vaccination) {
       return;
     }
+
     const selected = vaccines.find((v) => v.id === selectedVaccineId);
+
     if (selected) {
       setValue('dose_number', selected.next_dose_number ?? 1);
     }
@@ -56,6 +61,7 @@ const VaccinationForm = ({
       },
       onError: (errors: Record<string, string>) => {
         const firstError = Object.values(errors)[0];
+
         if (firstError) {
           toast('Unable to save vaccination', {
             variant: 'error',
@@ -65,19 +71,25 @@ const VaccinationForm = ({
       },
       onFinish: () => setIsProcessing(false),
     };
+
     if (vaccination) {
       router.put(
-        `/patients/${patientId}/vaccinations/${vaccination.id}`,
+        route('patients.vaccinations.update', [patientId, vaccination.id]),
         { ...data },
         options,
       );
     } else {
-      router.post(`/patients/${patientId}/vaccinations`, { ...data }, options);
+      router.post(
+        route('patients.vaccinations.store', patientId),
+        { ...data },
+        options,
+      );
     }
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Select
@@ -101,7 +113,11 @@ const VaccinationForm = ({
                   const vaccine = vaccines.find(
                     (v) => v.id === form.vaccine_id,
                   );
-                  if (!vaccine || value === null) return true;
+
+                  if (!vaccine || value === null) {
+                    return true;
+                  }
+
                   const dose = Number(value);
                   const isSameVaccine = vaccination?.vaccine?.id === vaccine.id;
                   const isHighestSelf =
@@ -111,12 +127,15 @@ const VaccinationForm = ({
                   const highestDose = isHighestSelf
                     ? vaccination.dose_number - 1
                     : vaccine.doses_completed;
+
                   if (dose <= highestDose) {
                     return `Dose must be higher than ${highestDose}`;
                   }
+
                   if (vaccine.total_doses > 0 && dose > vaccine.total_doses) {
                     return `Dose cannot exceed ${vaccine.total_doses}`;
                   }
+
                   return true;
                 },
               }}
@@ -136,14 +155,25 @@ const VaccinationForm = ({
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={onClose}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={isProcessing} variant="contained">
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
           {vaccination ? 'Save' : 'Record'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
+
 export default VaccinationForm;

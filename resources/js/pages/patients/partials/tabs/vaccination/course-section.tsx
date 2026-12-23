@@ -11,7 +11,9 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+
 import { VACCINATION_STATUS } from '@/config/status-badges';
+
 import type { CourseAction, CourseDose, VaccineCourse } from './types';
 
 type Props = {
@@ -31,7 +33,9 @@ const DOSE_COLUMNS = [
   'Action',
 ];
 
-const renderStatus = (status: VaccineCourse['status'] | CourseDose['status']) => {
+const renderStatus = (
+  status: VaccineCourse['status'] | CourseDose['status'],
+) => {
   const { label, sx } = VACCINATION_STATUS[status];
 
   return (
@@ -116,8 +120,10 @@ const CourseSection = ({
               variant="contained"
               color="error"
               size="small"
-              startIcon={<Close />}
-              onClick={() => onAction({ kind: 'close', course, dose: nextDose })}
+              startIcon={<Close sx={{ fontSize: 16 }} />}
+              onClick={() =>
+                onAction({ kind: 'close', course, dose: nextDose })
+              }
             >
               Close
             </Button>
@@ -126,7 +132,7 @@ const CourseSection = ({
             variant="outlined"
             color="secondary"
             size="small"
-            startIcon={<DescriptionOutlined />}
+            startIcon={<DescriptionOutlined sx={{ fontSize: 16 }} />}
             onClick={onShowCard}
           >
             Show Card
@@ -181,7 +187,9 @@ const CourseSection = ({
                       <Button
                         variant="contained"
                         size="small"
-                        onClick={() => onAction({ kind: 'record', course, dose })}
+                        onClick={() =>
+                          onAction({ kind: 'record', course, dose })
+                        }
                       >
                         Record Dose
                       </Button>
@@ -189,7 +197,9 @@ const CourseSection = ({
                         variant="outlined"
                         color="secondary"
                         size="small"
-                        onClick={() => onAction({ kind: 'waive', course, dose })}
+                        onClick={() =>
+                          onAction({ kind: 'waive', course, dose })
+                        }
                       >
                         Waive
                       </Button>

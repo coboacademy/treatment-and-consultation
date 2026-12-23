@@ -1,6 +1,3 @@
-import { IVisit, IVisitWithMetaData } from '@/interfaces';
-import { usePermissions } from '@/hooks/use-permissions';
-import { formatCreatedDateTime } from '@/utils/format';
 import {
   Box,
   Button,
@@ -9,6 +6,11 @@ import {
   ListItemButton,
   Typography,
 } from '@mui/material';
+
+import { type IVisit, type IVisitWithMetaData } from '@/interfaces';
+import { usePermissions } from '@/hooks/use-permissions';
+import { formatCreatedDateTime } from '@/utils/format';
+
 type Props = {
   allVisits: IVisit[];
   selectedVisit: IVisitWithMetaData | null;
@@ -18,9 +20,13 @@ type Props = {
 };
 
 const revealSelectedVisit = (item: HTMLElement | null) => {
-  if (!item?.parentElement) return;
+  if (!item?.parentElement) {
+    return;
+  }
+
   const list = item.parentElement;
   const bottom = item.offsetTop + item.offsetHeight;
+
   if (item.offsetTop < list.scrollTop) {
     list.scrollTop = item.offsetTop;
   } else if (bottom > list.scrollTop + list.clientHeight) {
@@ -35,6 +41,7 @@ const VisitList = ({
   onClose,
 }: Props) => {
   const { can } = usePermissions();
+
   if (allVisits.length === 0) {
     return (
       <Typography
@@ -49,6 +56,7 @@ const VisitList = ({
       </Typography>
     );
   }
+
   return (
     <List
       disablePadding
@@ -78,19 +86,14 @@ const VisitList = ({
               gap: 0.75,
               borderRadius: 1,
               border: 1,
-              borderColor: isActive ? '#006963' : 'divider',
-              borderLeft: `3px solid ${isActive ? '#006963' : 'rgba(100, 116, 139, 0.25)'}`,
-              bgcolor: isActive ? '#edf9f7' : 'background.paper',
-              boxShadow: isActive
-                ? 'inset 0 0 0 1px rgba(0, 105, 99, 0.16)'
-                : 0,
+              borderColor: isActive ? 'success.main' : 'divider',
+              borderLeftWidth: 3,
+              bgcolor: isActive ? 'action.selected' : 'background.paper',
               transition:
                 'background-color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out',
               '&:hover': {
-                bgcolor: isActive ? '#edf9f7' : 'rgba(100, 116, 139, 0.06)',
-                boxShadow: isActive
-                  ? 'inset 0 0 0 1px rgba(0, 105, 99, 0.22)'
-                  : 1,
+                bgcolor: 'action.hover',
+                boxShadow: 1,
               },
             }}
           >
@@ -171,4 +174,5 @@ const VisitList = ({
     </List>
   );
 };
+
 export default VisitList;

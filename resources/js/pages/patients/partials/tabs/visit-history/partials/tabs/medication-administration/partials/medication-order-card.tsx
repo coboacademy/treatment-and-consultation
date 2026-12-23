@@ -1,19 +1,20 @@
-import { ORDER_STATUS } from '@/config/status-badges';
-import { usePermissions } from '@/hooks/use-permissions';
 import { Box, Button } from '@mui/material';
 import { router } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
 import {
-  AccessTime as Clock,
+  AccessTime,
   History,
   StopCircle,
-  WarningAmber as AlertTriangle,
+  WarningAmber,
 } from '@mui/icons-material';
+
+import { ORDER_STATUS } from '@/config/status-badges';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useModal } from '@/components/ui/modal';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
 import { getEffectiveStatus } from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 
-interface MedicationOrderCardProps {
+type Props = {
   order: IMedicationOrder;
   visitId: number;
   onAdminister: (
@@ -26,7 +27,7 @@ interface MedicationOrderCardProps {
     variant: 'missed' | 'refused',
   ) => void;
   onViewHistory: (order: IMedicationOrder) => void;
-}
+};
 
 function getNextAvailableInfo(order: IMedicationOrder): {
   lastGiven: string | null;
@@ -68,7 +69,7 @@ const MedicationOrderCard = ({
   onAdminister,
   onNotAdministered,
   onViewHistory,
-}: MedicationOrderCardProps) => {
+}: Props) => {
   const { openAlert } = useModal();
   const { can } = usePermissions();
   const canAdminister = can('administer_medication');
@@ -89,12 +90,12 @@ const MedicationOrderCard = ({
       variant: 'danger',
       confirmLabel: 'Stop',
       onConfirm: () =>
-        router.post(`/visits/${visitId}/medications/${order.id}/stop`, {}),
+        router.post(route('visits.medications.stop', [visitId, order.id]), {}),
     });
   };
 
   const handleResume = () => {
-    router.post(`/visits/${visitId}/medications/${order.id}/resume`, {});
+    router.post(route('visits.medications.resume', [visitId, order.id]), {});
   };
 
   const handleAdministerClick = () => {
@@ -118,14 +119,14 @@ const MedicationOrderCard = ({
   return (
     <Box
       sx={{
-        border: '1px solid #e2e8f0',
+        border: (theme) => `1px solid ${theme.palette.divider}`,
         borderRadius: 2,
-        bgcolor: '#fff',
+        bgcolor: 'common.white',
         overflow: 'hidden',
         opacity: isStopped ? 0.6 : 1,
       }}
     >
-      <Box sx={{ px: 3, py: 2.5, borderBottom: '1px solid #f1f5f9' }}>
+      <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
         <Box
           sx={{
             display: 'flex',
@@ -138,7 +139,9 @@ const MedicationOrderCard = ({
             <Box
               sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}
             >
-              <Box sx={{ fontWeight: 600, fontSize: 15, color: '#1e293b' }}>
+              <Box
+                sx={{ fontWeight: 600, fontSize: 15, color: 'text.primary' }}
+              >
                 {medicineName}
               </Box>
               <StatusChip status={order.status} />
@@ -148,7 +151,7 @@ const MedicationOrderCard = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 0.75,
-                color: '#64748b',
+                color: 'text.secondary',
                 fontSize: 13,
                 flexWrap: 'wrap',
               }}
@@ -156,13 +159,13 @@ const MedicationOrderCard = ({
               <Box>
                 {order.dosage} {order.unit}
               </Box>
-              <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
+              <Box sx={{ color: 'divider' }}>&middot;</Box>
               <Box>{order.route?.name}</Box>
-              <Box sx={{ color: '#cbd5e1' }}>&middot;</Box>
+              <Box sx={{ color: 'divider' }}>&middot;</Box>
               <Box>{order.interval}</Box>
             </Box>
             {order.notes && (
-              <Box sx={{ fontSize: 12, color: '#94a3b8', mt: 0.5 }}>
+              <Box sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}>
                 {order.notes}
               </Box>
             )}
@@ -172,28 +175,31 @@ const MedicationOrderCard = ({
 
       <Box sx={{ px: 3, py: 2, display: 'flex', gap: 3, flexWrap: 'wrap' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Clock sx={{ fontSize: 14, color: '#94a3b8' }} />
-          <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Last:</Box>
+          <AccessTime sx={{ fontSize: 14, color: 'text.secondary' }} />
+          <Box sx={{ fontSize: 12, color: 'text.secondary' }}>Last:</Box>
           <Box
             sx={{
               fontSize: 13,
               fontWeight: 500,
-              color: lastGiven ? '#1e293b' : '#94a3b8',
+              color: lastGiven ? 'text.primary' : 'text.secondary',
             }}
           >
             {lastGiven ?? 'Not given'}
           </Box>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Clock
-            sx={{ fontSize: 14, color: hasPending ? '#3b82f6' : '#94a3b8' }}
+          <AccessTime
+            sx={{
+              fontSize: 14,
+              color: hasPending ? 'primary.main' : 'text.secondary',
+            }}
           />
-          <Box sx={{ fontSize: 12, color: '#94a3b8' }}>Next:</Box>
+          <Box sx={{ fontSize: 12, color: 'text.secondary' }}>Next:</Box>
           <Box
             sx={{
               fontSize: 13,
               fontWeight: 500,
-              color: hasPending ? '#1e293b' : '#94a3b8',
+              color: hasPending ? 'text.primary' : 'text.secondary',
             }}
           >
             {nextAvailable ??
@@ -210,7 +216,7 @@ const MedicationOrderCard = ({
         sx={{
           px: 3,
           py: 1.5,
-          borderTop: '1px solid #f1f5f9',
+          borderTop: (theme) => `1px solid ${theme.palette.divider}`,
           display: 'flex',
           alignItems: 'center',
           gap: 1,
@@ -231,7 +237,7 @@ const MedicationOrderCard = ({
               color="warning"
               size="small"
               onClick={handleMissedClick}
-              startIcon={<AlertTriangle />}
+              startIcon={<WarningAmber sx={{ fontSize: 16 }} />}
             >
               Missed
             </Button>
@@ -246,7 +252,9 @@ const MedicationOrderCard = ({
           </>
         )}
         {isActive && !hasPending && (
-          <Box sx={{ fontSize: 12, color: '#94a3b8' }}>No pending doses</Box>
+          <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
+            No pending doses
+          </Box>
         )}
         {canUpdateOrder && isOnHold && (
           <Button
@@ -259,7 +267,9 @@ const MedicationOrderCard = ({
           </Button>
         )}
         {isCompleted && (
-          <Box sx={{ fontSize: 12, color: '#3b82f6' }}>Treatment completed</Box>
+          <Box sx={{ fontSize: 12, color: 'primary.main' }}>
+            Treatment completed
+          </Box>
         )}
         <Box sx={{ flex: 1 }} />
         <Button
@@ -267,7 +277,7 @@ const MedicationOrderCard = ({
           color="secondary"
           size="small"
           onClick={() => onViewHistory(order)}
-          startIcon={<History />}
+          startIcon={<History sx={{ fontSize: 16 }} />}
         >
           History
         </Button>
@@ -277,7 +287,7 @@ const MedicationOrderCard = ({
             color="error"
             size="small"
             onClick={handleStop}
-            startIcon={<StopCircle />}
+            startIcon={<StopCircle sx={{ fontSize: 16 }} />}
           >
             Stop
           </Button>

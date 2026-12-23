@@ -1,22 +1,24 @@
 import { Box, Button, DialogActions, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
-import { router } from '@inertiajs/react';
 import { useToast } from '@/components/ui/toast';
-import { useState } from 'react';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+
 type NotAdministeredFormData = {
   reason: string;
   note: string;
 };
-interface NotAdministeredDialogProps {
+type Props = {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
   visitId: number;
   variant: 'missed' | 'refused';
   onClose: () => void;
-}
+};
 const MISSED_REASONS = [
   { value: 'Patient absent', label: 'Patient absent' },
   { value: 'Patient unavailable', label: 'Patient unavailable' },
@@ -40,15 +42,14 @@ const NotAdministeredDialog = ({
   visitId,
   variant,
   onClose,
-}: NotAdministeredDialogProps) => {
+}: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const reasons = variant === 'missed' ? MISSED_REASONS : REFUSED_REASONS;
-  const title =
-    variant === 'missed'
-      ? 'Record as missed'
-      : 'Record as refused';
-  const endpoint = variant === 'missed' ? 'missed' : 'refused';
+  const title = variant === 'missed' ? 'Record as missed' : 'Record as refused';
+  const endpoint =
+    variant === 'missed' ? 'visits.doses.missed' : 'visits.doses.refused';
+  const tone = variant === 'missed' ? 'warning' : 'info';
   const { control, handleSubmit } = useForm<NotAdministeredFormData>({
     defaultValues: { reason: '', note: '' },
   });
@@ -63,7 +64,7 @@ const NotAdministeredDialog = ({
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     router.post(
-      `/visits/${visitId}/doses/${administration.id}/${endpoint}`,
+      route(endpoint, [visitId, administration.id]),
       {
         reason: data.reason,
         note: data.note || null,
@@ -85,27 +86,34 @@ const NotAdministeredDialog = ({
       },
     );
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <DialogContent dividers>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Box
             sx={{
               p: 2,
               borderRadius: 1,
-              bgcolor: variant === 'missed' ? '#fffbeb' : '#faf5ff',
-              border: `1px solid ${variant === 'missed' ? '#fde68a' : '#e9d5ff'}`,
+              bgcolor: (theme) => theme.alpha(theme.palette[tone].main, 0.08),
+              border: 1,
+              borderColor: `${tone}.light`,
             }}
           >
             <Box
-              sx={{ fontSize: 13, fontWeight: 600, color: '#1e293b', mb: 1 }}
+              sx={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'text.primary',
+                mb: 1,
+              }}
             >
               {title}
             </Box>
             <Box
               sx={{
                 fontSize: 13,
-                color: '#475569',
+                color: 'text.secondary',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 0.5,
@@ -153,14 +161,25 @@ const NotAdministeredDialog = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={onClose}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
-        <Button type="submit" disabled={isProcessing} variant="outlined" color="error">
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="outlined"
+          color="error"
+        >
           Confirm {variant === 'missed' ? 'Missed' : 'Refused'}
         </Button>
       </DialogActions>
     </Box>
   );
 };
+
 export default NotAdministeredDialog;

@@ -15,15 +15,17 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Delete } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+
 import Input from '@/components/forms/input';
 import Textarea from '@/components/forms/textarea';
 import Autocomplete from '@/components/forms/autocomplete';
 import { useToast } from '@/components/ui/toast';
-import { IMedicineDispensingItem } from '@/interfaces';
+import { type IMedicineDispensingItem } from '@/interfaces';
+
 type Medicine = {
   id: number;
   name: string;
@@ -83,11 +85,14 @@ const MedicineDispensingForm = ({
   );
   const handleAdd = handleAddItem((data) => {
     const medicine = medicines.find((item) => item.id === data.medicine_id);
+
     if (!medicine || !data.quantity) {
       return;
     }
+
     setCart((current) => {
       const existing = current.find((item) => item.medicine_id === medicine.id);
+
       if (existing) {
         return current.map((item) =>
           item.medicine_id === medicine.id
@@ -95,6 +100,7 @@ const MedicineDispensingForm = ({
             : item,
         );
       }
+
       return [
         ...current,
         {
@@ -106,12 +112,9 @@ const MedicineDispensingForm = ({
         },
       ];
     });
-    toast(
-      `${medicine.name} added to cart.`,
-      {
-        variant: 'success',
-      },
-    );
+    toast(`${medicine.name} added to cart.`, {
+      variant: 'success',
+    });
     resetItemForm({ medicine_id: null, quantity: null });
   });
   const handleRemove = (medicineId: number) => {
@@ -124,11 +127,13 @@ const MedicineDispensingForm = ({
       toast('Add at least one medicine before dispensing.', {
         variant: 'error',
       });
+
       return;
     }
+
     setIsProcessing(true);
     router.post(
-      `/patients/${patientId}/dispensings`,
+      route('patients.dispensings.store', patientId),
       {
         visit_id: data.visit_id,
         notes: data.notes,
@@ -150,10 +155,11 @@ const MedicineDispensingForm = ({
       },
     );
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
           <Grid size={{ md: 4 }}>
             <Autocomplete
               control={itemControl}
@@ -242,7 +248,7 @@ const MedicineDispensingForm = ({
                         aria-label="Remove from cart"
                         onClick={() => handleRemove(item.medicine_id)}
                       >
-                        <DeleteIcon fontSize="small" />
+                        <Delete fontSize="small" />
                       </IconButton>
                     </TableCell>
                   </TableRow>
@@ -268,7 +274,12 @@ const MedicineDispensingForm = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outlined"
+          color="secondary"
+          onClick={onClose}
+        >
           Cancel
         </Button>
         <Button
@@ -282,4 +293,5 @@ const MedicineDispensingForm = ({
     </Box>
   );
 };
+
 export default MedicineDispensingForm;

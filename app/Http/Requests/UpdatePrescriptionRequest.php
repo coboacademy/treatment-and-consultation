@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesPrescriptionDoses;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePrescriptionRequest extends FormRequest
 {
+    use ValidatesPrescriptionDoses;
+
     public function rules(): array
     {
         return [

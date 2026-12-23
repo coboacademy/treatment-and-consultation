@@ -1,11 +1,17 @@
+import { Save } from '@mui/icons-material';
 import { Box, DialogActions, DialogContent, Grid, Button } from '@mui/material';
 import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
+
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import Autocomplete from '@/components/forms/autocomplete';
-import { IMedicationOrder, IMedicationOrderFormData } from '@/interfaces';
-import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import {
+  type IMedicationOrder,
+  type IMedicationOrderFormData,
+} from '@/interfaces';
+
 const INTERVAL_OPTIONS = [
   { value: 'QD', label: 'QD (once daily)' },
   { value: 'BID', label: 'BID (twice daily)' },
@@ -14,7 +20,7 @@ const INTERVAL_OPTIONS = [
   { value: 'QHS', label: 'QHS (at bedtime)' },
   { value: 'PRN', label: 'PRN (as needed)' },
 ];
-interface MedicationFormProps {
+type Props = {
   patientId: number;
   activeVisits: {
     id: number;
@@ -33,7 +39,7 @@ interface MedicationFormProps {
   order?: IMedicationOrder;
   selectedVisitId?: number;
   onClose: () => void;
-}
+};
 const MarForm = ({
   patientId,
   activeVisits,
@@ -42,7 +48,7 @@ const MarForm = ({
   order,
   selectedVisitId,
   onClose,
-}: MedicationFormProps) => {
+}: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -51,8 +57,10 @@ const MarForm = ({
     if (order?.starts_at) {
       const d = new Date(order.starts_at);
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+
       return d.toISOString().slice(0, 16);
     }
+
     return defaultStartsAt;
   };
   const { control, handleSubmit } = useForm<IMedicationOrderFormData>({
@@ -86,9 +94,10 @@ const MarForm = ({
   }));
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
+
     if (order) {
       router.put(
-        `/patients/${patientId}/medications/${order.id}`,
+        route('patients.medications.update', [patientId, order.id]),
         { ...data },
         {
           onSuccess: () => {
@@ -99,7 +108,7 @@ const MarForm = ({
       );
     } else {
       router.post(
-        `/patients/${patientId}/medications`,
+        route('patients.medications.store', patientId),
         { ...data },
         {
           onSuccess: () => {
@@ -110,9 +119,10 @@ const MarForm = ({
       );
     }
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Autocomplete
@@ -210,10 +220,20 @@ const MarForm = ({
           </Grid>
         </Grid>
         <DialogActions>
-          <Button type="button" onClick={() => onClose()} variant="outlined" color="secondary">
+          <Button
+            type="button"
+            onClick={() => onClose()}
+            variant="outlined"
+            color="secondary"
+          >
             Cancel
           </Button>
-          <Button type="submit" disabled={isProcessing} variant="contained">
+          <Button
+            type="submit"
+            disabled={isProcessing}
+            variant="contained"
+            startIcon={<Save sx={{ fontSize: 16 }} />}
+          >
             {order ? 'Save' : 'Create'}
           </Button>
         </DialogActions>
@@ -221,4 +241,5 @@ const MarForm = ({
     </Box>
   );
 };
+
 export default MarForm;

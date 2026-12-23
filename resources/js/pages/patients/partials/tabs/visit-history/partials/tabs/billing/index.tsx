@@ -1,15 +1,26 @@
+import { router, usePage } from '@inertiajs/react';
+import { Calculate, CreditCard, ReceiptLong, Save } from '@mui/icons-material';
+import {
+  Button,
+  Card,
+  Chip,
+  Divider,
+  Grid,
+  InputAdornment,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useState } from 'react';
+
 import { PAYMENT_STATUS } from '@/config/status-badges';
 import { usePermissions } from '@/hooks/use-permissions';
-import { Box, Typography, Paper, Button, TextField } from '@mui/material';
-import { router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import {
-  AttachMoney as DollarSign,
-  ReceiptLong as Receipt,
-  CreditCard,
-  Calculate as Calculator,
-} from '@mui/icons-material';
-interface BillingData {
+
+type Props = {
+  visitId: number;
+};
+
+interface IBillingData {
   consultation_fees: number;
   dispensing_costs: number;
   paraclinic_costs: number;
@@ -18,411 +29,164 @@ interface BillingData {
   vaccination_outcome_fees: number;
   fee: number;
   paid_amount: number;
-  balance: number;
   payment_status: string;
   payment_date: string | null;
 }
-type Props = {
-  visitId: number;
-};
-const formatCurrency = (val: number) => `$${val.toFixed(2)}`;
+
+const CHARGES = [
+  ['consultation_fees', 'Consultation Fees'],
+  ['dispensing_costs', 'Medicine Costs'],
+  ['paraclinic_costs', 'Para Clinic Costs'],
+  ['vaccination_fees', 'Vaccination Fees'],
+  ['vaccine_package_fees', 'Vaccine Package Fees'],
+  ['vaccination_outcome_fees', 'Vaccination Outcome Fees'],
+] as const;
+
+const ROW = { alignItems: 'center', justifyContent: 'space-between', gap: 1 };
+
+const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
+
 const BillingTab = ({ visitId }: Props) => {
-  const { billing } = usePage<{
-    billing: BillingData | null;
-  }>().props;
+  const { billing } = usePage<{ billing: IBillingData | null }>().props;
   const [paidAmount, setPaidAmount] = useState(billing?.paid_amount ?? 0);
   const [isSaving, setIsSaving] = useState(false);
   const { can } = usePermissions();
   const canUpdate = can('update_billing');
+
   if (!billing) {
     return (
-      <Box sx={{ textAlign: 'center', py: 6 }}>
-        <Receipt
-          style={{ color: '#cbd5e1', marginBottom: 8 }}
-          sx={{ fontSize: 40 }}
-        />
-        <Box sx={{ fontSize: 18, fontWeight: 600, color: '#475569', mb: 1 }}>
-          No billing data
-        </Box>
-        <Box sx={{ color: '#94a3b8', fontSize: 14 }}>
+      <Stack spacing={1} sx={{ alignItems: 'center', py: 6 }}>
+        <ReceiptLong sx={{ color: 'text.disabled', fontSize: 40 }} />
+        <Typography variant="h6">No billing data</Typography>
+        <Typography variant="body2" color="text.secondary">
           Select an active visit to view billing information.
-        </Box>
-      </Box>
+        </Typography>
+      </Stack>
     );
   }
-  const computedTotal = billing.fee;
-  const balance = computedTotal - paidAmount;
-  const statusBadge =
+
+  const balance = billing.fee - paidAmount;
+  const status =
     PAYMENT_STATUS[billing.payment_status] ?? PAYMENT_STATUS.Unpaid;
-  const handleSave = () => {
+
+  const savePayment = (payment: {
+    paid_amount: number;
+    payment_status?: 'Paid';
+  }) => {
     setIsSaving(true);
-    router.patch(
-      `/visits/${visitId}/billing`,
-      {
-        paid_amount: paidAmount,
-      },
-      {
-        onFinish: () => setIsSaving(false),
-      },
-    );
+    router.patch(route('visits.billing.update', visitId), payment, {
+      onFinish: () => setIsSaving(false),
+    });
   };
+
   const handleMarkPaid = () => {
-    const total = billing.fee;
-    setPaidAmount(total);
-    setIsSaving(true);
-    router.patch(
-      `/visits/${visitId}/billing`,
-      {
-        paid_amount: total,
-        payment_status: 'Paid',
-      },
-      {
-        onFinish: () => setIsSaving(false),
-      },
-    );
+    setPaidAmount(billing.fee);
+    savePayment({ paid_amount: billing.fee, payment_status: 'Paid' });
   };
+
   return (
-    <>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 3,
-        }}
-      >
-        <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 600, color: '#1e293b' }}>
-            Billing Summary
-          </Typography>
-          <Typography sx={{ fontSize: 13, color: '#94a3b8', mt: 0.5 }}>
+    <Stack spacing={3}>
+      <Stack direction="row" sx={ROW}>
+        <div>
+          <Typography variant="h6">Billing Summary</Typography>
+          <Typography variant="body2" color="text.secondary">
             All charges for this visit
           </Typography>
-        </Box>
-        <Box
-          sx={{
-            ...statusBadge.sx,
-            display: 'inline-block',
-            px: 2.5,
-            py: 0.5,
-            borderRadius: 10,
-            fontSize: 13,
-            fontWeight: 600,
-          }}
-        >
-          {statusBadge.label}
-        </Box>
-      </Box>
-
-      <Paper variant="outlined" sx={{ p: 3, mb: 3, borderRadius: 2 }}>
-        <Typography
-          sx={{
-            fontSize: 13,
-            fontWeight: 600,
-            color: '#475569',
-            mb: 2,
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-          }}
-        >
-          Charge Breakdown
-        </Typography>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-              borderBottom: '1px solid #f1f5f9',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#3b82f6',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Consultation Fees
+        </div>
+        <Chip label={status.label} sx={status.sx} />
+      </Stack>
+      <Card sx={{ p: 2 }}>
+        <Typography variant="subtitle1">Charge Breakdown</Typography>
+        <Stack divider={<Divider />}>
+          {CHARGES.map(([field, label]) => (
+            <Stack key={field} direction="row" sx={{ ...ROW, py: 1.5 }}>
+              <Typography variant="body2" color="text.secondary">
+                {label}
               </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.consultation_fees)}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-              borderBottom: '1px solid #f1f5f9',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#22c55e',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Medicine Costs
-              </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.dispensing_costs)}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-              borderBottom: '1px solid #f1f5f9',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#f59e0b',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Para Clinic Costs
-              </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.paraclinic_costs)}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-              borderBottom: '1px solid #f1f5f9',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#8b5cf6',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Vaccination Fees
-              </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.vaccination_fees)}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-              borderBottom: '1px solid #f1f5f9',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#ec4899',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Vaccine Package Fees
-              </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.vaccine_package_fees)}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              py: 1.5,
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#14b8a6',
-                }}
-              />
-              <Typography sx={{ fontSize: 14, color: '#475569' }}>
-                Vaccination Outcome Fees
-              </Typography>
-            </Box>
-            <Typography
-              sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-            >
-              {formatCurrency(billing.vaccination_outcome_fees)}
-            </Typography>
-          </Box>
-        </Box>
-      </Paper>
-
-      <Box
-        sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 3 }}
-      >
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <Calculator style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
-            <Typography
-              sx={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#475569',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}
-            >
-              Totals
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography sx={{ fontSize: 13, color: '#64748b' }}>
+              <Typography>{formatCurrency(billing[field])}</Typography>
+            </Stack>
+          ))}
+        </Stack>
+      </Card>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ p: 2, height: '100%' }}>
+            <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 2 }}>
+              <Calculate color="action" fontSize="small" />
+              <Typography variant="subtitle1">Totals</Typography>
+            </Stack>
+            <Stack direction="row" sx={ROW}>
+              <Typography variant="body2" color="text.secondary">
                 Fee
               </Typography>
-              <Typography
-                sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-              >
-                {formatCurrency(billing.fee)}
-              </Typography>
-            </Box>
-          </Box>
-        </Paper>
-
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <CreditCard style={{ color: '#64748b' }} sx={{ fontSize: 18 }} />
-            <Typography
-              sx={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#475569',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-              }}
-            >
-              Payment
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Typography sx={{ fontSize: 13, color: '#64748b' }}>
-                Paid
-              </Typography>
-              <TextField
-                size="small"
-                type="number"
-                value={paidAmount || ''}
-                disabled={!canUpdate}
-                onChange={(e) => setPaidAmount(parseFloat(e.target.value) || 0)}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <Typography
-                        sx={{ mr: 0.5, color: '#94a3b8', fontSize: 14 }}
-                      >
-                        $
-                      </Typography>
-                    ),
-                    sx: { fontSize: 14, width: 120 },
-                  },
-                }}
-              />
-            </Box>
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                pt: 1.5,
-                borderTop: '2px solid #e2e8f0',
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 14, fontWeight: 600, color: '#1e293b' }}
-              >
-                Balance
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: 16,
-                  fontWeight: 700,
-                  color: balance > 0 ? '#dc2626' : '#16a34a',
-                }}
-              >
-                {formatCurrency(balance)}
-              </Typography>
-            </Box>
-            {billing.payment_date && (
-              <Typography
-                sx={{
-                  display: 'flex',
-                  gap: 0.5,
-                  fontSize: 12,
-                  color: '#94a3b8',
-                  mt: 1,
-                }}
-              >
-                <span>Last payment:</span>
-                <span>
+              <Typography>{formatCurrency(billing.fee)}</Typography>
+            </Stack>
+          </Card>
+        </Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ p: 2 }}>
+            <Stack spacing={2}>
+              <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+                <CreditCard color="action" fontSize="small" />
+                <Typography variant="subtitle1">Payment</Typography>
+              </Stack>
+              <Stack direction="row" sx={ROW}>
+                <Typography
+                  component="label"
+                  htmlFor="paid-amount"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  Paid
+                </Typography>
+                <TextField
+                  id="paid-amount"
+                  type="number"
+                  value={paidAmount || ''}
+                  disabled={!canUpdate}
+                  onChange={(event) =>
+                    setPaidAmount(parseFloat(event.target.value) || 0)
+                  }
+                  sx={{ width: 120 }}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">$</InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+              </Stack>
+              <Divider />
+              <Stack direction="row" sx={ROW}>
+                <Typography>Balance</Typography>
+                <Typography
+                  variant="subtitle1"
+                  color={balance > 0 ? 'error.main' : 'success.main'}
+                >
+                  {formatCurrency(balance)}
+                </Typography>
+              </Stack>
+              {billing.payment_date && (
+                <Typography variant="caption" color="text.secondary">
+                  Last payment:{' '}
                   {new Date(billing.payment_date).toLocaleDateString('en-US', {
                     month: 'short',
                     day: '2-digit',
                     year: 'numeric',
                   })}
-                </span>
-              </Typography>
-            )}
-          </Box>
-        </Paper>
-      </Box>
-
+                </Typography>
+              )}
+            </Stack>
+          </Card>
+        </Grid>
+      </Grid>
       {canUpdate && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
           <Button
             variant="contained"
-            startIcon={<DollarSign sx={{ fontSize: 16 }} />}
-            onClick={handleSave}
+            startIcon={<Save sx={{ fontSize: 16 }} />}
+            onClick={() => savePayment({ paid_amount: paidAmount })}
             disabled={isSaving}
           >
             Save Changes
@@ -435,9 +199,10 @@ const BillingTab = ({ visitId }: Props) => {
           >
             Mark as Fully Paid
           </Button>
-        </Box>
+        </Stack>
       )}
-    </>
+    </Stack>
   );
 };
+
 export default BillingTab;

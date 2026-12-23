@@ -1,4 +1,4 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import {
   DataGrid,
   type GridColDef,
@@ -7,22 +7,23 @@ import {
 } from '@mui/x-data-grid';
 import React, { useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import {
+  Delete,
+  Description,
+  Image,
+  InsertDriveFile,
+  Visibility,
+  Add,
+  Download,
+} from '@mui/icons-material';
+
 import { useToast } from '@/components/ui/toast';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useModal } from '@/components/ui/modal';
 import Modal from '@/components/ui/modal/modal';
-import {
-  Description as FileText,
-  Image,
-  InsertDriveFile as File,
-  Visibility as Eye,
-  Add as Plus,
-  Download,
-} from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { CircularProgress as Loader2 } from '@mui/material';
-import { IVisitWithMetaData } from '@/interfaces';
+import { type IVisitWithMetaData } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
+
 interface Attachment {
   id: number;
   file_name: string;
@@ -39,29 +40,34 @@ const fileMeta = (type: string) => {
   if (type.startsWith('image/')) {
     return {
       icon: <Image sx={{ fontSize: 20 }} />,
-      bg: '#eff6ff',
-      color: '#2563eb',
+      color: 'primary.dark',
       label: 'Image',
     };
   }
+
   if (type.includes('pdf')) {
     return {
-      icon: <FileText sx={{ fontSize: 20 }} />,
-      bg: '#fef2f2',
-      color: '#dc2626',
+      icon: <Description sx={{ fontSize: 20 }} />,
+      color: 'error.main',
       label: 'PDF',
     };
   }
+
   return {
-    icon: <File sx={{ fontSize: 20 }} />,
-    bg: '#f1f5f9',
-    color: '#64748b',
+    icon: <InsertDriveFile sx={{ fontSize: 20 }} />,
+    color: 'text.secondary',
     label: 'File',
   };
 };
 const formatSize = (bytes: number) => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 const ALLOWED_EXTENSIONS = [
@@ -112,43 +118,59 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
   const { can } = usePermissions();
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState<Attachment | null>(null);
+  const previewUrl = preview
+    ? route('patients.attachments.view', preview.id)
+    : undefined;
   const { attachments } = usePage<{
     attachments: Attachment[];
   }>().props;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+
+    if (!file) {
+      return;
+    }
+
     if (file.size > 20 * 1024 * 1024) {
       toast('The file is too large. Maximum allowed size is 20 MB.', {
         variant: 'error',
       });
       e.target.value = '';
+
       return;
     }
+
     if (!file.type && !file.name.includes('.')) {
       toast('Unrecognized file. Please choose a file with a known extension.', {
         variant: 'error',
       });
       e.target.value = '';
+
       return;
     }
+
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       toast(
         'This file type is not supported. Allowed types: images (JPG, JPEG, PNG, GIF, WEBP, BMP, SVG, TIFF, HEIC, AVIF), PDF, Office/OpenDocument files, CSV, TXT, MD, JSON, XML, and archives (ZIP, RAR, 7Z, TAR, GZ).',
         { variant: 'error' },
       );
       e.target.value = '';
+
       return;
     }
+
     setIsUploading(true);
     const formData = new FormData();
     formData.append('file', file);
+
     if (selectedVisit?.id) {
       formData.append('visit_id', String(selectedVisit.id));
     }
-    router.post(`/patients/${patientId}/attachments`, formData, {
+
+    router.post(route('patients.attachments.upload', patientId), formData, {
       onError: (errors) => {
         const msg = Object.values(errors).join(', ') || 'Failed to upload file';
         toast(msg, { variant: 'error' });
@@ -164,10 +186,12 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       variant: 'danger',
       confirmLabel: 'Delete',
       onConfirm: () =>
-        router.delete(`/patients/${patientId}/attachments/${attachment.id}`),
+        router.delete(
+          route('patients.attachments.destroy', [patientId, attachment.id]),
+        ),
     });
   };
-  const columns: GridColDef[] = [
+  const columns: GridColDef<Attachment>[] = [
     {
       field: 'file_name',
       headerName: 'File',
@@ -175,6 +199,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       minWidth: 250,
       renderCell: (params: GridRenderCellParams<Attachment>) => {
         const meta = fileMeta(params.row.file_type);
+
         return (
           <Box
             sx={{
@@ -203,7 +228,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: '#1e293b',
+                  color: 'text.primary',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -261,34 +286,35 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         [
           <GridActionsCellItem
             key={`view-${params.id}`}
-            icon={<Eye sx={{ color: 'secondary.main' }} />}
+            icon={<Visibility sx={{ color: 'text.secondary' }} />}
             label="Preview"
-            onClick={() => setPreview(params.row as Attachment)}
+            onClick={() => setPreview(params.row)}
             showInMenu={false}
           />,
           can('delete_attachment') && (
             <GridActionsCellItem
               key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              icon={<Delete sx={{ color: 'error.main' }} />}
               label="Delete"
-              onClick={() => handleDelete(params.row as Attachment)}
+              onClick={() => handleDelete(params.row)}
               showInMenu={false}
             />
           ),
         ].filter((action) => action !== false),
     },
   ];
+
   return (
     <>
       <Box
         sx={{
-          mb: 2,
+          mb: 3,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="subtitle2" color="textSecondary">
+        <Typography variant="h6">
           Attachments for this patient belong to selected visit
         </Typography>
         {can('create_attachment') && (
@@ -296,9 +322,9 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
             variant="contained"
             startIcon={
               isUploading ? (
-                <Loader2 size={16} />
+                <CircularProgress size={16} />
               ) : (
-                <Plus sx={{ fontSize: 16 }} />
+                <Add sx={{ fontSize: 16 }} />
               )
             }
             onClick={() => inputRef.current?.click()}
@@ -337,7 +363,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         >
           <Box
             component="iframe"
-            src={`/patients/attachments/${preview.id}/view`}
+            src={previewUrl}
             sx={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
           />
         </Modal>
@@ -355,13 +381,13 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
               sx={{
                 display: 'flex',
                 justifyContent: 'center',
-                bgcolor: '#f8fafc',
+                bgcolor: 'action.hover',
                 borderRadius: 2,
               }}
             >
               <Box
                 component="img"
-                src={`/patients/attachments/${preview.id}/view#view=FitH`}
+                src={`${previewUrl}#view=FitH`}
                 alt={preview.file_name}
                 sx={{
                   maxWidth: '100%',
@@ -385,14 +411,14 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                 sx={{
                   alignItems: 'center',
                   borderRadius: 2,
-                  color: '#64748b',
+                  color: 'text.secondary',
                   display: 'flex',
                   height: 64,
                   justifyContent: 'center',
                   width: 64,
                 }}
               >
-                <File sx={{ fontSize: 32 }} />
+                <InsertDriveFile sx={{ fontSize: 32 }} />
               </Box>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {
@@ -403,7 +429,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
                 variant="outlined"
                 startIcon={<Download sx={{ fontSize: 16 }} />}
                 component="a"
-                href={`/patients/attachments/${preview.id}/view`}
+                href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -416,4 +442,5 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
     </>
   );
 };
+
 export default AttachmentsTab;

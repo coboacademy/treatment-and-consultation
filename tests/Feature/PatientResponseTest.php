@@ -2,14 +2,75 @@
 
 namespace Tests\Feature;
 
+use App\Models\MedicationRoute;
+use App\Models\Medicine;
 use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PatientResponseTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_prescription_items_require_an_explicit_dose_on_create_and_update(): void
+    {
+        $user = User::factory()->admin()->create();
+        $this->actingAs($user);
+        $patient = Patient::factory()->create();
+        $visit = $patient->visits()->create(['type' => 'OPD', 'status' => 'active', 'created_by' => $user->id]);
+        $item = [
+            'medicine_id' => Medicine::factory()->create(['strength' => '500 mg'])->id,
+            'route_id' => MedicationRoute::create(['name' => 'Oral'])->id,
+            'quantity' => 2,
+            'morning' => null,
+        ];
+        $payload = ['visit_id' => $visit->id, 'items' => [$item]];
+        $store = route('patients.prescriptions.store', $patient);
+
+        $this->post($store, $payload)->assertSessionHasErrors('items.0.morning');
+        $this->assertDatabaseCount('prescriptions', 0);
+
+        $payload['items'][0]['night'] = 1;
+        $this->post($store, $payload)->assertSessionHasNoErrors();
+        $prescription = $visit->prescriptions()->sole();
+        $payload['items'][0]['night'] = 0;
+        $this->put(route('patients.prescriptions.update', [$patient, $prescription]), $payload)
+            ->assertSessionHasErrors('items.0.morning');
+        $this->assertDatabaseHas('prescription_items', ['prescription_id' => $prescription->id, 'morning' => null, 'night' => 1]);
+    }
+
+    public function test_medication_search_filters_selected_visit_before_pagination(): void
+    {
+        $user = User::factory()->admin()->create();
+        $this->actingAs($user);
+        $patient = Patient::factory()->create();
+        $visitData = ['type' => 'IPD', 'created_by' => $user->id];
+        $previous = $patient->visits()->create($visitData + ['status' => 'closed']);
+        $active = $patient->visits()->create($visitData + ['status' => 'active']);
+        $medicine = Medicine::factory()->create(['name' => 'Paracetamol']);
+        $other = Medicine::factory()->create(['name' => 'Ibuprofen']);
+        $order = ['dosage' => 1, 'unit' => 'tablet', 'interval' => '8h'];
+        $active->medicationOrders()->create($order + ['medicine_id' => $medicine->id]);
+
+        for ($index = 0; $index < 11; $index++) {
+            $previous->medicationOrders()->create($order + ['medicine_id' => $medicine->id]);
+        }
+
+        $previous->medicationOrders()->create($order + ['medicine_id' => $other->id]);
+
+        $this->get(route('patients.show', [
+            $patient, 'visit' => $previous->id, 'tab' => 'medication-orders', 'search' => 'para', 'page' => 2,
+        ]))->assertInertia(fn (Assert $page) => $page
+            ->where('selectedVisit.id', $previous->id)
+            ->loadDeferredProps(fn (Assert $page) => $page
+                ->where('medicationOrders.total', 11)
+                ->where('medicationOrders.current_page', 2)
+                ->has('medicationOrders.data', 1)
+                ->where('medicationOrders.data.0.medicine.id', $medicine->id)
+                ->where('consultations.current_page', 1)));
+    }
 
     public function test_patient_changes_redirect_to_the_list_with_success_messages(): void
     {
