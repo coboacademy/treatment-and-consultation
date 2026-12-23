@@ -1,20 +1,35 @@
 import { Deferred, Head, usePage } from '@inertiajs/react';
-import type { IPatient } from '@/interfaces';
-import { usePermissions } from '@/hooks/use-permissions';
-import type { Permission } from '@/types';
 import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useState, type SyntheticEvent } from 'react';
+
 import PatientInfo from '@/components/common/patient-info';
+import { usePermissions } from '@/hooks/use-permissions';
+import type { IPatient } from '@/interfaces';
+import type { Permission } from '@/types';
 import TabLoading from './partials/tab-loading';
 import MedicalHistory from './partials/tabs/medical-history';
 import VaccinationTab from './partials/tabs/vaccination';
 import VisitHistory from './partials/tabs/visit-history';
+
 type PatientSection = 'medical-history' | 'visit-history' | 'vaccination';
-const ALL_SECTIONS: {
+
+type PatientSectionDefinition = {
   key: PatientSection;
   label: string;
   permission: Permission;
-}[] = [
+};
+
+type Props = {
+  patient: IPatient;
+};
+
+type PatientSectionContentProps = Props & {
+  section: PatientSection;
+  isVisitPanelOpen: boolean;
+  onVisitPanelOpenChange: (isOpen: boolean) => void;
+};
+
+const PATIENT_SECTIONS: PatientSectionDefinition[] = [
   {
     key: 'medical-history',
     label: 'Medical History',
@@ -31,39 +46,81 @@ const ALL_SECTIONS: {
     permission: 'view_vaccination',
   },
 ];
-type Props = {
-  patient: IPatient;
-};
-const PatientShow = ({ patient }: Props) => {
+
+const getInitialSection = (
+  visibleSections: PatientSectionDefinition[],
+): PatientSection | undefined => {
   const params = new URLSearchParams(window.location.search);
-  const tabFromUrl = params.get('tab');
-  const sectionFromUrl = params.get('section');
+  const defaultSection =
+    params.get('tab') === 'vaccination' ? 'vaccination' : 'visit-history';
+  const requestedSection = params.get('section') ?? defaultSection;
+  const initialSection =
+    visibleSections.find(({ key }) => key === requestedSection) ??
+    visibleSections.find(({ key }) => key === 'visit-history') ??
+    visibleSections[0];
+
+  return initialSection?.key;
+};
+
+const PatientSectionContent = ({
+  section,
+  patient,
+  isVisitPanelOpen,
+  onVisitPanelOpenChange,
+}: PatientSectionContentProps) => {
+  switch (section) {
+    case 'medical-history':
+      return (
+        <Deferred data="medicalHistory" fallback={<TabLoading />}>
+          <MedicalHistory patientId={patient.id} />
+        </Deferred>
+      );
+    case 'vaccination':
+      return (
+        <Deferred
+          data={['vaccineCourses', 'vaccineOptions']}
+          fallback={<TabLoading />}
+        >
+          <VaccinationTab patient={patient} />
+        </Deferred>
+      );
+    case 'visit-history':
+      return (
+        <VisitHistory
+          patient={patient}
+          isPanelOpen={isVisitPanelOpen}
+          onPanelOpenChange={onVisitPanelOpenChange}
+        />
+      );
+  }
+};
+
+const PatientShow = ({ patient }: Props) => {
   const { latestWeight, activeAllergies } = usePage<{
     latestWeight: number | null;
     activeAllergies: string[];
   }>().props;
   const { can } = usePermissions();
-  const visibleSections = ALL_SECTIONS.filter((s) => can(s.permission));
-  const [activeSection, setActiveSection] = useState<
-    PatientSection | undefined
-  >(() => {
-    const requestedSection =
-      sectionFromUrl ??
-      (tabFromUrl === 'vaccination' ? 'vaccination' : 'visit-history');
-    const section =
-      visibleSections.find((s) => s.key === requestedSection) ??
-      visibleSections.find((s) => s.key === 'visit-history') ??
-      visibleSections[0];
-    return section?.key;
-  });
-  const [isVisitPanelOpen, setVisitPanelOpen] = useState(false);
+  const visibleSections = PATIENT_SECTIONS.filter(({ permission }) =>
+    can(permission),
+  );
+  const [activeSection, setActiveSection] = useState(() =>
+    getInitialSection(visibleSections),
+  );
+  const [isVisitPanelOpen, setIsVisitPanelOpen] = useState(false);
+
   const handleSectionChange = (_: SyntheticEvent, section: PatientSection) => {
     setActiveSection(section);
     const url = new URL(window.location.href);
     url.searchParams.set('section', section);
-    if (section === 'medical-history') url.searchParams.delete('tab');
+
+    if (section === 'medical-history') {
+      url.searchParams.delete('tab');
+    }
+
     window.history.replaceState({}, '', url);
   };
+
   return (
     <Box
       sx={{
@@ -136,27 +193,17 @@ const PatientShow = ({ patient }: Props) => {
                 activeSection === 'visit-history' ? 'auto' : 'stable',
             }}
           >
-            {!activeSection ? (
+            {activeSection ? (
+              <PatientSectionContent
+                section={activeSection}
+                patient={patient}
+                isVisitPanelOpen={isVisitPanelOpen}
+                onVisitPanelOpenChange={setIsVisitPanelOpen}
+              />
+            ) : (
               <Typography sx={{ p: 3, color: 'text.secondary' }}>
                 Your role does not include any section of the patient record.
               </Typography>
-            ) : activeSection === 'medical-history' ? (
-              <Deferred data="medicalHistory" fallback={<TabLoading />}>
-                <MedicalHistory patientId={patient.id} />
-              </Deferred>
-            ) : activeSection === 'vaccination' ? (
-              <Deferred
-                data={['vaccineCourses', 'vaccineOptions']}
-                fallback={<TabLoading />}
-              >
-                <VaccinationTab patient={patient} />
-              </Deferred>
-            ) : (
-              <VisitHistory
-                patient={patient}
-                isPanelOpen={isVisitPanelOpen}
-                onPanelOpenChange={setVisitPanelOpen}
-              />
             )}
           </Box>
         </Stack>
@@ -164,4 +211,5 @@ const PatientShow = ({ patient }: Props) => {
     </Box>
   );
 };
+
 export default PatientShow;
