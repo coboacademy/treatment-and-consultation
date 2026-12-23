@@ -61,12 +61,11 @@ Route::middleware(['auth'])->group(function () {
     // Units
     Route::get('settings/units', [UnitController::class, 'index'])->name('settings.units.index');
     Route::post('settings/units', [UnitController::class, 'store'])->name('settings.units.store');
-    Route::get('settings/units/{unit}/edit', [UnitController::class, 'edit'])->name('settings.units.edit');
     Route::put('settings/units/{unit}', [UnitController::class, 'update'])->name('settings.units.update');
     Route::delete('settings/units/{unit}', [UnitController::class, 'destroy'])->name('settings.units.destroy');
 
     Route::resource('settings/routes', MedicationRouteController::class)
-        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['routes' => 'medicationRoute']);
 
     Route::resource('settings/medicine-instructions', MedicineInstructionController::class)
@@ -188,7 +187,6 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::get('categories/search', [CategoryController::class, 'search'])->name('api.categories.search');
     Route::get('api/categories', [CategoryController::class, 'all'])->name('api.categories.all');
 
     Route::get('components', function () {

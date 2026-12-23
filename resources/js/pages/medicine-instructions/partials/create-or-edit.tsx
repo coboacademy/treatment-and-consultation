@@ -1,90 +1,86 @@
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
+
 import Input from '@/components/forms/input';
 import Textarea from '@/components/forms/textarea';
-import {
+import { useModal } from '@/components/ui/modal';
+import type {
   IMedicineInstruction,
   IMedicineInstructionFormData,
 } from '@/interfaces';
-import { useState } from 'react';
-import { router } from '@inertiajs/react';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { useToast } from '@/components/ui/toast';
-import { useModal } from '@/components/ui/modal';
-import { Save } from '@mui/icons-material';
 
-interface MedicineInstructionFormProps {
+type Props = {
   medicineInstruction?: IMedicineInstruction;
-}
+};
 
-const MedicineInstructionForm = ({
-  medicineInstruction,
-}: MedicineInstructionFormProps) => {
+const getDefaultMedicineInstructionValues = (
+  medicineInstruction?: IMedicineInstruction,
+): IMedicineInstructionFormData => ({
+  name: medicineInstruction?.name ?? '',
+  description: medicineInstruction?.description ?? '',
+});
+
+const MedicineInstructionForm = ({ medicineInstruction }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<IMedicineInstructionFormData>({
-    defaultValues: medicineInstruction,
-  });
+  const { control, handleSubmit, setError } =
+    useForm<IMedicineInstructionFormData>({
+      defaultValues: getDefaultMedicineInstructionValues(medicineInstruction),
+    });
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (errors: Record<string, string>) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<IMedicineInstructionFormData>, {
+            type: 'server',
+            message,
+          });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    };
+
     if (medicineInstruction) {
       router.put(
-        `/settings/medicine-instructions/${medicineInstruction.id}`,
+        route('medicine-instructions.update', medicineInstruction.id),
         { ...data },
-        {
-          onSuccess: () => {
-            closeModal();
-          },
-          onFinish: () => {
-            setIsProcessing(false);
-          },
-        },
+        visitOptions,
       );
 
       return;
     }
 
     router.post(
-      '/settings/medicine-instructions',
+      route('medicine-instructions.store'),
       { ...data },
-      {
-        onSuccess: () => {
-          closeModal();
-        },
-        onError: (errors) => {
-          if (errors.name) {
-            toast('Unable to create medicine instruction', {
-              variant: 'error',
-              description: errors.name,
-            });
-          }
-        },
-        onFinish: () => {
-          setIsProcessing(false);
-        },
-      },
+      visitOptions,
     );
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
-          <Grid size={{ md: 12 }}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
+          <Grid size={12}>
             <Input
-              label="Name"
               control={control}
-              placeholder="e.g. មុនបាយ"
               name="name"
+              label="Name"
+              placeholder="e.g. មុនបាយ"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 12 }}>
+          <Grid size={12}>
             <Textarea
-              label="Description"
               control={control}
               name="description"
+              label="Description"
             />
           </Grid>
         </Grid>
@@ -99,7 +95,7 @@ const MedicineInstructionForm = ({
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          Save
+          {medicineInstruction ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>

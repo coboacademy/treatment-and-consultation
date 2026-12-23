@@ -1,58 +1,58 @@
-import { usePage, router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import CategoryForm from './partials/create-or-edit';
-import { ICategory, IPagination } from '@/interfaces';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
-  type GridColDef,
   GridActionsCellItem,
+  type GridColDef,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/use-pagination';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+
 import SearchBar from '@/components/common/search-bar';
+import { useModal } from '@/components/ui/modal';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import type { ICategory, IPagination } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
-import { Box, Typography, Button, Stack } from '@mui/material';
-const Category = () => {
+import CategoryForm from './partials/create-or-edit';
+
+type Props = {
+  categories: IPagination<ICategory>;
+  search: string | null;
+};
+
+const CategoryList = ({ categories, search }: Props) => {
   const { openModal, openAlert } = useModal();
-  const { categories, search: searchProp } = usePage<{
-    categories: IPagination<ICategory>;
-    search: string | null;
-  }>().props;
+  const indexUrl = route('settings.categories.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/settings/categories',
-    searchProp,
+    route: indexUrl,
+    searchProp: search,
   });
+
   const handlePaginationModelChange = usePagination({
-    route: '/settings/categories',
-    search: searchProp,
+    route: indexUrl,
+    search,
   });
-  const handleCreate = () => {
+
+  const openCategoryForm = (category?: ICategory) => {
     openModal({
-      title: 'New Category',
-      content: <CategoryForm />,
-      config: { preventClickAway: true, maxWidth: 'sm' },
-    });
-  };
-  const handleEdit = (category: ICategory) => {
-    openModal({
-      title: 'Edit Category',
+      title: category ? `Edit ${category.name}` : 'New Category',
       content: <CategoryForm category={category} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
+
   const handleDelete = (category: ICategory) => {
     openAlert({
-      message: 'Delete this category?',
+      message: 'Delete Category',
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/settings/categories/${category.id}`),
+      onConfirm: () =>
+        router.delete(route('settings.categories.destroy', category.id)),
     });
   };
-  const columns: GridColDef[] = [
+
+  const columns: GridColDef<ICategory>[] = [
     {
       field: 'name',
       headerName: 'Name',
@@ -70,36 +70,38 @@ const Category = () => {
       headerName: 'Created',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: ICategory) =>
-        formatCreatedDateTime(row.created_at),
+      valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) => [
+      getActions: ({ row }) => [
         <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={'Edit {{name}}'.replace('{{name}}', String(params.row.name))}
-          onClick={() => handleEdit(params.row as ICategory)}
+          key={`edit-${row.id}`}
+          icon={<Edit sx={{ color: 'info.main' }} />}
+          label={`Edit ${row.name}`}
+          onClick={() => openCategoryForm(row)}
           showInMenu={false}
         />,
         <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete {{name}}'.replace('{{name}}', String(params.row.name))}
-          onClick={() => handleDelete(params.row as ICategory)}
+          key={`delete-${row.id}`}
+          icon={<Delete sx={{ color: 'error.main' }} />}
+          label={`Delete ${row.name}`}
+          onClick={() => handleDelete(row)}
           showInMenu={false}
         />,
       ],
     },
   ];
+
   return (
     <>
-      <Head title={'Categories'} />
-      <Stack sx={{ p: 4, height: '100%' }}>
+      <Head title="Categories" />
+      <Box
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -107,25 +109,27 @@ const Category = () => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">{'Categories'}</Typography>
+          <Typography variant="h5">Categories</Typography>
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1,
+              justifyContent: 'center',
+              gap: 2,
             }}
           >
             <SearchBar
+              sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={'Search category'}
+              placeholder="Search categories"
             />
             <Button
-              onClick={handleCreate}
+              onClick={() => openCategoryForm()}
               variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
+              startIcon={<Add sx={{ fontSize: 16 }} />}
             >
-              {'New'}
+              New Category
             </Button>
           </Box>
         </Box>
@@ -141,13 +145,14 @@ const Category = () => {
               pageSize: categories.per_page,
             }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[20]}
+            pageSizeOptions={[categories.per_page]}
             disableRowSelectionOnClick
             sx={{ height: '100%' }}
           />
         </Box>
-      </Stack>
+      </Box>
     </>
   );
 };
-export default Category;
+
+export default CategoryList;

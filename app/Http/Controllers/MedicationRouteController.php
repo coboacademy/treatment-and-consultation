@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMedicationRouteRequest;
 use App\Http\Requests\UpdateMedicationRouteRequest;
 use App\Models\MedicationRoute;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class MedicationRouteController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $search = $request->query('search');
 
@@ -23,34 +25,27 @@ class MedicationRouteController extends Controller
         ]);
     }
 
-    public function store(StoreMedicationRouteRequest $request)
+    public function store(StoreMedicationRouteRequest $request): RedirectResponse
     {
         MedicationRoute::create($request->validated());
 
         return redirect()->route('routes.index')
-            ->with('success', 'Route created.');
+            ->with('success', 'Route created successfully');
     }
 
-    public function edit(MedicationRoute $medicationRoute)
-    {
-        return Inertia::render('routes/edit', [
-            'medicationRoute' => $medicationRoute,
-        ]);
-    }
-
-    public function update(UpdateMedicationRouteRequest $request, MedicationRoute $medicationRoute)
+    public function update(UpdateMedicationRouteRequest $request, MedicationRoute $medicationRoute): RedirectResponse
     {
         $medicationRoute->update($request->validated());
 
         return redirect()->route('routes.index')
-            ->with('success', 'Route updated.');
+            ->with('success', 'Route updated successfully');
     }
 
-    public function destroy(MedicationRoute $medicationRoute)
+    public function destroy(MedicationRoute $medicationRoute): RedirectResponse
     {
         $medicationRoute->delete();
 
         return redirect()->route('routes.index')
-            ->with('success', 'Route deleted.');
+            ->with('success', 'Route deleted successfully');
     }
 }

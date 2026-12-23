@@ -1,85 +1,73 @@
-import { useForm } from 'react-hook-form';
-import Input from '@/components/forms/input';
-import Textarea from '@/components/forms/textarea';
-import { IUnit, IUnitFormData } from '@/interfaces';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { useToast } from '@/components/ui/toast';
-import { useModal } from '@/components/ui/modal';
 import { Save } from '@mui/icons-material';
+import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
 
-interface UnitFormProps {
+import Input from '@/components/forms/input';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { IUnit, IUnitFormData } from '@/interfaces';
+
+type Props = {
   unit?: IUnit;
-}
+};
 
-const UnitForm = ({ unit }: UnitFormProps) => {
+const getDefaultUnitValues = (unit?: IUnit): IUnitFormData => ({
+  name: unit?.name ?? '',
+  description: unit?.description ?? '',
+});
+
+const UnitForm = ({ unit }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<IUnitFormData>({
-    defaultValues: unit,
+  const { control, handleSubmit, setError } = useForm<IUnitFormData>({
+    defaultValues: getDefaultUnitValues(unit),
   });
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (errors: Record<string, string>) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<IUnitFormData>, { type: 'server', message });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    };
+
     if (unit) {
       router.put(
-        `/settings/units/${unit.id}`,
+        route('settings.units.update', unit.id),
         { ...data },
-        {
-          onSuccess: () => {
-            closeModal();
-          },
-          onFinish: () => {
-            setIsProcessing(false);
-          },
-        },
+        visitOptions,
       );
 
       return;
     }
 
-    router.post(
-      '/settings/units',
-      { ...data },
-      {
-        onSuccess: () => {
-          closeModal();
-        },
-        onError: (errors) => {
-          if (errors.name) {
-            toast('Unable to create unit', {
-              variant: 'error',
-              description: errors.name,
-            });
-          }
-        },
-        onFinish: () => {
-          setIsProcessing(false);
-        },
-      },
-    );
+    router.post(route('settings.units.store'), { ...data }, visitOptions);
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
-          <Grid size={{ md: 12 }}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
+          <Grid size={12}>
             <Input
-              label="Name"
               control={control}
-              placeholder="Enter name"
               name="name"
+              label="Name"
+              placeholder="Enter name"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 12 }}>
+          <Grid size={12}>
             <Textarea
-              label="Description"
               control={control}
               name="description"
+              label="Description"
             />
           </Grid>
         </Grid>
@@ -94,7 +82,7 @@ const UnitForm = ({ unit }: UnitFormProps) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          Save
+          {unit ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>

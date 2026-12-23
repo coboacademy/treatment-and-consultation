@@ -1,48 +1,41 @@
-import { usePage, router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MedicationRouteForm from './partials/create-or-edit';
-import { IMedicationRoute, IPagination } from '@/interfaces';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
-  type GridColDef,
   GridActionsCellItem,
+  type GridColDef,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/use-pagination';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import SearchBar from '@/components/common/search-bar';
-import { formatCreatedDateTime } from '@/utils/format';
-import { Box, Typography, Button, Stack } from '@mui/material';
 
-const MedicationRoutes = () => {
+import SearchBar from '@/components/common/search-bar';
+import { useModal } from '@/components/ui/modal';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import type { IMedicationRoute, IPagination } from '@/interfaces';
+import { formatCreatedDateTime } from '@/utils/format';
+import MedicationRouteForm from './partials/create-or-edit';
+
+type Props = {
+  medicationRoutes: IPagination<IMedicationRoute>;
+  search: string | null;
+};
+
+const MedicationRouteList = ({ medicationRoutes, search }: Props) => {
   const { openModal, openAlert } = useModal();
-  const { medicationRoutes, search: searchProp } = usePage<{
-    medicationRoutes: IPagination<IMedicationRoute>;
-    search: string | null;
-  }>().props;
+  const indexUrl = route('routes.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/settings/routes',
-    searchProp,
+    route: indexUrl,
+    searchProp: search,
   });
 
   const handlePaginationModelChange = usePagination({
-    route: '/settings/routes',
-    search: searchProp,
+    route: indexUrl,
+    search,
   });
 
-  const handleCreate = () => {
+  const openMedicationRouteForm = (medicationRoute?: IMedicationRoute) => {
     openModal({
-      title: 'New Route',
-      content: <MedicationRouteForm />,
-      config: { preventClickAway: true, maxWidth: 'sm' },
-    });
-  };
-
-  const handleEdit = (medicationRoute: IMedicationRoute) => {
-    openModal({
-      title: 'Edit Route',
+      title: medicationRoute ? `Edit ${medicationRoute.name}` : 'New Route',
       content: <MedicationRouteForm medicationRoute={medicationRoute} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
@@ -50,53 +43,53 @@ const MedicationRoutes = () => {
 
   const handleDelete = (medicationRoute: IMedicationRoute) => {
     openAlert({
-      message: 'Delete this route?',
+      message: 'Delete Route',
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/settings/routes/${medicationRoute.id}`),
+      onConfirm: () =>
+        router.delete(route('routes.destroy', medicationRoute.id)),
     });
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<IMedicationRoute>[] = [
     {
       field: 'name',
-      headerName: 'ឈ្មោះ',
+      headerName: 'Name',
       flex: 1,
       minWidth: 200,
     },
     {
       field: 'description',
-      headerName: 'ការពិពណ៌នា',
+      headerName: 'Description',
       flex: 1,
       minWidth: 220,
     },
     {
       field: 'created_at',
-      headerName: 'បានបង្កើត',
+      headerName: 'Created',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: IMedicationRoute) =>
-        formatCreatedDateTime(row.created_at),
+      valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
       field: 'actions',
       type: 'actions',
-      headerName: 'សកម្មភាព',
+      headerName: 'Actions',
       width: 150,
-      getActions: (params) => [
+      getActions: ({ row }) => [
         <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={`Edit ${params.row.name}`}
-          onClick={() => handleEdit(params.row as IMedicationRoute)}
+          key={`edit-${row.id}`}
+          icon={<Edit sx={{ color: 'info.main' }} />}
+          label={`Edit ${row.name}`}
+          onClick={() => openMedicationRouteForm(row)}
           showInMenu={false}
         />,
         <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={`Delete ${params.row.name}`}
-          onClick={() => handleDelete(params.row as IMedicationRoute)}
+          key={`delete-${row.id}`}
+          icon={<Delete sx={{ color: 'error.main' }} />}
+          label={`Delete ${row.name}`}
+          onClick={() => handleDelete(row)}
           showInMenu={false}
         />,
       ],
@@ -106,7 +99,9 @@ const MedicationRoutes = () => {
   return (
     <>
       <Head title="Routes" />
-      <Stack sx={{ p: 4, height: '100%' }}>
+      <Box
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -119,20 +114,22 @@ const MedicationRoutes = () => {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1,
+              justifyContent: 'center',
+              gap: 2,
             }}
           >
             <SearchBar
+              sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search route"
+              placeholder="Search routes"
             />
             <Button
-              onClick={handleCreate}
+              onClick={() => openMedicationRouteForm()}
               variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
+              startIcon={<Add sx={{ fontSize: 16 }} />}
             >
-              New
+              New Route
             </Button>
           </Box>
         </Box>
@@ -148,14 +145,14 @@ const MedicationRoutes = () => {
               pageSize: medicationRoutes.per_page,
             }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[20]}
+            pageSizeOptions={[medicationRoutes.per_page]}
             disableRowSelectionOnClick
             sx={{ height: '100%' }}
           />
         </Box>
-      </Stack>
+      </Box>
     </>
   );
 };
 
-export default MedicationRoutes;
+export default MedicationRouteList;

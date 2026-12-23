@@ -1,92 +1,83 @@
-import { useForm } from 'react-hook-form';
-import Input from '@/components/forms/input';
-import Textarea from '@/components/forms/textarea';
-import { ICategory, ICategoryFormData } from '@/interfaces';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { useToast } from '@/components/ui/toast';
-import { useModal } from '@/components/ui/modal';
 import { Save } from '@mui/icons-material';
+import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
 
-interface CategoryFormProps {
+import Input from '@/components/forms/input';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { ICategory, ICategoryFormData } from '@/interfaces';
+
+type Props = {
   category?: ICategory;
-}
+};
 
-const CategoryForm = ({ category }: CategoryFormProps) => {
+const getDefaultCategoryValues = (category?: ICategory): ICategoryFormData => ({
+  name: category?.name ?? '',
+  description: category?.description ?? '',
+});
+
+const CategoryForm = ({ category }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<ICategoryFormData>({
-    defaultValues: category,
+  const { control, handleSubmit, setError } = useForm<ICategoryFormData>({
+    defaultValues: getDefaultCategoryValues(category),
   });
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (errors: Record<string, string>) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<ICategoryFormData>, {
+            type: 'server',
+            message,
+          });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    };
+
     if (category) {
       router.put(
-        `/settings/categories/${category.id}`,
+        route('settings.categories.update', category.id),
         { ...data },
-        {
-          onSuccess: () => {
-            closeModal();
-          },
-          onFinish: () => {
-            setIsProcessing(false);
-          },
-        },
+        visitOptions,
       );
 
       return;
     }
 
-    router.post(
-      '/settings/categories',
-      { ...data },
-      {
-        onSuccess: () => {
-          closeModal();
-        },
-        onError: (errors) => {
-          if (errors.name) {
-            toast('Unable to create category', {
-              variant: 'error',
-              description: errors.name,
-            });
-          }
-        },
-        onFinish: () => {
-          setIsProcessing(false);
-        },
-      },
-    );
+    router.post(route('settings.categories.store'), { ...data }, visitOptions);
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
-          <Grid size={{ md: 12 }}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
+          <Grid size={12}>
             <Input
-              label={'Name'}
               control={control}
-              placeholder={'Enter name'}
               name="name"
+              label="Name"
+              placeholder="Enter name"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 12 }}>
+          <Grid size={12}>
             <Textarea
-              label={'Description'}
               control={control}
               name="description"
+              label="Description"
             />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
         <Button type="button" onClick={() => closeModal()} variant="outlined">
-          {'Cancel'}
+          Cancel
         </Button>
         <Button
           type="submit"
@@ -94,7 +85,7 @@ const CategoryForm = ({ category }: CategoryFormProps) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          {'Save'}
+          {category ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>

@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class CategoryController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $search = $request->query('search');
 
@@ -23,42 +26,31 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(StoreCategoryRequest $request)
+    public function store(StoreCategoryRequest $request): RedirectResponse
     {
         Category::create($request->validated());
 
         return redirect()->route('settings.categories.index')
-            ->with('success', 'categories.created');
+            ->with('success', 'Category created successfully');
     }
 
-    public function update(UpdateCategoryRequest $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
         $category->update($request->validated());
 
         return redirect()->route('settings.categories.index')
-            ->with('success', 'categories.updated');
+            ->with('success', 'Category updated successfully');
     }
 
-    public function destroy(Category $category)
+    public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
 
         return redirect()->route('settings.categories.index')
-            ->with('success', 'categories.deleted');
+            ->with('success', 'Category deleted successfully');
     }
 
-    public function search(Request $request)
-    {
-        $query = $request->query('q', '');
-
-        return Category::query()
-            ->where('name', 'like', "%{$query}%")
-            ->orderBy('name')
-            ->limit(25)
-            ->get(['id', 'name']);
-    }
-
-    public function all()
+    public function all(): Collection
     {
         return Category::orderBy('name')->get(['id', 'name']);
     }
