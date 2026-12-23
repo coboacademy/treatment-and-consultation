@@ -4,7 +4,7 @@ description: Coding style for PHP and TypeScript/React - blank lines around cont
 ---
 # Code style
 
-Existing formatter and lint config win (Pint, Prettier, ESLint, TypeScript). Never reformat unrelated code.
+Existing formatter and lint config win (Pint, Prettier, ESLint, TypeScript). Never reformat unrelated code. Format frontend code with `npm run lint:fix`, not by hand; it covers all of `resources/js`, so keep files you did not edit out of the change.
 
 **Reference for React code:** `resources/js/pages/patients/index.tsx`. New code should look like it was written by the same person.
 

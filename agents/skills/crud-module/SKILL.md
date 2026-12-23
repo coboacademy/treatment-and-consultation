@@ -59,4 +59,4 @@ const openPatientForm = (patient?: IPatient) => {
 ## Before finishing
 - [ ] Reads like the patient files: same order, naming and spacing.
 - [ ] No duplicated create/edit code, hardcoded URLs, `as` casts on rows, `{'static text'}` or icon aliases.
-- [ ] `npx prettier --check`, `npx eslint` on the changed files, `npx tsc --noEmit`, and the module's test. Report failures that were there before separately.
+- [ ] `npm run lint:fix`, `npx tsc --noEmit`, and the module's test. Report failures that were there before separately.
