@@ -11,6 +11,7 @@ import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IUnit } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
 import UnitForm from './partials/create-or-edit';
@@ -22,6 +23,7 @@ type Props = {
 
 const UnitList = ({ units, search }: Props) => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const indexUrl = route('settings.units.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
@@ -76,22 +78,27 @@ const UnitList = ({ units, search }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: ({ row }) => [
-        <GridActionsCellItem
-          key={`edit-${row.id}`}
-          icon={<Edit sx={{ color: 'info.main' }} />}
-          label={`Edit ${row.name}`}
-          onClick={() => openUnitForm(row)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${row.id}`}
-          icon={<Delete sx={{ color: 'error.main' }} />}
-          label={`Delete ${row.name}`}
-          onClick={() => handleDelete(row)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: ({ row }) =>
+        [
+          can('update_unit') && (
+            <GridActionsCellItem
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.name}`}
+              onClick={() => openUnitForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_unit') && (
+            <GridActionsCellItem
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.name}`}
+              onClick={() => handleDelete(row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -123,13 +130,15 @@ const UnitList = ({ units, search }: Props) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search units"
             />
-            <Button
-              onClick={() => openUnitForm()}
-              variant="contained"
-              startIcon={<Add sx={{ fontSize: 16 }} />}
-            >
-              New Unit
-            </Button>
+            {can('create_unit') && (
+              <Button
+                onClick={() => openUnitForm()}
+                variant="contained"
+                startIcon={<Add sx={{ fontSize: 16 }} />}
+              >
+                New Unit
+              </Button>
+            )}
           </Box>
         </Box>
 

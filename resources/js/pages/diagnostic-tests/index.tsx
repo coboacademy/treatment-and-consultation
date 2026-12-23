@@ -12,12 +12,14 @@ import {
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/use-pagination';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePermissions } from '@/hooks/use-permissions';
 import SearchBar from '@/components/common/search-bar';
 import { formatCreatedDateTime } from '@/utils/format';
 import { Box, Typography, Button, Stack } from '@mui/material';
 
 const DiagnosticTests = () => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const { diagnosticTests, search: searchProp } = usePage<{
     diagnosticTests: IPagination<IDiagnosticTest>;
     search: string | null;
@@ -94,22 +96,27 @@ const DiagnosticTests = () => {
       width: 150,
       minWidth: 150,
       maxWidth: 150,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={`Edit ${params.row.name}`}
-          onClick={() => handleEdit(params.row as IDiagnosticTest)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={`Delete ${params.row.name}`}
-          onClick={() => handleDelete(params.row as IDiagnosticTest)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          can('update_diagnostic_test') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ color: 'info.main' }} />}
+              label={`Edit ${params.row.name}`}
+              onClick={() => handleEdit(params.row as IDiagnosticTest)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_diagnostic_test') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label={`Delete ${params.row.name}`}
+              onClick={() => handleDelete(params.row as IDiagnosticTest)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -137,13 +144,15 @@ const DiagnosticTests = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search diagnostic test"
             />
-            <Button
-              onClick={handleCreate}
-              variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
-            >
-              New
-            </Button>
+            {can('create_diagnostic_test') && (
+              <Button
+                onClick={handleCreate}
+                variant="contained"
+                startIcon={<Plus sx={{ fontSize: 16 }} />}
+              >
+                New
+              </Button>
+            )}
           </Box>
         </Box>
 

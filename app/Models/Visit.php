@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Permission;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,16 @@ class Visit extends Model
             'payment_date' => 'datetime',
             'closed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Hide the payment columns from users who cannot view billing.
+     */
+    public function hideBillingFrom(User $user): static
+    {
+        return $user->can(Permission::ViewBilling)
+            ? $this
+            : $this->makeHidden(['fee', 'paid_amount', 'payment_status', 'payment_date']);
     }
 
     public function patient(): BelongsTo

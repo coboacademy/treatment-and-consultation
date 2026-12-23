@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Link, usePage } from '@inertiajs/react';
 import {
   Add,
@@ -80,6 +81,7 @@ const MedicalHistory = ({ patientId }: Props) => {
   const { medicalHistory: records } = usePage<{
     medicalHistory: HistoryRecord[];
   }>().props;
+  const { can } = usePermissions();
   const [section, setSection] = useState<Section | 'overview'>('overview');
   const [dialog, setDialog] = useState<{
     record?: HistoryRecord;
@@ -187,15 +189,17 @@ const MedicalHistory = ({ patientId }: Props) => {
                   </Typography>
                 )}
               </Box>
-              <Button
-                variant="contained"
-                color="primary"
-                disableElevation
-                startIcon={<Add />}
-                onClick={() => setDialog({ readOnly: false })}
-              >
-                {ADD_LABELS[section]}
-              </Button>
+              {can('create_medical_history') && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  disableElevation
+                  startIcon={<Add />}
+                  onClick={() => setDialog({ readOnly: false })}
+                >
+                  {ADD_LABELS[section]}
+                </Button>
+              )}
             </Stack>
             <TableContainer>
               <Table
@@ -287,7 +291,7 @@ const MedicalHistory = ({ patientId }: Props) => {
                           >
                             View Details
                           </Button>
-                          {record.editable && (
+                          {record.editable && can('update_medical_history') && (
                             <Button
                               variant="outlined"
                               sx={{ color: '#0369a1' }}

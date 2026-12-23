@@ -22,7 +22,7 @@ class VaccineFormulaTest extends TestCase
         parent::setUp();
 
         $this->unit = Unit::create(['name' => 'ml']);
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->admin()->create();
     }
 
     private function makePatient(string $dateOfBirth): Patient

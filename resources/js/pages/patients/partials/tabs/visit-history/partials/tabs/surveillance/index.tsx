@@ -11,6 +11,7 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
 import { Box, Typography, Button } from '@mui/material';
 import SurveillanceForm from './partials/surveillance-form';
@@ -30,6 +31,7 @@ type Props = {
 };
 const SurveillanceTab = ({ patientId, visitId }: Props) => {
   const { openModal, closeModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const { surveillance } = usePage<{
     surveillance: PaginatedData<ISurveillance>;
   }>().props;
@@ -165,22 +167,27 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label="Edit surveillance"
-          onClick={() => handleEdit(params.row as ISurveillance)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label="Delete surveillance"
-          onClick={() => handleDelete(params.row as ISurveillance)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          can('update_surveillance') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ color: 'info.main' }} />}
+              label="Edit surveillance"
+              onClick={() => handleEdit(params.row as ISurveillance)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_surveillance') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label="Delete surveillance"
+              onClick={() => handleDelete(params.row as ISurveillance)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
   return (
@@ -196,13 +203,15 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
         <Typography variant="subtitle2" color="textSecondary">
           Vital sign records for this patient
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Plus sx={{ fontSize: 16 }} />}
-          onClick={handleCreate}
-        >
-          New Record
-        </Button>
+        {can('create_surveillance') && (
+          <Button
+            variant="contained"
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            onClick={handleCreate}
+          >
+            New Record
+          </Button>
+        )}
       </Box>
 
       <DataGrid

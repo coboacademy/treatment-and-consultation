@@ -8,6 +8,7 @@ import {
 import React, { useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { useToast } from '@/components/ui/toast';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useModal } from '@/components/ui/modal';
 import Modal from '@/components/ui/modal/modal';
 import {
@@ -108,6 +109,7 @@ type Props = {
 const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
   const { toast } = useToast();
   const { openAlert } = useModal();
+  const { can } = usePermissions();
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState<Attachment | null>(null);
   const { attachments } = usePage<{
@@ -255,22 +257,25 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 110,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`view-${params.id}`}
-          icon={<Eye sx={{ color: 'secondary.main' }} />}
-          label="Preview"
-          onClick={() => setPreview(params.row as Attachment)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label="Delete"
-          onClick={() => handleDelete(params.row as Attachment)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          <GridActionsCellItem
+            key={`view-${params.id}`}
+            icon={<Eye sx={{ color: 'secondary.main' }} />}
+            label="Preview"
+            onClick={() => setPreview(params.row as Attachment)}
+            showInMenu={false}
+          />,
+          can('delete_attachment') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label="Delete"
+              onClick={() => handleDelete(params.row as Attachment)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
   return (
@@ -286,16 +291,22 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
         <Typography variant="subtitle2" color="textSecondary">
           Attachments for this patient belong to selected visit
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={
-            isUploading ? <Loader2 size={16} /> : <Plus sx={{ fontSize: 16 }} />
-          }
-          onClick={() => inputRef.current?.click()}
-          disabled={isUploading}
-        >
-          {isUploading ? 'Uploading…' : 'New Attachment'}
-        </Button>
+        {can('create_attachment') && (
+          <Button
+            variant="contained"
+            startIcon={
+              isUploading ? (
+                <Loader2 size={16} />
+              ) : (
+                <Plus sx={{ fontSize: 16 }} />
+              )
+            }
+            onClick={() => inputRef.current?.click()}
+            disabled={isUploading}
+          >
+            {isUploading ? 'Uploading…' : 'New Attachment'}
+          </Button>
+        )}
       </Box>
 
       <input

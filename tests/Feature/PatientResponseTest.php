@@ -13,7 +13,7 @@ class PatientResponseTest extends TestCase
 
     public function test_patient_changes_redirect_to_the_list_with_success_messages(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
 
         $data = [
             'khmer_first_name' => 'សុខ',

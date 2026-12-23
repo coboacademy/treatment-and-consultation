@@ -16,6 +16,7 @@ import {
 import { Add as Plus, ArrowForward, Vaccines } from '@mui/icons-material';
 import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePermissions } from '@/hooks/use-permissions';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
 
 type PatientRow = {
@@ -44,6 +45,7 @@ type Props = {
 
 const VaccinationIndex = () => {
   const { patients, activeVisits, search } = usePage<Props>().props;
+  const { can } = usePermissions();
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/vaccination',
     searchProp: search,
@@ -201,13 +203,15 @@ const VaccinationIndex = () => {
                           spacing={1}
                           sx={{ justifyContent: 'flex-end' }}
                         >
-                          <Button
-                            size="small"
-                            startIcon={<Plus fontSize="small" />}
-                            onClick={() => startVisit(patient.id)}
-                          >
-                            {'Start visit'}
-                          </Button>
+                          {can('create_visit') && (
+                            <Button
+                              size="small"
+                              startIcon={<Plus fontSize="small" />}
+                              onClick={() => startVisit(patient.id)}
+                            >
+                              {'Start visit'}
+                            </Button>
+                          )}
                           <Button
                             size="small"
                             endIcon={<ArrowForward fontSize="small" />}

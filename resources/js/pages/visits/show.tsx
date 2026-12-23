@@ -86,7 +86,6 @@ interface SurveillanceRow {
 interface ParaclinicRow {
   id: number;
   request_number: string;
-  doctor?: string;
   status: string;
   tests_count: number;
   created_at: string;
@@ -321,7 +320,6 @@ const VisitShow = ({
               <Row key={r.id}>
                 <Box>
                   <Box>{r.request_number}</Box>
-                  {r.doctor && <Box>Dr. {r.doctor}</Box>}
                   <Box>
                     {r.tests_count} test{r.tests_count !== 1 ? 's' : ''}
                   </Box>

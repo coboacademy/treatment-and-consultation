@@ -15,6 +15,7 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import {
   Box,
   Button,
@@ -36,14 +37,16 @@ import { useToast } from '@/components/ui/toast';
 const StatusCell = ({
   request,
   isUpdating,
+  canUpdate,
   onChange,
 }: {
   request: IParaClinicRequest;
   isUpdating: boolean;
+  canUpdate: boolean;
   onChange: (request: IParaClinicRequest, status: string) => void;
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const transitions = getStatusTransitions(request.status);
+  const transitions = canUpdate ? getStatusTransitions(request.status) : [];
   const label = STATUS_OPTIONS[request.status]
     ? STATUS_OPTIONS[request.status]
     : request.status;
@@ -108,6 +111,7 @@ const ParaClinicByPatientTab = ({
   selectedVisitId: number | null;
 }) => {
   const { openAlert, openModal } = useModal();
+  const { can } = usePermissions();
   const { toast } = useToast();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const { paraClinicRequests, consultationDiagnoses } = usePage<{
@@ -159,7 +163,12 @@ const ParaClinicByPatientTab = ({
   const handleView = (request: IParaClinicRequest) => {
     openModal({
       title: request.request_number,
-      content: <ParaClinicView requestId={request.id} />,
+      content: (
+        <ParaClinicView
+          requestId={request.id}
+          canUpdate={can('update_para_clinic_request')}
+        />
+      ),
     });
   };
   const handleEdit = (request: IParaClinicRequest) => {
@@ -228,6 +237,7 @@ const ParaClinicByPatientTab = ({
         <StatusCell
           request={params.row}
           isUpdating={updatingId === params.row.id}
+          canUpdate={can('update_para_clinic_request')}
           onChange={handleStatusChange}
         />
       ),
@@ -253,29 +263,34 @@ const ParaClinicByPatientTab = ({
       type: 'actions',
       headerName: 'Action',
       width: 130,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`view-${params.id}`}
-          icon={<Eye sx={{ color: 'secondary.main' }} />}
-          label="View request"
-          onClick={() => handleView(params.row as IParaClinicRequest)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label="Edit request"
-          onClick={() => handleEdit(params.row as IParaClinicRequest)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label="Delete request"
-          onClick={() => handleDelete(params.row as IParaClinicRequest)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          <GridActionsCellItem
+            key={`view-${params.id}`}
+            icon={<Eye sx={{ color: 'secondary.main' }} />}
+            label="View request"
+            onClick={() => handleView(params.row as IParaClinicRequest)}
+            showInMenu={false}
+          />,
+          can('update_para_clinic_request') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ color: 'info.main' }} />}
+              label="Edit request"
+              onClick={() => handleEdit(params.row as IParaClinicRequest)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_para_clinic_request') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label="Delete request"
+              onClick={() => handleDelete(params.row as IParaClinicRequest)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
   return (
@@ -291,13 +306,15 @@ const ParaClinicByPatientTab = ({
         <Typography variant="subtitle2" color="textSecondary">
           Para clinic test requests for this patient
         </Typography>
-        <Button
-          onClick={openRequestForm}
-          variant="contained"
-          startIcon={<Plus sx={{ fontSize: 16 }} />}
-        >
-          New Request
-        </Button>
+        {can('create_para_clinic_request') && (
+          <Button
+            onClick={openRequestForm}
+            variant="contained"
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
+          >
+            New Request
+          </Button>
+        )}
       </Box>
 
       <DataGrid

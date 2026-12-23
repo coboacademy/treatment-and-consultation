@@ -32,7 +32,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at']),
+                'permissions' => fn () => $request->user()?->permissionNames() ?? [],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

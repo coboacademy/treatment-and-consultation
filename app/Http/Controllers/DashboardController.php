@@ -2,15 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Models\Patient;
 use App\Models\Vaccine;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): Response
+    {
+        $user = $request->user();
+        $canViewPatients = $user->can(Permission::ViewPatient);
+        $canViewDueAlerts = $canViewPatients && $user->can(Permission::ViewVaccination);
+
+        return Inertia::render('dashboard/index', [
+            'vaccinationDueAlerts' => $canViewDueAlerts ? $this->vaccinationDueAlerts() : null,
+            'patientCount' => $canViewPatients ? Patient::count() : null,
+        ]);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function vaccinationDueAlerts(): array
     {
         $today = Carbon::now()->startOfDay();
         $weekEnd = Carbon::now()->addDays(7)->endOfDay();
@@ -51,9 +68,6 @@ class DashboardController extends Controller
 
         usort($dueAlerts, fn ($a, $b) => [$a['is_overdue'] ? 0 : 1, $a['due_date']] <=> [$b['is_overdue'] ? 0 : 1, $b['due_date']]);
 
-        return Inertia::render('dashboard/index', [
-            'vaccinationDueAlerts' => $dueAlerts,
-            'patientCount' => Patient::count(),
-        ]);
+        return $dueAlerts;
     }
 }

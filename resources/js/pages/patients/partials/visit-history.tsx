@@ -1,4 +1,5 @@
 import { IVisit, IVisitWithMetaData } from '@/interfaces';
+import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
 import {
   Box,
@@ -34,6 +35,7 @@ const VisitHistory = ({
   onAdmit,
   onClose,
 }: Props) => {
+  const { can } = usePermissions();
   if (allVisits.length === 0) {
     return (
       <Typography
@@ -131,7 +133,7 @@ const VisitHistory = ({
               />
             </Box>
 
-            {v.status === 'active' && (
+            {v.status === 'active' && can('update_visit') && (
               <Box
                 sx={{
                   width: '100%',

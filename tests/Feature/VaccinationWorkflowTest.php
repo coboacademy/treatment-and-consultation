@@ -25,7 +25,7 @@ class VaccinationWorkflowTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->admin()->create();
         $this->unit = Unit::create(['name' => 'ml']);
         $this->patient = Patient::create([
             'khmer_first_name' => 'សុខ',

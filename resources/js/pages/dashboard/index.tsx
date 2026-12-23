@@ -11,11 +11,9 @@ import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 
 const Dashboard = () => {
   const { vaccinationDueAlerts, patientCount } = usePage<{
-    vaccinationDueAlerts: IDashboardVaccinationAlert[];
-    patientCount: number;
+    vaccinationDueAlerts: IDashboardVaccinationAlert[] | null;
+    patientCount: number | null;
   }>().props;
-  const overdue = vaccinationDueAlerts.filter((a) => a.is_overdue);
-  const upcoming = vaccinationDueAlerts.filter((a) => !a.is_overdue);
   return (
     <>
       <Head title="Dashboard" />
@@ -26,104 +24,119 @@ const Dashboard = () => {
         <Typography variant="body2" color="primary" sx={{ mb: 3 }}>
           Overview of your clinic
         </Typography>
-        <Paper
-          component={Link as React.ElementType}
-          href="/patients"
-          variant="outlined"
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 2,
-            p: 2,
-            pr: 4,
-            mb: 3,
-            borderRadius: 2,
-            textDecoration: 'none',
-            '&:hover': { bgcolor: 'primary.50' },
-          }}
-        >
-          <Box
+        {patientCount !== null && (
+          <Paper
+            component={Link as React.ElementType}
+            href="/patients"
+            variant="outlined"
             sx={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: 'primary.50',
-              color: 'primary.main',
-            }}
-          >
-            <Users sx={{ fontSize: 24 }} />
-          </Box>
-          <Box>
-            <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-              {patientCount}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Total Patients
-            </Typography>
-          </Box>
-        </Paper>
-        <Paper variant="outlined" sx={{ overflow: 'hidden', borderRadius: 2 }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{
+              gap: 2,
               p: 2,
-              borderBottom: 1,
-              borderColor: 'divider',
-              alignItems: 'center',
+              pr: 4,
+              mb: 3,
+              borderRadius: 2,
+              textDecoration: 'none',
+              '&:hover': { bgcolor: 'primary.50' },
             }}
           >
-            <Syringe
-              sx={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
-            />
-            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-              Vaccination Due Alerts
-            </Typography>
-            {vaccinationDueAlerts.length > 0 && (
-              <Chip
-                sx={{ ml: 'auto' }}
-                size="small"
-                color="primary"
-                label={`${vaccinationDueAlerts.length} alert${vaccinationDueAlerts.length !== 1 ? 's' : ''}`}
-              />
-            )}
-          </Stack>
-          {vaccinationDueAlerts.length === 0 ? (
-            <Stack spacing={1} sx={{ py: 8, alignItems: 'center' }}>
-              <CheckCircle2
-                sx={{ fontSize: 40, color: 'var(--mui-palette-primary-light)' }}
-              />
-              <Typography variant="h6">All caught up!</Typography>
-              <Typography variant="body2" color="text.secondary">
-                No vaccinations due within the next 7 days.
-              </Typography>
-            </Stack>
-          ) : (
-            <Stack
-              divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 48,
+                height: 48,
+                borderRadius: 2,
+                bgcolor: 'primary.50',
+                color: 'primary.main',
+              }}
             >
-              {overdue.length > 0 && (
-                <AlertGroup
-                  title={`Overdue — ${overdue.length} patient${overdue.length !== 1 ? 's' : ''}`}
-                  icon={<AlertTriangle sx={{ fontSize: 14 }} />}
-                  alerts={overdue}
-                />
-              )}
-              {upcoming.length > 0 && (
-                <AlertGroup
-                  title={`Due Within 7 Days — ${upcoming.length} patient${upcoming.length !== 1 ? 's' : ''}`}
-                  icon={<Clock sx={{ fontSize: 14 }} />}
-                  alerts={upcoming}
-                />
-              )}
-            </Stack>
-          )}
-        </Paper>
+              <Users sx={{ fontSize: 24 }} />
+            </Box>
+            <Box>
+              <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
+                {patientCount}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Total Patients
+              </Typography>
+            </Box>
+          </Paper>
+        )}
+        {vaccinationDueAlerts !== null && (
+          <VaccinationDueAlerts alerts={vaccinationDueAlerts} />
+        )}
       </Box>
     </>
+  );
+};
+const VaccinationDueAlerts = ({
+  alerts,
+}: {
+  alerts: IDashboardVaccinationAlert[];
+}) => {
+  const overdue = alerts.filter((a) => a.is_overdue);
+  const upcoming = alerts.filter((a) => !a.is_overdue);
+  return (
+    <Paper variant="outlined" sx={{ overflow: 'hidden', borderRadius: 2 }}>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{
+          p: 2,
+          borderBottom: 1,
+          borderColor: 'divider',
+          alignItems: 'center',
+        }}
+      >
+        <Syringe
+          sx={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
+        />
+        <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+          Vaccination Due Alerts
+        </Typography>
+        {alerts.length > 0 && (
+          <Chip
+            sx={{ ml: 'auto' }}
+            size="small"
+            color="primary"
+            label={`${alerts.length} alert${alerts.length !== 1 ? 's' : ''}`}
+          />
+        )}
+      </Stack>
+      {alerts.length === 0 ? (
+        <Stack spacing={1} sx={{ py: 8, alignItems: 'center' }}>
+          <CheckCircle2
+            sx={{ fontSize: 40, color: 'var(--mui-palette-primary-light)' }}
+          />
+          <Typography variant="h6">All caught up!</Typography>
+          <Typography variant="body2" color="text.secondary">
+            No vaccinations due within the next 7 days.
+          </Typography>
+        </Stack>
+      ) : (
+        <Stack
+          divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}
+        >
+          {overdue.length > 0 && (
+            <AlertGroup
+              title={`Overdue — ${overdue.length} patient${overdue.length !== 1 ? 's' : ''}`}
+              icon={<AlertTriangle sx={{ fontSize: 14 }} />}
+              alerts={overdue}
+            />
+          )}
+          {upcoming.length > 0 && (
+            <AlertGroup
+              title={`Due Within 7 Days — ${upcoming.length} patient${upcoming.length !== 1 ? 's' : ''}`}
+              icon={<Clock sx={{ fontSize: 14 }} />}
+              alerts={upcoming}
+            />
+          )}
+        </Stack>
+      )}
+    </Paper>
   );
 };
 const AlertGroup = ({

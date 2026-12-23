@@ -10,6 +10,7 @@ import {
 import { Box, Button, Typography } from '@mui/material';
 import { useModal } from '@/components/ui/modal';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime, formatDate } from '@/utils/format';
 import { IMedicineDispensing } from '@/interfaces';
 import MedicineDispensingForm from './partials/medicine-dispensing-form';
@@ -38,6 +39,7 @@ type Props = {
 
 const DispensingTab = ({ patientId, visitId }: Props) => {
   const { openModal, closeModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const { dispensings, medicines } = usePage<{
     dispensings: PaginatedData<IMedicineDispensing>;
     medicines: Medicine[];
@@ -140,15 +142,18 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 90,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label="Delete dispensing"
-          onClick={() => handleDelete(params.row as IMedicineDispensing)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          can('delete_dispensing') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label="Delete dispensing"
+              onClick={() => handleDelete(params.row as IMedicineDispensing)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -166,13 +171,15 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
         <Typography variant="subtitle2" color="textSecondary">
           Medicines dispensed to this patient
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Plus sx={{ fontSize: 16 }} />}
-          onClick={handleCreate}
-        >
-          Dispense Medicine
-        </Button>
+        {can('create_dispensing') && (
+          <Button
+            variant="contained"
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            onClick={handleCreate}
+          >
+            Dispense Medicine
+          </Button>
+        )}
       </Box>
 
       <DataGrid

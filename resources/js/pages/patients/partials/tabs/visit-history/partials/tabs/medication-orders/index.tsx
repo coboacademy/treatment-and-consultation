@@ -1,6 +1,7 @@
 import { Box, Button } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Add as Plus, Search } from '@mui/icons-material';
 import MarForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/mar-form';
 import MedicationOrderGroup from '@/pages/patients/partials/tabs/medication-order-group';
@@ -25,6 +26,7 @@ type Props = {
 
 const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
   const { openModal, closeModal } = useModal();
+  const { can } = usePermissions();
   const { medicationOrders, activeVisits, medicines, medicationRoutes } =
     usePage<{
       medicationOrders: PaginatedData<IMedicationOrder>;
@@ -135,13 +137,15 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
             }}
           />
         </Box>
-        <Button
-          onClick={handleCreate}
-          startIcon={<Plus sx={{ fontSize: 16 }} />}
-          variant="contained"
-        >
-          Add Medicine
-        </Button>
+        {can('create_medication_order') && (
+          <Button
+            onClick={handleCreate}
+            startIcon={<Plus sx={{ fontSize: 16 }} />}
+            variant="contained"
+          >
+            Add Medicine
+          </Button>
+        )}
       </Box>
 
       {filteredData.length === 0 ? (

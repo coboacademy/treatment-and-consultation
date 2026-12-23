@@ -1,4 +1,5 @@
 import { ORDER_STATUS } from '@/config/status-badges';
+import { usePermissions } from '@/hooks/use-permissions';
 import { amber, purple, red } from '@mui/material/colors';
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
@@ -71,6 +72,9 @@ const MedicationOrderCard = ({
   onViewHistory,
 }: MedicationOrderCardProps) => {
   const { openAlert } = useModal();
+  const { can } = usePermissions();
+  const canAdminister = can('administer_medication');
+  const canUpdateOrder = can('update_medication_order');
   const medicineName = order.medicine?.name ?? 'Unknown';
   const { lastGiven, nextAvailable, hasPending, nextAdmin } =
     getNextAvailableInfo(order);
@@ -220,7 +224,7 @@ const MedicationOrderCard = ({
           flexWrap: 'wrap',
         }}
       >
-        {isActive && hasPending && (
+        {canAdminister && isActive && hasPending && (
           <>
             <Button variant="default" size="sm" onClick={handleAdministerClick}>
               Administer
@@ -254,7 +258,7 @@ const MedicationOrderCard = ({
         {isActive && !hasPending && (
           <Box sx={{ fontSize: 12, color: '#94a3b8' }}>No pending doses</Box>
         )}
-        {isOnHold && (
+        {canUpdateOrder && isOnHold && (
           <Button variant="outline" size="sm" onClick={handleResume}>
             Resume
           </Button>
@@ -266,7 +270,7 @@ const MedicationOrderCard = ({
         <Button variant="ghost" size="sm" onClick={() => onViewHistory(order)}>
           <History sx={{ fontSize: 14 }} /> History
         </Button>
-        {(isActive || isOnHold) && (
+        {canUpdateOrder && (isActive || isOnHold) && (
           <Button
             variant="ghost"
             size="sm"

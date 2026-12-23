@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
+import { usePermissions } from '@/hooks/use-permissions';
 import IconButton from '@/components/ui/icon-button';
 import {
   Check,
@@ -17,8 +18,10 @@ interface DoseRowProps {
 }
 const DoseRow = ({ administration, visitId, orderStatus }: DoseRowProps) => {
   const { openAlert } = useModal();
+  const { can } = usePermissions();
   const effective = getEffectiveStatus(administration);
   const actionEnabled =
+    can('administer_medication') &&
     orderStatus === 'active' &&
     (effective === 'pending' || effective === 'overdue');
   const handleProvide = () => {

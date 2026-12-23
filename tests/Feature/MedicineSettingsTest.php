@@ -29,7 +29,7 @@ class MedicineSettingsTest extends TestCase
     #[DataProvider('modules')]
     public function test_list_is_filtered_by_search(string $model, string $routeName, string $page, string $prop): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
         $model::create(['name' => 'Alpha']);
         $model::create(['name' => 'Beta']);
 
@@ -44,7 +44,7 @@ class MedicineSettingsTest extends TestCase
     #[DataProvider('modules')]
     public function test_changes_redirect_to_the_list_with_success_messages(string $model, string $routeName, string $page, string $prop, string $label): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
 
         $this->post(route("{$routeName}.store"), ['name' => 'Alpha', 'description' => ''])
             ->assertRedirectToRoute("{$routeName}.index")
@@ -68,7 +68,7 @@ class MedicineSettingsTest extends TestCase
     #[DataProvider('modules')]
     public function test_name_is_required(string $model, string $routeName): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
 
         $this->post(route("{$routeName}.store"), ['name' => ''])
             ->assertSessionHasErrors('name');

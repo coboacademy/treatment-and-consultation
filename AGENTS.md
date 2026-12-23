@@ -158,5 +158,5 @@ Where a skill or template differs from this project, the project wins:
 - **CRUD**: follow the patient list and form (see CRUD Baseline Pattern).
 - **Forms**: use `resources/js/components/forms/*`; do not create parallel field components.
 - **Naming**: kebab-case files, props declared as `type Props`, interfaces in `resources/js/interfaces/`.
-- **Permissions**: Spatie Permission is planned for RBAC but not installed yet. Check `composer.json` before using it.
+- **Permissions**: Spatie Permission. Names live in `App\Enums\Permission`, mirrored in `resources/js/types/permission.ts`. Every signed-in route needs `->can('…')`; the UI hides actions with `usePermissions()`. Details: `laravel-backend` skill.
 - **Flash and text**: English only, written directly in the code: `->with('success', 'Patient created successfully')`. No translation keys or locale files.

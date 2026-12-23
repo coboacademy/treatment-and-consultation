@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\DiagnosticTest;
 use App\Models\MedicineInstruction;
 use App\Models\MedicationRoute;
+use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -22,26 +23,25 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => 'password']
-        );
+        $this->call(RoleSeeder::class);
 
-        User::firstOrCreate(
-            ['email' => 'longheng@gmail.com'],
-            [
-                'name' => 'Longheng',
-                'password' => 'password',
-            ]
-        );
+        $users = [
+            ['email' => 'test@example.com', 'name' => 'Test User'],
+            ['email' => 'longheng@gmail.com', 'name' => 'Longheng'],
+            ['email' => 'phandy@gmail.com', 'name' => 'Phandy'],
+        ];
 
-        User::firstOrCreate(
-            ['email' => 'phandy@gmail.com'],
-            [
-                'name' => 'Phandy',
-                'password' => 'password',
-            ]
-        );
+        foreach ($users as $attributes) {
+            $user = User::firstOrCreate(
+                ['email' => $attributes['email']],
+                ['name' => $attributes['name'], 'password' => 'password']
+            );
+
+            // Only new accounts, so seeding again never restores access an admin removed.
+            if ($user->wasRecentlyCreated) {
+                $user->assignRole(Role::ADMIN);
+            }
+        }
 
         $routes = [
             ['name' => 'PO (Oral)'],

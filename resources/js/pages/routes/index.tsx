@@ -11,6 +11,7 @@ import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { IMedicationRoute, IPagination } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
 import MedicationRouteForm from './partials/create-or-edit';
@@ -22,6 +23,7 @@ type Props = {
 
 const MedicationRouteList = ({ medicationRoutes, search }: Props) => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const indexUrl = route('routes.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
@@ -77,22 +79,27 @@ const MedicationRouteList = ({ medicationRoutes, search }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: ({ row }) => [
-        <GridActionsCellItem
-          key={`edit-${row.id}`}
-          icon={<Edit sx={{ color: 'info.main' }} />}
-          label={`Edit ${row.name}`}
-          onClick={() => openMedicationRouteForm(row)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${row.id}`}
-          icon={<Delete sx={{ color: 'error.main' }} />}
-          label={`Delete ${row.name}`}
-          onClick={() => handleDelete(row)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: ({ row }) =>
+        [
+          can('update_medication_route') && (
+            <GridActionsCellItem
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.name}`}
+              onClick={() => openMedicationRouteForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_medication_route') && (
+            <GridActionsCellItem
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.name}`}
+              onClick={() => handleDelete(row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -124,13 +131,15 @@ const MedicationRouteList = ({ medicationRoutes, search }: Props) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search routes"
             />
-            <Button
-              onClick={() => openMedicationRouteForm()}
-              variant="contained"
-              startIcon={<Add sx={{ fontSize: 16 }} />}
-            >
-              New Route
-            </Button>
+            {can('create_medication_route') && (
+              <Button
+                onClick={() => openMedicationRouteForm()}
+                variant="contained"
+                startIcon={<Add sx={{ fontSize: 16 }} />}
+              >
+                New Route
+              </Button>
+            )}
           </Box>
         </Box>
 

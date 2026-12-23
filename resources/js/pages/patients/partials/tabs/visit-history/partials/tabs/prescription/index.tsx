@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
+import { usePermissions } from '@/hooks/use-permissions';
 import {
   Edit as Pencil,
   Add as Plus,
@@ -42,10 +43,14 @@ type Props = {
 };
 const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
   const { openModal, closeModal } = useModal();
+  const { can } = usePermissions();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const isVisitClosed = selectedVisit?.status === 'closed';
-  const [isEditing, setIsEditing] = useState(!prescription && !isVisitClosed);
+  const canEdit =
+    !isVisitClosed &&
+    can(prescription ? 'update_prescription' : 'create_prescription');
+  const [isEditing, setIsEditing] = useState(!prescription && canEdit);
   const [openPrint, setOpenPrint] = useState(false);
   const {
     medicines,
@@ -117,8 +122,8 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     reset({ items: prescriptionItems });
   }, [prescriptionItems, reset]);
   useEffect(() => {
-    setIsEditing(!prescription && !isVisitClosed);
-  }, [prescription, selectedVisit?.id, isVisitClosed]);
+    setIsEditing(!prescription && canEdit);
+  }, [prescription, selectedVisit?.id, canEdit]);
   const availableMedicineOptions = useMemo(() => {
     const existingMedicineIds = new Set(
       fields.map((field) => field.medicine?.id),
@@ -172,7 +177,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     setIsEditing(false);
   };
   const savePrescription = () => {
-    if (!selectedVisit || isVisitClosed || fields.length === 0) {
+    if (!selectedVisit || !canEdit || fields.length === 0) {
       return;
     }
     const hasInvalidItem = fields.some(
@@ -246,7 +251,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
         }}
       >
         <Typography>No Prescription</Typography>
-        {!isVisitClosed && (
+        {canEdit && (
           <Button
             variant="contained"
             onClick={openAddModal}
@@ -337,7 +342,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
                   >
                     Print
                   </Button>
-                  {!isVisitClosed && (
+                  {canEdit && (
                     <Button
                       variant="contained"
                       startIcon={<Pencil sx={{ fontSize: 16 }} />}

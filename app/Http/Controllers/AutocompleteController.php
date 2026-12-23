@@ -2,20 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Traits\Autocompletable;
+use App\Enums\Permission;
+use App\Models\DiagnosticTest;
+use App\Models\Patient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class AutocompleteController extends Controller
 {
+    /**
+     * The searchable models, and the permissions that each allow searching them.
+     * Diagnostic tests are also a lookup list for the para clinic request form.
+     */
+    private const PERMISSIONS = [
+        Patient::class => [Permission::ViewPatient],
+        DiagnosticTest::class => [
+            Permission::ViewDiagnosticTest,
+            Permission::CreateParaClinicRequest,
+            Permission::UpdateParaClinicRequest,
+        ],
+    ];
+
     public function __invoke(Request $request, string $model): JsonResponse
     {
         $class = 'App\\Models\\' . Str::studly(Str::singular($model));
 
-        if (!class_exists($class) || !in_array(Autocompletable::class, class_uses_recursive($class))) {
-            abort(404);
-        }
+        abort_unless(array_key_exists($class, self::PERMISSIONS), 404);
+        abort_unless($request->user()->canAny(self::PERMISSIONS[$class]), 403);
 
         $q = trim((string) $request->query('search', ''));
         $columns = $class::autocompleteSearchable();

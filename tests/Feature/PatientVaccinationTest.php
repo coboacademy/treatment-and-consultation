@@ -86,7 +86,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_second_dose_due_date_uses_interval_from_previous_dose(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -107,7 +107,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_all_doses_completed_has_no_next_dose(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -131,7 +131,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_store_creates_follow_up_appointment_for_next_dose(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -156,7 +156,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_store_rejects_dose_number_beyond_total_doses(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -173,7 +173,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_store_rejects_dose_number_lower_than_recorded(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -199,7 +199,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_update_allows_saving_own_highest_dose(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 
@@ -229,7 +229,7 @@ class PatientVaccinationTest extends TestCase
 
     public function test_update_rejects_dose_number_beyond_total_doses(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
         $vaccine = $this->makeVaccine();
 

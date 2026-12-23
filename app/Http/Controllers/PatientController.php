@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Helpers\GazetteerHelper;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
@@ -75,87 +76,72 @@ class PatientController extends Controller
             'code' => $gazetteer['village']?->code,
         ];
 
-        $allVisits = $patient->visits()->with('createdBy')->latest()->orderByDesc('id')->get();
+        $user = $request->user();
+        $canViewVisits = $user->can(Permission::ViewVisit);
 
-        $selectedVisit = $allVisits->find($request->integer('visit'))
+        $allVisits = $canViewVisits
+            ? $patient->visits()->with('createdBy')->latest()->orderByDesc('id')->get()
+                ->each(fn (Visit $visit) => $visit->hideBillingFrom($user))
+            : collect();
+
+        $selectedVisit = $allVisits->firstWhere('id', $request->integer('visit'))
             ?? $allVisits->firstWhere('status', 'active')
             ?? $allVisits->first();
 
         $selectedVisitId = $selectedVisit?->id;
 
-        $latestWeight = $patient->consultations()
-            ->whereNotNull('weight')
-            ->latest()
-            ->value('weight');
+        $latestWeight = $user->can(Permission::ViewConsultation)
+            ? $patient->consultations()->whereNotNull('weight')->latest()->value('weight')
+            : null;
 
         return Inertia::render('patients/show', [
             'patient' => $patient,
-            'medicalHistory' => Inertia::defer(fn () => app(PatientMedicalHistory::class)->records($patient), 'history'),
+            // Always sent: the page header would otherwise wrongly state that there are no allergies.
             'activeAllergies' => fn () => MedicalHistoryEntry::where('patient_id', $patient->id)
                 ->where('section', 'allergies')->where('status', 'active')->pluck('name'),
             'selectedVisit' => $selectedVisit,
             'allVisits' => $allVisits,
             'latestWeight' => $latestWeight ? (float) $latestWeight : null,
-            'consultations' => Inertia::defer(function () use ($patient, $selectedVisitId) {
-                return $patient->consultations()
-                    ->with('createdBy')
-                    ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
-                    ->latest()
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($c) => [
-                        'id' => $c->id,
-                        'weight' => $c->weight ? (float) $c->weight : null,
-                        'chief_complaint' => $c->chief_complaint,
-                        'diagnosis' => $c->diagnosis,
-                        'fee' => $c->fee ? (float) $c->fee : null,
-                        'created_by' => $c->createdBy?->name,
-                        'created_at' => $c->created_at,
-                    ]);
-            }),
-            'surveillance' => Inertia::defer(function () use ($patient, $selectedVisitId) {
-                return $patient->surveillance()
-                    ->with('createdBy')
-                    ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
-                    ->latest()
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($s) => [
-                        'id' => $s->id,
-                        'systolic' => $s->systolic,
-                        'diastolic' => $s->diastolic,
-                        'pulse' => $s->pulse,
-                        'temperature' => (float) $s->temperature,
-                        'rr' => $s->rr,
-                        'spo2' => $s->spo2,
-                        'o2_supply' => $s->o2_supply,
-                        'note' => $s->note,
-                        'created_by' => $s->createdBy?->name,
-                        'created_at' => $s->created_at,
-                    ]);
-            }),
-            'paraClinicRequests' => Inertia::defer(function () use ($patient, $selectedVisitId) {
-                return $patient->paraClinicRequests()
-                    ->with(['tests'])
-                    ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
-                    ->latest()
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($r) => [
-                        'id' => $r->id,
-                        'request_number' => $r->request_number,
-                        'external_facility_name' => $r->external_facility_name,
-                        'request_date' => $r->request_date ? \Carbon\Carbon::parse($r->request_date)->format('d-m-Y H:i') : null,
-                        'clinical_reason' => $r->clinical_reason,
-                        'provisional_diagnosis' => $r->provisional_diagnosis,
-                        'notes' => $r->notes,
-                        'status' => $r->status,
-                        'payment_status' => $r->payment_status,
-                        'fee' => (float) $r->fee,
-                    ]);
-            }),
-            'consultationDiagnoses' => Inertia::defer(function () use ($selectedVisit) {
-                if (! $selectedVisit) {
+            ...($user->can(Permission::ViewMedicalHistory) ? [
+                'medicalHistory' => Inertia::defer(fn () => app(PatientMedicalHistory::class)->records($patient, $user), 'history'),
+            ] : []),
+            ...($canViewVisits ? [
+                'activeVisits' => Inertia::defer(function () use ($patient) {
+                    return Visit::where('patient_id', $patient->id)
+                        ->where('status', 'active')
+                        ->with('createdBy')
+                        ->latest()
+                        ->get()
+                        ->map(fn ($v) => [
+                            'id' => $v->id,
+                            'type' => $v->type,
+                            'visit_date' => $v->visit_date,
+                            'created_by' => $v->createdBy?->name,
+                        ]);
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewConsultation) ? [
+                'consultations' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                    return $patient->consultations()
+                        ->with('createdBy')
+                        ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
+                        ->latest()
+                        ->paginate(10)
+                        ->withQueryString()
+                        ->through(fn ($c) => [
+                            'id' => $c->id,
+                            'weight' => $c->weight ? (float) $c->weight : null,
+                            'chief_complaint' => $c->chief_complaint,
+                            'diagnosis' => $c->diagnosis,
+                            'fee' => $c->fee ? (float) $c->fee : null,
+                            'created_by' => $c->createdBy?->name,
+                            'created_at' => $c->created_at,
+                        ]);
+                }),
+            ] : []),
+            // Printed on prescriptions and offered in the request form, so it is empty rather than missing.
+            'consultationDiagnoses' => Inertia::defer(function () use ($selectedVisit, $user) {
+                if (! $selectedVisit || ! $user->can(Permission::ViewConsultation)) {
                     return [];
                 }
 
@@ -167,151 +153,198 @@ class PatientController extends Controller
                     ->unique()
                     ->values();
             }),
-            'medicationOrders' => Inertia::defer(function () use ($selectedVisit) {
-                if (! $selectedVisit) {
-                    return ['data' => [], 'current_page' => 1, 'last_page' => 1, 'per_page' => 10, 'total' => 0, 'from' => 0, 'to' => 0];
-                }
+            ...($user->can(Permission::ViewSurveillance) ? [
+                'surveillance' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                    return $patient->surveillance()
+                        ->with('createdBy')
+                        ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
+                        ->latest()
+                        ->paginate(10)
+                        ->withQueryString()
+                        ->through(fn ($s) => [
+                            'id' => $s->id,
+                            'systolic' => $s->systolic,
+                            'diastolic' => $s->diastolic,
+                            'pulse' => $s->pulse,
+                            'temperature' => (float) $s->temperature,
+                            'rr' => $s->rr,
+                            'spo2' => $s->spo2,
+                            'o2_supply' => $s->o2_supply,
+                            'note' => $s->note,
+                            'created_by' => $s->createdBy?->name,
+                            'created_at' => $s->created_at,
+                        ]);
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewParaClinicRequest) ? [
+                'paraClinicRequests' => Inertia::defer(function () use ($patient, $selectedVisitId) {
+                    return $patient->paraClinicRequests()
+                        ->with(['tests'])
+                        ->when($selectedVisitId, fn ($q) => $q->where('visit_id', $selectedVisitId))
+                        ->latest()
+                        ->paginate(10)
+                        ->withQueryString()
+                        ->through(fn ($r) => [
+                            'id' => $r->id,
+                            'request_number' => $r->request_number,
+                            'external_facility_name' => $r->external_facility_name,
+                            'request_date' => $r->request_date ? \Carbon\Carbon::parse($r->request_date)->format('d-m-Y H:i') : null,
+                            'clinical_reason' => $r->clinical_reason,
+                            'provisional_diagnosis' => $r->provisional_diagnosis,
+                            'notes' => $r->notes,
+                            'status' => $r->status,
+                            'payment_status' => $r->payment_status,
+                            'fee' => (float) $r->fee,
+                        ]);
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewMedicationOrder) ? [
+                'medicationOrders' => Inertia::defer(function () use ($selectedVisit) {
+                    if (! $selectedVisit) {
+                        return ['data' => [], 'current_page' => 1, 'last_page' => 1, 'per_page' => 10, 'total' => 0, 'from' => 0, 'to' => 0];
+                    }
 
-                return $selectedVisit->medicationOrders()
-                    ->with(['medicine', 'route', 'createdBy', 'administrations' => fn ($q) => $q->orderBy('scheduled_at')])
-                    ->latest()
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($m) => [
-                        'id' => $m->id,
-                        'medicine' => $m->medicine ? ['id' => $m->medicine->id, 'name' => $m->medicine->name, 'unit_price' => $m->medicine->unit_price ? (float) $m->medicine->unit_price : null] : null,
-                        'route' => $m->route ? ['id' => $m->route->id, 'name' => $m->route->name] : null,
-                        'dosage' => (float) $m->dosage,
-                        'unit' => $m->unit,
-                        'interval' => $m->interval,
-                        'duration' => $m->duration,
-                        'cycle_no' => $m->cycle_no,
-                        'status' => $m->status,
-                        'starts_at' => $m->starts_at?->toISOString(),
-                        'notes' => $m->notes,
-                        'created_by' => $m->createdBy?->name,
-                        'created_at' => $m->created_at,
-                        'administrations' => $m->administrations->map(fn ($a) => [
-                            'id' => $a->id,
-                            'cycle_no' => $a->cycle_no,
-                            'administration_no' => $a->administration_no,
-                            'total_administrations' => $a->total_administrations,
-                            'scheduled_at' => $a->scheduled_at->toISOString(),
-                            'administered_at' => $a->administered_at?->toISOString(),
-                            'status' => $a->status,
-                            'administered_by' => $a->administeredBy?->name,
-                            'unit_price' => $a->unit_price ? (float) $a->unit_price : null,
-                            'reason' => $a->reason,
-                            'note' => $a->note,
+                    return $selectedVisit->medicationOrders()
+                        ->with(['medicine', 'route', 'createdBy', 'administrations' => fn ($q) => $q->orderBy('scheduled_at')])
+                        ->latest()
+                        ->paginate(10)
+                        ->withQueryString()
+                        ->through(fn ($m) => [
+                            'id' => $m->id,
+                            'medicine' => $m->medicine ? ['id' => $m->medicine->id, 'name' => $m->medicine->name, 'unit_price' => $m->medicine->unit_price ? (float) $m->medicine->unit_price : null] : null,
+                            'route' => $m->route ? ['id' => $m->route->id, 'name' => $m->route->name] : null,
+                            'dosage' => (float) $m->dosage,
+                            'unit' => $m->unit,
+                            'interval' => $m->interval,
+                            'duration' => $m->duration,
+                            'cycle_no' => $m->cycle_no,
+                            'status' => $m->status,
+                            'starts_at' => $m->starts_at?->toISOString(),
+                            'notes' => $m->notes,
+                            'created_by' => $m->createdBy?->name,
+                            'created_at' => $m->created_at,
+                            'administrations' => $m->administrations->map(fn ($a) => [
+                                'id' => $a->id,
+                                'cycle_no' => $a->cycle_no,
+                                'administration_no' => $a->administration_no,
+                                'total_administrations' => $a->total_administrations,
+                                'scheduled_at' => $a->scheduled_at->toISOString(),
+                                'administered_at' => $a->administered_at?->toISOString(),
+                                'status' => $a->status,
+                                'administered_by' => $a->administeredBy?->name,
+                                'unit_price' => $a->unit_price ? (float) $a->unit_price : null,
+                                'reason' => $a->reason,
+                                'note' => $a->note,
+                            ])->values(),
+                        ]);
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewPrescription) ? [
+                'prescription' => Inertia::defer(function () use ($selectedVisit) {
+                    if (! $selectedVisit) {
+                        return null;
+                    }
+
+                    $prescription = $selectedVisit->prescriptions()
+                        ->with(['items.medicine', 'items.route', 'items.unit', 'createdBy'])
+                        ->latest()
+                        ->first();
+
+                    if (! $prescription) {
+                        return null;
+                    }
+
+                    return [
+                        'id' => $prescription->id,
+                        'visit_id' => $prescription->visit_id,
+                        'notes' => $prescription->notes,
+                        'created_by' => $prescription->createdBy?->name,
+                        'created_at' => $prescription->created_at,
+                        'items' => $prescription->items->map(fn ($i) => [
+                            'id' => $i->id,
+                            'medicine' => $i->medicine ? ['id' => $i->medicine->id, 'name' => $i->medicine->name] : null,
+                            'route' => $i->route ? ['id' => $i->route->id, 'name' => $i->route->name] : null,
+                            'unit' => $i->unit ? ['id' => $i->unit->id, 'name' => $i->unit->name] : null,
+                            'morning' => $i->morning !== null ? (float) $i->morning : null,
+                            'afternoon' => $i->afternoon !== null ? (float) $i->afternoon : null,
+                            'evening' => $i->evening !== null ? (float) $i->evening : null,
+                            'night' => $i->night !== null ? (float) $i->night : null,
+                            'number_of_day' => $i->number_of_day,
+                            'quantity' => $i->quantity ? (float) $i->quantity : null,
+                            'notes' => $i->notes,
+                            'medicine_instruction_id' => $i->medicine_instruction_id,
                         ])->values(),
-                    ]);
-            }),
-            'activeVisits' => Inertia::defer(function () use ($patient) {
-                return Visit::where('patient_id', $patient->id)
-                    ->where('status', 'active')
-                    ->with('createdBy')
-                    ->latest()
+                    ];
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewDispensing) ? [
+                'dispensings' => Inertia::defer(function () use ($patient) {
+                    return $patient->medicineDispensings()
+                        ->with([
+                            'medicine' => fn ($query) => $query->withTrashed()->with('unit'),
+                            'unit',
+                            'visit',
+                            'dispensedBy',
+                        ])
+                        ->latest('dispensed_at')
+                        ->paginate(10)
+                        ->withQueryString()
+                        ->through(fn ($dispensing) => [
+                            'id' => $dispensing->id,
+                            'medicine' => $dispensing->medicine ? [
+                                'id' => $dispensing->medicine->id,
+                                'name' => $dispensing->medicine->name,
+                            ] : null,
+                            'quantity' => (float) $dispensing->quantity,
+                            'unit' => $dispensing->unit?->name ?? $dispensing->medicine?->unit?->name,
+                            'visit' => $dispensing->visit ? [
+                                'id' => $dispensing->visit->id,
+                                'type' => $dispensing->visit->type,
+                                'created_at' => $dispensing->visit->created_at?->toISOString(),
+                            ] : null,
+                            'notes' => $dispensing->notes,
+                            'dispensed_by' => $dispensing->dispensedBy?->name,
+                            'dispensed_at' => $dispensing->dispensed_at?->toISOString(),
+                        ]);
+                }),
+            ] : []),
+            // Lookup lists for the medication, prescription and dispensing forms
+            ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing]) ? [
+                'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'strength'])->map(fn ($medicine) => [
+                    'id' => $medicine->id,
+                    'name' => $medicine->name,
+                    'unit_id' => $medicine->unit_id,
+                    'strength' => $medicine->strength,
+                    'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,
+                ])),
+                'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),
+                'medicationRoutes' => Inertia::defer(fn () => MedicationRoute::orderBy('name')->get(['id', 'name'])),
+                'medicineInstructions' => Inertia::defer(fn () => MedicineInstruction::orderBy('name')->get(['id', 'name'])),
+            ] : []),
+            ...($user->can(Permission::ViewVaccination) ? [
+                'vaccineCourses' => Inertia::defer(fn () => VaccineCourse::where('patient_id', $patient->id)
+                    ->with('doses.recorder:id,name')
+                    ->latest('id')
                     ->get()
-                    ->map(fn ($v) => [
-                        'id' => $v->id,
-                        'type' => $v->type,
-                        'visit_date' => $v->visit_date,
-                        'created_by' => $v->createdBy?->name,
-                    ]);
-            }),
-            'medicines' => Inertia::defer(fn () => Medicine::with('unit')->orderBy('name')->get(['id', 'name', 'unit_id', 'strength'])->map(fn ($medicine) => [
-                'id' => $medicine->id,
-                'name' => $medicine->name,
-                'unit_id' => $medicine->unit_id,
-                'strength' => $medicine->strength,
-                'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,
-            ])),
-            'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),
-            'medicationRoutes' => Inertia::defer(fn () => MedicationRoute::orderBy('name')->get(['id', 'name'])),
-            'medicineInstructions' => Inertia::defer(fn () => MedicineInstruction::orderBy('name')->get(['id', 'name'])),
-            'prescription' => Inertia::defer(function () use ($selectedVisit) {
-                if (! $selectedVisit) {
-                    return null;
-                }
-
-                $prescription = $selectedVisit->prescriptions()
-                    ->with(['items.medicine', 'items.route', 'items.unit', 'createdBy'])
-                    ->latest()
-                    ->first();
-
-                if (! $prescription) {
-                    return null;
-                }
-
-                return [
-                    'id' => $prescription->id,
-                    'visit_id' => $prescription->visit_id,
-                    'notes' => $prescription->notes,
-                    'created_by' => $prescription->createdBy?->name,
-                    'created_at' => $prescription->created_at,
-                    'items' => $prescription->items->map(fn ($i) => [
-                        'id' => $i->id,
-                        'medicine' => $i->medicine ? ['id' => $i->medicine->id, 'name' => $i->medicine->name] : null,
-                        'route' => $i->route ? ['id' => $i->route->id, 'name' => $i->route->name] : null,
-                        'unit' => $i->unit ? ['id' => $i->unit->id, 'name' => $i->unit->name] : null,
-                        'morning' => $i->morning !== null ? (float) $i->morning : null,
-                        'afternoon' => $i->afternoon !== null ? (float) $i->afternoon : null,
-                        'evening' => $i->evening !== null ? (float) $i->evening : null,
-                        'night' => $i->night !== null ? (float) $i->night : null,
-                        'number_of_day' => $i->number_of_day,
-                        'quantity' => $i->quantity ? (float) $i->quantity : null,
-                        'notes' => $i->notes,
-                        'medicine_instruction_id' => $i->medicine_instruction_id,
-                    ])->values(),
-                ];
-            }),
-            'vaccineCourses' => Inertia::defer(fn () => VaccineCourse::where('patient_id', $patient->id)
-                ->with('doses.recorder:id,name')
-                ->latest('id')
-                ->get()
-                ->map(fn (VaccineCourse $course) => $course->summary()), 'courses'),
-            'vaccineOptions' => Inertia::defer(fn () => Vaccine::with('ageRules')
-                ->orderBy('name')->get(['id', 'name'])
-                ->map(fn (Vaccine $vaccine) => [
-                    'id' => $vaccine->id,
-                    'name' => $vaccine->name,
-                    'dates' => $schedules->standardDates($patient, $vaccine),
-                ]), 'courses'),
-            'attachments' => Inertia::defer(function () use ($patient, $selectedVisit) {
-                return $selectedVisit
-                    ? $selectedVisit->attachments()->with('uploadedBy')->latest()->get()
-                    : $patient->attachments()->with('uploadedBy')->latest()->get();
-            }),
-            'dispensings' => Inertia::defer(function () use ($patient) {
-                return $patient->medicineDispensings()
-                    ->with([
-                        'medicine' => fn ($query) => $query->withTrashed()->with('unit'),
-                        'unit',
-                        'visit',
-                        'dispensedBy',
-                    ])
-                    ->latest('dispensed_at')
-                    ->paginate(10)
-                    ->withQueryString()
-                    ->through(fn ($dispensing) => [
-                        'id' => $dispensing->id,
-                        'medicine' => $dispensing->medicine ? [
-                            'id' => $dispensing->medicine->id,
-                            'name' => $dispensing->medicine->name,
-                        ] : null,
-                        'quantity' => (float) $dispensing->quantity,
-                        'unit' => $dispensing->unit?->name ?? $dispensing->medicine?->unit?->name,
-                        'visit' => $dispensing->visit ? [
-                            'id' => $dispensing->visit->id,
-                            'type' => $dispensing->visit->type,
-                            'created_at' => $dispensing->visit->created_at?->toISOString(),
-                        ] : null,
-                        'notes' => $dispensing->notes,
-                        'dispensed_by' => $dispensing->dispensedBy?->name,
-                        'dispensed_at' => $dispensing->dispensed_at?->toISOString(),
-                    ]);
-            }),
-            'billing' => Inertia::defer(fn () => $selectedVisit?->billingSummary()),
+                    ->map(fn (VaccineCourse $course) => $course->summary()), 'courses'),
+                'vaccineOptions' => Inertia::defer(fn () => Vaccine::with('ageRules')
+                    ->orderBy('name')->get(['id', 'name'])
+                    ->map(fn (Vaccine $vaccine) => [
+                        'id' => $vaccine->id,
+                        'name' => $vaccine->name,
+                        'dates' => $schedules->standardDates($patient, $vaccine),
+                    ]), 'courses'),
+            ] : []),
+            ...($user->can(Permission::ViewAttachment) ? [
+                'attachments' => Inertia::defer(function () use ($patient, $selectedVisit) {
+                    return $selectedVisit
+                        ? $selectedVisit->attachments()->with('uploadedBy')->latest()->get()
+                        : $patient->attachments()->with('uploadedBy')->latest()->get();
+                }),
+            ] : []),
+            ...($user->can(Permission::ViewBilling) ? [
+                'billing' => Inertia::defer(fn () => $selectedVisit?->billingSummary()),
+            ] : []),
         ]);
     }
 

@@ -1,3 +1,5 @@
+import type { Permission } from './permission';
+
 export interface User {
   id: number;
   name: string;
@@ -7,4 +9,5 @@ export interface User {
 
 export interface Auth {
   user: User | null;
+  permissions: Permission[];
 }

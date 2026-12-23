@@ -1,4 +1,5 @@
 import { ORDER_STATUS } from '@/config/status-badges';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Box } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
@@ -24,6 +25,8 @@ const MedicationOrderGroup = ({
   onEdit,
 }: MedicationOrderGroupProps) => {
   const { openAlert } = useModal();
+  const { can } = usePermissions();
+  const canUpdateOrder = can('update_medication_order');
   const statusBadge = ORDER_STATUS[order.status] ?? ORDER_STATUS.active;
   const medicineName = order.medicine?.name ?? 'Unknown';
   const unitPrice = order.medicine?.unit_price;
@@ -164,7 +167,7 @@ const MedicationOrderGroup = ({
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}
         >
-          {canEdit && (
+          {canUpdateOrder && canEdit && (
             <IconButton
               onClick={() => onEdit(order)}
               aria-label="Edit order"
@@ -173,7 +176,7 @@ const MedicationOrderGroup = ({
               <Pencil sx={{ fontSize: 14 }} />
             </IconButton>
           )}
-          {order.status === 'active' && (
+          {canUpdateOrder && order.status === 'active' && (
             <>
               <Button variant="outline" size="sm" onClick={handleHold}>
                 <Pause sx={{ fontSize: 14 }} /> Hold
@@ -183,7 +186,7 @@ const MedicationOrderGroup = ({
               </Button>
             </>
           )}
-          {order.status === 'on_hold' && (
+          {canUpdateOrder && order.status === 'on_hold' && (
             <>
               <Button variant="outline" size="sm" onClick={handleResume}>
                 <Play sx={{ fontSize: 14 }} /> Resume
@@ -193,7 +196,7 @@ const MedicationOrderGroup = ({
               </Button>
             </>
           )}
-          {order.status === 'completed' && (
+          {canUpdateOrder && order.status === 'completed' && (
             <>
               <Button variant="outline" size="sm" onClick={handleContinue}>
                 <RotateCcw sx={{ fontSize: 14 }} /> Continue

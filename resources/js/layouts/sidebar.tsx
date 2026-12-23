@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
 import { text } from '@/utils/text';
 import { sidebarItems } from '@/config/navigation';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { ISidebarOption } from '@/interfaces';
+import type { Permission } from '@/types';
 import {
   ChevronRight,
   ExpandMore as ChevronDown,
@@ -33,8 +35,21 @@ const SidebarLink = React.forwardRef<
   </InertiaLink>
 ));
 SidebarLink.displayName = 'SidebarLink';
+const getVisibleItems = (
+  items: ISidebarOption[],
+  can: (permission: Permission) => boolean,
+): ISidebarOption[] =>
+  items
+    .filter((item) => !item.permission || can(item.permission))
+    .map((item) =>
+      item.children
+        ? { ...item, children: getVisibleItems(item.children, can) }
+        : item,
+    )
+    .filter((item) => !item.children || item.children.length > 0);
 const Sidebar = () => {
   const theme = useTheme();
+  const { can } = usePermissions();
   const t = text;
   const { url, props: pageProps } = usePage();
   const user = pageProps.auth?.user;
@@ -310,7 +325,9 @@ const Sidebar = () => {
         }}
       >
         <List sx={{ p: 0 }}>
-          {sidebarItems.map((item) => renderSidebarItem(item))}
+          {getVisibleItems(sidebarItems, can).map((item) =>
+            renderSidebarItem(item),
+          )}
         </List>
       </Box>
 

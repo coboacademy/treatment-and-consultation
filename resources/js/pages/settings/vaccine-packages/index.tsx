@@ -14,6 +14,7 @@ import {
   Edit as Pencil,
 } from '@mui/icons-material';
 import DataTable, { Column } from '@/components/ui/table/data-table';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useModal } from '@/components/ui/modal';
 import { IVaccinePackage } from '@/interfaces';
 import VaccinePackageForm from './partials/vaccine-package-form';
@@ -25,6 +26,7 @@ type Props = {
 
 const VaccinePackagesIndex = () => {
   const { openModal, openAlert, closeModal } = useModal();
+  const { can } = usePermissions();
   const { packages, vaccines } = usePage<Props>().props;
 
   const openCreate = () => {
@@ -114,16 +116,20 @@ const VaccinePackagesIndex = () => {
       header: 'Actions',
       cell: (row) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title={'Edit'}>
-            <IconButton size="small" onClick={() => openEdit(row)}>
-              <Pencil fontSize="small" color="info" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={'Delete'}>
-            <IconButton size="small" onClick={() => openDelete(row)}>
-              <Trash fontSize="small" color="error" />
-            </IconButton>
-          </Tooltip>
+          {can('update_vaccine_package') && (
+            <Tooltip title={'Edit'}>
+              <IconButton size="small" onClick={() => openEdit(row)}>
+                <Pencil fontSize="small" color="info" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {can('delete_vaccine_package') && (
+            <Tooltip title={'Delete'}>
+              <IconButton size="small" onClick={() => openDelete(row)}>
+                <Trash fontSize="small" color="error" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },
@@ -138,13 +144,15 @@ const VaccinePackagesIndex = () => {
           sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}
         >
           <Typography variant="h6">{'Vaccine Packages'}</Typography>
-          <Button
-            variant="contained"
-            startIcon={<Plus fontSize="small" />}
-            onClick={openCreate}
-          >
-            {'New Package'}
-          </Button>
+          {can('create_vaccine_package') && (
+            <Button
+              variant="contained"
+              startIcon={<Plus fontSize="small" />}
+              onClick={openCreate}
+            >
+              {'New Package'}
+            </Button>
+          )}
         </Stack>
         <DataTable
           data={packages}

@@ -25,6 +25,7 @@ import {
   type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { useModal } from '@/components/ui/modal';
+import { usePermissions } from '@/hooks/use-permissions';
 import SearchBar from '@/components/common/search-bar';
 import { formatDate } from '@/utils/format';
 import AppointmentForm from './partials/create-or-edit';
@@ -73,6 +74,7 @@ type Props = {
 
 const Appointment = () => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const {
     appointments,
     search: searchProp,
@@ -259,29 +261,34 @@ const Appointment = () => {
       type: 'actions',
       headerName: 'សកម្មភាព',
       width: 120,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`view-${params.id}`}
-          icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
-          label="View appointment"
-          onClick={() => handleView(params.row as IAppointment)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
-          label="Edit appointment"
-          onClick={() => handleEdit(params.row as IAppointment)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
-          label="Delete appointment"
-          onClick={() => handleDelete(params.row as IAppointment)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          <GridActionsCellItem
+            key={`view-${params.id}`}
+            icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
+            label="View appointment"
+            onClick={() => handleView(params.row as IAppointment)}
+            showInMenu={false}
+          />,
+          can('update_appointment') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
+              label="Edit appointment"
+              onClick={() => handleEdit(params.row as IAppointment)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_appointment') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
+              label="Delete appointment"
+              onClick={() => handleDelete(params.row as IAppointment)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -380,15 +387,17 @@ const Appointment = () => {
               <MenuItem value="no_show">No Show</MenuItem>
             </Select>
           </Stack>
-          <Button
-            onClick={handleCreate}
-            variant="contained"
-            size="large"
-            startIcon={<Plus sx={{ fontSize: 16 }} />}
-            sx={{ minWidth: { xs: '100%', md: 180 } }}
-          >
-            New Appointment
-          </Button>
+          {can('create_appointment') && (
+            <Button
+              onClick={handleCreate}
+              variant="contained"
+              size="large"
+              startIcon={<Plus sx={{ fontSize: 16 }} />}
+              sx={{ minWidth: { xs: '100%', md: 180 } }}
+            >
+              New Appointment
+            </Button>
+          )}
         </Paper>
 
         <Box sx={{ flex: 1, minHeight: 0 }}>

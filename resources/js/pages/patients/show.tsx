@@ -5,6 +5,8 @@ import {
   IVisit,
   IVisitWithMetaData,
 } from '@/interfaces';
+import { usePermissions } from '@/hooks/use-permissions';
+import type { Permission } from '@/types';
 import {
   AttachFile,
   Assignment,
@@ -66,57 +68,92 @@ type TabDef = {
   key: Tab;
   label: string;
   icon: ElementType;
+  permission: Permission;
   requiresIpd?: boolean;
 };
 type PatientSection = 'medical-history' | 'visit-history' | 'vaccination';
 const ALL_TABS: TabDef[] = [
   {
     key: 'consultation',
+    permission: 'view_consultation',
     label: 'Consultation',
     icon: ConsultationIcon,
   },
   {
     key: 'prescription',
+    permission: 'view_prescription',
     label: 'Prescription',
     icon: Assignment,
   },
   {
     key: 'dispensing',
+    permission: 'view_dispensing',
     label: 'Dispensing',
     icon: LocalPharmacy,
   },
   {
     key: 'para-clinic',
+    permission: 'view_para_clinic_request',
     label: 'Para Clinic',
     icon: BiotechIcon,
   },
   {
     key: 'attachment',
+    permission: 'view_attachment',
     label: 'Attachment',
     icon: AttachFile,
   },
   {
     key: 'billing',
+    permission: 'view_billing',
     label: 'Billing',
     icon: ReceiptLong,
   },
   {
     key: 'medication-orders',
+    permission: 'view_medication_order',
     label: 'Medication Orders',
     icon: Medication,
     requiresIpd: true,
   },
   {
     key: 'medication-administration',
+    permission: 'view_medication_order',
     label: 'Medication Administration',
     icon: MedicalServices,
     requiresIpd: true,
   },
   {
     key: 'surveillance',
+    permission: 'view_surveillance',
     label: 'Surveillance',
     icon: MonitorHeart,
     requiresIpd: true,
+  },
+];
+const ALL_SECTIONS: {
+  key: PatientSection;
+  label: string;
+  icon: ElementType;
+  permission: Permission;
+}[] = [
+  {
+    key: 'medical-history',
+    label: 'Medical History',
+    icon: MedicalInformation,
+    permission: 'view_medical_history',
+  },
+  {
+    key: 'visit-history',
+    label: 'Visit History',
+    icon: History,
+    permission: 'view_visit',
+  },
+  {
+    key: 'vaccination',
+    label: 'Vaccination',
+    icon: Vaccines,
+    permission: 'view_vaccination',
   },
 ];
 const VISIT_HISTORY_WIDTH = 'clamp(252px, 24%, 315px)';
@@ -140,24 +177,29 @@ const PatientShow = ({ patient }: Props) => {
     latestWeight: number | null;
     activeAllergies: string[];
   }>().props;
-  const visibleTabs =
-    selectedVisit?.type === 'IPD'
-      ? ALL_TABS
-      : ALL_TABS.filter((t) => !t.requiresIpd);
-  const [activeTab, setActiveTab] = useState<Tab>(() => {
+  const { can } = usePermissions();
+  const canCreateVisit = can('create_visit');
+  const visibleSections = ALL_SECTIONS.filter((s) => can(s.permission));
+  const visibleTabs = ALL_TABS.filter(
+    (t) =>
+      can(t.permission) && (!t.requiresIpd || selectedVisit?.type === 'IPD'),
+  );
+  const [activeTab, setActiveTab] = useState<Tab | undefined>(() => {
     if (tabFromUrl && visibleTabs.some((t) => t.key === tabFromUrl))
       return tabFromUrl as Tab;
-    return (visibleTabs[0]?.key as Tab) ?? 'consultation';
+    return visibleTabs[0]?.key;
   });
-  const [activeSection, setActiveSection] = useState<PatientSection>(() => {
-    if (
-      sectionFromUrl === 'medical-history' ||
-      sectionFromUrl === 'visit-history' ||
-      sectionFromUrl === 'vaccination'
-    ) {
-      return sectionFromUrl;
-    }
-    return tabFromUrl === 'vaccination' ? 'vaccination' : 'visit-history';
+  const [activeSection, setActiveSection] = useState<
+    PatientSection | undefined
+  >(() => {
+    const requestedSection =
+      sectionFromUrl ??
+      (tabFromUrl === 'vaccination' ? 'vaccination' : 'visit-history');
+    const section =
+      visibleSections.find((s) => s.key === requestedSection) ??
+      visibleSections.find((s) => s.key === 'visit-history') ??
+      visibleSections[0];
+    return section?.key;
   });
   const { openAlert } = useModal();
   const { toast } = useToast();
@@ -207,7 +249,7 @@ const PatientShow = ({ patient }: Props) => {
   const handleSectionChange = (_: SyntheticEvent, section: PatientSection) => {
     setActiveSection(section);
     setVisitDrawerOpen(false);
-    if (section === 'medical-history') setActiveTab('consultation');
+    if (section === 'medical-history') setActiveTab(visibleTabs[0]?.key);
     const url = new URL(window.location.href);
     url.searchParams.set('section', section);
     window.history.replaceState({}, '', url);
@@ -244,15 +286,17 @@ const PatientShow = ({ patient }: Props) => {
   };
   const visitHistory = (
     <>
-      <Button
-        fullWidth
-        variant="contained"
-        startIcon={<PlayArrow />}
-        onClick={handleStartNewVisit}
-        disabled={hasActiveVisit || isStartingVisit}
-      >
-        Start New Visit
-      </Button>
+      {canCreateVisit && (
+        <Button
+          fullWidth
+          variant="contained"
+          startIcon={<PlayArrow />}
+          onClick={handleStartNewVisit}
+          disabled={hasActiveVisit || isStartingVisit}
+        >
+          Start New Visit
+        </Button>
+      )}
       <VisitHistory
         allVisits={allVisits}
         selectedVisit={selectedVisit}
@@ -297,35 +341,22 @@ const PatientShow = ({ patient }: Props) => {
           <Tabs
             aria-label="Patient sections"
             sx={{ flexShrink: 0 }}
-            value={activeSection}
+            value={activeSection ?? false}
             onChange={handleSectionChange}
             variant="scrollable"
             scrollButtons="auto"
           >
-            <Tab
-              id="patient-medical-history-tab"
-              value="medical-history"
-              aria-controls="patient-detail-panel"
-              label="Medical History"
-              icon={<MedicalInformation sx={{ fontSize: 18 }} />}
-              iconPosition="start"
-            />
-            <Tab
-              id="patient-visit-history-tab"
-              value="visit-history"
-              aria-controls="patient-detail-panel"
-              label="Visit History"
-              icon={<History sx={{ fontSize: 18 }} />}
-              iconPosition="start"
-            />
-            <Tab
-              id="patient-vaccination-tab"
-              value="vaccination"
-              aria-controls="patient-detail-panel"
-              label="Vaccination"
-              icon={<Vaccines sx={{ fontSize: 18 }} />}
-              iconPosition="start"
-            />
+            {visibleSections.map(({ key, label, icon: Icon }) => (
+              <Tab
+                key={key}
+                id={`patient-${key}-tab`}
+                value={key}
+                aria-controls="patient-detail-panel"
+                label={label}
+                icon={<Icon sx={{ fontSize: 18 }} />}
+                iconPosition="start"
+              />
+            ))}
           </Tabs>
 
           <Box
@@ -349,7 +380,11 @@ const PatientShow = ({ patient }: Props) => {
                 activeSection === 'visit-history' ? 'auto' : 'stable',
             }}
           >
-            {activeSection === 'medical-history' ? (
+            {!activeSection ? (
+              <Typography sx={{ p: 3, color: 'text.secondary' }}>
+                Your role does not include any section of the patient record.
+              </Typography>
+            ) : activeSection === 'medical-history' ? (
               <Deferred data="medicalHistory" fallback={<TabLoading />}>
                 <MedicalHistory patientId={patient.id} />
               </Deferred>
@@ -494,7 +529,7 @@ const PatientShow = ({ patient }: Props) => {
                       >
                         Visit History
                       </Button>
-                      {!hasActiveVisit && (
+                      {canCreateVisit && !hasActiveVisit && (
                         <Button
                           sx={{
                             display: {
@@ -515,7 +550,7 @@ const PatientShow = ({ patient }: Props) => {
                   </Box>
                   <Tabs
                     aria-label="Visit History"
-                    value={activeTab}
+                    value={activeTab ?? false}
                     onChange={handleTabChange}
                     variant="scrollable"
                     scrollButtons="auto"
@@ -553,13 +588,19 @@ const PatientShow = ({ patient }: Props) => {
                       flex: 1,
                     }}
                   >
-                    <TabContent
-                      tab={activeTab}
-                      patientId={patient.id}
-                      patient={patient}
-                      selectedVisit={selectedVisit}
-                      prescription={prescription}
-                    />
+                    {activeTab ? (
+                      <TabContent
+                        tab={activeTab}
+                        patientId={patient.id}
+                        patient={patient}
+                        selectedVisit={selectedVisit}
+                        prescription={prescription}
+                      />
+                    ) : (
+                      <Typography color="text.secondary">
+                        Your role does not include any part of this visit.
+                      </Typography>
+                    )}
                   </Box>
                 </Box>
               </Paper>
@@ -578,7 +619,7 @@ const PatientShow = ({ patient }: Props) => {
                 <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   No visits yet
                 </Typography>
-                {!hasActiveVisit && (
+                {canCreateVisit && !hasActiveVisit && (
                   <Button
                     variant="contained"
                     size="small"

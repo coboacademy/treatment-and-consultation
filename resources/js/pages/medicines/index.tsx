@@ -13,6 +13,7 @@ import {
 } from '@mui/x-data-grid';
 import { usePagination } from '@/hooks/use-pagination';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePermissions } from '@/hooks/use-permissions';
 import SearchBar from '@/components/common/search-bar';
 import { formatDate } from '@/utils/format';
 import { Box, Typography, Button } from '@mui/material';
@@ -27,6 +28,7 @@ interface PaginatedData<T> {
 }
 const Medicine = () => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const {
     medicines,
     units,
@@ -132,22 +134,33 @@ const Medicine = () => {
       type: 'actions',
       headerName: 'Action',
       width: 120,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={'Edit {{name}}'.replace('{{name}}', String(params.row.name))}
-          onClick={() => handleEdit(params.row as IMedicine)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete {{name}}'.replace('{{name}}', String(params.row.name))}
-          onClick={() => handleDelete(params.row as IMedicine)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          can('update_medicine') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ color: 'info.main' }} />}
+              label={'Edit {{name}}'.replace(
+                '{{name}}',
+                String(params.row.name),
+              )}
+              onClick={() => handleEdit(params.row as IMedicine)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_medicine') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label={'Delete {{name}}'.replace(
+                '{{name}}',
+                String(params.row.name),
+              )}
+              onClick={() => handleDelete(params.row as IMedicine)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
   return (
@@ -178,13 +191,15 @@ const Medicine = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={'Search medicine'}
             />
-            <Button
-              onClick={handleCreate}
-              variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
-            >
-              {'New Medicine'}
-            </Button>
+            {can('create_medicine') && (
+              <Button
+                onClick={handleCreate}
+                variant="contained"
+                startIcon={<Plus sx={{ fontSize: 16 }} />}
+              >
+                {'New Medicine'}
+              </Button>
+            )}
           </Box>
         </Box>
 

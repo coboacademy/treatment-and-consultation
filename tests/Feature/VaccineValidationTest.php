@@ -45,7 +45,7 @@ class VaccineValidationTest extends TestCase
         $payload = $this->validPayload();
         $payload['age_rules'] = [];
 
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $payload);
 
         $response->assertSessionHasErrors(['age_rules']);
@@ -55,7 +55,7 @@ class VaccineValidationTest extends TestCase
     {
         Vaccine::create(['name' => 'BCG', 'created_by' => null]);
 
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload());
 
         $response->assertSessionHasErrors(['name']);
@@ -63,7 +63,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_store_rejects_non_positive_amount(): void
     {
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload([
                 'age_rules' => [
                     ['dose_rules' => [['amount' => 0]]],
@@ -75,7 +75,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_store_requires_interval_on_follow_up_doses(): void
     {
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload([
                 'age_rules' => [
                     ['dose_rules' => [
@@ -93,7 +93,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_store_rejects_max_age_below_min_age_across_units(): void
     {
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload([
                 'age_rules' => [
                     [
@@ -110,7 +110,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_store_requires_max_age_unit_when_max_age_set(): void
     {
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload([
                 'age_rules' => [
                     ['max_age' => 10, 'max_age_unit' => null],
@@ -122,7 +122,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_store_accepts_valid_payload(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $response = $this->actingAs($user)->post('/vaccines', $this->validPayload());
 
@@ -133,7 +133,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_update_rejects_age_rule_owned_by_another_vaccine(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $own = Vaccine::create(['name' => 'Own', 'created_by' => $user->id]);
         $other = Vaccine::create(['name' => 'Other', 'created_by' => $user->id]);
         $otherRule = $other->ageRules()->create([
@@ -158,7 +158,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_update_keeps_own_name_and_own_age_rule(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $vaccine = Vaccine::create(['name' => 'BCG', 'created_by' => $user->id]);
         $rule = $vaccine->ageRules()->create([
             'min_age' => 0,
@@ -182,7 +182,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_update_rejects_name_of_another_vaccine(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $vaccine = Vaccine::create(['name' => 'Mine', 'created_by' => $user->id]);
         Vaccine::create(['name' => 'Taken', 'created_by' => $user->id]);
 
@@ -194,7 +194,7 @@ class VaccineValidationTest extends TestCase
 
     public function test_update_rejects_zero_amount(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $vaccine = Vaccine::create(['name' => 'Mine', 'created_by' => $user->id]);
 
         $response = $this->actingAs($user)->put("/vaccines/{$vaccine->id}", $this->validPayload([

@@ -23,6 +23,7 @@ import {
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
 import { text } from '@/utils/text';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useModal } from '@/components/ui/modal';
 import AdministerDoseForm from './partials/administer-dose-form';
 import AdverseEventForm from './partials/adverse-event-form';
@@ -72,6 +73,8 @@ const STATUS_COLORS: Record<
 const VaccinationWorkflow = () => {
   const t = text;
   const { openModal, closeModal } = useModal();
+  const { can } = usePermissions();
+  const canRecord = can('create_vaccination');
   const {
     patient,
     selectedVisit,
@@ -241,6 +244,7 @@ const VaccinationWorkflow = () => {
     Boolean(status.series_id) &&
     Boolean(selectedVisit);
   const canStartSeries =
+    canRecord &&
     Boolean(selectedVaccine) &&
     !status?.series_id &&
     ['no_history', 'interrupted', 'invalid'].includes(status?.status ?? '');
@@ -276,7 +280,7 @@ const VaccinationWorkflow = () => {
             </Box>
           </Stack>
           <Stack direction="row" spacing={1.5}>
-            {selectedVisit && (
+            {canRecord && selectedVisit && (
               <Button
                 variant="outlined"
                 startIcon={<AssignmentTurnedIn />}
@@ -285,7 +289,7 @@ const VaccinationWorkflow = () => {
                 {outcome ? 'Update outcome' : 'Visit outcome'}
               </Button>
             )}
-            {selectedVisit && (
+            {canRecord && selectedVisit && (
               <Button
                 variant="outlined"
                 color="warning"
@@ -302,9 +306,11 @@ const VaccinationWorkflow = () => {
           <Alert
             severity="info"
             action={
-              <Button color="inherit" size="small" onClick={startVisit}>
-                {'Start visit'}
-              </Button>
+              can('create_visit') && (
+                <Button color="inherit" size="small" onClick={startVisit}>
+                  {'Start visit'}
+                </Button>
+              )
             }
           >
             {'This patient has no active visit. Start a visit to continue.'}
@@ -468,14 +474,16 @@ const VaccinationWorkflow = () => {
                           : 'No active package covers this vaccine.'}
                       </Typography>
                     </Box>
-                    <Button
-                      variant="outlined"
-                      startIcon={<LocalPharmacy />}
-                      onClick={openPackagePurchase}
-                      disabled={packages.length === 0}
-                    >
-                      {'Purchase package'}
-                    </Button>
+                    {canRecord && (
+                      <Button
+                        variant="outlined"
+                        startIcon={<LocalPharmacy />}
+                        onClick={openPackagePurchase}
+                        disabled={packages.length === 0}
+                      >
+                        {'Purchase package'}
+                      </Button>
+                    )}
                   </Stack>
                   {patientPackages.length > 0 && (
                     <Stack
@@ -511,13 +519,15 @@ const VaccinationWorkflow = () => {
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                       {'Screening'}
                     </Typography>
-                    <Button
-                      variant="outlined"
-                      startIcon={<AssignmentTurnedIn />}
-                      onClick={openScreening}
-                    >
-                      {latestScreening ? 'Update screening' : 'Start screening'}
-                    </Button>
+                    {canRecord && (
+                      <Button
+                        variant="outlined"
+                        startIcon={<AssignmentTurnedIn />}
+                        onClick={openScreening}
+                      >
+                        {latestScreening ? 'Update screening' : 'Start screening'}
+                      </Button>
+                    )}
                   </Stack>
                   {latestScreening ? (
                     <Stack
@@ -572,22 +582,24 @@ const VaccinationWorkflow = () => {
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                       {'Administration'}
                     </Typography>
-                    <Stack direction="row" spacing={1.5}>
-                      <Button variant="outlined" onClick={openExternalDose}>
-                        {'Record external dose'}
-                      </Button>
-                      <Button
-                        variant="contained"
-                        startIcon={<Vaccines />}
-                        onClick={openAdminister}
-                        disabled={
-                          !canAdminister ||
-                          selectedVaccine.usable_lots.length === 0
-                        }
-                      >
-                        {'Administer dose'}
-                      </Button>
-                    </Stack>
+                    {canRecord && (
+                      <Stack direction="row" spacing={1.5}>
+                        <Button variant="outlined" onClick={openExternalDose}>
+                          {'Record external dose'}
+                        </Button>
+                        <Button
+                          variant="contained"
+                          startIcon={<Vaccines />}
+                          onClick={openAdminister}
+                          disabled={
+                            !canAdminister ||
+                            selectedVaccine.usable_lots.length === 0
+                          }
+                        >
+                          {'Administer dose'}
+                        </Button>
+                      </Stack>
+                    )}
                   </Stack>
                   {needsScreening && (
                     <Alert severity="warning" sx={{ mb: 2 }}>

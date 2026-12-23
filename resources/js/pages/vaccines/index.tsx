@@ -9,6 +9,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { useState } from 'react';
 import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
 import {
   DataGrid,
@@ -27,6 +28,7 @@ interface PaginatedData<T> {
 }
 const Vaccine = () => {
   const { openModal, closeModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const {
     vaccines,
     search: searchProp,
@@ -114,22 +116,27 @@ const Vaccine = () => {
       type: 'actions',
       headerName: 'Action',
       width: 150,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key={`edit-${params.id}`}
-          icon={<Pencil sx={{ color: 'info.main' }} />}
-          label={'Edit'}
-          onClick={() => handleEdit(params.row)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${params.id}`}
-          icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-          label={'Delete'}
-          onClick={() => handleDelete(params.row)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: (params) =>
+        [
+          can('update_vaccine') && (
+            <GridActionsCellItem
+              key={`edit-${params.id}`}
+              icon={<Pencil sx={{ color: 'info.main' }} />}
+              label={'Edit'}
+              onClick={() => handleEdit(params.row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_vaccine') && (
+            <GridActionsCellItem
+              key={`delete-${params.id}`}
+              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
+              label={'Delete'}
+              onClick={() => handleDelete(params.row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
   const { data, total } = vaccines;
@@ -163,13 +170,15 @@ const Vaccine = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={'Search vaccine'}
             />
-            <Button
-              onClick={handleCreate}
-              variant="contained"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
-            >
-              {'New Vaccine'}
-            </Button>
+            {can('create_vaccine') && (
+              <Button
+                onClick={handleCreate}
+                variant="contained"
+                startIcon={<Plus sx={{ fontSize: 16 }} />}
+              >
+                {'New Vaccine'}
+              </Button>
+            )}
           </Box>
         </Box>
 

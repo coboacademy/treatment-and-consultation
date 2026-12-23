@@ -12,6 +12,7 @@ import { useModal } from '@/components/ui/modal';
 import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IPatient } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
 import PatientForm from './partials/create-or-edit';
@@ -35,6 +36,7 @@ const renderOptionalText = ({
 
 const PatientList = ({ patients, search }: Props) => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const indexUrl = route('patients.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
@@ -127,29 +129,34 @@ const PatientList = ({ patients, search }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: ({ row }) => [
-        <GridActionsCellItem
-          key={`view-${row.id}`}
-          icon={<Visibility sx={{ color: 'text.secondary' }} />}
-          label={`View ${row.khmer_first_name}`}
-          onClick={() => router.visit(route('patients.show', row.id))}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`edit-${row.id}`}
-          icon={<Edit sx={{ color: 'info.main' }} />}
-          label={`Edit ${row.khmer_first_name}`}
-          onClick={() => openPatientForm(row)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${row.id}`}
-          icon={<Delete sx={{ color: 'error.main' }} />}
-          label={`Delete ${row.khmer_first_name}`}
-          onClick={() => handleDelete(row)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: ({ row }) =>
+        [
+          <GridActionsCellItem
+            key={`view-${row.id}`}
+            icon={<Visibility sx={{ color: 'text.secondary' }} />}
+            label={`View ${row.khmer_first_name}`}
+            onClick={() => router.visit(route('patients.show', row.id))}
+            showInMenu={false}
+          />,
+          can('update_patient') && (
+            <GridActionsCellItem
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.khmer_first_name}`}
+              onClick={() => openPatientForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_patient') && (
+            <GridActionsCellItem
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.khmer_first_name}`}
+              onClick={() => handleDelete(row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -181,13 +188,15 @@ const PatientList = ({ patients, search }: Props) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search patients"
             />
-            <Button
-              onClick={() => openPatientForm()}
-              variant="contained"
-              startIcon={<Add sx={{ fontSize: 16 }} />}
-            >
-              New Patient
-            </Button>
+            {can('create_patient') && (
+              <Button
+                onClick={() => openPatientForm()}
+                variant="contained"
+                startIcon={<Add sx={{ fontSize: 16 }} />}
+              >
+                New Patient
+              </Button>
+            )}
           </Box>
         </Box>
 

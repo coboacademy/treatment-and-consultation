@@ -1,4 +1,5 @@
 import { PAYMENT_STATUS } from '@/config/status-badges';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Box, Typography, Paper, Button, TextField } from '@mui/material';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -31,6 +32,8 @@ const BillingTab = ({ visitId }: Props) => {
   }>().props;
   const [paidAmount, setPaidAmount] = useState(billing?.paid_amount ?? 0);
   const [isSaving, setIsSaving] = useState(false);
+  const { can } = usePermissions();
+  const canUpdate = can('update_billing');
   if (!billing) {
     return (
       <Box sx={{ textAlign: 'center', py: 6 }}>
@@ -353,6 +356,7 @@ const BillingTab = ({ visitId }: Props) => {
                 size="small"
                 type="number"
                 value={paidAmount || ''}
+                disabled={!canUpdate}
                 onChange={(e) => setPaidAmount(parseFloat(e.target.value) || 0)}
                 slotProps={{
                   input: {
@@ -416,24 +420,26 @@ const BillingTab = ({ visitId }: Props) => {
       </Box>
 
       {/* Action Buttons */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Button
-          variant="contained"
-          startIcon={<DollarSign sx={{ fontSize: 16 }} />}
-          onClick={handleSave}
-          disabled={isSaving}
-        >
-          Save Changes
-        </Button>
-        <Button
-          variant="outlined"
-          color="success"
-          onClick={handleMarkPaid}
-          disabled={isSaving}
-        >
-          Mark as Fully Paid
-        </Button>
-      </Box>
+      {canUpdate && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Button
+            variant="contained"
+            startIcon={<DollarSign sx={{ fontSize: 16 }} />}
+            onClick={handleSave}
+            disabled={isSaving}
+          >
+            Save Changes
+          </Button>
+          <Button
+            variant="outlined"
+            color="success"
+            onClick={handleMarkPaid}
+            disabled={isSaving}
+          >
+            Mark as Fully Paid
+          </Button>
+        </Box>
+      )}
     </>
   );
 };

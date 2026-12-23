@@ -9,6 +9,7 @@ import type {
   IConsultationFormData,
   IPatient,
 } from '@/interfaces';
+import { usePermissions } from '@/hooks/use-permissions';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
 const ShowConsultation = ({
   patient,
@@ -17,6 +18,7 @@ const ShowConsultation = ({
   patient: IPatient;
   consultation: IConsultation;
 }) => {
+  const { can } = usePermissions();
   const { control, reset } = useForm<IConsultationFormData>();
   useEffect(() => {
     reset({
@@ -101,17 +103,19 @@ const ShowConsultation = ({
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<EditIcon />}
-          onClick={() =>
-            router.visit(
-              `/patients/${patient.id}/consultations/${consultation.id}/edit`,
-            )
-          }
-        >
-          Edit
-        </Button>
+        {can('update_consultation') && (
+          <Button
+            variant="contained"
+            startIcon={<EditIcon />}
+            onClick={() =>
+              router.visit(
+                `/patients/${patient.id}/consultations/${consultation.id}/edit`,
+              )
+            }
+          >
+            Edit
+          </Button>
+        )}
       </Box>
       <Box sx={{ flex: 1, overflowY: 'auto' }}>
         <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>

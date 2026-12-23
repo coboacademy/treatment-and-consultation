@@ -35,7 +35,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 ## Validation and authorization
 - Write with `$request->validated()` or `safe()`, never `all()`.
 - Authorize in the Form Request: `return $this->user()->can('update', $this->route('project'));`. Without a request class: `Gate::authorize('delete', $project)`.
-- The project has no policies or roles yet: existing requests omit `authorize()` and rely on `auth`. RBAC with Spatie Permission is planned: follow the section below once it is installed, and do not build another permission scheme before then.
+- The project has no policies: routes check permissions with `->can('…')`, so existing requests omit `authorize()` unless a record needs an extra rule (`UpdateRoleRequest`).
 - `auth` middleware is not authorization. Every bound model needs an ownership or role check.
 - Array rules, not pipe strings. `Rule::enum()`, `Rule::unique()->ignore($model)`; `sometimes` only for partial updates.
 - A foreign id from the client must be checked as accessible to the user, not only `exists`.
@@ -71,11 +71,14 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - No irreversible external calls inside a transaction: it may retry.
 - Uploads: validate type and size, use `store()` generated names, keep private files off the public disk.
 
-## Spatie Laravel Permission (planned for RBAC, not installed yet)
+## Spatie Laravel Permission
 - Permission names are snake_case `{action}_{resource}`: `view_patient`, `create_patient`, `update_patient`, `delete_patient`. Never dots, hyphens, spaces or camelCase.
-- Check permissions (`can()`, `permission:` middleware), not role names. Roles only group permissions.
+- Check permissions (`can()`, `->can('…')` on the route), not role names. Roles only group permissions.
 - Use a Policy when ownership or context matters; it may call `$user->can('update_patient')`.
-- Define permissions in one place and reuse them. Extend the existing structure.
+- New permission: add a case to `App\Enums\Permission` and its `groups()`, mirror it in `resources/js/types/permission.ts`, run `php artisan db:seed --class=RoleSeeder`, then give it to roles in Settings > Roles. The seeder never changes existing roles.
+- Admin passes every check through `Gate::before`; the role cannot be edited or deleted, and `User::isLastActiveAdmin()` protects the last one.
+- A page shared by several roles must filter its props in the controller. Hiding a tab or button in React is not enough.
+- `RoutePermissionTest` fails for a signed-in route without a permission. Modal content renders outside the Inertia page: pass it permission results as props.
 
 ## Cache, errors, security
 - Optimize measured bottlenecks only. Cached values need an expiry and an invalidation plan; put the user or tenant id in the key of scoped data. `Cache::lock()` for exclusive work.

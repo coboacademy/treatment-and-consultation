@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Http\Requests\AdministerVaccinationRequest;
 use App\Http\Requests\StoreExternalVaccinationRequest;
 use App\Http\Requests\StorePatientVaccinePackageRequest;
@@ -52,7 +53,7 @@ class VaccinationController extends Controller
                 ->latest()
                 ->limit(10)
                 ->get(['id', 'khmer_first_name', 'khmer_last_name', 'first_name', 'last_name', 'phone_number', 'date_of_birth', 'gender']),
-            'activeVisits' => Visit::query()
+            'activeVisits' => ! $request->user()->can(Permission::ViewVisit) ? [] : Visit::query()
                 ->with('patient')
                 ->where('status', 'active')
                 ->latest()
@@ -78,21 +79,22 @@ class VaccinationController extends Controller
     {
         $selectedVisitId = $request->query('visit');
 
-        $selectedVisit = $selectedVisitId
-            ? $patient->visits()->whereKey($selectedVisitId)->first()
-            : null;
+        $user = $request->user();
 
-        $selectedVisit ??= $patient->visits()
-            ->where('status', 'active')
-            ->latest()
-            ->first();
+        $allVisits = $user->can(Permission::ViewVisit)
+            ? $patient->visits()->latest()->get()
+                ->each(fn (Visit $visit) => $visit->hideBillingFrom($user))
+            : collect();
+
+        $selectedVisit = $allVisits->firstWhere('id', (int) $selectedVisitId)
+            ?? $allVisits->firstWhere('status', 'active');
 
         $vaccines = Vaccine::with('ageRules')->orderBy('name')->get();
 
         return Inertia::render('vaccination/workflow', [
             'patient' => $patient,
             'selectedVisit' => $selectedVisit,
-            'allVisits' => $patient->visits()->latest()->get(),
+            'allVisits' => $allVisits,
             'vaccines' => $vaccines->map(function (Vaccine $vaccine) use ($patient) {
                 $status = $this->statusService->for($patient, $vaccine);
                 $coverage = $this->packageService->activeCoverage($patient, $vaccine);

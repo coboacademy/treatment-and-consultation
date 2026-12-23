@@ -24,8 +24,9 @@ import {
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 type Props = {
   requestId: number;
+  canUpdate: boolean;
 };
-const ParaClinicView = ({ requestId }: Props) => {
+const ParaClinicView = ({ requestId, canUpdate }: Props) => {
   const [data, setData] = useState<IParaClinicRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -99,8 +100,9 @@ const ParaClinicView = ({ requestId }: Props) => {
   const tests = data.tests ?? [];
   const totalFee =
     tests.reduce((sum, t) => sum + (t.price ?? 0), 0) || (data.fee ?? 0);
-  const nextStatus = getPrimaryNextStatus(data.status);
-  const canCancel = getStatusTransitions(data.status).includes('cancelled');
+  const nextStatus = canUpdate ? getPrimaryNextStatus(data.status) : null;
+  const canCancel =
+    canUpdate && getStatusTransitions(data.status).includes('cancelled');
   return (
     <DialogContent dividers>
       <Stack>

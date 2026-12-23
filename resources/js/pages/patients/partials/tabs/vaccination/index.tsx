@@ -19,6 +19,7 @@ import {
   Typography,
 } from '@mui/material';
 import type { IPatient } from '@/interfaces';
+import { usePermissions } from '@/hooks/use-permissions';
 import type {
   CourseAction,
   CourseDose,
@@ -55,6 +56,8 @@ const VaccinationTab = ({ patient }: Props) => {
     vaccineCourses: VaccineCourse[];
     vaccineOptions: VaccineOption[];
   }>().props;
+  const { can } = usePermissions();
+  const canUpdate = can('update_vaccination');
   const [action, setAction] = useState<CourseAction | null>(null);
   const [card, setCard] = useState<VaccineCourse | null>(null);
   const badge = (status: VaccineCourse['status'] | CourseDose['status']) => {
@@ -118,13 +121,15 @@ const VaccinationTab = ({ patient }: Props) => {
         >
           Vaccination Management
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => setAction({ kind: 'add' })}
-        >
-          Add Vaccine
-        </Button>
+        {can('create_vaccination') && (
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => setAction({ kind: 'add' })}
+          >
+            Add Vaccine
+          </Button>
+        )}
       </Stack>
       {!vaccineCourses.length && (
         <Stack
@@ -194,7 +199,7 @@ const VaccinationTab = ({ patient }: Props) => {
                 </Typography>
               </Stack>
               <Stack direction="row" sx={{ gap: 1 }}>
-                {next && (
+                {canUpdate && next && (
                   <Button
                     startIcon={<Close />}
                     variant="contained"
@@ -286,7 +291,7 @@ const VaccinationTab = ({ patient }: Props) => {
                             Recorded
                           </Box>
                         )}
-                        {dose.status === 'scheduled' && (
+                        {canUpdate && dose.status === 'scheduled' && (
                           <Stack direction="row" sx={{ gap: 1 }}>
                             <Button
                               size="small"

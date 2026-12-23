@@ -11,6 +11,7 @@ import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { ICategory, IPagination } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
 import CategoryForm from './partials/create-or-edit';
@@ -22,6 +23,7 @@ type Props = {
 
 const CategoryList = ({ categories, search }: Props) => {
   const { openModal, openAlert } = useModal();
+  const { can } = usePermissions();
   const indexUrl = route('settings.categories.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
@@ -77,22 +79,27 @@ const CategoryList = ({ categories, search }: Props) => {
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: ({ row }) => [
-        <GridActionsCellItem
-          key={`edit-${row.id}`}
-          icon={<Edit sx={{ color: 'info.main' }} />}
-          label={`Edit ${row.name}`}
-          onClick={() => openCategoryForm(row)}
-          showInMenu={false}
-        />,
-        <GridActionsCellItem
-          key={`delete-${row.id}`}
-          icon={<Delete sx={{ color: 'error.main' }} />}
-          label={`Delete ${row.name}`}
-          onClick={() => handleDelete(row)}
-          showInMenu={false}
-        />,
-      ],
+      getActions: ({ row }) =>
+        [
+          can('update_category') && (
+            <GridActionsCellItem
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.name}`}
+              onClick={() => openCategoryForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_category') && (
+            <GridActionsCellItem
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.name}`}
+              onClick={() => handleDelete(row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
@@ -124,13 +131,15 @@ const CategoryList = ({ categories, search }: Props) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search categories"
             />
-            <Button
-              onClick={() => openCategoryForm()}
-              variant="contained"
-              startIcon={<Add sx={{ fontSize: 16 }} />}
-            >
-              New Category
-            </Button>
+            {can('create_category') && (
+              <Button
+                onClick={() => openCategoryForm()}
+                variant="contained"
+                startIcon={<Add sx={{ fontSize: 16 }} />}
+              >
+                New Category
+              </Button>
+            )}
           </Box>
         </Box>
 

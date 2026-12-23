@@ -17,6 +17,7 @@ import DataTable, { Column } from '@/components/ui/table/data-table';
 import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePermissions } from '@/hooks/use-permissions';
 import { IVaccineLot } from '@/interfaces';
 import VaccineLotForm from './partials/vaccine-lot-form';
 
@@ -34,6 +35,7 @@ const daysUntil = (date: string | null) => {
 
 const InventoryIndex = () => {
   const { openModal, openAlert, closeModal } = useModal();
+  const { can } = usePermissions();
   const { lots, vaccines, search } = usePage<Props>().props;
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: '/vaccination/inventory',
@@ -129,16 +131,20 @@ const InventoryIndex = () => {
       header: 'Actions',
       cell: (lot) => (
         <Stack direction="row" spacing={0.5}>
-          <Tooltip title={'Edit'}>
-            <IconButton size="small" onClick={() => openEdit(lot)}>
-              <Pencil fontSize="small" color="info" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={'Delete'}>
-            <IconButton size="small" onClick={() => openDelete(lot)}>
-              <Trash fontSize="small" color="error" />
-            </IconButton>
-          </Tooltip>
+          {can('update_vaccine_lot') && (
+            <Tooltip title={'Edit'}>
+              <IconButton size="small" onClick={() => openEdit(lot)}>
+                <Pencil fontSize="small" color="info" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {can('delete_vaccine_lot') && (
+            <Tooltip title={'Delete'}>
+              <IconButton size="small" onClick={() => openDelete(lot)}>
+                <Trash fontSize="small" color="error" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },
@@ -160,13 +166,15 @@ const InventoryIndex = () => {
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder={'Search lot or vaccine'}
             />
-            <Button
-              variant="contained"
-              startIcon={<Plus fontSize="small" />}
-              onClick={openCreate}
-            >
-              {'New Lot'}
-            </Button>
+            {can('create_vaccine_lot') && (
+              <Button
+                variant="contained"
+                startIcon={<Plus fontSize="small" />}
+                onClick={openCreate}
+              >
+                {'New Lot'}
+              </Button>
+            )}
           </Stack>
         </Stack>
         <DataTable
