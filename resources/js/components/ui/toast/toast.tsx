@@ -37,13 +37,22 @@ const Toast = ({
       sx={{ position: 'static', transform: 'none' }}
     >
       <Alert
+        variant="outlined"
         severity={variant}
         role="alert"
-        sx={{ width: '100%', minWidth: 320, alignItems: 'flex-start' }}
+        sx={{
+          width: 360,
+          maxWidth: '100%',
+          alignItems: 'flex-start',
+          color: 'text.primary',
+          bgcolor: 'background.paper',
+          borderColor: 'divider',
+          borderRadius: 1,
+          boxShadow: 6,
+        }}
         action={
           <IconButton
             size="small"
-            color="inherit"
             onClick={() => onClose(id)}
             aria-label="Close notification"
           >
@@ -56,7 +65,9 @@ const Toast = ({
             {message}
           </Typography>
           {description && (
-            <Typography variant="caption">{description}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {description}
+            </Typography>
           )}
         </Stack>
       </Alert>
