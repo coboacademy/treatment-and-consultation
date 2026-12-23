@@ -224,22 +224,17 @@ const VisitTabs = ({ patient, visit }: Props) => {
         scrollButtons="auto"
         sx={{ pt: 1, px: 1.5, flexShrink: 0 }}
       >
-        {visibleTabs.map(({ key, label, icon: Icon, requiresIpd }, index) => {
-          const startsIpdGroup =
-            requiresIpd && !visibleTabs[index - 1]?.requiresIpd;
-          return (
-            <Tab
-              key={key}
-              id={`visit-${key}-tab`}
-              aria-controls="visit-tab-panel"
-              value={key}
-              label={label}
-              icon={<Icon sx={{ fontSize: 18 }} />}
-              iconPosition="start"
-              sx={startsIpdGroup ? { ml: 1.5 } : undefined}
-            />
-          );
-        })}
+        {visibleTabs.map(({ key, label, icon: Icon }) => (
+          <Tab
+            key={key}
+            id={`visit-${key}-tab`}
+            aria-controls="visit-tab-panel"
+            value={key}
+            label={label}
+            icon={<Icon sx={{ fontSize: 18 }} />}
+            iconPosition="start"
+          />
+        ))}
       </Tabs>
       <Box
         role="tabpanel"
