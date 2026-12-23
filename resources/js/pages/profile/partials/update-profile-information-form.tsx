@@ -1,96 +1,88 @@
+import type { SubmitEvent } from 'react';
 import { Link, useForm, usePage } from '@inertiajs/react';
-import {
-  Alert,
-  Button,
-  Link as MuiLink,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { type FormEventHandler } from 'react';
+import { Alert, Button, TextField } from '@mui/material';
 
-export default function UpdateProfileInformation({
-  mustVerifyEmail,
-  status,
-}: {
+import ProfileSection from './profile-section';
+
+type Props = {
   mustVerifyEmail: boolean;
   status?: string;
-}) {
-  const user = usePage().props.auth.user;
-  const { data, setData, patch, errors, processing, recentlySuccessful } =
-    useForm({ name: user?.name ?? '', email: user?.email ?? '' });
+};
 
-  const submit: FormEventHandler = (e) => {
-    e.preventDefault();
-    patch(route('profile.update'));
+const UpdateProfileInformationForm = ({ mustVerifyEmail, status }: Props) => {
+  const { user } = usePage().props.auth;
+  const { data, setData, patch, errors, processing } = useForm({
+    name: user?.name ?? '',
+    email: user?.email ?? '',
+  });
+  const isEmailUnverified = mustVerifyEmail && user?.email_verified_at === null;
+  const isVerificationLinkSent = status === 'verification-link-sent';
+
+  const handleSubmit = (event: SubmitEvent) => {
+    event.preventDefault();
+    patch(route('profile.update'), { preserveScroll: true });
   };
 
   return (
-    <Stack spacing={1}>
-      <Typography variant="h6">Profile Information</Typography>
-      <Typography color="text.secondary" variant="body2">
-        Update your account&apos;s profile information and email address.
-      </Typography>
-      <Stack component="form" onSubmit={submit} spacing={2} sx={{ mt: 2 }}>
-        <TextField
-          id="name"
-          label="Name"
-          value={data.name}
-          onChange={(e) => setData('name', e.target.value)}
-          required
-          autoFocus
-          autoComplete="name"
-          fullWidth
-          error={Boolean(errors.name)}
-          helperText={errors.name}
-        />
-        <TextField
-          id="email"
-          type="email"
-          label="Email"
-          value={data.email}
-          onChange={(e) => setData('email', e.target.value)}
-          required
-          autoComplete="username"
-          fullWidth
-          error={Boolean(errors.email)}
-          helperText={errors.email}
-        />
-        {mustVerifyEmail && user && user.email_verified_at === null && (
-          <Stack spacing={1}>
-            <Typography
-              variant="body2"
-              sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 0.5 }}
+    <ProfileSection
+      title="Profile Information"
+      description="Your name and the email address you use to log in."
+      submitLabel="Save"
+      isProcessing={processing}
+      onSubmit={handleSubmit}
+    >
+      <TextField
+        id="name"
+        label="Name"
+        variant="standard"
+        value={data.name}
+        onChange={(event) => setData('name', event.target.value)}
+        required
+        autoComplete="name"
+        fullWidth
+        error={Boolean(errors.name)}
+        helperText={errors.name}
+      />
+      <TextField
+        id="email"
+        type="email"
+        label="Email"
+        variant="standard"
+        value={data.email}
+        onChange={(event) => setData('email', event.target.value)}
+        required
+        autoComplete="username"
+        fullWidth
+        error={Boolean(errors.email)}
+        helperText={errors.email}
+      />
+      {isEmailUnverified && !isVerificationLinkSent && (
+        <Alert
+          severity="warning"
+          action={
+            <Button
+              component={Link as React.ElementType}
+              href={route('verification.send')}
+              method="post"
+              as="button"
+              type="button"
+              color="inherit"
+              size="small"
             >
-              Your email address is unverified.
-              <MuiLink
-                component={Link as React.ElementType}
-                href={route('verification.send')}
-                method="post"
-                as="button"
-                underline="hover"
-              >
-                Click here to re-send the verification email.
-              </MuiLink>
-            </Typography>
-            {status === 'verification-link-sent' && (
-              <Alert severity="success">
-                A new verification link has been sent to your email address.
-              </Alert>
-            )}
-          </Stack>
-        )}
-        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          <Button type="submit" variant="contained" disabled={processing}>
-            Save
-          </Button>
-          {recentlySuccessful && (
-            <Typography color="text.secondary" variant="body2">
-              Saved.
-            </Typography>
-          )}
-        </Stack>
-      </Stack>
-    </Stack>
+              Resend email
+            </Button>
+          }
+        >
+          Your email address is not verified.
+        </Alert>
+      )}
+      {isEmailUnverified && isVerificationLinkSent && (
+        <Alert severity="success">
+          A new verification link has been sent to your email address.
+        </Alert>
+      )}
+    </ProfileSection>
   );
-}
+};
+
+export default UpdateProfileInformationForm;

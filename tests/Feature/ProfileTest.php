@@ -34,6 +34,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Profile updated successfully')
             ->assertRedirect('/profile');
 
         $user->refresh();
