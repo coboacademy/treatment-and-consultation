@@ -39,6 +39,7 @@ const shadow = '0 0.5rem 1rem rgba(0, 0, 0, 0.15)';
 const focusRing = (color: string) => `0 0 0 0.25rem ${alpha(color, 0.25)}`;
 
 const yellow = '#ffc107';
+const cyan = '#0dcaf0';
 const warningFill: CSSObject = { color: '#000', backgroundColor: yellow };
 
 const radius = { sm: 4, base: 6, lg: 8, xl: 12 };
@@ -47,33 +48,48 @@ const tint = (color: string, percent: number) =>
   `color-mix(in oklab, #fff ${percent}%, ${color})`;
 const shade = (color: string, percent: number) =>
   `color-mix(in oklab, #000 ${percent}%, ${color})`;
-const hoverShade = (color: string) =>
-  `oklch(from ${color} calc(l * 0.95) calc(c * 1.1) h)`;
-const activeShade = (color: string) =>
-  `oklch(from ${color} calc(l * 0.9) calc(c * 1.15) h)`;
+const buttonTint = (color: string, percent: number) =>
+  `color-mix(in srgb, #fff ${percent}%, ${color})`;
+const buttonShade = (color: string, percent: number) =>
+  `color-mix(in srgb, #000 ${percent}%, ${color})`;
 
 const buttonColors = (
   base: string,
-  roles: { bg?: string; contrast?: string; fg?: string } = {},
-): CSSObject => ({
-  '--btn-bg': roles.bg ?? base,
-  '--btn-contrast': roles.contrast ?? '#fff',
-  '--btn-fg': roles.fg ?? shade(base, 16),
-  '--btn-border': tint(base, 40),
-  '--btn-bg-subtle': tint(base, 80),
-  '--btn-bg-muted': tint(base, 60),
-  '--btn-focus-ring': tint(base, 50),
-});
+  roles: { contrast?: string; fg?: string; light?: boolean } = {},
+): CSSObject => {
+  const contrast = roles.contrast ?? '#fff';
+  const isLight = roles.light ?? contrast === '#000';
+
+  return {
+    '--btn-bg': base,
+    '--btn-border': base,
+    '--btn-contrast': contrast,
+    '--btn-fg': roles.fg ?? base,
+    '--btn-hover-bg': isLight ? buttonTint(base, 15) : buttonShade(base, 15),
+    '--btn-hover-border': isLight ? buttonTint(base, 10) : buttonShade(base, 20),
+    '--btn-active-bg': isLight ? buttonTint(base, 20) : buttonShade(base, 20),
+    '--btn-active-border': isLight
+      ? buttonTint(base, 10)
+      : buttonShade(base, 25),
+    '--btn-focus-ring': alpha(base, 0.5),
+    '--btn-bg-subtle': tint(base, 80),
+    '--btn-bg-muted': tint(base, 60),
+  };
+};
 
 const neutralButtonColors = (theme: Theme, fg?: string): CSSObject => {
   const gray = theme.palette.secondary.main;
 
   return {
-    ...buttonColors(gray, {
-      bg: tint(gray, 80),
-      contrast: theme.palette.text.primary,
-      fg,
-    }),
+    '--btn-bg': 'currentColor',
+    '--btn-border': 'currentColor',
+    '--btn-contrast': theme.palette.background.paper,
+    '--btn-fg': fg ?? gray,
+    '--btn-hover-bg': 'currentColor',
+    '--btn-hover-border': 'currentColor',
+    '--btn-active-bg': 'currentColor',
+    '--btn-active-border': 'currentColor',
+    '--btn-focus-ring': alpha(gray, 0.5),
     '--btn-bg-subtle': tint(gray, 90),
     '--btn-bg-muted': tint(gray, 80),
   };
@@ -209,13 +225,13 @@ const theme = createTheme({
           gap: 6,
           minWidth: 0,
           minHeight: 38,
-          padding: '5px 12px',
+          padding: '0.375rem 0.75rem',
           fontSize: '1rem',
           whiteSpace: 'nowrap',
           border: '1px solid transparent',
-          borderRadius: radius.lg,
+          borderRadius: '0.25rem',
           transition:
-            'color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
+            'color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out',
           '&.Mui-focusVisible': {
             boxShadow: 'none',
             outline: '3px solid var(--btn-focus-ring)',
@@ -223,24 +239,38 @@ const theme = createTheme({
           },
         },
         sizeSmall: {
-          minHeight: 32,
-          padding: '3px 10px',
+          minHeight: 31,
+          padding: '0.25rem 0.5rem',
           fontSize: '0.875rem',
+          borderRadius: '0.2rem',
         },
         sizeLarge: {
-          minHeight: 44,
-          padding: '7px 16px',
-          borderRadius: radius.xl,
+          minHeight: 48,
+          padding: '0.5rem 1rem',
+          fontSize: '1.25rem',
+          borderRadius: '0.3rem',
         },
         startIcon: { margin: 0 },
         endIcon: { margin: 0 },
       },
       variants: [
-        ...(['primary', 'success', 'info', 'error'] as const).map((color) => ({
-          props: { color },
-          style: ({ theme }: { theme: Theme }) =>
-            buttonColors(theme.palette[color].main),
-        })),
+        ...(['primary', 'secondary', 'success', 'error'] as const).map(
+          (color) => ({
+            props: { color },
+            style: ({ theme }: { theme: Theme }) =>
+              buttonColors(theme.palette[color].main, {
+                contrast: theme.palette[color].contrastText,
+              }),
+          }),
+        ),
+        {
+          props: { color: 'info' },
+          style: ({ theme }) =>
+            buttonColors(cyan, {
+              contrast: '#000',
+              fg: theme.palette.info.main,
+            }),
+        },
         {
           props: { color: 'warning' },
           style: ({ theme }) =>
@@ -250,19 +280,27 @@ const theme = createTheme({
             }),
         },
         {
-          props: { color: 'secondary' },
-          style: ({ theme }) => neutralButtonColors(theme),
-        },
-        {
           props: { color: 'inherit' },
           style: ({ theme }) => neutralButtonColors(theme, 'currentColor'),
         },
         {
           props: { variant: 'contained' },
           style: buttonStyle(
-            { color: 'var(--btn-contrast)', backgroundColor: 'var(--btn-bg)' },
-            { backgroundColor: hoverShade('var(--btn-bg)') },
-            { backgroundColor: activeShade('var(--btn-bg)') },
+            {
+              color: 'var(--btn-contrast)',
+              backgroundColor: 'var(--btn-bg)',
+              borderColor: 'var(--btn-border)',
+            },
+            {
+              color: 'var(--btn-contrast)',
+              backgroundColor: 'var(--btn-hover-bg)',
+              borderColor: 'var(--btn-hover-border)',
+            },
+            {
+              color: 'var(--btn-contrast)',
+              backgroundColor: 'var(--btn-active-bg)',
+              borderColor: 'var(--btn-active-border)',
+            },
           ),
         },
         {
@@ -271,17 +309,17 @@ const theme = createTheme({
             {
               color: 'var(--btn-fg)',
               backgroundColor: 'transparent',
-              border: '1px solid var(--btn-border)',
+              borderColor: 'var(--btn-border)',
             },
             {
               color: 'var(--btn-contrast)',
-              backgroundColor: hoverShade('var(--btn-bg)'),
-              borderColor: hoverShade('var(--btn-bg)'),
+              backgroundColor: 'var(--btn-bg)',
+              borderColor: 'var(--btn-border)',
             },
             {
               color: 'var(--btn-contrast)',
-              backgroundColor: activeShade('var(--btn-bg)'),
-              borderColor: activeShade('var(--btn-bg)'),
+              backgroundColor: 'var(--btn-bg)',
+              borderColor: 'var(--btn-border)',
             },
           ),
         },
@@ -289,10 +327,7 @@ const theme = createTheme({
           props: { variant: 'subtle' },
           style: buttonStyle(
             { color: 'var(--btn-fg)', backgroundColor: 'var(--btn-bg-subtle)' },
-            {
-              backgroundColor:
-                'color-mix(in oklch, var(--btn-bg-muted) 50%, var(--btn-bg-subtle))',
-            },
+            { backgroundColor: 'var(--btn-bg-muted)' },
             { backgroundColor: 'var(--btn-bg-subtle)' },
           ),
         },
