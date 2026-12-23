@@ -1,6 +1,7 @@
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
 import { useToast } from '@/components/ui/toast';
 import DateInput from '@/components/forms/date';
@@ -35,7 +36,7 @@ const ExternalDoseForm = ({
   const { control, handleSubmit } = useForm<ExternalDoseFormValues>({
     defaultValues: {
       dose_number: status?.next_dose_number ?? 1,
-      administered_date: new Date().toISOString().split('T')[0],
+      administered_date: dayjs().format('YYYY-MM-DD'),
       source_facility: '',
       notes: '',
     },

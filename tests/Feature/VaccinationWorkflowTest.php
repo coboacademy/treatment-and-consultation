@@ -10,6 +10,7 @@ use App\Models\VaccineLot;
 use App\Models\VaccinePackage;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class VaccinationWorkflowTest extends TestCase
@@ -294,6 +295,29 @@ class VaccinationWorkflowTest extends TestCase
             'reported' => true,
         ]);
     }
+
+    public function test_administered_date_limit_follows_the_clinic_day(): void
+    {
+        $visit = $this->startVisit();
+        $this->travelTo(Carbon::parse('2026-12-23 03:00', 'Asia/Phnom_Penh'));
+        $this->actingAs($this->user);
+
+        $requests = [
+            ['post', route('vaccination.external-doses.store', $this->patient), 'administered_date', ['23-12-2026', '24-12-2026']],
+            ['post', route('vaccination.doses.store', [$visit, $this->patient]), 'administered_date', ['23-12-2026', '24-12-2026']],
+            ['patch', route('patients.vaccine-courses.update', [$this->patient, 1]), 'administered', ['2026-12-23', '2026-12-24']],
+        ];
+
+        foreach ($requests as [$method, $url, $field, [$today, $tomorrow]]) {
+            $this->{$method}($url, ['action' => 'record', $field => $today])
+                ->assertSessionHasErrors()
+                ->assertSessionDoesntHaveErrors($field);
+
+            $this->{$method}($url, ['action' => 'record', $field => $tomorrow])
+                ->assertSessionHasErrors($field);
+        }
+    }
+
     public function test_vaccination_pages_render(): void
     {
         $this->makeLot();

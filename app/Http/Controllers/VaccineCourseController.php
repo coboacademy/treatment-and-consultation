@@ -65,7 +65,7 @@ class VaccineCourseController extends Controller
         $data = $request->validate([
             'action' => ['required', 'in:record,waive,close'],
             'dose' => ['required', 'integer'],
-            'administered' => ['exclude_unless:action,record', 'required', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.$patient->date_of_birth],
+            'administered' => ['exclude_unless:action,record', 'required', 'date_format:Y-m-d', 'before_or_equal:'.now(config('app.clinic_timezone'))->toDateString(), 'after_or_equal:'.$patient->date_of_birth],
             'note' => ['nullable', 'string', 'max:2000'],
         ]);
 

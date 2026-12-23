@@ -8,6 +8,7 @@ import {
 } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
 import { useToast } from '@/components/ui/toast';
 import Checkbox from '@/components/forms/checkbox';
@@ -48,7 +49,7 @@ const AdministerDoseForm = ({
     defaultValues: {
       vaccine_lot_id: vaccine.usable_lots[0]?.id ?? null,
       dose_number: status.next_dose_number ?? 1,
-      administered_date: new Date().toISOString().split('T')[0],
+      administered_date: dayjs().format('YYYY-MM-DD'),
       fee: 0,
       use_package: Boolean(vaccine.package_coverage),
       notes: '',

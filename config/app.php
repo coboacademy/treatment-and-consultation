@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Timestamps stay in UTC; this decides which calendar day "today" is at the clinic.
+    'clinic_timezone' => 'Asia/Phnom_Penh',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

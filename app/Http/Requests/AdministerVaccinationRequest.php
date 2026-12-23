@@ -14,7 +14,7 @@ class AdministerVaccinationRequest extends FormRequest
             'screening_id' => ['required', 'exists:vaccination_screenings,id'],
             'vaccine_lot_id' => ['required', 'exists:vaccine_lots,id'],
             'dose_number' => ['required', 'integer', 'min:1'],
-            'administered_date' => ['required', 'date', 'before_or_equal:today'],
+            'administered_date' => ['required', 'date', 'before_or_equal:'.now(config('app.clinic_timezone'))->toDateString()],
             'fee' => ['nullable', 'numeric', 'min:0'],
             'use_package' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:1000'],

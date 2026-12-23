@@ -1,4 +1,5 @@
 import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
@@ -33,7 +34,7 @@ const VaccinationForm = ({
         dose_number: vaccination?.dose_number ?? null,
         administered_date: vaccination?.administered_date
           ? new Date(vaccination.administered_date).toISOString().split('T')[0]
-          : new Date().toISOString().split('T')[0],
+          : dayjs().format('YYYY-MM-DD'),
         notes: vaccination?.notes ?? '',
       },
     });
