@@ -13,7 +13,7 @@ import { Close as X } from '@mui/icons-material';
 import Alert, { type AlertProps } from '@/components/ui/modal/alert';
 
 interface ModalConfig {
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
+  maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
   preventClickAway?: boolean;
   preventEscape?: boolean;
   scroll?: 'body' | 'paper';
@@ -79,7 +79,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
         content: null,
         alertProps,
         open: true,
-        config: { maxWidth: 'sm' },
+        config: { maxWidth: 'xs', preventClickAway: true },
       } as DialogConfig,
     ]);
     return id;
@@ -103,9 +103,25 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
       {dialogs.map((dialog) => {
         const isAlert = dialog.type === 'alert';
 
+        const titleId = `${dialog.id}-title`;
+        const descriptionId = `${dialog.id}-description`;
+        const detailsId = `${dialog.id}-details`;
+        const describedBy = [
+          dialog.alertProps?.description && descriptionId,
+          dialog.alertProps?.details?.length && detailsId,
+        ]
+          .filter(Boolean)
+          .join(' ');
+
         const content =
           isAlert && dialog.alertProps ? (
-            <Alert {...dialog.alertProps} onClose={closeModal} />
+            <Alert
+              {...dialog.alertProps}
+              onClose={closeModal}
+              titleId={titleId}
+              descriptionId={descriptionId}
+              detailsId={detailsId}
+            />
           ) : (
             dialog.content
           );
@@ -121,20 +137,17 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
           closeModal();
         };
 
-        const defaultSizes = ['sm', 'md', 'lg', 'xl'];
+        const defaultSizes = ['xs', 'sm', 'md', 'lg', 'xl'];
         const muiMaxWidth = (
           dialog.config?.maxWidth &&
           defaultSizes.includes(dialog.config.maxWidth)
             ? dialog.config.maxWidth
             : 'md'
-        ) as 'sm' | 'md' | 'lg' | 'xl';
+        ) as 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
         const customWidth = dialog.config?.maxWidth
           ? extendedMaxWidths[dialog.config.maxWidth]
           : undefined;
-
-        const titleId = `${dialog.id}-title`;
-        const descriptionId = `${dialog.id}-description`;
 
         return (
           <Dialog
@@ -146,7 +159,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             scroll={dialog.config?.scroll}
             role={isAlert ? 'alertdialog' : 'dialog'}
             aria-labelledby={titleId}
-            aria-describedby={descriptionId}
+            aria-describedby={describedBy || undefined}
             slotProps={{
               transition: {
                 onExited: () => handleExited(dialog.id),
@@ -161,7 +174,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             }
           >
             {isAlert ? (
-              <div id={descriptionId}>{content}</div>
+              content
             ) : (
               <>
                 <DialogTitle

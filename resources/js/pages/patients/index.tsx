@@ -58,10 +58,10 @@ const PatientList = ({ patients, search }: Props) => {
 
   const handleDelete = (patient: IPatient) => {
     openAlert({
-      message: 'Delete Patient',
+      message: `Delete ${getKhmerName(patient)}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete patient',
       onConfirm: () => router.delete(route('patients.destroy', patient.id)),
     });
   };

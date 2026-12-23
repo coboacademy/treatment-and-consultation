@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   Box,
   Button,
@@ -6,6 +7,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import {
   ErrorOutlined as AlertCircle,
   WarningAmber as AlertTriangle,
@@ -13,9 +15,15 @@ import {
 
 export type AlertVariant = 'danger' | 'warning' | 'info';
 
+export interface AlertDetail {
+  label: string;
+  value: string;
+}
+
 export interface AlertProps {
   message: string;
   description?: string;
+  details?: AlertDetail[];
   variant?: AlertVariant;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -30,16 +38,27 @@ const severityMap = {
   info: 'info',
 } as const;
 
+type Props = AlertProps & {
+  titleId: string;
+  descriptionId: string;
+  detailsId: string;
+};
+
 const Alert = ({
   message,
   description,
+  details = [],
   variant = 'info',
   confirmLabel,
   cancelLabel,
   onConfirm,
   onCancel,
   onClose,
-}: AlertProps) => {
+  titleId,
+  descriptionId,
+  detailsId,
+}: Props) => {
+  const severity = severityMap[variant];
   const Icon = variant === 'info' ? AlertCircle : AlertTriangle;
 
   const handleConfirm = () => {
@@ -54,54 +73,85 @@ const Alert = ({
 
   return (
     <>
-      <DialogContent sx={{ pt: 3 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+      <DialogContent sx={{ p: 3 }}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Box
             sx={{
               display: 'flex',
               flexShrink: 0,
               p: 1,
               borderRadius: '50%',
-              bgcolor: `${severityMap[variant]}.lighter`,
+              color: `${severity}.main`,
+              bgcolor: (theme) => alpha(theme.palette[severity].main, 0.12),
             }}
           >
-            <Icon
-              sx={{
-                fontSize: 24,
-                color:
-                  variant === 'danger'
-                    ? '#dc2626'
-                    : variant === 'warning'
-                      ? '#d97706'
-                      : '#2563eb',
-              }}
-            />
+            <Icon />
           </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          <Box sx={{ minWidth: 0, pt: 1, overflowWrap: 'anywhere' }}>
+            <Typography id={titleId} variant="h6" component="h2">
               {message}
             </Typography>
             {description && (
               <Typography
+                id={descriptionId}
                 variant="body2"
-                color="text.secondary"
-                sx={{ mt: 0.5 }}
+                sx={{ mt: 1, color: 'text.secondary' }}
               >
                 {description}
               </Typography>
             )}
           </Box>
         </Stack>
+        {details.length > 0 && (
+          <Box
+            component="dl"
+            id={detailsId}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'fit-content(40%) 1fr',
+              columnGap: 2,
+              rowGap: 1,
+              m: 0,
+              mt: 2,
+              p: 2,
+              borderRadius: 1,
+              bgcolor: 'grey.100',
+              typography: 'body2',
+              overflowWrap: 'anywhere',
+              '& dd': { m: 0, fontWeight: 600 },
+            }}
+          >
+            {details.map(({ label, value }) => (
+              <Fragment key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </Fragment>
+            ))}
+          </Box>
+        )}
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button variant="outlined" color="inherit" onClick={handleCancel}>
+      <DialogActions
+        disableSpacing
+        sx={{
+          flexDirection: { xs: 'column-reverse', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          gap: 1,
+          px: 3,
+          py: 1.5,
+          borderTop: 1,
+          borderColor: 'divider',
+          '& .MuiButton-root': { minHeight: { xs: 44, sm: 0 } },
+        }}
+      >
+        <Button
+          autoFocus
+          variant="outlined"
+          color="inherit"
+          onClick={handleCancel}
+        >
           {cancelLabel ?? 'Cancel'}
         </Button>
-        <Button
-          variant="contained"
-          color={severityMap[variant]}
-          onClick={handleConfirm}
-        >
+        <Button variant="contained" color={severity} onClick={handleConfirm}>
           {confirmLabel ?? 'Confirm'}
         </Button>
       </DialogActions>

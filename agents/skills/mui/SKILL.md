@@ -52,7 +52,7 @@ Use the shared fields from the `forms` skill; do not repeat `Controller` + `Text
 - Open forms with `openModal` and confirmations with `openAlert` from `useModal()`; `openModal` already provides the title and close button, so the form renders only its content and actions. The rules below are for a dialog that cannot use it.
 - `<Dialog>` with `DialogTitle`, `DialogContent`, `DialogActions`. Link the title through `aria-labelledby`.
 - Block accidental close with the `reason` argument: `onClose={(_, reason) => reason !== 'backdropClick' && onClose()}`.
-- Confirm destructive actions; name the item and the verb ("Delete Apollo?" / "Delete").
+- Before adding a confirmation, or choosing between a dialog, toast and page, read `references/dialogs.md`: when to confirm, which variant, and how to word it.
 
 ## DataGrid with a Laravel paginator
 Copy the grid from `resources/js/pages/patients/index.tsx`. It uses `usePagination` for page changes and `useDebouncedSearch` for search; do not write `router.get` calls for these in the page.

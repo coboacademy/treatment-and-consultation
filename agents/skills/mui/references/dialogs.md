@@ -1,0 +1,66 @@
+# Dialogs and confirmations
+
+Adapted from [UI Patterns: Confirmation dialog](https://envydesign.jp/patterns/en/modal-confirm/) and [Modal](https://envydesign.jp/patterns/en/parts/modal/).
+
+## Which one
+A dialog interrupts, so first check whether the page itself, or no extra step, would do.
+
+| Situation | Use |
+|---|---|
+| Cannot be undone, or has effects the button name does not make clear | `openAlert` |
+| Easily reversed (resume, activate, toggle, filter) or routine (save, move) | No dialog: do it, then show the flash toast |
+| Create or edit a record; the action needs input, such as a reason | `openModal` with a form, `preventClickAway: true` |
+| Read-only details | `openModal`; backdrop and Esc may close it |
+| Report the result of an action | Toast, never a dialog |
+
+Do not confirm every action: people learn to click through, and miss the confirmation that matters.
+
+## Which variant
+| `variant` | Use for | Examples |
+|---|---|---|
+| `danger` | Data or work is lost for good | Delete a record, stop a medication, cancel a request |
+| `warning` | Reversible or limited, but affects care or another person | Hold a medication, deactivate a user, record a missed dose |
+| `info` | Nothing is lost, but it starts something significant | Admit a patient, start a new visit |
+
+## Wording
+- **`message`**: a question with the verb and the record: `Delete ${category.name}?`. Not "Are you sure?", "Delete Category" or "Delete this category?" when the record has a name. With no name, use its number, or `Delete this appointment?` plus a details table.
+- **`description`**: what happens, what or who it affects, and whether it can be undone. Say "This action cannot be undone." only when that is true.
+- **`confirmLabel`**: always set it, as verb + noun: `Delete category`. Never "OK", "Yes" or "Confirm".
+- **`cancelLabel`**: the default "Cancel" is fine, except when the action itself cancels something. Then name the safe choice: `Keep appointment` / `Cancel appointment`.
+- Color only supports the words; the text must be clear without it.
+
+```tsx
+openAlert({
+  message: `Delete ${category.name}?`,
+  description: 'This action cannot be undone.',
+  variant: 'danger',
+  confirmLabel: 'Delete category',
+  onConfirm: () => router.delete(route('settings.categories.destroy', category.id)),
+});
+```
+
+## Details table
+Pass `details` when the title alone cannot tell similar records apart: appointments, lab requests, dispensing records, attachments. Skip it when the name is enough, such as a category or unit.
+
+- Give 2 to 4 rows that identify the record, most telling first: patient, date, number. Not every field.
+- `label` values must be unique; `value` is display text, so format dates and use an em dash for missing values.
+- Keep consequences in `description`; do not repeat the title or description in the table.
+
+```tsx
+openAlert({
+  message: 'Delete this appointment?',
+  description: 'This action cannot be undone.',
+  details: [
+    { label: 'Patient', value: patientName },
+    { label: 'Date', value: appointmentDate },
+  ],
+  variant: 'danger',
+  confirmLabel: 'Delete appointment',
+  onConfirm: deleteAppointment,
+});
+```
+
+## Already handled by `openAlert`
+Do not rebuild these in a page: focus starts on the safe button, a backdrop click does not close it, Esc closes without confirming, buttons stack at full width on phones, and the title, description and details are linked for screen readers.
+
+A confirmation is only UX: the server still authorizes and validates the action.

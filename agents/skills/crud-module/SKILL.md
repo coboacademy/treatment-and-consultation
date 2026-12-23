@@ -42,7 +42,7 @@ const openPatientForm = (patient?: IPatient) => {
 };
 ```
 
-5. `handleDelete(model)` opens `openAlert` with `variant: 'danger'`; `onConfirm` calls `router.delete(route(...))`.
+5. `handleDelete(model)` opens `openAlert` with `variant: 'danger'`, a title that names the record (`Delete ${getKhmerName(patient)}?`) and a verb + noun button (`Delete patient`); wording rules are in `agents/skills/mui/references/dialogs.md`; `onConfirm` calls `router.delete(route(...))`.
 6. `columns: GridColDef<IPatient>[]`. `valueGetter` for text, `renderCell` for JSX, and `getActions: ({ row }) => [...]` with a stable `key` and a `label` that names the record.
 7. Markup: `<Head>`, then the title row with `SearchBar` and the "New" button, then the `DataGrid` in a `flex: 1, minHeight: 0` box. `pageSizeOptions={[patients.per_page]}`, not a fixed number.
 

@@ -94,4 +94,7 @@ One blank line between groups:
 - Handler with one call: inline arrow. More than one step: a named handler above `return`.
 
 ## Comments
-Only when the reason is not clear from the code. Remove dead code and unused imports.
+Do not leave comments in the code: no `//`, `/* */`, `{/* */}` or `#` notes, in PHP, TS, TSX or CSS. Make the code explain itself with clear names, and explain the reasons in your reply or the relevant skill.
+- Allowed only when tools need them: PHPDoc types (generics, array shapes) and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
+- Remove any comment you added before finishing. Leave existing comments in code you are not changing.
+- Remove dead code and unused imports.
