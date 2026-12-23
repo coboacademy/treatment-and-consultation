@@ -21,13 +21,11 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { useModal } from '@/components/ui/modal';
-import { text } from '@/utils/text';
 interface MedicineFormProps {
   medicine?: IMedicine;
   units: IUnit[];
 }
 const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
-  const t = text;
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const [categories, setCategories] = useState<IOption<number>[]>([]);
@@ -71,7 +69,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
       })
       .finally(() => setCategoriesLoading(false));
     return () => controller.abort();
-  }, [toast, t]);
+  }, [toast]);
   const onSubmit = handleSubmit((data) => {
     setIsProcessing(true);
     if (medicine) {
@@ -123,10 +121,7 @@ const MedicineForm = ({ medicine, units }: MedicineFormProps) => {
               control={control}
               name="dosage_form"
               label={'Dosage Form'}
-              options={DOSAGE_FORMS.map((option) => ({
-                ...option,
-                label: t(option.label),
-              }))}
+              options={DOSAGE_FORMS}
               rules={{ required: 'This field is required' }}
             />
           </Grid>

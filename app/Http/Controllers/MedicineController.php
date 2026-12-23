@@ -32,7 +32,7 @@ class MedicineController extends Controller
         Medicine::create($request->validated());
 
         return redirect()->route('medicines.index')
-            ->with('success', 'medicines.created');
+            ->with('success', 'Medicine created.');
     }
 
     public function edit(Medicine $medicine)
@@ -49,7 +49,7 @@ class MedicineController extends Controller
         $medicine->update($request->validated());
 
         return redirect()->route('medicines.index')
-            ->with('success', 'medicines.updated');
+            ->with('success', 'Medicine updated.');
     }
 
     public function destroy(Medicine $medicine)
@@ -57,6 +57,6 @@ class MedicineController extends Controller
         $medicine->delete();
 
         return redirect()->route('medicines.index')
-            ->with('success', 'medicines.deleted');
+            ->with('success', 'Medicine deleted.');
     }
 }

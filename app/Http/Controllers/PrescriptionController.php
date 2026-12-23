@@ -38,7 +38,7 @@ class PrescriptionController extends Controller
 
         $prescription->items()->createMany($items);
 
-        return back()->with('success', 'patients.prescription.saved');
+        return back()->with('success', 'Prescription saved.');
     }
 
     public function update(UpdatePrescriptionRequest $request, Patient $patient, Prescription $prescription)
@@ -69,7 +69,7 @@ class PrescriptionController extends Controller
         $prescription->items()->delete();
         $prescription->items()->createMany($items);
 
-        return back()->with('success', 'patients.prescription.updated');
+        return back()->with('success', 'Prescription updated.');
     }
 
     private function normalizeDoseSlots(array $item): array

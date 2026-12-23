@@ -92,20 +92,20 @@ class PatientVaccinationController extends Controller
             }
         }
 
-        return back()->with('success', 'patients.vaccination.recorded');
+        return back()->with('success', 'Vaccination recorded.');
     }
 
     public function update(UpdatePatientVaccinationRequest $request, Patient $patient, PatientVaccination $vaccination)
     {
         $vaccination->update($request->validated());
 
-        return back()->with('success', 'patients.vaccination.recordUpdated');
+        return back()->with('success', 'Vaccination record updated.');
     }
 
     public function destroy(Patient $patient, PatientVaccination $vaccination)
     {
         $vaccination->delete();
 
-        return back()->with('success', 'patients.vaccination.recordDeleted');
+        return back()->with('success', 'Vaccination record deleted.');
     }
 }

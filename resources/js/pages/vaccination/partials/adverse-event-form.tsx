@@ -2,7 +2,6 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { text } from '@/utils/text';
 import { useToast } from '@/components/ui/toast';
 import Checkbox from '@/components/forms/checkbox';
 import Select from '@/components/forms/select';
@@ -27,7 +26,6 @@ const AdverseEventForm = ({
   vaccinations,
   onClose,
 }: Props) => {
-  const t = text;
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit } = useForm<AdverseEventFormValues>({
@@ -64,7 +62,7 @@ const AdverseEventForm = ({
             <Select
               control={control}
               name="patient_vaccination_id"
-              label={t('patients.vaccination.doseRecord')}
+              label="Dose Record"
               options={vaccinations.map((vaccination) => ({
                 value: vaccination.id,
                 label: `${vaccination.vaccine?.name ?? ''} — ${'Dose {{dose_number}}'.replace('{{dose_number}}', String(vaccination.dose_number))}`,

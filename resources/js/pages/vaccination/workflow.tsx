@@ -22,7 +22,6 @@ import {
   Vaccines,
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
-import { text } from '@/utils/text';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useModal } from '@/components/ui/modal';
 import AdministerDoseForm from './partials/administer-dose-form';
@@ -31,6 +30,11 @@ import ExternalDoseForm from './partials/external-dose-form';
 import OutcomeForm from './partials/outcome-form';
 import PackagePurchaseForm from './partials/package-purchase-form';
 import ScreeningForm from './partials/screening-form';
+import {
+  DOSE_STATUS_LABELS,
+  OUTCOME_LABELS,
+  SCREENING_OUTCOME_LABELS,
+} from './partials/status-labels';
 import VaccineStatusCard from './partials/vaccine-status-card';
 import {
   IPatient,
@@ -71,7 +75,6 @@ const STATUS_COLORS: Record<
   invalid: 'error',
 };
 const VaccinationWorkflow = () => {
-  const t = text;
   const { openModal, closeModal } = useModal();
   const { can } = usePermissions();
   const canRecord = can('create_vaccination');
@@ -326,7 +329,7 @@ const VaccinationWorkflow = () => {
               <span>·</span>
               <span>
                 {outcome
-                  ? t(`patients.vaccination.outcomeLabel.${outcome.outcome}`)
+                  ? OUTCOME_LABELS[outcome.outcome]
                   : 'No outcome recorded yet'}
               </span>
             </Stack>
@@ -370,9 +373,7 @@ const VaccinationWorkflow = () => {
                     <Chip
                       size="small"
                       color={STATUS_COLORS[vaccine.status.status]}
-                      label={t(
-                        `patients.vaccination.status.${vaccine.status.status}`,
-                      )}
+                      label={DOSE_STATUS_LABELS[vaccine.status.status]}
                     />
                   </ListItemButton>
                 ))}
@@ -544,9 +545,7 @@ const VaccinationWorkflow = () => {
                       />
                       <Chip
                         size="small"
-                        label={t(
-                          `patients.vaccination.screeningOutcomeLabel.${latestScreening.outcome}`,
-                        )}
+                        label={SCREENING_OUTCOME_LABELS[latestScreening.outcome]}
                       />
                       <Chip
                         size="small"

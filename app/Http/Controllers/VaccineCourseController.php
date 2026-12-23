@@ -30,15 +30,15 @@ class VaccineCourseController extends Controller
             if ($data['schedule_type'] === 'standard') {
                 $dates = $schedules->standardDates($patient, $vaccine);
                 if (! $dates) {
-                    throw ValidationException::withMessages(['dates' => 'vaccineCourses.noRule']);
+                    throw ValidationException::withMessages(['dates' => 'No standard schedule matches this patient’s age. Check the vaccine rules or choose Custom.']);
                 }
                 if ($dates !== $data['dates']) {
-                    throw ValidationException::withMessages(['dates' => 'vaccineCourses.previewChanged']);
+                    throw ValidationException::withMessages(['dates' => 'The standard dates have changed. Refresh the page to review them before saving.']);
                 }
             } else {
                 foreach ($dates as $index => $date) {
                     if ($index && $date < $dates[$index - 1]) {
-                        throw ValidationException::withMessages(['dates' => 'vaccineCourses.orderError']);
+                        throw ValidationException::withMessages(['dates' => 'Enter the dose dates in chronological order.']);
                     }
                 }
             }
@@ -57,7 +57,7 @@ class VaccineCourseController extends Controller
             }
         });
 
-        return back()->with('success', 'vaccineCourses.added');
+        return back()->with('success', 'Vaccination schedule added.');
     }
 
     public function update(Request $request, Patient $patient, int $course): RedirectResponse
@@ -75,7 +75,7 @@ class VaccineCourseController extends Controller
             $dose = $course->nextDose();
 
             if ($course->closed_at || ! $dose || $dose->id !== (int) $data['dose']) {
-                throw ValidationException::withMessages(['dose' => 'vaccineCourses.changed']);
+                throw ValidationException::withMessages(['dose' => 'This schedule has changed. Refresh the page and check the latest dose.']);
             }
 
             if ($data['action'] === 'close') {
@@ -89,7 +89,7 @@ class VaccineCourseController extends Controller
             if ($data['action'] === 'record') {
                 $previous = $course->doses->max('administered');
                 if ($previous && $data['administered'] < $previous) {
-                    throw ValidationException::withMessages(['administered' => 'vaccineCourses.orderError']);
+                    throw ValidationException::withMessages(['administered' => 'Enter the dose dates in chronological order.']);
                 }
                 $dose->administered = $data['administered'];
             } else {
@@ -101,6 +101,6 @@ class VaccineCourseController extends Controller
             $dose->save();
         });
 
-        return back()->with('success', 'vaccineCourses.updated');
+        return back()->with('success', 'Vaccination schedule updated.');
     }
 }

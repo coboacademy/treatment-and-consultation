@@ -156,7 +156,7 @@ class VaccinationController extends Controller
             return redirect()->route('vaccination.workflow', [
                 'patient' => $patient,
                 'visit' => $visit->id,
-            ])->with('success', 'patients.show.activeVisitSelected');
+            ])->with('success', 'This patient already has an active visit. It is now selected.');
         }
 
         try {
@@ -176,7 +176,7 @@ class VaccinationController extends Controller
         return redirect()->route('vaccination.workflow', [
             'patient' => $patient,
             'visit' => $visit->id,
-        ])->with('success', 'patients.vaccination.visitStarted');
+        ])->with('success', 'Visit started.');
     }
 
     public function startSeries(StoreVaccinationSeriesRequest $request, Patient $patient)
@@ -184,7 +184,7 @@ class VaccinationController extends Controller
         $vaccine = Vaccine::findOrFail($request->vaccine_id);
         $series = $this->workflowService->startSeries($patient, $vaccine, auth()->id());
 
-        return back()->with('success', 'patients.vaccination.seriesStarted')
+        return back()->with('success', 'Vaccination series started.')
             ->with('series_id', $series->id);
     }
 
@@ -199,7 +199,7 @@ class VaccinationController extends Controller
             auth()->id(),
         );
 
-        return back()->with('success', 'patients.vaccination.externalDoseRecorded');
+        return back()->with('success', 'External dose recorded.');
     }
 
     public function storeScreening(StoreVaccinationScreeningRequest $request, Patient $patient)
@@ -216,7 +216,7 @@ class VaccinationController extends Controller
         );
 
         return back()
-            ->with('success', 'patients.vaccination.screeningSaved')
+            ->with('success', 'Screening saved.')
             ->with('screening_id', $screening->id);
     }
 
@@ -244,7 +244,7 @@ class VaccinationController extends Controller
         );
 
         return back()
-            ->with('success', 'patients.vaccination.doseAdministered')
+            ->with('success', 'Vaccination dose administered.')
             ->with('workflow_result', [
                 'status' => $result['status'],
                 'covered_by_package' => $result['covered_by_package'],
@@ -256,7 +256,7 @@ class VaccinationController extends Controller
     {
         $this->workflowService->recordOutcome($visit, $patient, $request->validated(), auth()->id());
 
-        return back()->with('success', 'patients.vaccination.outcomeSaved');
+        return back()->with('success', 'Visit outcome saved.');
     }
 
     public function storeAdverseEvent(StoreVaccinationAdverseEventRequest $request, Visit $visit, Patient $patient)
@@ -275,7 +275,7 @@ class VaccinationController extends Controller
             auth()->id(),
         );
 
-        return back()->with('success', 'patients.vaccination.adverseEventSaved');
+        return back()->with('success', 'Adverse event saved.');
     }
 
     public function updateSeries(UpdateVaccinationSeriesRequest $request, VaccinationSeries $series)
@@ -286,7 +286,7 @@ class VaccinationController extends Controller
             $request->protocol_note,
         );
 
-        return back()->with('success', 'patients.vaccination.seriesUpdated');
+        return back()->with('success', 'Vaccination series updated.');
     }
 
     public function purchasePackage(StorePatientVaccinePackageRequest $request, Patient $patient)
@@ -303,6 +303,6 @@ class VaccinationController extends Controller
             $request->amount_paid !== null ? (float) $request->amount_paid : null,
         );
 
-        return back()->with('success', 'patients.vaccination.packagePurchased');
+        return back()->with('success', 'Vaccine package purchased.');
     }
 }

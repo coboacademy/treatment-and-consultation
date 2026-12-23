@@ -27,7 +27,7 @@ class MedicineDispensingController extends Controller
             }
         });
 
-        return back()->with('success', 'patients.dispensing.created');
+        return back()->with('success', 'Medicine dispensed.');
     }
 
     public function destroy(Patient $patient, MedicineDispensing $medicineDispensing)
@@ -36,6 +36,6 @@ class MedicineDispensingController extends Controller
 
         $medicineDispensing->delete();
 
-        return back()->with('success', 'patients.dispensing.deleted');
+        return back()->with('success', 'Dispensing record deleted.');
     }
 }

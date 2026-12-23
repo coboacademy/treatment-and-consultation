@@ -32,7 +32,7 @@ When implementing a new feature, limit context reading to these directories/file
 | `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/`, buttons |
 | `components/common/` | shared app components: `search-bar.tsx`, `patient-info.tsx`, `icons/` |
 | `components/forms/` | React Hook Form fields |
-| `utils/` | `format.ts` (display formatting), `helpers.ts` (other pure functions), `constants.ts` (shared option lists), `text.ts` |
+| `utils/` | `format.ts` (display formatting), `helpers.ts` (other pure functions), `constants.ts` (shared option lists) |
 | `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |
 | `pages/<module>/` | `index.tsx`, `show.tsx`; private parts in `partials/` |
 | `types/` | auth and shared Inertia props, `form.ts` (shared field props), `.d.ts` declarations |

@@ -17,18 +17,18 @@ export type DosageForm =
   | 'other';
 
 export const DOSAGE_FORMS: IOption<DosageForm>[] = [
-  { value: 'tablet', label: 'medicines.dosageForms.tablet' },
-  { value: 'capsule', label: 'medicines.dosageForms.capsule' },
-  { value: 'syrup', label: 'medicines.dosageForms.syrup' },
-  { value: 'injection', label: 'medicines.dosageForms.injection' },
-  { value: 'ointment', label: 'medicines.dosageForms.ointment' },
-  { value: 'cream', label: 'medicines.dosageForms.cream' },
-  { value: 'drops', label: 'medicines.dosageForms.drops' },
-  { value: 'powder', label: 'medicines.dosageForms.powder' },
-  { value: 'spray', label: 'medicines.dosageForms.spray' },
-  { value: 'solution', label: 'medicines.dosageForms.solution' },
-  { value: 'suspension', label: 'medicines.dosageForms.suspension' },
-  { value: 'other', label: 'medicines.dosageForms.other' },
+  { value: 'tablet', label: 'Tablet' },
+  { value: 'capsule', label: 'Capsule' },
+  { value: 'syrup', label: 'Syrup' },
+  { value: 'injection', label: 'Injection' },
+  { value: 'ointment', label: 'Ointment' },
+  { value: 'cream', label: 'Cream' },
+  { value: 'drops', label: 'Drops' },
+  { value: 'powder', label: 'Powder' },
+  { value: 'spray', label: 'Spray' },
+  { value: 'solution', label: 'Solution' },
+  { value: 'suspension', label: 'Suspension' },
+  { value: 'other', label: 'Other' },
 ];
 
 export interface IMedicine {

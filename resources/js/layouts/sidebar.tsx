@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
-import { text } from '@/utils/text';
 import { sidebarItems } from '@/config/navigation';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { ISidebarOption } from '@/interfaces';
@@ -50,14 +49,13 @@ const getVisibleItems = (
 const Sidebar = () => {
   const theme = useTheme();
   const { can } = usePermissions();
-  const t = text;
   const { url, props: pageProps } = usePage();
   const user = pageProps.auth?.user;
   const pathname = url.split('?')[0];
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({
-    'sidebar.settings': true,
+    Settings: true,
   });
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(menuAnchorEl);
@@ -122,7 +120,7 @@ const Sidebar = () => {
           <ListItem disablePadding>
             <ListItemButton
               onClick={() => toggleSection(item.label)}
-              aria-label={t(item.label)}
+              aria-label={item.label}
               sx={{
                 borderRadius: 1,
                 px: 1.625,
@@ -135,7 +133,7 @@ const Sidebar = () => {
                 {Icon && <Icon sx={{ fontSize: 19 }} />}
               </ListItemIcon>
               <ListItemText
-                primary={t(item.label)}
+                primary={item.label}
                 sx={{
                   my: 0,
                   '& .MuiTypography-root': { fontSize: 14, lineHeight: 1.5 },
@@ -164,7 +162,7 @@ const Sidebar = () => {
         <ListItemButton
           component={SidebarLink as React.ElementType}
           href={item.path!}
-          aria-label={t(item.label)}
+          aria-label={item.label}
           sx={{
             borderRadius: 1,
             px: 1.625,
@@ -177,7 +175,7 @@ const Sidebar = () => {
             {Icon && <Icon sx={{ fontSize: 19 }} />}
           </ListItemIcon>
           <ListItemText
-            primary={t(item.label)}
+            primary={item.label}
             sx={{
               my: 0,
               '& .MuiTypography-root': {

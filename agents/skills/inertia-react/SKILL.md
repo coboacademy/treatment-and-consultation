@@ -58,7 +58,7 @@ Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` on
 - Flash: `->with('success', 'Patient created successfully')` or `->with('error', ...)`. `ToastProvider` shows it; it does not read `Inertia::flash()`, and pages must not show their own success toast.
 
 ## English only strings
-- This project uses English only. Do not add translation keys, locale files, `text()` calls, or `t()` calls. `utils/text.ts` and `english.json` only serve older code.
+- This project uses English only. Do not add translation keys, locale files or translation helpers.
 - Put English labels directly in data such as tab definitions, then render the label as-is (for example, `label: 'Consultation'` and `label={label}`).
 - In JSX, write visible text as plain JSX text (`Start New Visit`) or use a plain string for props (`title="Patient Detail"`, `label="Visit History"`). Do not wrap static strings in braces.
 - Do not use `{' '}` or `&nbsp;` to add spacing in JSX. Use flexbox `gap` or margins when separate elements need spacing; keep regular spaces inside text.

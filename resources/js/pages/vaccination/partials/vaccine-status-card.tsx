@@ -1,5 +1,5 @@
 import { Chip, Stack, Typography } from '@mui/material';
-import { text } from '@/utils/text';
+import { DOSE_STATUS_LABELS } from './status-labels';
 import { IVaccinationStatus } from '@/interfaces';
 type Props = {
   status: IVaccinationStatus;
@@ -17,7 +17,6 @@ const STATUS_COLORS: Record<
   invalid: 'error',
 };
 const VaccineStatusCard = ({ status }: Props) => {
-  const t = text;
   return (
     <Stack
       direction="row"
@@ -33,7 +32,7 @@ const VaccineStatusCard = ({ status }: Props) => {
       <Chip
         size="small"
         color={STATUS_COLORS[status.status]}
-        label={t(`patients.vaccination.status.${status.status}`)}
+        label={DOSE_STATUS_LABELS[status.status]}
       />
       <Typography variant="body2" color="text.secondary">
         {'{{doses_completed}} of {{total_doses}} doses'

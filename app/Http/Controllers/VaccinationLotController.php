@@ -49,7 +49,7 @@ class VaccinationLotController extends Controller
             'created_by' => auth()->id(),
         ]));
 
-        return back()->with('success', 'vaccines.lotCreated');
+        return back()->with('success', 'Vaccine lot created.');
     }
 
     public function update(UpdateVaccineLotRequest $request, VaccineLot $lot)
@@ -62,17 +62,17 @@ class VaccinationLotController extends Controller
 
         $lot->update($request->validated());
 
-        return back()->with('success', 'vaccines.lotUpdated');
+        return back()->with('success', 'Vaccine lot updated.');
     }
 
     public function destroy(VaccineLot $lot)
     {
         if ($lot->used_quantity > 0) {
-            return back()->with('error', 'vaccines.lotInUse');
+            return back()->with('error', 'This lot has already been used and cannot be deleted.');
         }
 
         $lot->delete();
 
-        return back()->with('success', 'vaccines.lotDeleted');
+        return back()->with('success', 'Vaccine lot deleted.');
     }
 }

@@ -19,43 +19,43 @@ import type { ISidebarOption } from '@/interfaces';
 
 export const sidebarItems: ISidebarOption[] = [
   {
-    label: 'sidebar.dashboard',
+    label: 'Dashboard',
     icon: Dashboard,
     path: '/dashboard',
     permission: 'view_dashboard',
   },
   {
-    label: 'sidebar.patients',
+    label: 'Patients',
     icon: Users,
     path: '/patients',
     permission: 'view_patient',
   },
   {
-    label: 'sidebar.visitManagement',
+    label: 'Visit Management',
     icon: CalendarMonth,
     path: '/appointments',
     permission: 'view_appointment',
   },
   {
-    label: 'sidebar.medicines',
+    label: 'Medicines',
     icon: Pill,
     path: '/medicines',
     permission: 'view_medicine',
   },
   {
-    label: 'sidebar.vaccines',
+    label: 'Vaccines',
     icon: Syringe,
     path: '/vaccines',
     permission: 'view_vaccine',
   },
   {
-    label: 'sidebar.vaccination',
+    label: 'Vaccination',
     icon: Syringe,
     path: '/vaccination',
     permission: 'view_vaccination',
   },
   {
-    label: 'sidebar.settings',
+    label: 'Settings',
     icon: Settings,
     children: [
       {
@@ -71,43 +71,43 @@ export const sidebarItems: ISidebarOption[] = [
         permission: 'manage_role',
       },
       {
-        label: 'sidebar.categories',
+        label: 'Category',
         icon: Folder,
         path: '/settings/categories',
         permission: 'view_category',
       },
       {
-        label: 'sidebar.units',
+        label: 'Units',
         icon: RulerDimensionLine,
         path: '/settings/units',
         permission: 'view_unit',
       },
       {
-        label: 'sidebar.routes',
+        label: 'Routes',
         icon: Route,
         path: '/settings/routes',
         permission: 'view_medication_route',
       },
       {
-        label: 'sidebar.medicineInstructions',
+        label: 'Medicine Instructions',
         icon: ListChecks,
         path: '/settings/medicine-instructions',
         permission: 'view_medicine_instruction',
       },
       {
-        label: 'sidebar.diagnosticTests',
+        label: 'Diagnostic Test',
         icon: FlaskConical,
         path: '/settings/diagnostic-tests',
         permission: 'view_diagnostic_test',
       },
       {
-        label: 'sidebar.vaccineInventory',
+        label: 'Vaccine Inventory',
         icon: InventoryIcon,
         path: '/vaccination/inventory',
         permission: 'view_vaccine_lot',
       },
       {
-        label: 'sidebar.vaccinePackages',
+        label: 'Vaccine Packages',
         icon: PackageIcon,
         path: '/settings/vaccine-packages',
         permission: 'view_vaccine_package',

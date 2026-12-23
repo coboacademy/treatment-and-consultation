@@ -42,7 +42,7 @@ class VaccinePackageController extends Controller
             }
         });
 
-        return back()->with('success', 'vaccines.packageCreated');
+        return back()->with('success', 'Vaccine package created.');
     }
 
     public function update(UpdateVaccinePackageRequest $request, VaccinePackage $package)
@@ -66,17 +66,17 @@ class VaccinePackageController extends Controller
             }
         });
 
-        return back()->with('success', 'vaccines.packageUpdated');
+        return back()->with('success', 'Vaccine package updated.');
     }
 
     public function destroy(VaccinePackage $package)
     {
         if ($package->patientPackages()->exists()) {
-            return back()->with('error', 'vaccines.packageInUse');
+            return back()->with('error', 'This package has patient subscriptions and cannot be deleted.');
         }
 
         $package->delete();
 
-        return back()->with('success', 'vaccines.packageDeleted');
+        return back()->with('success', 'Vaccine package deleted.');
     }
 }

@@ -45,6 +45,6 @@ class MedicalHistoryController extends Controller
         $entry->updated_by = $request->user()->id;
         $entry->save();
 
-        return back()->with('success', 'medicalHistory.saved');
+        return back()->with('success', 'Medical history saved.');
     }
 }
