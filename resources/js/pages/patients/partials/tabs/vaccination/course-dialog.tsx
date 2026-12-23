@@ -329,7 +329,7 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
       <DialogActions sx={{ px: 3, py: 1.5 }}>
         <Button
           variant="outlined"
-          color="inherit"
+          color="secondary"
           disabled={saving}
           onClick={onClose}
         >

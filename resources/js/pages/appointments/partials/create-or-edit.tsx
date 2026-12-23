@@ -230,7 +230,7 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={() => closeModal()} variant="outlined">
+        <Button type="button" onClick={() => closeModal()} variant="outlined" color="secondary">
           {readOnly ? 'Close' : 'Cancel'}
         </Button>
         {!readOnly && (

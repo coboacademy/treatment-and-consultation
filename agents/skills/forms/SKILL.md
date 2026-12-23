@@ -24,7 +24,7 @@ Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `
 - Fixed options as a module constant: `BLOOD_GROUPS`.
 - `getDefault<Model>Values(model?)` above the component, returning the full `I<Model>FormData` for both create and edit.
 - An optional model prop decides create or edit.
-- `DialogContent dividers` with `Typography variant="h6"` section titles and `Grid container spacing={3}`, then `DialogActions` with Cancel (`outlined`) and Save/Create (`contained`, `Save` icon).
+- `DialogContent dividers` with `Typography variant="h6"` section titles and `Grid container spacing={3}`, then `DialogActions` with Cancel (`outlined`, `secondary`) and Save/Create (`contained`, `Save` icon).
 - A parent field that changes clears its dependent fields in `onChange`, and dependents are `disabled` until the parent has a value.
 
 ## Do not copy from the patient form

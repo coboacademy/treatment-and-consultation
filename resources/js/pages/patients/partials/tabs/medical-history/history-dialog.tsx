@@ -270,7 +270,7 @@ const HistoryDialog = ({
       </DialogContent>
       <DialogActions sx={{ px: 2.5, py: 1.5 }}>
         <Button
-          color="inherit"
+          color="secondary"
           variant="outlined"
           disabled={saving}
           onClick={onClose}

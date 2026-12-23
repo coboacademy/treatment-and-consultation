@@ -1,5 +1,4 @@
-import { Box, DialogContent } from '@mui/material';
-import { Button } from '@/components/ui/button';
+import { Box, Button, DialogContent } from '@mui/material';
 import DoseStatusBadge from '@/pages/patients/partials/tabs/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 import type { IMedicationOrder } from '@/interfaces';
@@ -152,7 +151,7 @@ const AdministrationHistoryDialog = ({
         )}
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 1 }}>
-          <Button onClick={onClose} variant="outline">
+          <Button onClick={onClose} variant="outlined" color="secondary">
             Close
           </Button>
         </Box>

@@ -80,7 +80,7 @@ export default function DeleteUserForm() {
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={closeModal}>Cancel</Button>
+            <Button onClick={closeModal} variant="outlined" color="secondary">Cancel</Button>
             <Button
               type="submit"
               color="error"

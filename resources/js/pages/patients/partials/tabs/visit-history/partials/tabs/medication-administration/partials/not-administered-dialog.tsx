@@ -1,11 +1,10 @@
-import { Box, DialogActions, DialogContent } from '@mui/material';
+import { Box, Button, DialogActions, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/ui/toast';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
 type NotAdministeredFormData = {
   reason: string;
@@ -157,10 +156,10 @@ const NotAdministeredDialog = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outline">
+        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
           Cancel
         </Button>
-        <Button type="submit" disabled={isProcessing} variant="destructive">
+        <Button type="submit" disabled={isProcessing} variant="outlined" color="error">
           Confirm {variant === 'missed' ? 'Missed' : 'Refused'}
         </Button>
       </DialogActions>

@@ -126,7 +126,7 @@ const UserForm = ({ user, roles }: Props) => {
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={() => closeModal()} variant="outlined">
+        <Button type="button" onClick={() => closeModal()} variant="outlined" color="secondary">
           Cancel
         </Button>
         <Button

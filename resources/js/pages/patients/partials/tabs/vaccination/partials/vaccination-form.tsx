@@ -136,7 +136,7 @@ const VaccinationForm = ({
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outlined">
+        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
           Cancel
         </Button>
         <Button type="submit" disabled={isProcessing} variant="contained">

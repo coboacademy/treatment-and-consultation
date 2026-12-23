@@ -226,7 +226,7 @@ const ParaClinicForm = ({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={closeModal} type="button" variant="outlined">
+        <Button onClick={closeModal} type="button" variant="outlined" color="secondary">
           Cancel
         </Button>
         <Button

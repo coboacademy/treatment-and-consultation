@@ -1,10 +1,9 @@
-import { Box, DialogActions, DialogContent } from '@mui/material';
+import { Box, Button, DialogActions, DialogContent } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import Input from '@/components/forms/input';
 import { router } from '@inertiajs/react';
 import { useToast } from '@/components/ui/toast';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { VerifiedUser as ShieldCheck } from '@mui/icons-material';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
 type AdministerFormData = {
@@ -134,10 +133,10 @@ const AdministerDialog = ({
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outline">
+        <Button type="button" onClick={onClose} variant="outlined" color="secondary">
           Cancel
         </Button>
-        <Button type="submit" disabled={isProcessing} variant="default">
+        <Button type="submit" disabled={isProcessing} variant="contained">
           Confirm and administer
         </Button>
       </DialogActions>

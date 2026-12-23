@@ -191,7 +191,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 2, py: 1.5 }}>
-        <Button variant="outlined" color="inherit" onClick={onClose}>
+        <Button variant="outlined" color="secondary" onClick={onClose}>
           Close
         </Button>
         <Button

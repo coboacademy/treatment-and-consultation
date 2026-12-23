@@ -118,7 +118,7 @@ const VaccineLotForm = ({ lot, vaccines, onClose }: Props) => {
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" onClick={onClose}>
+        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
           {'Cancel'}
         </Button>
         <Button type="submit" variant="contained" disabled={isProcessing}>
