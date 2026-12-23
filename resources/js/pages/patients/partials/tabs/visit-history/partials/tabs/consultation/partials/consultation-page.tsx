@@ -18,6 +18,7 @@ import type {
   IPatient,
 } from '@/interfaces';
 
+import ConsultationDetails from './consultation-details';
 import ConsultationForm from './consultation-form';
 
 type Props = {
@@ -142,8 +143,8 @@ const ConsultationPage = ({
         )}
       </Stack>
       <Card sx={{ p: 2, minHeight: 0, overflowY: 'auto' }}>
-        {viewOnly ? (
-          <ConsultationForm control={control} viewOnly />
+        {viewOnly && consultation ? (
+          <ConsultationDetails consultation={consultation} />
         ) : (
           <Box component="form" onSubmit={onSubmit} noValidate>
             <ConsultationForm control={control} />

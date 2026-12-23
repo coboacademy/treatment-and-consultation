@@ -23,10 +23,9 @@ import {
 
 type Props = {
   control: Control<IConsultationFormData>;
-  viewOnly?: boolean;
 };
 
-const ConsultationForm = ({ control, viewOnly }: Props) => {
+const ConsultationForm = ({ control }: Props) => {
   return (
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 2 }}>
@@ -36,7 +35,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
           label="Weight (kg)"
           type="number"
           placeholder="e.g. 65"
-          disabled={viewOnly}
           slotProps={{ htmlInput: { min: 0 } }}
           rules={{ required: 'Required' }}
         />
@@ -47,7 +45,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
           name="chief_complaint"
           label="Chief complaint"
           placeholder="Describe the main complaint..."
-          disabled={viewOnly}
           rules={{ required: 'This field is required' }}
         />
       </Grid>
@@ -57,7 +54,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="respiratory_system_symptoms"
         options={respiratorySymptoms}
         title="1. Respiratory system"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -65,7 +61,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="cardiovascular_symptoms"
         options={cardiovascularSymptoms}
         title="2. Cardiovascular"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -73,7 +68,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="neurological_symptoms"
         options={neurologicalSymptoms}
         title="3. Neurological"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -81,7 +75,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="musculoskeletal_symptoms"
         options={musculoskeletalSymptoms}
         title="4. Musculoskeletal"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -89,7 +82,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="digestive_symptoms"
         options={digestiveSymptoms}
         title="5. Digestive"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -97,7 +89,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="renal_reproductive_symptoms"
         options={renalReproductiveSymptoms}
         title="6. Renal / Reproductive"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -105,7 +96,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="skin_symptoms"
         options={skinSymptoms}
         title="7. Skin"
-        disabled={viewOnly}
       />
 
       <Grid size={12}>
@@ -122,7 +112,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="eye_symptoms"
         options={eyeSymptoms}
         title="EYE"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -130,7 +119,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="ear_symptoms"
         options={earSymptoms}
         title="EAR"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -138,7 +126,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="nose_symptoms"
         options={noseSymptoms}
         title="NOSE"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -146,7 +133,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="throat_symptoms"
         options={throatSymptoms}
         title="THROAT"
-        disabled={viewOnly}
       />
 
       <ConsultationSection
@@ -154,7 +140,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
         name="psychology_symptoms"
         options={psychologySymptoms}
         title="PSYCHOLOGY"
-        disabled={viewOnly}
       />
 
       <Grid size={12}>
@@ -163,7 +148,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
           name="diagnosis"
           label="Diagnosis"
           placeholder="Enter diagnosis"
-          disabled={viewOnly}
           rules={{ required: 'Diagnosis is required' }}
         />
       </Grid>
@@ -176,7 +160,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
           placeholder="Additional notes..."
           multiline
           rows={4}
-          disabled={viewOnly}
         />
       </Grid>
 
@@ -186,7 +169,6 @@ const ConsultationForm = ({ control, viewOnly }: Props) => {
           name="fee"
           label="Fee ($)"
           placeholder="0.00"
-          disabled={viewOnly}
           slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
         />
       </Grid>
