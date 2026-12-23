@@ -45,7 +45,7 @@ When implementing a new feature, limit context reading to these directories/file
 - Code used by one module stays in that module's `partials/`; move it to a shared folder when a second module needs it.
 
 ### CRUD Baseline Pattern (Patients)
-The patient list and form are the canonical baseline for code style and structure. Open both before writing any list, form or CRUD page:
+Every module you build or are asked to align must match the patient module in architecture, code structure, naming, component patterns, business logic organization and UI/UX; the checklist is in the `crud-module` skill. The patient list and form are the canonical baseline for code style and structure. Open both before writing any list, form or CRUD page:
 
 - **`resources/js/pages/patients/index.tsx`**: list page. Typed page props, `DataGrid` + `SearchBar`, `useDebouncedSearch`, `usePagination`, one `open<Model>Form(model?)` for create and edit, delete through `openAlert`.
 - **`resources/js/pages/patients/partials/create-or-edit.tsx`**: one modal form for create and edit, driven by an optional model prop. Module-level options and `getDefault<Model>Values`, shared RHF fields, `DialogContent` + `DialogActions`.

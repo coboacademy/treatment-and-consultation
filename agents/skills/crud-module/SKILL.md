@@ -15,6 +15,20 @@ The patient module is the template. Read these files first and match them; there
 | Form Requests | `app/Http/Requests/StoreCategoryRequest.php`, `UpdateCategoryRequest.php` (unique name) |
 | Test | `tests/Feature/MedicineSettingsTest.php`; add a similar small module to its `modules()` provider |
 
+For a form with nested lists, also read the vaccine module: `resources/js/pages/vaccines/`, `VaccineController.php`, `app/Models/Vaccine.php`, `tests/Feature/VaccineTest.php`.
+
+## Consistency with Patient
+Any module you build or are asked to align must match the patient module as a whole, not only its page styling. Compare each area before finishing:
+
+- **Architecture**: the same layers and files, with nothing extra: named routes, controller, Form Requests, model, interfaces, `index.tsx`, `partials/`.
+- **Code structure and naming**: the same order inside each file and the same names with the model swapped (`openPatientForm` becomes `openVaccineForm`).
+- **Components**: the same shared components, hooks and form fields. Do not write a module-only version of one that exists.
+- **Business logic**: validation in Form Requests, persistence rules in the model, controllers thin. Saving nested rows is a model method called inside `DB::transaction`, as in `Vaccine::syncAgeRules()`.
+- **UI/UX**: the same search, pagination, modal, delete alert, empty values and success messages.
+- **Tests**: a feature test covers the module's writes.
+
+Differ only where the module's data requires it, and say so in the report. Where Patient itself breaks a rule in these skills (such as hardcoded URLs), follow the skill. Work on one module at a time; do not restyle modules the task does not touch.
+
 ## Steps
 1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.
 2. `Store<Model>Request` and `Update<Model>Request`.
@@ -57,6 +71,6 @@ const openPatientForm = (patient?: IPatient) => {
 - Records that matter for audit: soft deletes, as patients do.
 
 ## Before finishing
-- [ ] Reads like the patient files: same order, naming and spacing.
+- [ ] Every area in "Consistency with Patient" compared; reads like the patient files: same order, naming and spacing.
 - [ ] No duplicated create/edit code, hardcoded URLs, `as` casts on rows, `{'static text'}` or icon aliases.
 - [ ] `npm run lint:fix`, `npx tsc --noEmit`, and the module's test. Report failures that were there before separately.
