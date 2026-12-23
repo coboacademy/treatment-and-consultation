@@ -8,7 +8,7 @@ import {
   WarningAmber as AlertTriangle,
 } from '@mui/icons-material';
 import type { IMedicationAdministration } from '@/interfaces';
-import DoseStatusBadge, { getEffectiveStatus } from './dose-status-badge';
+import DoseStatusBadge, { getEffectiveStatus } from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 interface DoseRowProps {
   administration: IMedicationAdministration;

@@ -10,7 +10,7 @@ import {
   WarningAmber as AlertTriangle,
 } from '@mui/icons-material';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
-import { getEffectiveStatus } from '@/pages/patients/partials/tabs/dose-status-badge';
+import { getEffectiveStatus } from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 
 interface MedicationOrderCardProps {

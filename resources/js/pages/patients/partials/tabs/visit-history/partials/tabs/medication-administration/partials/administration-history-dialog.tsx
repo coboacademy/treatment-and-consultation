@@ -1,5 +1,5 @@
 import { Box, Button, DialogContent } from '@mui/material';
-import DoseStatusBadge from '@/pages/patients/partials/tabs/dose-status-badge';
+import DoseStatusBadge from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
 import { formatCreatedDateTime } from '@/utils/format';
 import type { IMedicationOrder } from '@/interfaces';
 
