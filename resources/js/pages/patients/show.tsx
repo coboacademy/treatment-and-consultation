@@ -47,16 +47,29 @@ const PATIENT_SECTIONS: PatientSectionDefinition[] = [
   },
 ];
 
+const getRequestedSection = () => {
+  const params = new URLSearchParams(window.location.search);
+  const section = params.get('section');
+
+  if (section) {
+    return section;
+  }
+
+  if (params.get('tab') === 'vaccination') {
+    return 'vaccination';
+  }
+
+  const isVisitLink = params.has('visit') || params.has('tab');
+
+  return isVisitLink ? 'visit-history' : 'medical-history';
+};
+
 const getInitialSection = (
   visibleSections: PatientSectionDefinition[],
 ): PatientSection | undefined => {
-  const params = new URLSearchParams(window.location.search);
-  const defaultSection =
-    params.get('tab') === 'vaccination' ? 'vaccination' : 'visit-history';
-  const requestedSection = params.get('section') ?? defaultSection;
+  const requestedSection = getRequestedSection();
   const initialSection =
     visibleSections.find(({ key }) => key === requestedSection) ??
-    visibleSections.find(({ key }) => key === 'visit-history') ??
     visibleSections[0];
 
   return initialSection?.key;
