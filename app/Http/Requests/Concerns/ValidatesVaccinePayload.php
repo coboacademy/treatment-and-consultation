@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Models\VaccineAgeRule;
+
 trait ValidatesVaccinePayload
 {
     /**
@@ -70,7 +72,7 @@ trait ValidatesVaccinePayload
             return;
         }
 
-        if ($this->ageToDays($maxAge, $maxUnit) < $this->ageToDays($minAge, $minUnit)) {
+        if (VaccineAgeRule::toDays($maxAge, $maxUnit) < VaccineAgeRule::toDays($minAge, $minUnit)) {
             $validator->errors()->add(
                 "age_rules.$ageIndex.max_age",
                 'The max age must be greater than or equal to the min age.'
@@ -113,16 +115,5 @@ trait ValidatesVaccinePayload
     private function isAgeUnit(mixed $unit): bool
     {
         return in_array($unit, ['day', 'month', 'year'], true);
-    }
-
-    private function ageToDays(int|float|string $age, string $unit): float
-    {
-        $factor = match ($unit) {
-            'month' => 30,
-            'year' => 365,
-            default => 1,
-        };
-
-        return (float) $age * $factor;
     }
 }

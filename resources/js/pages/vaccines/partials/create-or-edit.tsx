@@ -1,267 +1,186 @@
-import { useForm, useFieldArray } from 'react-hook-form';
-import type { Path } from 'react-hook-form';
-import type { FormDataConvertible } from '@inertiajs/core';
-import Input from '@/components/forms/input';
-import Textarea from '@/components/forms/textarea';
-import {
-  IVaccine,
-  IVaccineDoseRuleFormData,
-  IVaccineFormData,
-  IUnit,
-} from '@/interfaces';
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { useToast } from '@/components/ui/toast';
-import { Add as Plus } from '@mui/icons-material';
+import { Add, Save } from '@mui/icons-material';
 import {
   Box,
   Button,
   DialogActions,
   DialogContent,
+  FormHelperText,
+  Grid,
   Stack,
   Typography,
 } from '@mui/material';
-import AgeRule from '@/pages/vaccines/partials/age-rule';
+import { useFieldArray, useForm, type Path } from 'react-hook-form';
 
-interface VaccineFormProps {
+import Input from '@/components/forms/input';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import { useToast } from '@/components/ui/toast';
+import type { IUnit, IVaccine, IVaccineFormData } from '@/interfaces';
+import AgeRule from './age-rule';
+import {
+  getDefaultAgeRuleValues,
+  getDefaultVaccineValues,
+} from './default-values';
+
+type Props = {
   vaccine?: IVaccine;
-  units: IUnit[];
-  onClose: () => void;
-}
-
-const toOptionalNumber = (value: unknown): number | null => {
-  if (value === null || value === undefined || value === '') return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
+  units: Pick<IUnit, 'id' | 'name'>[];
 };
 
-const buildIntervalPayload = (dose: IVaccineDoseRuleFormData) => {
-  const interval = toOptionalNumber(dose.interval_from_previous_dose);
-  const unit = dose.interval_from_previous_dose_unit;
-
-  return {
-    ...(interval !== null ? { interval_from_previous_dose: interval } : {}),
-    ...(unit ? { interval_from_previous_dose_unit: unit } : {}),
-  };
-};
-
-const VaccineForm = ({ vaccine, units, onClose }: VaccineFormProps) => {
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [ageRulesError, setAgeRulesError] = useState<string | null>(null);
+const VaccineForm = ({ vaccine, units }: Props) => {
+  const { closeModal } = useModal();
   const { toast } = useToast();
+  const [isProcessing, setIsProcessing] = useState(false);
   const {
     control,
     handleSubmit,
     setError,
-    formState: { isDirty },
+    formState: { errors },
   } = useForm<IVaccineFormData>({
-    defaultValues: vaccine
-      ? { ...vaccine }
-      : {
-        name: '',
-        description: '',
-        age_rules: [],
-      },
+    defaultValues: getDefaultVaccineValues(vaccine),
   });
-
-  const {
-    fields: ruleFields,
-    append: appendRule,
-    remove: removeRule,
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'age_rules',
+    keyName: 'fieldId',
+    rules: { required: 'Add at least one age rule' },
   });
-
-  const applyServerErrors = (errors: Record<string, string>, title: string) => {
-    let firstMessage: string | null = null;
-
-    Object.entries(errors).forEach(([field, message]) => {
-      if (firstMessage === null) {
-        firstMessage = message;
-      }
-
-      if (field === 'age_rules') {
-        setAgeRulesError(message);
-        return;
-      }
-
-      setError(field as Path<IVaccineFormData>, { type: 'server', message });
-    });
-
-    if (firstMessage !== null) {
-      toast(title, {
-        variant: 'error',
-        description: firstMessage,
-      });
-    }
-  };
+  const ageRulesErrorMessage =
+    errors.age_rules?.root?.message ?? errors.age_rules?.message;
 
   const onSubmit = handleSubmit((data) => {
-    if (!data.age_rules || data.age_rules.length === 0) {
-      setAgeRulesError('Add at least one age rule');
-      return;
-    }
-
-    setAgeRulesError(null);
-    setIsProcessing(true);
-
     const payload = {
-      name: data.name,
-      description: data.description ?? '',
-      age_rules: data.age_rules.map((rule) => ({
-        ...(rule.id && { id: rule.id }),
-        min_age: Number(rule.min_age),
-        min_age_unit: rule.min_age_unit,
-        max_age: toOptionalNumber(rule.max_age),
-        max_age_unit: rule.max_age_unit,
-        dose_rules: rule.dose_rules.map((dose) => ({
-          amount: Number(dose.amount),
-          amount_unit_id: Number(dose.amount_unit_id),
-          ...buildIntervalPayload(dose),
-        })),
+      ...data,
+      age_rules: data.age_rules.map((ageRule) => ({
+        ...ageRule,
+        dose_rules: ageRule.dose_rules.map((doseRule) => ({ ...doseRule })),
       })),
     };
-
-    const options = {
-      onSuccess: () => {
-        onClose();
-      },
-      onError: (errors: Record<string, string>) => {
-        applyServerErrors(
-          errors,
-          vaccine ? 'Unable to update vaccine' : 'Unable to create vaccine',
-        );
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (serverErrors: Record<string, string>) => {
+        Object.entries(serverErrors).forEach(([field, message]) => {
+          setError(field as Path<IVaccineFormData>, {
+            type: 'server',
+            message,
+          });
+        });
+        toast(`Unable to ${vaccine ? 'update' : 'create'} vaccine`, {
+          variant: 'error',
+          description: Object.values(serverErrors)[0],
+        });
       },
       onFinish: () => setIsProcessing(false),
     };
 
     if (vaccine) {
-      router.put(
-        `/vaccines/${vaccine.id}`,
-        payload as unknown as Record<string, FormDataConvertible>,
-        options,
-      );
+      router.put(route('vaccines.update', vaccine.id), payload, visitOptions);
+
       return;
     }
 
-    router.post(
-      '/vaccines',
-      payload as unknown as Record<string, FormDataConvertible>,
-      options,
-    );
+    router.post(route('vaccines.store'), payload, visitOptions);
   });
 
   return (
-    <>
-      <DialogContent
-        dividers
-        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
-      >
-        <Input
-          label={'Name'}
-          control={control}
-          placeholder={'Enter vaccine name'}
-          name="name"
-          rules={{
-            required: 'Name is required',
-            minLength: {
-              value: 2,
-              message: 'Name must be at least 2 characters',
-            },
-            maxLength: {
-              value: 255,
-              message: 'Name must be at most 255 characters',
-            },
-          }}
-        />
-        <Textarea
-          label={'Description'}
-          control={control}
-          name="description"
-          rules={{
-            maxLength: {
-              value: 2000,
-              message: 'Description must be at most 2000 characters',
-            },
-          }}
-        />
-
-        <Box>
-          <Stack
-            direction="row"
-            sx={{
-              mb: 1.5,
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <Typography variant="subtitle2">{'Dose Rules'}</Typography>
-            <Button
-              type="button"
-              variant="contained"
-              size="small"
-              color="info"
-              sx={{
-                borderRadius: 0,
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
+      <DialogContent dividers>
+        <Typography variant="h6" component="h3" sx={{ mb: 3 }}>
+          General Information
+        </Typography>
+        <Grid container spacing={3}>
+          <Grid size={12}>
+            <Input
+              control={control}
+              name="name"
+              label="Name"
+              placeholder="Enter name"
+              rules={{
+                required: 'This field is required',
+                minLength: {
+                  value: 2,
+                  message: 'Name must be at least 2 characters',
+                },
+                maxLength: {
+                  value: 255,
+                  message: 'Name must be at most 255 characters',
+                },
               }}
-              onClick={() => {
-                appendRule({
-                  min_age: 0,
-                  min_age_unit: 'day',
-                  max_age: null,
-                  max_age_unit: 'day',
-                  dose_rules: [
-                    {
-                      amount: 0,
-                      amount_unit_id: 1,
-                    },
-                  ],
-                });
-                setAgeRulesError(null);
+            />
+          </Grid>
+          <Grid size={12}>
+            <Textarea
+              control={control}
+              name="description"
+              label="Description"
+              rules={{
+                maxLength: {
+                  value: 2000,
+                  message: 'Description must be at most 2000 characters',
+                },
               }}
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
-            >
-              {'Add Age Rule'}
-            </Button>
-          </Stack>
-          {ruleFields.length === 0 ? (
-            <Typography sx={{ textAlign: 'center', color: 'gray' }}>
-              {'No age rules yet'}
+            />
+          </Grid>
+        </Grid>
+        <Typography variant="h6" component="h3" sx={{ my: 3 }}>
+          Age Rules
+        </Typography>
+        <Stack spacing={2}>
+          {fields.length === 0 && (
+            <Typography sx={{ color: 'text.secondary' }}>
+              No age rules yet. Add one to set the doses for an age range.
             </Typography>
-          ) : (
-            <Stack spacing={2}>
-              {ruleFields.map((ruleField, ageRuleIndex) => (
-                <AgeRule
-                  key={ruleField.id}
-                  control={control}
-                  ageRuleIndex={ageRuleIndex}
-                  onRemove={() => removeRule(ageRuleIndex)}
-                  units={units}
-                />
-              ))}
-            </Stack>
           )}
-        </Box>
-        {ageRulesError && (
-          <Typography sx={{ color: 'error.main', fontSize: 14 }}>
-            {ageRulesError}
-          </Typography>
-        )}
+          {fields.map((field, ageRuleIndex) => (
+            <AgeRule
+              key={field.fieldId}
+              control={control}
+              ageRuleIndex={ageRuleIndex}
+              units={units}
+              onRemove={() => remove(ageRuleIndex)}
+            />
+          ))}
+          {ageRulesErrorMessage && (
+            <FormHelperText error>{ageRulesErrorMessage}</FormHelperText>
+          )}
+          <Button
+            type="button"
+            variant="outlined"
+            startIcon={<Add sx={{ fontSize: 16 }} />}
+            onClick={() => append(getDefaultAgeRuleValues())}
+            sx={{ alignSelf: 'flex-start' }}
+          >
+            Add Age Rule
+          </Button>
+        </Stack>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={onClose} variant="outlined">
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={() => closeModal()}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
         <Button
-          onClick={onSubmit}
-          disabled={isProcessing || !isDirty}
+          type="submit"
+          disabled={isProcessing}
           variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
         >
           {vaccine ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
-    </>
+    </Box>
   );
 };
 

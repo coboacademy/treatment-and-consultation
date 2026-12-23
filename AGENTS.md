@@ -52,7 +52,7 @@ The patient list and form are the canonical baseline for code style and structur
 - **Interfaces**: `IResource` and `IResourceFormData` in `resources/js/interfaces/<resource>.ts`.
 - **Routes**: named `index`, `store`, `update`, `destroy` in `routes/web.php`.
 
-`agents/skills/crud-module/SKILL.md` explains the structure; `agents/skills/forms/SKILL.md` has the submit pattern and the few parts of the patient form not to copy. `categories/`, `units/`, `medicine-instructions/` and `routes/` follow this style and are good small examples. Other modules (such as `diagnostic-tests/`, `medicines/`, `vaccines/`) predate it: do not copy their style, and do not restyle them unless asked.
+`agents/skills/crud-module/SKILL.md` explains the structure; `agents/skills/forms/SKILL.md` has the submit pattern and the few parts of the patient form not to copy. `categories/`, `units/`, `medicine-instructions/` and `routes/` follow this style and are good small examples; `vaccines/` is the example for a form with nested lists. Other modules (such as `diagnostic-tests/`, `medicines/`) predate it: do not copy their style, and do not restyle them unless asked.
 
 ## Design System & Styling Guide
 

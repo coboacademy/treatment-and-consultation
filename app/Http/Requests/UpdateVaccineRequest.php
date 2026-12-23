@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesVaccinePayload;
-use App\Models\Vaccine;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +13,6 @@ class UpdateVaccineRequest extends FormRequest
     public function rules(): array
     {
         $vaccine = $this->route('vaccine');
-        $vaccineId = $vaccine instanceof Vaccine ? $vaccine->id : $vaccine;
 
         return array_merge(
             $this->vaccineRules([
@@ -22,13 +20,13 @@ class UpdateVaccineRequest extends FormRequest
                 'string',
                 'min:2',
                 'max:255',
-                Rule::unique('vaccines', 'name')->ignore($vaccineId),
+                Rule::unique('vaccines', 'name')->ignore($vaccine),
             ]),
             [
                 'age_rules.*.id' => [
                     'nullable',
                     'integer',
-                    Rule::exists('vaccine_age_rules', 'id')->where('vaccine_id', $vaccineId),
+                    Rule::exists('vaccine_age_rules', 'id')->where('vaccine_id', $vaccine->id),
                 ],
             ],
         );

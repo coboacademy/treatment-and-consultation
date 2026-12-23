@@ -6,13 +6,15 @@ use App\Http\Requests\StoreVaccineRequest;
 use App\Http\Requests\UpdateVaccineRequest;
 use App\Models\Unit;
 use App\Models\Vaccine;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class VaccineController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $search = $request->query('search');
 
@@ -20,78 +22,40 @@ class VaccineController extends Controller
             'vaccines' => Vaccine::latest()
                 ->with('ageRules')
                 ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
-                ->paginate(10)
+                ->paginate(20)
                 ->withQueryString(),
             'search' => $search,
-            'units' => Unit::orderBy('name')->get(),
+            'units' => Unit::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function store(StoreVaccineRequest $request)
+    public function store(StoreVaccineRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request) {
-            $vaccine = Vaccine::create([
-                'name' => $request->name,
-                'description' => $request->description,
-                'created_by' => auth()->id(),
-            ]);
-
-            foreach ($request->age_rules as $ageRule) {
-                $vaccine->ageRules()->create([
-                    'min_age' => $ageRule['min_age'],
-                    'min_age_unit' => $ageRule['min_age_unit'],
-                    'max_age' => $ageRule['max_age'] ?? null,
-                    'max_age_unit' => $ageRule['max_age_unit'],
-                    'dose_rules' => $ageRule['dose_rules'],
-                ]);
-            }
+            $vaccine = Vaccine::create($request->safe()->except('age_rules'));
+            $vaccine->syncAgeRules($request->validated('age_rules'));
         });
 
         return redirect()->route('vaccines.index')
-            ->with('success', 'vaccines.created');
+            ->with('success', 'Vaccine created successfully');
     }
 
-    public function update(UpdateVaccineRequest $request, Vaccine $vaccine)
+    public function update(UpdateVaccineRequest $request, Vaccine $vaccine): RedirectResponse
     {
         DB::transaction(function () use ($request, $vaccine) {
-            $vaccine->update([
-                'name' => $request->name,
-                'description' => $request->description,
-            ]);
-
-            $existingIds = collect($request->age_rules)->pluck('id')->filter();
-            $vaccine->ageRules()->whereNotIn('id', $existingIds)->delete();
-
-            foreach ($request->age_rules as $ageRule) {
-                if (isset($ageRule['id'])) {
-                    $vaccine->ageRules()->where('id', $ageRule['id'])->update([
-                        'min_age' => $ageRule['min_age'],
-                        'min_age_unit' => $ageRule['min_age_unit'],
-                        'max_age' => $ageRule['max_age'] ?? null,
-                        'max_age_unit' => $ageRule['max_age_unit'],
-                        'dose_rules' => $ageRule['dose_rules'],
-                    ]);
-                } else {
-                    $vaccine->ageRules()->create([
-                        'min_age' => $ageRule['min_age'],
-                        'min_age_unit' => $ageRule['min_age_unit'],
-                        'max_age' => $ageRule['max_age'] ?? null,
-                        'max_age_unit' => $ageRule['max_age_unit'],
-                        'dose_rules' => $ageRule['dose_rules'],
-                    ]);
-                }
-            }
+            $vaccine->update($request->safe()->except('age_rules'));
+            $vaccine->syncAgeRules($request->validated('age_rules'));
         });
 
         return redirect()->route('vaccines.index')
-            ->with('success', 'vaccines.updated');
+            ->with('success', 'Vaccine updated successfully');
     }
 
-    public function destroy(Vaccine $vaccine)
+    public function destroy(Vaccine $vaccine): RedirectResponse
     {
         $vaccine->delete();
 
         return redirect()->route('vaccines.index')
-            ->with('success', 'vaccines.deleted');
+            ->with('success', 'Vaccine deleted successfully');
     }
 }

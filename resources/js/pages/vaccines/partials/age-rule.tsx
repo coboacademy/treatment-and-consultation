@@ -1,144 +1,102 @@
-import { Box, Stack, Typography, IconButton } from '@mui/material';
-import ValueWithUnit from '@/pages/vaccines/partials/value-with-unit';
-import DoseRule from '@/pages/vaccines/partials/dose-rule';
+import { Delete } from '@mui/icons-material';
+import { Card, Grid, IconButton, Stack, Typography } from '@mui/material';
 import type { Control } from 'react-hook-form';
-import { IVaccineFormData, IUnit } from '@/interfaces';
-import { ArrowForward as MoveRight } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
+
+import type { IUnit, IVaccineFormData } from '@/interfaces';
+import DoseRules from './dose-rules';
+import { validateWholeNumber } from './validation';
+import ValueWithUnit from './value-with-unit';
+
 type Props = {
   control: Control<IVaccineFormData>;
   ageRuleIndex: number;
+  units: Pick<IUnit, 'id' | 'name'>[];
   onRemove: () => void;
-  units: IUnit[];
 };
-const AGE_UNIT_DAYS: Record<string, number> = { day: 1, month: 30, year: 365 };
-const toDays = (
-  value: number | string,
-  unit: string | null | undefined,
-): number => Number(value) * (AGE_UNIT_DAYS[unit ?? 'day'] ?? 1);
-const AgeRule = ({ control, ageRuleIndex, onRemove, units }: Props) => {
-  const validateWholeNumber =
-    (label: string) =>
-      (value: unknown): true | string => {
-        const number = Number(value);
 
-        if (!Number.isFinite(number)) {
-          return `${label} must be a number`;
-        }
+const DAYS_PER_UNIT = { day: 1, month: 30, year: 365 };
 
-        if (number < 0) {
-          return `${label} cannot be negative`;
-        }
+const AgeRule = ({ control, ageRuleIndex, units, onRemove }: Props) => {
+  const fieldPath = `age_rules.${ageRuleIndex}` as const;
+  const title = `Age Rule ${ageRuleIndex + 1}`;
 
-        if (!Number.isInteger(number)) {
-          return `${label} must be a whole number`;
-        }
-
-        return true;
-      };
-  const validateMaxAge = (
-    maxAgeValue: unknown,
+  const validateAgeRange = (
+    _value: unknown,
     formValues: IVaccineFormData,
   ): true | string => {
-    const raw = maxAgeValue as number | string | null | undefined;
-    if (raw === null || raw === undefined || raw === '') return true;
-    const max = Number(raw);
-    if (!Number.isFinite(max))
-      return '{{label}} must be a number'.replace(
-        '{{label}}',
-        String('Max Age'),
-      );
-    if (max < 0)
-      return '{{label}} cannot be negative'.replace(
-        '{{label}}',
-        String('Max Age'),
-      );
-    if (!Number.isInteger(max))
-      return '{{label}} must be a whole number'.replace(
-        '{{label}}',
-        String('Max Age'),
-      );
-    const rule = formValues.age_rules?.[ageRuleIndex];
-    if (!rule) return true;
-    if (!rule.max_age_unit) return 'Select a unit for max age';
-    const min = rule.min_age as number | string | null | undefined;
-    if (min === null || min === undefined || min === '') return true;
-    if (toDays(max, rule.max_age_unit) < toDays(min, rule.min_age_unit)) {
-      return 'Max age must be greater than or equal to min age';
+    const ageRule = formValues.age_rules[ageRuleIndex];
+
+    if (!ageRule || ageRule.min_age === null || ageRule.max_age === null) {
+      return true;
     }
-    return true;
+
+    const minAgeInDays = ageRule.min_age * DAYS_PER_UNIT[ageRule.min_age_unit];
+    const maxAgeInDays = ageRule.max_age * DAYS_PER_UNIT[ageRule.max_age_unit];
+
+    return (
+      maxAgeInDays >= minAgeInDays ||
+      'Max age must be greater than or equal to min age'
+    );
   };
+
   return (
-    <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          p: 1,
-          bgcolor: 'primary.main',
-        }}
+    <Card component="section" aria-label={title} sx={{ p: 2 }}>
+      <Stack
+        direction="row"
+        sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}
       >
-        <Typography sx={{ fontWeight: '600', color: 'white' }}>
-          {'Age Rule #{{index}}'.replace('{{index}}', String(ageRuleIndex + 1))}
+        <Typography variant="subtitle1" component="h4">
+          {title}
         </Typography>
-        <IconButton color="default" onClick={onRemove}>
-          <DeleteIcon sx={{ fontSize: 16, color: 'white' }} />
-        </IconButton>
-      </Box>
-      <Stack sx={{ border: 1, borderTop: 0, borderColor: 'divider', p: 2 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
+        <IconButton
+          size="small"
+          color="error"
+          aria-label={`Remove ${title}`}
+          onClick={onRemove}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography>{'Min Age'}</Typography>
-              <ValueWithUnit
-                control={control}
-                name={`age_rules.${ageRuleIndex}.min_age`}
-                selectionName={`age_rules.${ageRuleIndex}.min_age_unit`}
-                rules={{
-                  required: 'Min age is required',
-                  validate: {
-                    nonNegative: validateWholeNumber('Min Age'),
-                  },
-                }}
-                selectionRules={{ required: 'Select a unit' }}
-              />
-            </Box>
-            <MoveRight />
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography>{'Max Age'}</Typography>
-              <ValueWithUnit
-                control={control}
-                name={`age_rules.${ageRuleIndex}.max_age`}
-                selectionName={`age_rules.${ageRuleIndex}.max_age_unit`}
-                rules={{
-                  validate: {
-                    maxAge: (value, formValues) =>
-                      validateMaxAge(value, formValues as IVaccineFormData),
-                  },
-                }}
-                selectionRules={{
-                  validate: {
-                    maxAgeUnit: (_value, formValues) =>
-                      validateMaxAge(
-                        formValues.age_rules?.[ageRuleIndex]?.max_age,
-                        formValues as IVaccineFormData,
-                      ),
-                  },
-                }}
-              />
-            </Box>
-          </Box>
-        </Box>
-        <DoseRule control={control} ageRuleIndex={ageRuleIndex} units={units} />
+          <Delete fontSize="small" />
+        </IconButton>
       </Stack>
-    </Box>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <ValueWithUnit
+            control={control}
+            label="Min Age"
+            name={`${fieldPath}.min_age`}
+            rules={{
+              required: 'This field is required',
+              validate: validateWholeNumber('Min age'),
+              deps: [`${fieldPath}.max_age`],
+            }}
+            unitName={`${fieldPath}.min_age_unit`}
+            unitRules={{ deps: [`${fieldPath}.max_age`] }}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <ValueWithUnit
+            control={control}
+            label="Max Age"
+            name={`${fieldPath}.max_age`}
+            rules={{
+              validate: {
+                wholeNumber: validateWholeNumber('Max age'),
+                ageRange: validateAgeRange,
+              },
+            }}
+            unitName={`${fieldPath}.max_age_unit`}
+            unitRules={{ deps: [`${fieldPath}.max_age`] }}
+          />
+        </Grid>
+        <Grid size={12}>
+          <DoseRules
+            control={control}
+            ageRuleIndex={ageRuleIndex}
+            units={units}
+          />
+        </Grid>
+      </Grid>
+    </Card>
   );
 };
+
 export default AgeRule;

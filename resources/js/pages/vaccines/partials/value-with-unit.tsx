@@ -1,79 +1,50 @@
-import Input from '@/components/forms/input';
-import Select from '@/components/forms/select';
-import { IOption } from '@/interfaces';
-import { Box } from '@mui/material';
-import { FieldValues, Control, Path, RegisterOptions } from 'react-hook-form';
+import { Box, Stack } from '@mui/material';
+import type { Control, FieldValues, Path } from 'react-hook-form';
 
-type FieldRules<T extends FieldValues> = Omit<
-  RegisterOptions<T, Path<T>>,
-  'valueAsDate' | 'setValueAs' | 'disabled'
->;
+import NumberInput from '@/components/forms/number';
+import Select from '@/components/forms/select';
+import type { IOption } from '@/interfaces';
+import type { FieldProps } from '@/types/form';
 
 type Props<T extends FieldValues = FieldValues> = {
   control: Control<T>;
+  label: string;
   name: Path<T>;
-  rules?: FieldRules<T>;
-  selectionName: Path<T>;
-  selectionRules?: FieldRules<T>;
-  selectionOptions?: IOption<any>[];
+  rules?: FieldProps<T>['rules'];
+  unitName: Path<T>;
+  unitRules?: FieldProps<T>['rules'];
+  unitOptions?: IOption<string | number>[];
 };
 
-const ValueWithUnit = <T extends FieldValues>({
+const AGE_UNITS = [
+  { value: 'day', label: 'Day' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+];
+
+const ValueWithUnit = <T extends FieldValues = FieldValues>({
   control,
-  selectionName,
+  label,
   name,
-  selectionOptions,
   rules,
-  selectionRules,
-}: Props<T>) => {
-  return (
-    <Box sx={{ display: 'flex' }}>
-      <Input
-        label={'Amount'}
-        control={control}
-        name={name}
-        size="small"
-        type="number"
-        fullWidth={false}
-        rules={{ ...rules, valueAsNumber: true }}
-        sx={{
-          width: 100,
-        }}
-        variant="outlined"
-        slotProps={{
-          input: {
-            sx: {
-              borderRadius: 0,
-              '& fieldset': { borderRight: 0 },
-              '&:hover fieldset': {
-                borderRight: '1px solid',
-              },
-            },
-          },
-        }}
-      />
-      <Select
-        label={'Unit'}
-        control={control}
-        name={selectionName}
-        size="small"
-        variant="outlined"
-        fullWidth={false}
-        sx={{
-          width: 100,
-          '& .MuiOutlinedInput-root': { borderRadius: 0 },
-        }}
-        rules={selectionRules}
-        options={
-          selectionOptions ?? [
-            { label: 'Day', value: 'day' },
-            { label: 'Month', value: 'month' },
-            { label: 'Year', value: 'year' },
-          ]
-        }
-      />
-    </Box>
+  unitName,
+  unitRules,
+  unitOptions = AGE_UNITS,
+}: Props<T>) => (
+    <Stack direction="row" spacing={1}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <NumberInput control={control} name={name} label={label} rules={rules} />
+      </Box>
+      <Box sx={{ width: 120, flexShrink: 0 }}>
+        <Select
+          control={control}
+          name={unitName}
+          label="Unit"
+          rules={unitRules}
+          options={unitOptions}
+        />
+      </Box>
+    </Stack>
   );
-};
 
 export default ValueWithUnit;
