@@ -20,6 +20,7 @@ import {
   STATUS_COLORS,
   STATUS_OPTIONS,
   getPrimaryNextStatus,
+  getStatusConfirmation,
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 type Props = {
@@ -72,19 +73,18 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
     );
   };
   const changeStatus = (status: string) => {
-    const statusLabel = STATUS_OPTIONS[status]
-      ? STATUS_OPTIONS[status]
-      : status;
-    if (status === 'cancelled' || status === 'completed') {
+    if (!data) return;
+
+    const confirmation = getStatusConfirmation(data, status);
+
+    if (confirmation) {
       openAlert({
-        message: `Change status to ${statusLabel}?`,
-        description: 'This updates the request workflow status.',
-        variant: status === 'cancelled' ? 'danger' : 'warning',
-        confirmLabel: 'Confirm',
+        ...confirmation,
         onConfirm: () => applyStatus(status),
       });
       return;
     }
+
     applyStatus(status);
   };
   if (isLoading) {

@@ -31,6 +31,8 @@ import ParaClinicView from '@/pages/patients/partials/tabs/visit-history/partial
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,
+  getRequestDetails,
+  getStatusConfirmation,
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
 import { useToast } from '@/components/ui/toast';
@@ -136,27 +138,25 @@ const ParaClinicByPatientTab = ({
     );
   };
   const handleStatusChange = (request: IParaClinicRequest, status: string) => {
-    const statusLabel = STATUS_OPTIONS[status]
-      ? STATUS_OPTIONS[status]
-      : status;
-    if (status === 'cancelled' || status === 'completed') {
+    const confirmation = getStatusConfirmation(request, status);
+
+    if (confirmation) {
       openAlert({
-        message: `Change status to ${statusLabel}?`,
-        description: 'This updates the request workflow status.',
-        variant: status === 'cancelled' ? 'danger' : 'warning',
-        confirmLabel: 'Confirm',
+        ...confirmation,
         onConfirm: () => applyStatus(request, status),
       });
       return;
     }
+
     applyStatus(request, status);
   };
   const handleDelete = (request: IParaClinicRequest) => {
     openAlert({
-      message: 'Delete this para clinic request?',
+      message: `Delete request ${request.request_number}?`,
       description: 'This action cannot be undone.',
+      details: getRequestDetails(request),
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete request',
       onConfirm: () => router.delete(`/para-clinic-requests/${request.id}`),
     });
   };

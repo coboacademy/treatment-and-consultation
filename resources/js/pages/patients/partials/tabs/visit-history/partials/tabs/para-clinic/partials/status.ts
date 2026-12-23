@@ -1,4 +1,6 @@
 import type { ChipProps } from '@mui/material';
+import type { AlertDetail, AlertProps } from '@/components/ui/modal/alert';
+import type { IParaClinicRequest } from '@/interfaces';
 
 export type StatusColor = ChipProps['color'];
 
@@ -28,3 +30,40 @@ export const getStatusTransitions = (status: string): string[] =>
 
 export const getPrimaryNextStatus = (status: string): string | null =>
   getStatusTransitions(status).find((next) => next !== 'cancelled') ?? null;
+
+export const getRequestDetails = (
+  request: IParaClinicRequest,
+): AlertDetail[] => [
+  { label: 'Date', value: request.request_date || '—' },
+  { label: 'Clinical reason', value: request.clinical_reason || '—' },
+];
+
+export const getStatusConfirmation = (
+  request: IParaClinicRequest,
+  status: string,
+): Omit<AlertProps, 'onConfirm' | 'onClose'> | null => {
+  if (status === 'cancelled') {
+    return {
+      message: `Cancel request ${request.request_number}?`,
+      description:
+        'The request will be marked as cancelled. Its status cannot be changed afterwards.',
+      details: getRequestDetails(request),
+      variant: 'danger',
+      confirmLabel: 'Cancel request',
+      cancelLabel: 'Keep request',
+    };
+  }
+
+  if (status === 'completed') {
+    return {
+      message: `Complete request ${request.request_number}?`,
+      description:
+        'The request will be marked as completed. Its status cannot be changed afterwards.',
+      details: getRequestDetails(request),
+      variant: 'warning',
+      confirmLabel: 'Complete request',
+    };
+  }
+
+  return null;
+};
