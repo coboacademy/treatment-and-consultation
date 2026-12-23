@@ -25,15 +25,34 @@ When implementing a new feature, limit context reading to these directories/file
 
 ## Architecture Notes
 
-### CRUD Baseline Pattern (Categories)
-The `resources/js/pages/categories/` directory is the canonical baseline for all CRUD pages. Follow this structure for new CRUD modules:
+### Frontend Folder Structure (`resources/js`)
+| Folder | Holds |
+|---|---|
+| `hooks/` | shared hooks: `use-debounced-search.ts`, `use-pagination.ts` |
+| `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/`, buttons |
+| `components/common/` | shared app components: `search-bar.tsx`, `patient-info.tsx`, `icons/` |
+| `components/forms/` | React Hook Form fields, `input-label.tsx`, `input-error.tsx` |
+| `utils/` | `format.ts` (display formatting), `helpers.ts` (other pure functions), `constants.ts` (shared option lists), `text.ts` |
+| `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |
+| `pages/<module>/` | `index.tsx`, `show.tsx`; private parts in `partials/` |
+| `types/` | auth and shared Inertia props, `.d.ts` declarations |
+| `interfaces/` | one file per model, re-exported by `index.ts` |
+| `config/` | `app.ts`, `navigation.ts` (sidebar items), `status-badges.ts` |
 
-- **`index.tsx`** — List page: receives paginated data via Inertia props, uses `DataTable` + `SearchBar`, debounced search (300ms), delete via `openAlert` confirmation, create/edit via modal.
-- **`partials/createOrEdit.tsx`** — Shared modal form for both create and edit. Accepts optional `category` prop; if present, it's an edit (`router.put`), otherwise create (`router.post`). Uses `react-hook-form` with typed form data interface.
-- **Route pattern**: routes defined in `routes/` for `GET /resource`, `POST /resource`, `PUT /resource/{id}`, `DELETE /resource/{id}`.
-- **Data interfaces**: Define a model interface (`IResource`) and a form data interface (`IResourceFormData`) in `resources/js/interfaces/`.
+- File and folder names are kebab-case: `create-or-edit.tsx`, `use-pagination.ts`. Components stay PascalCase, functions camelCase, interfaces `IPatient`.
+- Import interfaces from `@/interfaces`, and add each new file to `interfaces/index.ts`.
+- `Inertia::render('auth/verify-email')` must match the page path exactly.
+- Code used by one module stays in that module's `partials/`; move it to a shared folder when a second module needs it.
 
-Key conventions: Inertia.js for all server communication, modal-based forms (no separate edit route), server-rendered pagination, debounced search, typed form data, toast notifications for success/error.
+### CRUD Baseline Pattern (Patients)
+The patient list and form are the canonical baseline for code style and structure. Open both before writing any list, form or CRUD page:
+
+- **`resources/js/pages/patients/index.tsx`**: list page. Typed page props, `DataGrid` + `SearchBar`, `useDebouncedSearch`, `usePagination`, one `open<Model>Form(model?)` for create and edit, delete through `openAlert`.
+- **`resources/js/pages/patients/partials/create-or-edit.tsx`**: one modal form for create and edit, driven by an optional model prop. Module-level options and `getDefault<Model>Values`, shared RHF fields, `DialogContent` + `DialogActions`.
+- **Interfaces**: `IResource` and `IResourceFormData` in `resources/js/interfaces/<resource>.ts`.
+- **Routes**: named `index`, `store`, `update`, `destroy` in `routes/web.php`.
+
+`agents/skills/crud-module/SKILL.md` explains the structure; `agents/skills/forms/SKILL.md` has the form skeleton and the few parts of the patient form not to copy. Older modules (including `categories/`) predate this style: do not copy their style, and do not restyle them unless asked.
 
 ## Design System & Styling Guide
 
@@ -49,13 +68,13 @@ Key conventions: Inertia.js for all server communication, modal-based forms (no 
 - Prefer built-in MUI transitions and ripple behavior for interactive controls.
 
 ### Form Components List
-- `resources/js/components/form/input.tsx` — Text input (RHF)
-- `resources/js/components/form/select.tsx` — Native select (RHF)
-- `resources/js/components/form/textarea.tsx` — Textarea (RHF)
-- `resources/js/components/form/checkbox.tsx` — Button-style checkbox (RHF)
-- `resources/js/components/form/serverAutocomplete.tsx` — Searchable combobox (MUI)
-- `resources/js/components/inputLabel.tsx` — Label component
-- `resources/js/components/inputError.tsx` — Error message component
+- `resources/js/components/forms/input.tsx` — Text input (RHF)
+- `resources/js/components/forms/select.tsx` — Native select (RHF)
+- `resources/js/components/forms/textarea.tsx` — Textarea (RHF)
+- `resources/js/components/forms/checkbox.tsx` — Button-style checkbox (RHF)
+- `resources/js/components/forms/server-autocomplete.tsx` — Searchable combobox (MUI)
+- `resources/js/components/forms/input-label.tsx` — Label component
+- `resources/js/components/forms/input-error.tsx` — Error message component
 
 ### RHF Form Component Standard
 - Use `useController` hook (not `<Controller>` render-prop)
@@ -78,35 +97,11 @@ When creating form field components with react-hook-form:
 ## Common Workflows
 Document frequently used workflows and commands here.
 
-### Module Translation (i18n) Workflow
-When asked to "implement translation in [x] module", follow these steps in order:
-
-1. **Extract strings** — Read only the module's pages + partials (`resources/js/pages/<module>/`). List user-facing literals: labels, table headers, buttons, placeholders, alerts, toasts, modal titles, RHF validation rules, empty states. Skip shared components — they already use `common.*` keys (`cancel`, `close`, `noResults`, `search`...); reuse instead of duplicating.
-2. **Read locales first** — Check `resources/js/locales/en.json` and `km.json` for existing keys. Reuse before adding.
-3. **Design keys** — One `<module>.*` block per module, one key per string, `{{name}}` interpolation for dynamic text (e.g. `editAction: "Edit {{name}}"`). Generic strings (e.g. `required`, `save`) go under `common.*`.
-4. **Write BOTH locale files in the same step** — Add the full block to `en.json` AND `km.json` together. Then run parity check: flatten both JSONs and diff key sets, must be zero. A missing block in one file silently falls back to `fallbackLng: 'en'` (i18next default), so the language switch appears broken.
-5. **Wire pages in the same session** — Add `useTranslation()` and replace every literal with `t('<module>.<key>')`. Never ship keys without wiring them.
-6. **Backend flash messages** — Controller sends i18n keys instead of English text (`->with('success', '<module>.created')`). The toast provider already runs `i18n.t()` on flash (`resources/js/components/toast/index.tsx`), and unknown keys pass through unchanged, so other controllers keep working. Only swap the strings in the module's controller.
-7. **Verify** — `npx tsc --noEmit`, `npx eslint resources/js/pages/<module>`, and the parity check from step 4. Headless Chrome test only when behavior is suspect.
-
-Scope defaults (confirm with user if unsure):
-- Laravel validation messages: skip (would require `lang/` infrastructure + locale sync).
-- MUI DataGrid built-in chrome (`No rows`, `Rows per page`, column menus): skip (no Khmer pack in MUI X).
-- Khmer text is generated by the agent; user reviews quality.
-
 ### MUI MCP Usage
 Use the MUI MCP tools whenever a task relates to MUI / MUI X components, props, theming, or codegen:
 - For any MUI component or API question, call `mui-mcp_useMuiDocs` first to pull version-matched docs. Project pairing: `@mui/material@9.2.0`, `@mui/x-data-grid@9.10.1` (pass `muiPairing: material v9, muiX v9`).
 - Follow up with `mui-mcp_fetchDocs` for specific pages surfaced by `useMuiDocs`.
 - To generate React + MUI code from a natural-language brief or Figma frame, use `mui-mcp_generateReactCode`.
-
-## Agent Delegation
-- **UX/UI tasks**: Delegate to `.commandcode/agents/premium-eco-design-system.md`
-
-## Translation
-- When you implement translation make sure to work with `km.json` and `en.json`.
-- Both `km.json` and `en.json`, its translation key must be exact same. its value can be different.
-- `km.json` translation value must use good khmer dataset and khmer-likes accent.
 
 ## Obsidian
 
@@ -129,7 +124,7 @@ User request > existing project conventions > this file > skills. Follow the nea
 | Pages, props, navigation, layouts | `agents/skills/inertia-react/SKILL.md` |
 | Any form, input field, form dialog, login page | `agents/skills/forms/SKILL.md` |
 | Components, theme, `sx`, dark mode, DataGrid, accessibility | `agents/skills/mui/SKILL.md` |
-| New list/create/edit/delete module | `agents/skills/crud-module/SKILL.md` |
+| New or edited list page, or list/create/edit/delete module | `agents/skills/crud-module/SKILL.md` |
 | Writing or fixing tests | `agents/skills/pest-testing/SKILL.md` |
 
 ### Workflow
@@ -137,14 +132,14 @@ User request > existing project conventions > this file > skills. Follow the nea
 2. **Plan**: smallest coherent change; note DB changes, validation, authorization, tests and compatibility.
 3. **Implement**: reuse what exists; touch only related files.
 4. **Verify**: run the checks the project defines, narrowest first: filtered tests, `vendor/bin/pint --dirty`, static analysis, type check, lint, build.
-5. **Review the diff**: security, authorization, N+1, data integrity, no unrelated formatting.
+5. **Review the diff**: matches the patient list/form style, security, authorization, N+1, data integrity, no unrelated formatting.
 6. **Report**: what changed, files, DB changes, checks run, remaining risks. Never claim a check passed if it was not run.
 
 ### Always
 - Server owns data, validation, authorization and business rules. Client checks are only UX.
 - Every write: Form Request + authorization + redirect + feature test.
 - Send only the props a page renders; never tokens, hashes or internal flags.
-- Use named routes or Wayfinder for URLs; never hardcode them or edit generated files.
+- Use named routes through `route()` for URLs; never hardcode them or edit generated files.
 - Style with MUI components and theme tokens.
 
 ### Never
@@ -158,9 +153,9 @@ User request > existing project conventions > this file > skills. Follow the nea
 ### Project overrides
 Where a skill or template differs from this project, the project wins:
 - **Tests**: PHPUnit classes (`tests/Feature/*Test.php`); Pest is not installed. Reuse the `pest-testing` coverage list, not its syntax.
-- **URLs**: Ziggy `route()` and the URL style of sibling files; Wayfinder (`@/actions`, `@/routes`) is not installed.
-- **CRUD**: copy `resources/js/pages/categories/` (see CRUD Baseline Pattern), not the `crud-module` templates.
-- **Forms**: use `resources/js/components/form/*`; do not add the `forms` skill's `Form*` field templates.
-- **Naming**: camelCase component files, props declared as `type Props`, interfaces in `resources/js/interfaces/`.
+- **URLs**: Ziggy `route()`, even where older sibling files hardcode paths; Wayfinder (`@/actions`, `@/routes`) is not installed.
+- **CRUD**: follow the patient list and form (see CRUD Baseline Pattern).
+- **Forms**: use `resources/js/components/forms/*`; do not create parallel field components.
+- **Naming**: kebab-case files, props declared as `type Props`, interfaces in `resources/js/interfaces/`.
 - **Permissions**: Spatie Permission is not installed.
-- **Flash and text**: `->with('success', '<module>.<key>')` i18n keys, with every string in both `en.json` and `km.json`.
+- **Flash and text**: English only, written directly in the code: `->with('success', 'Patient created successfully')`. No translation keys or locale files.

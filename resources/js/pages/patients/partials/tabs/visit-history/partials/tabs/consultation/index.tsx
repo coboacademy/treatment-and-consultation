@@ -1,23 +1,22 @@
 import { router, usePage, Link as InertiaLink } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import {
   Edit,
   Add,
   Visibility,
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IConsultation } from '@/interfaces/IConsultation';
+import { IConsultation, IPagination } from '@/interfaces';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/use-pagination';
 import type React from 'react';
-import { formatCreatedDateTime } from '@/utils/date';
+import { formatCreatedDateTime } from '@/utils/format';
 import { Box, Button, Typography } from '@mui/material';
-import { IPagination } from '@/interfaces/IPagination';
 const ConsultationTab = ({
   patientId,
   visitId,

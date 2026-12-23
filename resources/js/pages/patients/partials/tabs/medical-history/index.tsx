@@ -36,7 +36,7 @@ import {
   type Section,
 } from './types';
 import Overview from './overview';
-import HistoryDialog from './historyDialog';
+import HistoryDialog from './history-dialog';
 
 const SourceLink = styled(Link)(({ theme }) => ({
   display: 'inline-flex',

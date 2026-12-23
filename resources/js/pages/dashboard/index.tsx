@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { IDashboardVaccinationAlert } from '@/interfaces/IPatientVaccination';
+import { IDashboardVaccinationAlert } from '@/interfaces';
 import {
   WarningAmber as AlertTriangle,
   AccessTime as Clock,

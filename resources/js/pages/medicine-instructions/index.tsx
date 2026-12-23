@@ -1,21 +1,20 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import MedicineInstructionForm from './partials/createOrEdit';
-import { IMedicineInstruction } from '@/interfaces/IMedicineInstruction';
+import MedicineInstructionForm from './partials/create-or-edit';
+import { IMedicineInstruction, IPagination } from '@/interfaces';
 import {
   DataGrid,
   type GridColDef,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import SearchBar from '@/components/searchBar';
-import { formatCreatedDateTime } from '@/utils/date';
+import { usePagination } from '@/hooks/use-pagination';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import SearchBar from '@/components/common/search-bar';
+import { formatCreatedDateTime } from '@/utils/format';
 import { Box, Typography, Button, Stack } from '@mui/material';
-import { IPagination } from '@/interfaces/IPagination';
 
 const MedicineInstructions = () => {
   const { openModal, openAlert } = useModal();

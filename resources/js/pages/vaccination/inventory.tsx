@@ -13,12 +13,12 @@ import {
   Delete as Trash,
   Edit as Pencil,
 } from '@mui/icons-material';
-import DataTable, { Column } from '@/components/table/DataTable';
-import SearchBar from '@/components/searchBar';
-import { useModal } from '@/components/modal';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import { IVaccineLot } from '@/interfaces/IVaccination';
-import VaccineLotForm from './partials/VaccineLotForm';
+import DataTable, { Column } from '@/components/ui/table/data-table';
+import SearchBar from '@/components/common/search-bar';
+import { useModal } from '@/components/ui/modal';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { IVaccineLot } from '@/interfaces';
+import VaccineLotForm from './partials/vaccine-lot-form';
 
 type Props = {
   search: string;

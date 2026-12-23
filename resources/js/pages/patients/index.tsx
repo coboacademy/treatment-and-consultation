@@ -8,15 +8,13 @@ import {
   type GridRenderCellParams,
 } from '@mui/x-data-grid';
 
-import { useModal } from '@/components/modal';
-import SearchBar from '@/components/searchBar';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import { usePagination } from '@/hooks/usePagination';
-import type { IPagination } from '@/interfaces/IPagination';
-import type { IPatient } from '@/interfaces/IPatient';
-import { formatDob } from '@/utils/date';
-import { formatPhoneNumber } from '@/utils/phone';
-import PatientForm from './partials/createOrEdit';
+import { useModal } from '@/components/ui/modal';
+import SearchBar from '@/components/common/search-bar';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import type { IPagination, IPatient } from '@/interfaces';
+import { formatDob, formatPhoneNumber } from '@/utils/format';
+import PatientForm from './partials/create-or-edit';
 
 type Props = {
   patients: IPagination<IPatient>;

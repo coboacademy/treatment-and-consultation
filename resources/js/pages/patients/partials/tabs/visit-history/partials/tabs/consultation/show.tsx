@@ -3,12 +3,12 @@ import KeyboardBackspaceIcon from '@mui/icons-material/KeyboardBackspace';
 import EditIcon from '@mui/icons-material/Edit';
 import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
-import ConsultationForm from './partials/ConsultationForm';
+import ConsultationForm from './partials/consultation-form';
 import type {
   IConsultation,
   IConsultationFormData,
-} from '@/interfaces/IConsultation';
-import type { IPatient } from '@/interfaces/IPatient';
+  IPatient,
+} from '@/interfaces';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
 const ShowConsultation = ({
   patient,

@@ -1,21 +1,20 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import MedicineForm from './partials/createOrEdit';
-import { IMedicine } from '@/interfaces/IMedicine';
-import { IUnit } from '@/interfaces/IUnit';
+import MedicineForm from './partials/create-or-edit';
+import { IMedicine, IUnit } from '@/interfaces';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import SearchBar from '@/components/searchBar';
-import { formatDate } from '@/utils/date';
+import { usePagination } from '@/hooks/use-pagination';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import SearchBar from '@/components/common/search-bar';
+import { formatDate } from '@/utils/format';
 import { Box, Typography, Button } from '@mui/material';
 interface PaginatedData<T> {
   data: T[];

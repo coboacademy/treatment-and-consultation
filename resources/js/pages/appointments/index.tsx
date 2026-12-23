@@ -24,11 +24,11 @@ import {
   type GridPaginationModel,
   type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { useModal } from '@/components/modal';
-import SearchBar from '@/components/searchBar';
-import { formatDate } from '@/utils/date';
-import AppointmentForm from './partials/createOrEdit';
-import { IAppointment } from '@/interfaces/IAppointment';
+import { useModal } from '@/components/ui/modal';
+import SearchBar from '@/components/common/search-bar';
+import { formatDate } from '@/utils/format';
+import AppointmentForm from './partials/create-or-edit';
+import { IAppointment } from '@/interfaces';
 
 interface PaginatedData<T> {
   data: T[];

@@ -13,9 +13,9 @@ import {
   CancelOutlined as Cancel,
 } from '@mui/icons-material';
 import { router } from '@inertiajs/react';
-import { useToast } from '@/components/toast';
-import { useModal } from '@/components/modal';
-import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
+import { useToast } from '@/components/ui/toast';
+import { useModal } from '@/components/ui/modal';
+import { IParaClinicRequest } from '@/interfaces';
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,

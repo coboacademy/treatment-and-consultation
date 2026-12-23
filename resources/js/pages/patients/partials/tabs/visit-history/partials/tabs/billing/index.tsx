@@ -1,4 +1,4 @@
-import { PAYMENT_STATUS } from '@/config/statusBadges';
+import { PAYMENT_STATUS } from '@/config/status-badges';
 import { Box, Typography, Paper, Button, TextField } from '@mui/material';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';

@@ -1,15 +1,14 @@
 import { Box } from '@mui/material';
 import { usePage } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Search } from '@mui/icons-material';
-import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
-import { IMedicationAdministration } from '@/interfaces/IMedicationAdministration';
-import Pagination from '@/components/table/Pagination';
+import { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+import Pagination from '@/components/ui/table/pagination';
 import { useState, useMemo } from 'react';
-import MedicationOrderCard from './partials/MedicationOrderCard';
-import AdministerDialog from './partials/AdministerDialog';
-import NotAdministeredDialog from './partials/NotAdministeredDialog';
-import AdministrationHistoryDialog from './partials/AdministrationHistoryDialog';
+import MedicationOrderCard from './partials/medication-order-card';
+import AdministerDialog from './partials/administer-dialog';
+import NotAdministeredDialog from './partials/not-administered-dialog';
+import AdministrationHistoryDialog from './partials/administration-history-dialog';
 interface PaginatedData<T> {
   data: T[];
   current_page: number;

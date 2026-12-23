@@ -1,20 +1,20 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import {
   Add as Plus,
   Visibility as Eye,
   Edit as Pencil,
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { IParaClinicRequest } from '@/interfaces/IParaClinicRequest';
+import { IParaClinicRequest } from '@/interfaces';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
+import { usePagination } from '@/hooks/use-pagination';
 import {
   Box,
   Button,
@@ -25,14 +25,14 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import ParaClinicForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/createOrEdit';
+import ParaClinicForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/create-or-edit';
 import ParaClinicView from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/view';
 import {
   STATUS_COLORS,
   STATUS_OPTIONS,
   getStatusTransitions,
 } from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/ui/toast';
 const StatusCell = ({
   request,
   isUpdating,

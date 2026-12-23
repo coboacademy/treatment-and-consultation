@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import {
   Edit as Pencil,
   Add as Plus,
@@ -12,13 +12,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   IPrescription,
   IPrescriptionFormData,
-} from '@/interfaces/IPrescription';
-import { IPatient } from '@/interfaces/IPatient';
-import MedicineItemForm from './partials/prescriptionItemForm';
-import { calculateAge, formatDob } from '@/utils/date';
-import { formatPhoneNumber } from '@/utils/phone';
+  IPatient,
+  IVisitWithMetaData,
+} from '@/interfaces';
+import MedicineItemForm from './partials/prescription-item-form';
+import { calculateAge } from '@/utils/helpers';
+import { formatDob, formatPhoneNumber } from '@/utils/format';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useToast } from '@/components/toast';
+import { useToast } from '@/components/ui/toast';
 import {
   Box,
   Button,
@@ -32,9 +33,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { IVisitWithMetaData } from '@/interfaces/IVisit';
 import Print from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/print';
-import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
+import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/patient-field';
 type Props = {
   patient: IPatient;
   selectedVisit: IVisitWithMetaData | null;

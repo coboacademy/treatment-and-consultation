@@ -18,15 +18,15 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import type { IPatient } from '@/interfaces/IPatient';
+import type { IPatient } from '@/interfaces';
 import type {
   CourseAction,
   CourseDose,
   VaccineCourse,
   VaccineOption,
 } from './types';
-import CourseCard from './courseCard';
-import CourseDialog from './courseDialog';
+import CourseCard from './course-card';
+import CourseDialog from './course-dialog';
 type Props = {
   patient: IPatient;
 };

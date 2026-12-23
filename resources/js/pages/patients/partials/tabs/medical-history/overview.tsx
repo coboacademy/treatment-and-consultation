@@ -7,7 +7,7 @@ import {
   WarningAmberOutlined,
 } from '@mui/icons-material';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/utils/format';
 import {
   SECTION_LABELS,
   STATUS_LABELS,

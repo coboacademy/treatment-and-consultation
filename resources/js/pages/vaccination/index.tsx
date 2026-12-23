@@ -14,10 +14,9 @@ import {
   Typography,
 } from '@mui/material';
 import { Add as Plus, ArrowForward, Vaccines } from '@mui/icons-material';
-import SearchBar from '@/components/searchBar';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import { formatDob } from '@/utils/date';
-import { formatPhoneNumber } from '@/utils/phone';
+import SearchBar from '@/components/common/search-bar';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { formatDob, formatPhoneNumber } from '@/utils/format';
 
 type PatientRow = {
   id: number;

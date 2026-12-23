@@ -8,11 +8,11 @@ import {
   GridActionsCellItem,
 } from '@mui/x-data-grid';
 import { Box, Button, Typography } from '@mui/material';
-import { useModal } from '@/components/modal';
-import { usePagination } from '@/hooks/usePagination';
-import { formatCreatedDateTime, formatDate } from '@/utils/date';
-import { IMedicineDispensing } from '@/interfaces/IMedicineDispensing';
-import MedicineDispensingForm from './partials/MedicineDispensingForm';
+import { useModal } from '@/components/ui/modal';
+import { usePagination } from '@/hooks/use-pagination';
+import { formatCreatedDateTime, formatDate } from '@/utils/format';
+import { IMedicineDispensing } from '@/interfaces';
+import MedicineDispensingForm from './partials/medicine-dispensing-form';
 
 interface PaginatedData<T> {
   data: T[];

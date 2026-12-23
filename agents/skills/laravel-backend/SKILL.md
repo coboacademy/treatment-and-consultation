@@ -26,9 +26,8 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 {
     $project->update($request->validated());
 
-    Inertia::flash('toast', ['type' => 'success', 'message' => __('Project updated.')]);
-
-    return to_route('projects.index');
+    return to_route('projects.index')
+        ->with('success', 'Project updated successfully');
 }
 ```
 

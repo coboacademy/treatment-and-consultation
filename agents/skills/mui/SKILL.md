@@ -8,9 +8,9 @@ Check the installed major first. Type error on a prop, or old MUI code? Read `re
 
 ## Imports
 ```tsx
-import Button from '@mui/material/Button';      // path import by default
-import Add from '@mui/icons-material/Add';      // barrel icon imports slow dev badly
-import { DataGrid, type GridColDef } from '@mui/x-data-grid'; // X packages: named
+import { Box, Button, Typography } from '@mui/material';
+import { Add, Delete, Edit } from '@mui/icons-material'; // real names, no aliases
+import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 ```
 
 ## Styling: first that fits
@@ -52,37 +52,22 @@ export function RouterLink(props: Props) {
 }
 ```
 ```tsx
-<Button component={RouterLink} href={dashboard.url()}>Home</Button>
+<Button component={RouterLink} href={route('dashboard')}>Home</Button>
 ```
-MUI types `href` as a string, so pass `.url()`, not the Wayfinder object.
 
 ## Forms
-Use the shared fields from the `forms` skill; do not repeat `Controller` + `TextField` in pages. Set `autoComplete` and the right `type`; submit with `<Button type="submit" loading={isProcessing}>`.
+Use the shared fields from the `forms` skill; do not repeat `Controller` + `TextField` in pages. Set `autoComplete` and the right `type`; submit with `<Button type="submit" disabled={isProcessing}>`.
 
 ## Dialogs
+- Open forms with `openModal` and confirmations with `openAlert` from `useModal()`; `openModal` already provides the title and close button, so the form renders only its content and actions. The rules below are for a dialog that cannot use it.
 - `<Dialog>` with `DialogTitle`, `DialogContent`, `DialogActions`. Link the title through `aria-labelledby`.
 - Block accidental close with the `reason` argument: `onClose={(_, reason) => reason !== 'backdropClick' && onClose()}`.
 - Confirm destructive actions; name the item and the verb ("Delete Apollo?" / "Delete").
 
 ## DataGrid with a Laravel paginator
-```tsx
-<DataGrid
-    rows={projects.data}
-    columns={columns}
-    rowCount={projects.total}
-    paginationMode="server"
-    paginationModel={{ page: projects.current_page - 1, pageSize: projects.per_page }} // 0-based
-    onPaginationModelChange={({ page }) =>
-        router.get(index.url(), { search, page: page + 1 }, { preserveState: true, replace: true })
-    }
-    pageSizeOptions={[projects.per_page]}
-    disableColumnSorting
-    disableColumnFilter
-    disableRowSelectionOnClick
-/>
-```
+Copy the grid from `resources/js/pages/patients/index.tsx`. It uses `usePagination` for page changes and `useDebouncedSearch` for search; do not write `router.get` calls for these in the page.
 - Without server support, disable sort and filter: they only see the current page. Otherwise set `sortingMode="server"` / `filterMode="server"` and allowlist on the server.
-- Type columns: `GridColDef<Project>[]`. `valueFormatter` for text, `renderCell` for JSX.
+- Type columns: `GridColDef<IPatient>[]`. `valueGetter` for computed text, `renderCell` for JSX. Share a repeated `renderCell` as a module-level helper (`renderOptionalText`).
 - Give the parent a height, or let rows size it. Use `Table` for small static data.
 
 ## Accessibility

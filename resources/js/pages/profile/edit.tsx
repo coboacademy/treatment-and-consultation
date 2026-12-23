@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Box, Paper, Stack } from '@mui/material';
-import UpdatePasswordForm from './partials/updatePasswordForm';
-import UpdateProfileInformationForm from './partials/updateProfileInformationForm';
+import UpdatePasswordForm from './partials/update-password-form';
+import UpdateProfileInformationForm from './partials/update-profile-information-form';
 
 export default function Edit({
   mustVerifyEmail,

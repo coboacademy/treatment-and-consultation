@@ -1,20 +1,20 @@
 import { usePage } from '@inertiajs/react';
 import { router } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { ISurveillance } from '@/interfaces/ISurveillance';
+import { ISurveillance } from '@/interfaces';
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/usePagination';
-import { formatCreatedDateTime } from '@/utils/date';
+import { usePagination } from '@/hooks/use-pagination';
+import { formatCreatedDateTime } from '@/utils/format';
 import { Box, Typography, Button } from '@mui/material';
-import SurveillanceForm from './partials/SurveillanceForm';
-import { O2_OPTIONS } from '@/config/surveillance';
+import SurveillanceForm from './partials/surveillance-form';
+import { O2_OPTIONS } from '@/utils/constants';
 interface PaginatedData<T> {
   data: T[];
   current_page: number;

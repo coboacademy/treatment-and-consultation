@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
-import { text } from '@/text';
-import { sidebarItems } from '@/config/sidebar';
-import type { ISidebarOption } from '@/interfaces/ISidebar';
+import { text } from '@/utils/text';
+import { sidebarItems } from '@/config/navigation';
+import type { ISidebarOption } from '@/interfaces';
 import {
   ChevronRight,
   ExpandMore as ChevronDown,

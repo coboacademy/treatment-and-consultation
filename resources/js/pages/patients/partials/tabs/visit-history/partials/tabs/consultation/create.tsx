@@ -2,9 +2,8 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowBack as ArrowLeft } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import ConsultationForm from './partials/ConsultationForm';
-import { IConsultationFormData } from '@/interfaces/IConsultation';
-import type { IPatient } from '@/interfaces/IPatient';
+import ConsultationForm from './partials/consultation-form';
+import { IConsultationFormData, IPatient } from '@/interfaces';
 import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
 const CreateConsultation = ({
   patient,

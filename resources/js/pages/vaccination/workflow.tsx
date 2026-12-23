@@ -22,18 +22,18 @@ import {
   Vaccines,
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
-import { text } from '@/text';
-import { useModal } from '@/components/modal';
-import AdministerDoseForm from './partials/AdministerDoseForm';
-import AdverseEventForm from './partials/AdverseEventForm';
-import ExternalDoseForm from './partials/ExternalDoseForm';
-import OutcomeForm from './partials/OutcomeForm';
-import PackagePurchaseForm from './partials/PackagePurchaseForm';
-import ScreeningForm from './partials/ScreeningForm';
-import VaccineStatusCard from './partials/VaccineStatusCard';
-import { IPatient } from '@/interfaces/IPatient';
-import { IPatientVaccination } from '@/interfaces/IPatientVaccination';
+import { text } from '@/utils/text';
+import { useModal } from '@/components/ui/modal';
+import AdministerDoseForm from './partials/administer-dose-form';
+import AdverseEventForm from './partials/adverse-event-form';
+import ExternalDoseForm from './partials/external-dose-form';
+import OutcomeForm from './partials/outcome-form';
+import PackagePurchaseForm from './partials/package-purchase-form';
+import ScreeningForm from './partials/screening-form';
+import VaccineStatusCard from './partials/vaccine-status-card';
 import {
+  IPatient,
+  IPatientVaccination,
   IPatientVaccinePackage,
   IVaccinationAdverseEvent,
   IVaccinationOutcome,
@@ -41,10 +41,9 @@ import {
   IVaccinationSeries,
   IVaccinationWorkflowVaccine,
   IVaccinePackage,
-} from '@/interfaces/IVaccination';
-import { IVisit } from '@/interfaces/IVisit';
-import { formatDate, formatDob } from '@/utils/date';
-import { formatPhoneNumber } from '@/utils/phone';
+  IVisit,
+} from '@/interfaces';
+import { formatDate, formatDob, formatPhoneNumber } from '@/utils/format';
 type Props = {
   patient: IPatient;
   selectedVisit: IVisit | null;

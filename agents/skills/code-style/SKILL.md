@@ -6,6 +6,8 @@ description: Coding style for PHP and TypeScript/React - blank lines around cont
 
 Existing formatter and lint config win (Pint, Prettier, ESLint, TypeScript). Never reformat unrelated code.
 
+**Reference for React code:** `resources/js/pages/patients/index.tsx`. New code should look like it was written by the same person.
+
 ## Blank lines around control flow (PHP and TS)
 One blank line above and one below every `if`, `switch`, `match`, `for`, `foreach`, `while`, `do`, `try` block.
 
@@ -44,14 +46,17 @@ public function sync(Patient $patient): void
 | Form Request | verb + model | `StoreProjectRequest` |
 | Route URI / name | plural kebab / dotted | `project-tasks.store` |
 | Permission | snake_case `{action}_{resource}` | `view_patient` |
-| Component and its file | PascalCase | `PatientTable.tsx` |
-| Hook, helper, variable | camelCase | `useDebounce`, `applyServerErrors.ts` |
-| Props type | `ComponentNameProps` | `PatientTableProps` |
+| Component / its file | PascalCase / kebab-case | `PatientForm` in `create-or-edit.tsx` |
+| Hook, helper, variable | camelCase | `useDebouncedSearch` in `use-debounced-search.ts`, `formatDob` |
+| Props type | `Props`, one per file | `type Props = { patient?: IPatient }` |
+| Model / form data interface | `I` prefix, in `interfaces/` | `IPatient`, `IPatientFormData` |
 | True constant | UPPER_SNAKE_CASE | `MAX_ROWS` |
 | Boolean | is/has/can | `isActive`, `canEdit` |
-| Handler / callback prop | `handleX` / `onX` | `handleSubmit`, `onPatientSaved` |
+| Handler / callback prop | `handleX` / `onX` | `handleDelete`, `onPatientSaved` |
+| Function that opens a modal | `openX` | `openPatientForm` |
+| Pure helper | verb + noun | `getKhmerName`, `formatDob` |
 
-If the project already uses other file casing (e.g. kebab-case), follow it. Avoid abbreviations.
+All frontend files and folders are kebab-case. Avoid abbreviations.
 
 ## PHP
 - Type parameters, properties and returns. Constructor injection; no manual construction of services.
@@ -59,7 +64,7 @@ If the project already uses other file casing (e.g. kebab-case), follow it. Avoi
 - One class per file; import classes. PHPDoc only for what types cannot say (generics, array shapes).
 
 ## TypeScript / React
-- `interface` for props and object contracts; `type` for unions and small aliases. No `React.FC`.
+- `type Props` for component props, `interface` for models and form data. No `React.FC`.
 - In JSX, write static string props with double quotes and no expression braces (for example, `<Head title="Patient List" />`, not `<Head title={'Patient List'} />`). Render static text directly (for example, `<Typography>Patient List</Typography>`, not `<Typography>{'Patient List'}</Typography>`). Use braces only when a prop or child needs a JavaScript expression.
 - `import type` for types. No `any`: use `unknown` and narrow.
 - `const` by default, never `var`. `===`. Early returns. Use `?.` and `??`, but do not hide real errors.
@@ -71,6 +76,22 @@ If the project already uses other file casing (e.g. kebab-case), follow it. Avoi
 - Import MUI icons using their exported names directly; avoid aliases. For example, use `Edit` instead of `Edit as Pencil`, and update JSX usages to `<Edit />`.
 - List keys are stable ids, not the index. Functional updates when state depends on its previous value.
 - Composition over many boolean props. No wrapper such as `CustomButton` without a real need.
+
+## File order (TSX)
+One blank line between groups:
+1. Imports: packages first, then `@/...`, then relative. No duplicate imports from one package.
+2. `type Props`.
+3. Constants and pure helpers. Anything that needs no props, state or hooks lives here, outside the component.
+4. Component as an arrow function: hooks, derived values, handlers, `columns` or other config, then `return`.
+5. `export default`.
+
+## Keep it clean
+- Same expression twice? Name it once: `const indexUrl = route('patients.index')`, `getKhmerName(patient)`.
+- Create and edit share one function or component with an optional model argument, not two near-copies.
+- Name a condition used more than once or hard to read: `const isMale = row.gender === 'male'`.
+- Destructure what you use: `({ row }) => ...`, not `params.row as IPatient`. Type the generic (`GridColDef<IPatient>[]`) instead of casting.
+- Reuse `hooks/`, `utils/` and `components/` before writing a helper. Move a helper there only when a second file needs it.
+- Handler with one call: inline arrow. More than one step: a named handler above `return`.
 
 ## Comments
 Only when the reason is not clear from the code. Remove dead code and unused imports.

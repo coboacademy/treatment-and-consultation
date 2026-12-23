@@ -1,0 +1,27 @@
+import dayjs from 'dayjs';
+
+export const formatDob = (date: string | Date) => {
+  return dayjs(date).format('DD/MM/YYYY');
+};
+
+export const formatDate = (date: string | Date) => {
+  return dayjs(date).format('DD/MM/YYYY');
+};
+
+export const formatCreatedDateTime = (date: string | Date) => {
+  return dayjs(date).format('DD/MM/YYYY HH:mm');
+};
+
+/** Format Cambodian phone numbers for display, preserving unfamiliar formats. */
+export const formatPhoneNumber = (phoneNumber?: string | null): string => {
+  const value = phoneNumber?.trim() ?? '';
+  const compact = value.replace(/[\s().-]/g, '');
+  const match = compact.match(/^(0|\+855)([1-9]\d)(\d{3})(\d{3,4})$/);
+
+  if (!match) return value;
+
+  const [, prefix, areaCode, middle, end] = match;
+  const displayPrefix = prefix === '0' ? '0' : '+855 ';
+
+  return `${displayPrefix}${areaCode} ${middle} ${end}`;
+};

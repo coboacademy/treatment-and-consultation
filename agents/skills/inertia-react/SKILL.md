@@ -1,6 +1,6 @@
 ---
 name: inertia-react
-description: Inertia v3 with React and TypeScript - pages, props, shared data, navigation, partial reloads, deferred props, layouts, flash and Wayfinder URLs. Use when editing resources/js pages, layouts or hooks, or a controller's Inertia::render call.
+description: Inertia v3 with React and TypeScript - pages, props, shared data, navigation, partial reloads, deferred props, layouts, flash and Ziggy URLs. Use when editing resources/js pages, layouts or hooks, or a controller's Inertia::render call.
 ---
 # Inertia 3 + React
 
@@ -32,19 +32,13 @@ return Inertia::render('Projects/Index', [
 - Wrap costly props in closures so partial reloads can skip them.
 - Shared props (`HandleInertiaRequests::share`) go to every page: keep them tiny and lazy. Share explicit user fields with `only(...)`.
 
-## URLs: Wayfinder
-```tsx
-import { update } from '@/actions/App/Http/Controllers/ProjectController';
-import { dashboard } from '@/routes';
-update(project.id);      // { url, method }: for submit(), <Link href>, <Form action>
-update.url(project.id);  // string: for router.*
-```
-Regenerate after route changes if Vite is not running: `php artisan wayfinder:generate` (match flags in the Vite config, e.g. `--with-form`). Project uses Ziggy instead? Use `route()`.
+## URLs: Ziggy
+Use `route('patients.index')` and `route('patients.update', patient.id)`, never a hardcoded path. A URL used more than once gets a name: `const indexUrl = route('patients.index')`. Wayfinder is not installed.
 
 ## Forms
 Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` only when no field needs validation:
 ```tsx
-<Form action={index()} options={{ preserveState: true, replace: true }}>
+<Form action={route('patients.index')} options={{ preserveState: true, replace: true }}>
   <TextField name="search" type="search" label="Search" defaultValue={search ?? ''} />
 </Form>
 ```
@@ -61,7 +55,7 @@ Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` on
 - Prefer the default `layout` resolver in `createInertiaApp`; do not wrap page JSX in a layout, it remounts on each visit.
 - Per page: `Page.layout = { breadcrumbs: [...] }` passes props to the default layout. For an arrow-function layout use `Page.layout = [Layout]`.
 - Every page sets `<Head title="..." />`.
-- Flash: follow the project's convention. v3 server: `Inertia::flash('toast', ['type' => 'success', 'message' => ...])`. Client: `usePage().flash`, shown by one global toast component.
+- Flash: `->with('success', 'Patient created successfully')` or `->with('error', ...)`. `ToastProvider` shows it; it does not read `Inertia::flash()`, and pages must not show their own success toast.
 
 ## English only strings
 - This project uses English only. Do not add translation keys, locale files, `text()` calls, or `t()` calls.
@@ -88,7 +82,7 @@ declare module '@inertiajs/core' {
     }
 }
 ```
-The file needs a top-level import or export. Page props: `({ projects }: ProjectIndexProps)` or `usePage<ProjectIndexProps>().props`.
+The file needs a top-level import or export. Page props: `type Props = {...}` and `({ patients, search }: Props)`. `usePage` is for shared props.
 
 ## SSR
 Keep `window`, `localStorage`, `Date.now()` and random values out of render.

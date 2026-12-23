@@ -13,10 +13,10 @@ import {
   Delete as Trash,
   Edit as Pencil,
 } from '@mui/icons-material';
-import DataTable, { Column } from '@/components/table/DataTable';
-import { useModal } from '@/components/modal';
-import { IVaccinePackage } from '@/interfaces/IVaccination';
-import VaccinePackageForm from './partials/VaccinePackageForm';
+import DataTable, { Column } from '@/components/ui/table/data-table';
+import { useModal } from '@/components/ui/modal';
+import { IVaccinePackage } from '@/interfaces';
+import VaccinePackageForm from './partials/vaccine-package-form';
 
 type Props = {
   packages: IVaccinePackage[];

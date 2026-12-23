@@ -1,6 +1,10 @@
 import { Deferred, Head, usePage, router } from '@inertiajs/react';
-import { IPatient } from '@/interfaces/IPatient';
-import { IPrescription } from '@/interfaces/IPrescription';
+import {
+  IPatient,
+  IPrescription,
+  IVisit,
+  IVisitWithMetaData,
+} from '@/interfaces';
 import {
   AttachFile,
   Assignment,
@@ -17,9 +21,9 @@ import {
 } from '@mui/icons-material';
 import BiotechIcon from '@mui/icons-material/Biotech';
 import { useState, type ElementType, type SyntheticEvent } from 'react';
-import { useModal } from '@/components/modal';
-import ConsultationIcon from '@/components/icons/consultation';
-import PatientInfo from '@/components/patient/patientInfo';
+import { useModal } from '@/components/ui/modal';
+import ConsultationIcon from '@/components/common/icons/consultation';
+import PatientInfo from '@/components/common/patient-info';
 import ConsultationTab from './partials/tabs/visit-history/partials/tabs/consultation/index';
 import AttachmentsTab from './partials/tabs/visit-history/partials/tabs/attachment/index';
 import SurveillanceTab from './partials/tabs/visit-history/partials/tabs/surveillance/index';
@@ -43,10 +47,9 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import VisitHistory from './partials/visitHistory';
-import VisitSummary from './partials/visitSummary';
-import { IVisit, IVisitWithMetaData } from '@/interfaces/IVisit';
-import { useToast } from '@/components/toast';
+import VisitHistory from './partials/visit-history';
+import VisitSummary from './partials/visit-summary';
+import { useToast } from '@/components/ui/toast';
 import MedicalHistory from '@/pages/patients/partials/tabs/medical-history';
 type Tab =
   | 'consultation'

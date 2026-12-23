@@ -1,0 +1,10 @@
+import type { Auth } from './auth';
+
+export type { Auth, User } from './auth';
+
+export interface SharedProps {
+  auth: Auth;
+  flash: {
+    success: string | null;
+  };
+}

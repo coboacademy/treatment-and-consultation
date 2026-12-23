@@ -1,16 +1,15 @@
 import { usePage, router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import VaccineForm from './partials/createOrEdit';
-import { IVaccine } from '@/interfaces/IVaccine';
-import { IUnit } from '@/interfaces/IUnit';
+import VaccineForm from './partials/create-or-edit';
+import { IVaccine, IUnit } from '@/interfaces';
 import { Box, Button, Typography } from '@mui/material';
 import { useState } from 'react';
-import SearchBar from '@/components/searchBar';
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
-import { formatCreatedDateTime } from '@/utils/date';
+import SearchBar from '@/components/common/search-bar';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { formatCreatedDateTime } from '@/utils/format';
 import {
   DataGrid,
   GridActionsCellItem,

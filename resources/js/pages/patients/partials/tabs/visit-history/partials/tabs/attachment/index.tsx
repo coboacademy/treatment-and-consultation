@@ -7,9 +7,9 @@ import {
 } from '@mui/x-data-grid';
 import React, { useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { useToast } from '@/components/toast';
-import { useModal } from '@/components/modal';
-import Modal from '@/components/modal/modal';
+import { useToast } from '@/components/ui/toast';
+import { useModal } from '@/components/ui/modal';
+import Modal from '@/components/ui/modal/modal';
 import {
   Description as FileText,
   Image,
@@ -20,8 +20,8 @@ import {
 } from '@mui/icons-material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { CircularProgress as Loader2 } from '@mui/material';
-import { IVisitWithMetaData } from '@/interfaces/IVisit';
-import { formatCreatedDateTime } from '@/utils/date';
+import { IVisitWithMetaData } from '@/interfaces';
+import { formatCreatedDateTime } from '@/utils/format';
 interface Attachment {
   id: number;
   file_name: string;

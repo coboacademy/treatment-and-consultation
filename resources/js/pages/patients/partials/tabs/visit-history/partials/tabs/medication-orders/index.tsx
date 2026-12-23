@@ -1,11 +1,11 @@
 import { Box, Button } from '@mui/material';
 import { usePage } from '@inertiajs/react';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components/ui/modal';
 import { Add as Plus, Search } from '@mui/icons-material';
-import MarForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/MarForm';
-import MedicationOrderGroup from '@/pages/patients/partials/tabs/MedicationOrderGroup';
-import { IMedicationOrder } from '@/interfaces/IMedicationOrder';
-import Pagination from '@/components/table/Pagination';
+import MarForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/mar-form';
+import MedicationOrderGroup from '@/pages/patients/partials/tabs/medication-order-group';
+import { IMedicationOrder } from '@/interfaces';
+import Pagination from '@/components/ui/table/pagination';
 import { useState, useMemo } from 'react';
 
 interface PaginatedData<T> {

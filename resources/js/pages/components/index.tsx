@@ -1,4 +1,4 @@
-import { DOSE_STATUS, ORDER_STATUS } from '@/config/statusBadges';
+import { DOSE_STATUS, ORDER_STATUS } from '@/config/status-badges';
 import { useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {

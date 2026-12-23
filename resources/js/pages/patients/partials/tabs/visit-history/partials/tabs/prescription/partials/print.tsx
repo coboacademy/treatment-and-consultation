@@ -10,12 +10,11 @@ import {
   Typography,
 } from '@mui/material';
 import { Print as Printer, Close as X } from '@mui/icons-material';
-import { IPatient } from '@/interfaces/IPatient';
-import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/PatientField';
-import NoPrint from '@/components/print/noPrint';
-import { calculateAge, formatDob } from '@/utils/date';
-import { formatPhoneNumber } from '@/utils/phone';
-import { IPrescription } from '@/interfaces/IPrescription';
+import { IPatient, IPrescription } from '@/interfaces';
+import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/patient-field';
+import NoPrint from '@/components/common/no-print';
+import { calculateAge } from '@/utils/helpers';
+import { formatDob, formatPhoneNumber } from '@/utils/format';
 type Props = {
   onClose: () => void;
   patient: IPatient;
