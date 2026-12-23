@@ -1,8 +1,7 @@
-import { Box } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
-import IconButton from '@/components/ui/icon-button';
 import {
   Check,
   Close as X,

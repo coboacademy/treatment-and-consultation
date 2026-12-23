@@ -86,24 +86,6 @@ const VaccinationTab = ({ patient }: Props) => {
         p: 2,
         gap: 2,
         bgcolor: 'white',
-        '& .MuiButton-root': {
-          textTransform: 'none',
-          minWidth: 0,
-          px: 1.5,
-          fontSize: 13,
-          boxShadow: 'none',
-          whiteSpace: 'nowrap',
-        },
-        '& .MuiButton-contained.MuiButton-colorPrimary': {
-          bgcolor: '#006963',
-          '&:hover': { bgcolor: '#005650' },
-        },
-        '& .MuiButton-outlined': {
-          color: '#475569',
-          borderColor: '#cbd5e1',
-          bgcolor: 'white',
-          '&:hover': { bgcolor: '#f1f5f9' },
-        },
       }}
     >
       <Stack
@@ -214,6 +196,7 @@ const VaccinationTab = ({ patient }: Props) => {
                 )}
                 <Button
                   variant="outlined"
+                  color="secondary"
                   size="small"
                   startIcon={<DescriptionOutlined />}
                   onClick={() => setCard(course)}
@@ -305,6 +288,7 @@ const VaccinationTab = ({ patient }: Props) => {
                             <Button
                               size="small"
                               variant="outlined"
+                              color="secondary"
                               onClick={() =>
                                 setAction({ kind: 'waive', course, dose })
                               }

@@ -1,6 +1,6 @@
 import { ORDER_STATUS } from '@/config/status-badges';
 import { usePermissions } from '@/hooks/use-permissions';
-import { Box } from '@mui/material';
+import { Box, Button, IconButton } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
 import {
@@ -12,8 +12,6 @@ import {
 } from '@mui/icons-material';
 import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
 import CycleRow from './cycle-row';
-import { Button } from '@/components/ui/button';
-import IconButton from '@/components/ui/icon-button';
 interface MedicationOrderGroupProps {
   order: IMedicationOrder;
   visitId: number;
@@ -145,9 +143,7 @@ const MedicationOrderGroup = ({
             {unitPrice != null && (
               <>
                 <Box>&middot;</Box>
-                <Box>
-                  {`$${Number(unitPrice).toFixed(2)} / dose`}
-                </Box>
+                <Box>{`$${Number(unitPrice).toFixed(2)} / dose`}</Box>
               </>
             )}
           </Box>
@@ -178,31 +174,67 @@ const MedicationOrderGroup = ({
           )}
           {canUpdateOrder && order.status === 'active' && (
             <>
-              <Button variant="outline" size="sm" onClick={handleHold}>
-                <Pause sx={{ fontSize: 14 }} /> Hold
+              <Button
+                variant="outlined"
+                color="secondary"
+                size="small"
+                onClick={handleHold}
+                startIcon={<Pause />}
+              >
+                Hold
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> Stop
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={handleStop}
+                startIcon={<StopCircle />}
+              >
+                Stop
               </Button>
             </>
           )}
           {canUpdateOrder && order.status === 'on_hold' && (
             <>
-              <Button variant="outline" size="sm" onClick={handleResume}>
-                <Play sx={{ fontSize: 14 }} /> Resume
+              <Button
+                variant="outlined"
+                color="secondary"
+                size="small"
+                onClick={handleResume}
+                startIcon={<Play />}
+              >
+                Resume
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> Stop
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={handleStop}
+                startIcon={<StopCircle />}
+              >
+                Stop
               </Button>
             </>
           )}
           {canUpdateOrder && order.status === 'completed' && (
             <>
-              <Button variant="outline" size="sm" onClick={handleContinue}>
-                <RotateCcw sx={{ fontSize: 14 }} /> Continue
+              <Button
+                variant="outlined"
+                color="secondary"
+                size="small"
+                onClick={handleContinue}
+                startIcon={<RotateCcw />}
+              >
+                Continue
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleStop}>
-                <StopCircle sx={{ fontSize: 14 }} /> Stop
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={handleStop}
+                startIcon={<StopCircle />}
+              >
+                Stop
               </Button>
             </>
           )}

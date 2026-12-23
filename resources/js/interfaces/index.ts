@@ -19,7 +19,6 @@ export * from './patient-vaccination';
 export * from './prescription';
 export * from './role';
 export * from './sidebar';
-export * from './size';
 export * from './surveillance';
 export * from './unit';
 export * from './user-account';

@@ -32,7 +32,8 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 - Long text in flex rows needs `minWidth: 0` on the child plus `noWrap`.
 
 ## Theme
-- `resources/js/theme.ts` owns colors, typography, radii and component defaults, styled after Bootstrap 5.3. Hex values live only there.
+- `resources/js/theme.ts` owns colors, typography, radii and component defaults, styled after Bootstrap 5.3, with Bootstrap 6 buttons and tabs. Hex values live only there.
+- Button variants: `contained` (solid), `outlined`, `subtle` (tinted fill) and `text`. `color="secondary"` is a light gray button with dark text.
 - The app is light only: no color schemes, CSS variables or dark mode toggle. Do not add `applyStyles('dark')` or `theme.vars`.
 - Already handled by the theme, so do not repeat in `sx`: button padding and radius, no ripple, focus rings, `small` text fields, label above the field, outlined cards, DataGrid row height and stripes, Tabs look.
 - `CssBaseline` is mounted once in `app.tsx`. Custom tokens: augment the theme types in `@mui/material/styles`.

@@ -39,6 +39,7 @@ import BillingTab from './partials/tabs/visit-history/partials/tabs/billing/inde
 import {
   Box,
   Button,
+  IconButton,
   CircularProgress,
   Divider,
   Drawer,
@@ -449,20 +450,14 @@ const PatientShow = ({ patient }: Props) => {
                         Visits
                       </Typography>
                       <Tooltip title="Collapse visit history">
-                        <Button
+                        <IconButton
                           aria-label="Collapse visit history"
                           aria-expanded={isVisitPanelOpen}
                           aria-controls="visit-history-panel"
                           onClick={() => setVisitPanelOpen(false)}
-                          sx={{
-                            minWidth: 34,
-                            px: 0.5,
-                            color: 'text.secondary',
-                            borderRadius: 1.5,
-                          }}
                         >
                           <ViewSidebarOutlined sx={{ fontSize: 19 }} />
-                        </Button>
+                        </IconButton>
                       </Tooltip>
                     </Box>
                     {visitHistory}

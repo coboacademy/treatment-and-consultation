@@ -29,7 +29,7 @@ When implementing a new feature, limit context reading to these directories/file
 | Folder | Holds |
 |---|---|
 | `hooks/` | shared hooks: `use-debounced-search.ts`, `use-pagination.ts`, `use-date-field.ts` |
-| `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/`, buttons |
+| `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/` |
 | `components/common/` | shared app components: `search-bar.tsx`, `patient-info.tsx`, `icons/` |
 | `components/forms/` | React Hook Form fields |
 | `utils/` | `format.ts` (display formatting), `helpers.ts` (other pure functions), `constants.ts` (shared option lists) |
@@ -64,7 +64,8 @@ Every module you build or are asked to align must match the patient module in ar
 
 ### Component Patterns
 - Use shared React Hook Form fields with MUI labels, focus states, error styling and helper text.
-- Use MUI button variants (`contained`, `outlined`, `text`), sizes (`small`, `medium`, `large`) and theme colors.
+- Use `Button` and `IconButton` from `@mui/material` directly, with no wrapper components. Their look lives only in `resources/js/theme.ts`: do not set button colors, font size, padding or radius in `sx`.
+- Use MUI button variants (`contained`, `outlined`, `subtle`, `text`), sizes (`small`, `medium`, `large`) and theme colors.
 - Prefer built-in MUI transitions. The theme disables ripple and shows a focus ring instead; keep it that way.
 
 ### Form Components List

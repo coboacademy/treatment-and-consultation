@@ -8,7 +8,13 @@ import {
   type Theme,
 } from '@mui/material/styles';
 
-// Bootstrap 5.3 design tokens
+declare module '@mui/material/Button' {
+  interface ButtonPropsVariantOverrides {
+    subtle: true;
+  }
+}
+
+// Bootstrap 5.3 design tokens; buttons and tabs follow Bootstrap 6
 const blue = '#0d6efd';
 const red = '#dc3545';
 const bodyColor = '#212529';
@@ -19,9 +25,62 @@ const shadow = '0 0.5rem 1rem rgba(0, 0, 0, 0.15)';
 const focusRing = (color: string) => `0 0 0 0.25rem ${alpha(color, 0.25)}`;
 
 // `.text-bg-warning`
-const warningFill: CSSObject = { color: '#000', backgroundColor: '#ffc107' };
+const yellow = '#ffc107';
+const warningFill: CSSObject = { color: '#000', backgroundColor: yellow };
 
-const radius = { sm: 4, base: 6, lg: 8 };
+const radius = { sm: 4, base: 6, lg: 8, xl: 12 };
+
+// Bootstrap 6 color scale: 100 is 80% white, 300 is 40% white, 600 is 16% black.
+// Mixed in oklab because mixing with black or white in oklch shifts the hue.
+const tint = (color: string, percent: number) =>
+  `color-mix(in oklab, #fff ${percent}%, ${color})`;
+const shade = (color: string, percent: number) =>
+  `color-mix(in oklab, #000 ${percent}%, ${color})`;
+const hoverShade = (color: string) =>
+  `oklch(from ${color} calc(l * 0.95) calc(c * 1.1) h)`;
+const activeShade = (color: string) =>
+  `oklch(from ${color} calc(l * 0.9) calc(c * 1.15) h)`;
+
+// Bootstrap 6 `.theme-*` color roles, read by the button variants below
+const buttonColors = (
+  base: string,
+  roles: { bg?: string; contrast?: string; fg?: string } = {},
+): CSSObject => ({
+  '--btn-bg': roles.bg ?? base,
+  '--btn-contrast': roles.contrast ?? '#fff',
+  '--btn-fg': roles.fg ?? shade(base, 16),
+  '--btn-border': tint(base, 40),
+  '--btn-bg-subtle': tint(base, 80),
+  '--btn-bg-muted': tint(base, 60),
+  '--btn-focus-ring': tint(base, 50),
+});
+
+// `.theme-secondary` is a light gray fill with dark text
+const neutralButtonColors = (theme: Theme, fg?: string): CSSObject => {
+  const gray = theme.palette.secondary.main;
+
+  return {
+    ...buttonColors(gray, {
+      bg: tint(gray, 80),
+      contrast: theme.palette.text.primary,
+      fg,
+    }),
+    '--btn-bg-subtle': tint(gray, 90),
+    '--btn-bg-muted': tint(gray, 80),
+  };
+};
+
+const buttonStyle = (
+  base: CSSObject,
+  hover: CSSObject,
+  active: CSSObject,
+): CSSObject => ({
+  ...base,
+  // Disabled buttons keep their colors and fade instead of turning gray.
+  '&.Mui-disabled': { ...base, opacity: 0.65 },
+  '@media (hover: hover)': { '&:hover': hover },
+  '&:active': active,
+});
 
 // `.form-control`
 const formControl: CSSObject = {
@@ -143,80 +202,170 @@ const theme = createTheme({
       },
     },
 
+    // Bootstrap 6 buttons: `contained` is `.btn-solid`, `outlined` is
+    // `.btn-outline`, `subtle` is `.btn-subtle` and `text` is `.btn-text`.
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: radius.base,
-          padding: '6px 12px',
-          '&.Mui-focusVisible': { boxShadow: focusRing(blue) },
+          gap: 6,
+          minWidth: 0,
+          minHeight: 38,
+          padding: '5px 12px',
+          fontSize: '1rem',
+          whiteSpace: 'nowrap',
+          border: '1px solid transparent',
+          borderRadius: radius.lg,
+          transition:
+            'color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
+          '&.Mui-focusVisible': {
+            boxShadow: 'none',
+            outline: '3px solid var(--btn-focus-ring)',
+            outlineOffset: 1,
+          },
         },
-        sizeSmall: { borderRadius: radius.sm, padding: '4px 8px' },
-        sizeLarge: { borderRadius: radius.lg, padding: '8px 16px' },
+        sizeSmall: {
+          minHeight: 32,
+          padding: '3px 10px',
+          fontSize: '0.875rem',
+        },
+        sizeLarge: {
+          minHeight: 44,
+          padding: '7px 16px',
+          borderRadius: radius.xl,
+        },
+        // The button's `gap` spaces the icons.
+        startIcon: { margin: 0 },
+        endIcon: { margin: 0 },
       },
       variants: [
-        {
-          props: { variant: 'contained', color: 'warning' },
-          style: { ...warningFill, '&:hover': { backgroundColor: '#ffca2c' } },
-        },
-        // `.btn-outline-*` fills with its color on hover
-        ...(
-          [
-            'primary',
-            'secondary',
-            'success',
-            'info',
-            'warning',
-            'error',
-          ] as const
-        ).map((color) => ({
-          props: { variant: 'outlined' as const, color },
-          style: ({ theme }: { theme: Theme }) => ({
-            borderColor: theme.palette[color].main,
-            '&:hover': {
-              color: theme.palette[color].contrastText,
-              backgroundColor: theme.palette[color].main,
-            },
-          }),
+        ...(['primary', 'success', 'info', 'error'] as const).map((color) => ({
+          props: { color },
+          style: ({ theme }: { theme: Theme }) =>
+            buttonColors(theme.palette[color].main),
         })),
+        {
+          props: { color: 'warning' },
+          style: ({ theme }) =>
+            buttonColors(yellow, {
+              contrast: '#000',
+              fg: theme.palette.warning.main,
+            }),
+        },
+        {
+          props: { color: 'secondary' },
+          style: ({ theme }) => neutralButtonColors(theme),
+        },
+        {
+          props: { color: 'inherit' },
+          style: ({ theme }) => neutralButtonColors(theme, 'currentColor'),
+        },
+        {
+          props: { variant: 'contained' },
+          style: buttonStyle(
+            { color: 'var(--btn-contrast)', backgroundColor: 'var(--btn-bg)' },
+            { backgroundColor: hoverShade('var(--btn-bg)') },
+            { backgroundColor: activeShade('var(--btn-bg)') },
+          ),
+        },
+        {
+          props: { variant: 'outlined' },
+          style: buttonStyle(
+            {
+              color: 'var(--btn-fg)',
+              backgroundColor: 'transparent',
+              border: '1px solid var(--btn-border)',
+            },
+            {
+              color: 'var(--btn-contrast)',
+              backgroundColor: hoverShade('var(--btn-bg)'),
+              borderColor: hoverShade('var(--btn-bg)'),
+            },
+            {
+              color: 'var(--btn-contrast)',
+              backgroundColor: activeShade('var(--btn-bg)'),
+              borderColor: activeShade('var(--btn-bg)'),
+            },
+          ),
+        },
+        {
+          props: { variant: 'subtle' },
+          style: buttonStyle(
+            { color: 'var(--btn-fg)', backgroundColor: 'var(--btn-bg-subtle)' },
+            {
+              backgroundColor:
+                'color-mix(in oklch, var(--btn-bg-muted) 50%, var(--btn-bg-subtle))',
+            },
+            { backgroundColor: 'var(--btn-bg-subtle)' },
+          ),
+        },
+        {
+          props: { variant: 'text' },
+          style: buttonStyle(
+            { color: 'var(--btn-fg)', backgroundColor: 'transparent' },
+            { backgroundColor: 'var(--btn-bg-subtle)' },
+            { backgroundColor: 'var(--btn-bg-subtle)' },
+          ),
+        },
       ],
     },
 
+    // `.btn-icon`: a rounded square instead of a circle
+    MuiIconButton: {
+      styleOverrides: { root: { borderRadius: radius.lg } },
+    },
+
+    // Bootstrap 6 `.nav-tabs`
     MuiTabs: {
       styleOverrides: {
         root: ({ theme }) => ({
           minHeight: 0,
           boxShadow: `inset 0 -1px ${theme.palette.divider}`,
         }),
+        list: { gap: 2 },
         indicator: { display: 'none' },
       },
     },
 
     MuiTab: {
       styleOverrides: {
-        root: ({ theme }) => ({
-          ...theme.typography.body1,
-          minHeight: 0,
-          minWidth: 0,
-          padding: theme.spacing(1, 2),
-          textTransform: 'none',
-          color: theme.palette.primary.main,
-          border: '1px solid transparent',
-          borderTopLeftRadius: theme.shape.borderRadius,
-          borderTopRightRadius: theme.shape.borderRadius,
-          '&:hover': {
-            color: theme.palette.primary.dark,
-            borderColor: theme.palette.divider,
-          },
-          '&.Mui-selected': {
-            backgroundColor: theme.palette.background.paper,
-            color: theme.palette.text.primary,
-            borderColor: theme.palette.divider,
-            borderBottomColor: theme.palette.background.paper,
-          },
-          // The scrollable tab list clips focus rings outside the tab.
-          '&.Mui-focusVisible': { boxShadow: `inset ${focusRing(blue)}` },
-        }),
+        root: ({ theme }) => {
+          const gray = theme.palette.secondary.main;
+
+          return {
+            ...theme.typography.body1,
+            minHeight: 0,
+            minWidth: 0,
+            maxWidth: 'none',
+            padding: '6px 12px',
+            textTransform: 'none',
+            whiteSpace: 'nowrap',
+            color: shade(gray, 32),
+            border: '1px solid transparent',
+            borderBottomColor: theme.palette.divider,
+            borderRadius: `${radius.lg}px ${radius.lg}px 0 0`,
+            transition:
+              'color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out',
+            '&:hover': {
+              color: theme.palette.text.primary,
+              backgroundColor: tertiaryBg,
+              borderColor: tint(gray, 70),
+              borderBottomColor: theme.palette.divider,
+            },
+            '&.Mui-selected': {
+              color: theme.palette.text.primary,
+              backgroundColor: theme.palette.background.paper,
+              borderColor: theme.palette.divider,
+              borderBottomColor: theme.palette.background.paper,
+            },
+            // The scrollable tab list clips focus rings outside the tab.
+            '&.Mui-focusVisible': {
+              boxShadow: 'none',
+              outline: `3px solid ${tint(theme.palette.primary.main, 50)}`,
+              outlineOffset: -3,
+            },
+          };
+        },
       },
     },
 

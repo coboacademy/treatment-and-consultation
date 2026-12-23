@@ -149,7 +149,6 @@ const VisitHistory = ({
                       event.stopPropagation();
                       onAdmit(v.id);
                     }}
-                    sx={{ fontSize: 12, py: 0.375 }}
                   >
                     Admit
                   </Button>
@@ -162,7 +161,6 @@ const VisitHistory = ({
                     event.stopPropagation();
                     onClose(v.id);
                   }}
-                  sx={{ fontSize: 12, py: 0.375 }}
                 >
                   Close
                 </Button>

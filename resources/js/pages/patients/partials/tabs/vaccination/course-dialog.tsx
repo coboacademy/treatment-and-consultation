@@ -342,11 +342,6 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           disableElevation
           disabled={saving || cannotAdd}
           color={action.kind === 'close' ? 'error' : 'primary'}
-          sx={
-            action.kind === 'close'
-              ? undefined
-              : { bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }
-          }
         >
           {confirmLabels[action.kind]}
         </Button>

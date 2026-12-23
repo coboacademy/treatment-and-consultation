@@ -263,7 +263,6 @@ const Overview = ({ records, onManage }: Props) => {
                 size="small"
                 aria-label={`Manage ${label}`}
                 onClick={() => onManage(section)}
-                sx={{ color: '#185078' }}
               >
                 Manage
               </Button>

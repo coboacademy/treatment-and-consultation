@@ -220,15 +220,6 @@ const MedicalHistory = ({ patientId }: Props) => {
                     borderTop: '1px solid #dce3ed',
                     py: 1,
                   },
-                  '& .MuiButton-root': {
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    px: 1.25,
-                    py: 0.25,
-                    borderColor: '#cbd5e1',
-                    fontSize: 12,
-                    borderRadius: '6px',
-                  },
                 }}
               >
                 <TableHead>
@@ -283,8 +274,9 @@ const MedicalHistory = ({ patientId }: Props) => {
                           sx={{ gap: 1, justifyContent: 'flex-end' }}
                         >
                           <Button
+                            size="small"
                             variant="outlined"
-                            color="inherit"
+                            color="secondary"
                             onClick={() =>
                               setDialog({ record, readOnly: true })
                             }
@@ -293,8 +285,8 @@ const MedicalHistory = ({ patientId }: Props) => {
                           </Button>
                           {record.editable && can('update_medical_history') && (
                             <Button
+                              size="small"
                               variant="outlined"
-                              sx={{ color: '#0369a1' }}
                               onClick={() =>
                                 setDialog({ record, readOnly: false })
                               }

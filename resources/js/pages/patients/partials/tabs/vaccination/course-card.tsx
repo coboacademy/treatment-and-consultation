@@ -197,7 +197,6 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
         <Button
           variant="contained"
           disableElevation
-          sx={{ bgcolor: '#006963', '&:hover': { bgcolor: '#005650' } }}
           startIcon={<Print />}
           onClick={() => window.print()}
         >

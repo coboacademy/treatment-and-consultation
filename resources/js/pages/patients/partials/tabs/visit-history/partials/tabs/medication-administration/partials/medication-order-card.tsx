@@ -1,10 +1,8 @@
 import { ORDER_STATUS } from '@/config/status-badges';
 import { usePermissions } from '@/hooks/use-permissions';
-import { amber, purple, red } from '@mui/material/colors';
-import { Box } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { useModal } from '@/components/ui/modal';
-import { Button } from '@/components/ui/button';
 import {
   AccessTime as Clock,
   History,
@@ -226,30 +224,27 @@ const MedicationOrderCard = ({
       >
         {canAdminister && isActive && hasPending && (
           <>
-            <Button variant="default" size="sm" onClick={handleAdministerClick}>
+            <Button
+              variant="contained"
+              size="small"
+              onClick={handleAdministerClick}
+            >
               Administer
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant="outlined"
+              color="warning"
+              size="small"
               onClick={handleMissedClick}
-              sx={{
-                color: 'warning.main',
-                borderColor: amber[300],
-                '&:hover': { bgcolor: amber[50] },
-              }}
+              startIcon={<AlertTriangle />}
             >
-              <AlertTriangle sx={{ fontSize: 14 }} /> Missed
+              Missed
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant="outlined"
+              color="error"
+              size="small"
               onClick={handleRefusedClick}
-              sx={{
-                color: purple[800],
-                borderColor: purple[300],
-                '&:hover': { bgcolor: purple[50] },
-              }}
             >
               Refused
             </Button>
@@ -259,7 +254,12 @@ const MedicationOrderCard = ({
           <Box sx={{ fontSize: 12, color: '#94a3b8' }}>No pending doses</Box>
         )}
         {canUpdateOrder && isOnHold && (
-          <Button variant="outline" size="sm" onClick={handleResume}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            size="small"
+            onClick={handleResume}
+          >
             Resume
           </Button>
         )}
@@ -267,17 +267,24 @@ const MedicationOrderCard = ({
           <Box sx={{ fontSize: 12, color: '#3b82f6' }}>Treatment completed</Box>
         )}
         <Box sx={{ flex: 1 }} />
-        <Button variant="ghost" size="sm" onClick={() => onViewHistory(order)}>
-          <History sx={{ fontSize: 14 }} /> History
+        <Button
+          variant="text"
+          color="secondary"
+          size="small"
+          onClick={() => onViewHistory(order)}
+          startIcon={<History />}
+        >
+          History
         </Button>
         {canUpdateOrder && (isActive || isOnHold) && (
           <Button
-            variant="ghost"
-            size="sm"
+            variant="text"
+            color="error"
+            size="small"
             onClick={handleStop}
-            sx={{ color: 'error.dark', '&:hover': { bgcolor: red[50] } }}
+            startIcon={<StopCircle />}
           >
-            <StopCircle sx={{ fontSize: 14 }} /> Stop
+            Stop
           </Button>
         )}
       </Box>
