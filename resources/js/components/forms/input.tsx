@@ -1,52 +1,79 @@
-import { TextField, TextFieldProps } from '@mui/material';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
+import type { ChangeEvent, FocusEvent, WheelEvent } from 'react';
+import { TextField, type TextFieldProps } from '@mui/material';
+import { useForkRef } from '@mui/material/utils';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { FieldProps } from '@/types/form';
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsDate' | 'setValueAs' | 'disabled'
+type Props<T extends FieldValues = FieldValues> = FieldProps<T> &
+  Omit<
+    TextFieldProps,
+    'name' | 'value' | 'defaultValue' | 'required' | 'error'
   >;
-} & TextFieldProps;
+
+const blurOnWheel = (event: WheelEvent<HTMLElement>) => {
+  if (event.target instanceof HTMLElement) {
+    event.target.blur();
+  }
+};
 
 const Input = <T extends FieldValues = FieldValues>({
   control,
   name,
   rules,
-  fullWidth = true,
   type,
+  size = 'small',
+  variant = 'standard',
+  fullWidth = true,
+  helperText,
+  inputRef,
+  onChange,
+  onBlur,
   ...rest
 }: Props<T>) => {
-  const { field, fieldState } = useController({
-    control,
-    name,
-    rules,
-  });
+  const {
+    field: { ref, value, ...field },
+    fieldState: { error },
+  } = useController({ control, name, rules });
+  const handleRef = useForkRef(ref, inputRef);
+  const isNumber = type === 'number';
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const nextValue = event.target.value;
+
+    if (isNumber) {
+      field.onChange(nextValue === '' ? null : Number(nextValue));
+    } else {
+      field.onChange(nextValue);
+    }
+
+    onChange?.(event);
+  };
+
+  const handleBlur = (
+    event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    field.onBlur();
+    onBlur?.(event);
+  };
 
   return (
     <TextField
-      fullWidth={fullWidth}
+      onWheel={isNumber ? blurOnWheel : undefined}
       {...rest}
-      size="small"
-      variant={rest.variant ?? 'standard'}
       {...field}
-      onChange={(event) => {
-        const value = event.target.value;
-
-        field.onChange(
-          type === 'number' ? (value === '' ? null : Number(value)) : value,
-        );
-      }}
+      type={type}
+      size={size}
+      variant={variant}
+      fullWidth={fullWidth}
+      value={value ?? ''}
+      inputRef={handleRef}
+      onChange={handleChange}
+      onBlur={handleBlur}
       required={!!rules?.required}
-      error={!!fieldState.error}
-      helperText={fieldState.error?.message}
+      error={!!error}
+      helperText={error?.message ?? helperText}
     />
   );
 };

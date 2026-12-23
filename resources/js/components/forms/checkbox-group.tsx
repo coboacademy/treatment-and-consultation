@@ -1,3 +1,4 @@
+import { useId, type ReactNode } from 'react';
 import {
   Box,
   Checkbox,
@@ -10,14 +11,8 @@ import {
   type CheckboxProps,
   type FormGroupProps,
 } from '@mui/material';
-import type { ReactNode } from 'react';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { FieldProps } from '@/types/form';
 
 export type CheckboxGroupOption = {
   value?: string | number;
@@ -26,13 +21,7 @@ export type CheckboxGroupOption = {
   colSpan?: number;
 };
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
+type Props<T extends FieldValues = FieldValues> = FieldProps<T> & {
   options: CheckboxGroupOption[];
   label?: string;
   disabled?: boolean;
@@ -51,6 +40,9 @@ type Props<T extends FieldValues = FieldValues> = {
     | 'value'
   >;
 } & Omit<FormGroupProps, 'children' | 'onChange'>;
+
+const isHeading = (option: CheckboxGroupOption) =>
+  !!option.text || option.value === undefined;
 
 const CheckboxGroup = <T extends FieldValues = FieldValues>({
   control,
@@ -72,10 +64,17 @@ const CheckboxGroup = <T extends FieldValues = FieldValues>({
   const selectedValues: Array<string | number> = Array.isArray(field.value)
     ? (field.value as Array<string | number>)
     : [];
-  const labelId = `${String(name)}-label`;
-  const helperTextId = `${String(name)}-helper-text`;
+  const helperTextId = useId();
+  const isGroupDisabled = disabled || field.disabled;
   const hasExclusiveValue =
     exclusiveValue !== undefined && selectedValues.includes(exclusiveValue);
+
+  const isOptionDisabled = (option: CheckboxGroupOption) =>
+    isGroupDisabled || (hasExclusiveValue && option.value !== exclusiveValue);
+
+  const focusIndex = options.findIndex(
+    (option) => !isHeading(option) && !isOptionDisabled(option),
+  );
 
   const handleChange = (optionValue: string | number, checked: boolean) => {
     const nextValues = checked
@@ -108,8 +107,6 @@ const CheckboxGroup = <T extends FieldValues = FieldValues>({
 
     const optionValue = option.value;
     const isChecked = selectedValues.includes(optionValue);
-    const optionDisabled =
-      disabled || (hasExclusiveValue && optionValue !== exclusiveValue);
 
     return (
       <Grid key={optionValue} size={option.colSpan ?? 3}>
@@ -118,7 +115,7 @@ const CheckboxGroup = <T extends FieldValues = FieldValues>({
             <Checkbox
               {...checkboxProps}
               checked={isChecked}
-              disabled={optionDisabled}
+              disabled={isOptionDisabled(option)}
               name={field.name}
               value={optionValue}
               onChange={(event) =>
@@ -126,7 +123,7 @@ const CheckboxGroup = <T extends FieldValues = FieldValues>({
               }
               onBlur={field.onBlur}
               slotProps={{
-                input: { ref: index === 0 ? field.ref : undefined },
+                input: { ref: index === focusIndex ? field.ref : undefined },
               }}
             />
           }
@@ -143,30 +140,16 @@ const CheckboxGroup = <T extends FieldValues = FieldValues>({
       fullWidth
       error={!!error}
       required={!!rules?.required}
-      disabled={disabled}
+      disabled={isGroupDisabled}
+      aria-describedby={error ? helperTextId : undefined}
     >
-      {label && (
-        <FormLabel id={labelId} component="legend">
-          {label}
-        </FormLabel>
-      )}
+      {label && <FormLabel component="legend">{label}</FormLabel>}
       {grid ? (
-        <Grid
-          container
-          spacing={0.5}
-          aria-labelledby={label ? labelId : undefined}
-          aria-describedby={error ? helperTextId : undefined}
-        >
+        <Grid container spacing={0.5}>
           {renderedOptions}
         </Grid>
       ) : (
-        <FormGroup
-          {...formGroupProps}
-          aria-labelledby={label ? labelId : undefined}
-          aria-describedby={error ? helperTextId : undefined}
-        >
-          {renderedOptions}
-        </FormGroup>
+        <FormGroup {...formGroupProps}>{renderedOptions}</FormGroup>
       )}
       {error?.message && (
         <FormHelperText id={helperTextId}>{error.message}</FormHelperText>

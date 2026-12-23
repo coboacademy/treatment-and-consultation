@@ -1,69 +1,75 @@
-import { IOption } from '@/interfaces';
-import { Autocomplete as MuiAutoComplete, TextField } from '@mui/material';
 import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
+  Autocomplete as MuiAutocomplete,
+  TextField,
+  type AutocompleteProps,
+} from '@mui/material';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { IOption } from '@/interfaces';
+import type { FieldProps } from '@/types/form';
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
-  label: string;
-  options: IOption<any>[];
-  placeholder?: string;
-  disabled?: boolean;
-  disableClearable?: boolean;
-  onChange?: (option: IOption<any> | null) => void;
-};
+type OptionValue = string | number;
 
-const Autocomplete = <T extends FieldValues = FieldValues>({
+type Props<T extends FieldValues, V extends OptionValue> = FieldProps<T> &
+  Omit<
+    AutocompleteProps<IOption<V>, false, boolean, false>,
+    | 'value'
+    | 'defaultValue'
+    | 'multiple'
+    | 'freeSolo'
+    | 'onChange'
+    | 'renderInput'
+  > & {
+    label: string;
+    placeholder?: string;
+    onChange?: (option: IOption<V> | null) => void;
+  };
+
+const Autocomplete = <T extends FieldValues, V extends OptionValue>({
   control,
   name,
   rules,
   label,
   options,
-  placeholder,
+  placeholder = 'Search...',
   disabled,
-  disableClearable,
   onChange,
-}: Props<T>) => {
-  const { field, fieldState } = useController({ control, name, rules });
+  ...rest
+}: Props<T, V>) => {
+  const {
+    field,
+    fieldState: { error },
+  } = useController({ control, name, rules });
 
   const selectedOption =
     options.find((option) => option.value === field.value) ?? null;
 
   return (
-    <MuiAutoComplete
+    <MuiAutocomplete
+      size="small"
+      noOptionsText="No results found"
+      isOptionEqualToValue={(option, selected) =>
+        option.value === selected.value
+      }
+      {...rest}
       options={options}
       value={selectedOption}
-      disabled={disabled}
-      disableClearable={disableClearable}
+      disabled={disabled || field.disabled}
       onChange={(_, option) => {
         field.onChange(option?.value ?? null);
         onChange?.(option);
       }}
-      getOptionLabel={(option) => option.label}
-      isOptionEqualToValue={(option, selected) =>
-        option.value === selected?.value
-      }
-      noOptionsText={'No results found'}
-      size="small"
       renderInput={(params) => (
         <TextField
           {...params}
+          name={field.name}
+          inputRef={field.ref}
+          onBlur={field.onBlur}
           variant="standard"
           label={label}
-          placeholder={placeholder ?? 'Search...'}
+          placeholder={placeholder}
           required={!!rules?.required}
-          error={!!fieldState.error}
-          helperText={fieldState.error?.message}
+          error={!!error}
+          helperText={error?.message}
         />
       )}
     />

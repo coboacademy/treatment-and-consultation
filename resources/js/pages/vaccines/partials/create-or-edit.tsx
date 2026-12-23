@@ -1,7 +1,7 @@
 import { useForm, useFieldArray } from 'react-hook-form';
 import type { Path } from 'react-hook-form';
 import type { FormDataConvertible } from '@inertiajs/core';
-import Input from '@/components/forms/input-deprecated';
+import Input from '@/components/forms/input';
 import Textarea from '@/components/forms/textarea';
 import {
   IVaccine,

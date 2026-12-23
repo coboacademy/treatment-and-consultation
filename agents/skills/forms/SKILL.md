@@ -18,7 +18,7 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 Do not add wrapper packages such as `react-hook-form-mui`.
 
 ## Shared fields
-Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Never use the `*-deprecated` files; `vaccines/` still does, do not copy it. Do not repeat `useController` + `TextField` in pages.
+Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Do not repeat `useController` + `TextField` in pages.
 
 ## Take from the patient form
 - Fixed options as a module constant: `BLOOD_GROUPS`.
@@ -79,7 +79,7 @@ const onSubmit = handleSubmit((data) => {
 
 ## Adding a field type
 Only when no shared field fits. Connect the MUI component; do not rebuild it.
-1. `useController({ name, control, rules })`, generic over `FieldValues` like `input.tsx`.
-2. Put `field.ref` on the real input so focus on error works.
-3. Pass other MUI props through; show `fieldState.error?.message` as helper text.
+1. If it is a kind of text field, wrap `input.tsx` like `number.tsx`, `textarea.tsx` and `select.tsx` do. Otherwise use `useController({ name, control, rules })` with `FieldProps<T>` from `@/types/form`.
+2. Put `field.ref` on the real input, never the root, so RHF can focus and scroll to it on error: `inputRef` for `TextField`, `Select` and pickers, `slotProps.input.ref` for `Checkbox`.
+3. Connect `field.onBlur`. Pass other MUI props through, and call the caller's `onChange`/`onBlur` after RHF's; show `fieldState.error?.message` as helper text.
 4. No colors, sizes or business rules inside the field.

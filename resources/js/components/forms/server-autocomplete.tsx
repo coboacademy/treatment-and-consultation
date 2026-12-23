@@ -1,36 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Autocomplete, CircularProgress, TextField } from '@mui/material';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
-import { IOption } from '@/interfaces';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { IOption } from '@/interfaces';
+import type { FieldProps } from '@/types/form';
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
+type Props<T extends FieldValues = FieldValues> = FieldProps<T> & {
   label: string;
   apiUrl?: string;
   model?: string;
-  /**
-   * Known option for the current value. When omitted, a pre-filled value is
-   * resolved from the endpoint so edit forms still show the label and extras.
-   */
   initialOption?: IOption<string | number>;
   placeholder?: string;
   disabled?: boolean;
-  /**
-   * Called with the full option (label plus any extra columns) whenever the
-   * option behind the current value becomes known — on user selection and on
-   * pre-fill resolution.
-   */
   onSelect?: (option: IOption<any>) => void;
   excludeValues?: (string | number)[];
 };
@@ -145,8 +125,6 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
     };
   }, [searchQuery, endpoint, normalizedInitialOption]);
 
-  // Pre-fill: turn a bare value (edit form) into a full option with its label
-  // and extra columns.
   useEffect(() => {
     const value = field.value;
 
@@ -218,7 +196,7 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
       inputValue={inputValue}
       loading={isLoading}
       open={open}
-      disabled={disabled}
+      disabled={disabled || field.disabled}
       fullWidth
       onOpen={() => setOpen(true)}
       onInputChange={(_, value, reason) => {
@@ -278,6 +256,9 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
       renderInput={(params) => (
         <TextField
           {...params}
+          name={field.name}
+          inputRef={field.ref}
+          onBlur={field.onBlur}
           label={label}
           placeholder={placeholder}
           required={!!rules?.required}
@@ -286,6 +267,7 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
           variant="standard"
           fullWidth
           slotProps={{
+            ...params.slotProps,
             input: {
               ...params.slotProps.input,
               endAdornment: (
@@ -297,8 +279,6 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
                 </>
               ),
             },
-            inputLabel: params.slotProps.inputLabel,
-            htmlInput: params.slotProps.htmlInput,
           }}
         />
       )}

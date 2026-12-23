@@ -1,62 +1,47 @@
-import dayjs, { type Dayjs } from 'dayjs';
 import {
   DatePicker as MuiDatePicker,
   type DatePickerProps,
 } from '@mui/x-date-pickers/DatePicker';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
+import type { FieldValues } from 'react-hook-form';
+import type { FieldProps } from '@/types/form';
+import { useDateField } from '@/hooks/use-date-field';
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  label?: string;
-  format?: string;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
-} & Omit<DatePickerProps, 'value' | 'onChange' | 'slotProps'>;
+type Props<T extends FieldValues = FieldValues> = FieldProps<T> &
+  Omit<
+    DatePickerProps,
+    'name' | 'value' | 'defaultValue' | 'inputRef' | 'slotProps'
+  > & {
+    slotProps?: Omit<NonNullable<DatePickerProps['slotProps']>, 'textField'>;
+  };
 
 const DatePicker = <T extends FieldValues = FieldValues>({
   control,
   name,
-  label,
-  format = 'DD-MM-YYYY',
   rules,
+  format = 'DD-MM-YYYY',
+  disabled,
+  onChange,
+  slotProps,
   ...rest
 }: Props<T>) => {
-  const { field, fieldState } = useController({
+  const { field, isFormDisabled, textFieldProps } = useDateField({
     control,
     name,
     rules,
+    format,
   });
-
-  const handleChange = (value: Dayjs | null) => {
-    field.onChange(value ? value.format(format) : '');
-  };
 
   return (
     <MuiDatePicker
       {...rest}
-      label={label}
+      {...field}
       format={format}
-      value={field.value ? dayjs(field.value, format) : null}
-      onChange={handleChange}
-      slotProps={{
-        textField: {
-          fullWidth: true,
-          size: 'small',
-          variant: 'standard',
-          required: !!rules?.required,
-          error: !!fieldState.error,
-          helperText: fieldState.error?.message,
-        },
+      disabled={disabled || isFormDisabled}
+      onChange={(value, context) => {
+        field.onChange(value);
+        onChange?.(value, context);
       }}
+      slotProps={{ ...slotProps, textField: textFieldProps }}
     />
   );
 };

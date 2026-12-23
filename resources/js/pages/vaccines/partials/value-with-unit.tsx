@@ -61,7 +61,7 @@ const ValueWithUnit = <T extends FieldValues>({
         fullWidth={false}
         sx={{
           width: 100,
-          borderRadius: 0,
+          '& .MuiOutlinedInput-root': { borderRadius: 0 },
         }}
         rules={selectionRules}
         options={

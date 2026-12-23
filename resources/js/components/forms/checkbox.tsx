@@ -1,3 +1,4 @@
+import { useId, type ReactNode } from 'react';
 import {
   Checkbox as MuiCheckbox,
   FormControl,
@@ -5,22 +6,10 @@ import {
   FormHelperText,
   type CheckboxProps as MuiCheckboxProps,
 } from '@mui/material';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
-import type { ReactNode } from 'react';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { FieldProps } from '@/types/form';
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsNumber' | 'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
+type Props<T extends FieldValues = FieldValues> = FieldProps<T> & {
   label?: ReactNode;
   ariaLabel?: string;
   disabled?: boolean;
@@ -57,7 +46,8 @@ const Checkbox = <T extends FieldValues = FieldValues>({
     field,
     fieldState: { error },
   } = useController({ control, name, rules });
-  const helperTextId = `${String(name)}-helper-text`;
+  const helperTextId = useId();
+  const isDisabled = disabled || field.disabled;
   const required = !!rules?.required;
   const fieldValues: Array<string | number> | null =
     value !== undefined
@@ -95,7 +85,7 @@ const Checkbox = <T extends FieldValues = FieldValues>({
     <MuiCheckbox
       {...rest}
       checked={checked}
-      disabled={disabled}
+      disabled={isDisabled}
       name={field.name}
       onChange={(_, nextChecked) => handleChange(nextChecked)}
       onBlur={field.onBlur}
@@ -112,11 +102,11 @@ const Checkbox = <T extends FieldValues = FieldValues>({
   );
 
   return (
-    <FormControl error={!!error} required={required} disabled={disabled}>
+    <FormControl error={!!error} required={required} disabled={isDisabled}>
       {label ? (
         <FormControlLabel
           control={checkbox}
-          disabled={disabled}
+          disabled={isDisabled}
           label={label}
           required={required}
         />

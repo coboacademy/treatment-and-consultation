@@ -1,73 +1,69 @@
-import { Autocomplete, TextField } from '@mui/material';
-import {
-  useController,
-  type Control,
-  type FieldValues,
-  type Path,
-  type RegisterOptions,
-} from 'react-hook-form';
+import { Autocomplete, TextField, type AutocompleteProps } from '@mui/material';
+import { useController, type FieldValues } from 'react-hook-form';
+import type { FieldProps } from '@/types/form';
 
-type Option = { label: string; value: number | string };
+type Option = { label: string; value: string | number };
 
-type Props<T extends FieldValues = FieldValues> = {
-  control: Control<T>;
-  name: Path<T>;
-  rules?: Omit<
-    RegisterOptions<T, Path<T>>,
-    'valueAsDate' | 'setValueAs' | 'disabled'
-  >;
-  label: string;
-  options: Option[];
-  placeholder?: string;
-  disabled?: boolean;
-  renderOption?: any;
-  getOptionLabel?: any;
-  renderValue?: any;
-};
+type Props<T extends FieldValues, O extends Option> = FieldProps<T> &
+  Omit<
+    AutocompleteProps<O, true, false, false>,
+    | 'value'
+    | 'defaultValue'
+    | 'multiple'
+    | 'freeSolo'
+    | 'onChange'
+    | 'renderInput'
+  > & {
+    label: string;
+    placeholder?: string;
+  };
 
-const MultiAutocomplete = <T extends FieldValues = FieldValues>({
+const MultiAutocomplete = <T extends FieldValues, O extends Option>({
   control,
   name,
   rules,
   label,
   options,
-  placeholder,
+  placeholder = 'Search...',
   disabled,
-  renderOption,
-  getOptionLabel,
-  renderValue,
-}: Props<T>) => {
-  const { field, fieldState } = useController({ control, name, rules });
+  ...rest
+}: Props<T, O>) => {
+  const {
+    field,
+    fieldState: { error },
+  } = useController({ control, name, rules });
 
-  const selectedOptions = options.filter((opt) =>
-    (field.value as (number | string)[]).includes(opt.value),
+  const selectedValues: Array<string | number> = field.value ?? [];
+  const selectedOptions = options.filter((option) =>
+    selectedValues.includes(option.value),
   );
 
   return (
     <Autocomplete
-      multiple
-      options={options as any}
-      value={selectedOptions as any}
-      disabled={disabled}
       disableCloseOnSelect
-      getOptionLabel={getOptionLabel ?? ((option: any) => option.label)}
-      isOptionEqualToValue={(option: any, value: any) =>
-        option.value === value.value
+      noOptionsText="No results found"
+      isOptionEqualToValue={(option, selected) =>
+        option.value === selected.value
       }
-      onChange={(_: any, value: any) =>
-        field.onChange(value.map((opt: any) => opt.value))
+      {...rest}
+      multiple
+      options={options}
+      value={selectedOptions}
+      disabled={disabled || field.disabled}
+      onChange={(_, nextOptions) =>
+        field.onChange(nextOptions.map((option) => option.value))
       }
-      noOptionsText={'No results found'}
-      renderOption={renderOption}
-      renderValue={renderValue}
       renderInput={(params) => (
         <TextField
           {...params}
+          name={field.name}
+          inputRef={field.ref}
+          onBlur={field.onBlur}
           label={label}
-          placeholder={placeholder ?? 'Search...'}
+          placeholder={placeholder}
           required={!!rules?.required}
-          error={!!fieldState.error}
-          helperText={fieldState.error?.message}
+          error={!!error}
+          helperText={error?.message}
         />
       )}
     />

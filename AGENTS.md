@@ -28,14 +28,14 @@ When implementing a new feature, limit context reading to these directories/file
 ### Frontend Folder Structure (`resources/js`)
 | Folder | Holds |
 |---|---|
-| `hooks/` | shared hooks: `use-debounced-search.ts`, `use-pagination.ts` |
+| `hooks/` | shared hooks: `use-debounced-search.ts`, `use-pagination.ts`, `use-date-field.ts` |
 | `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/`, buttons |
 | `components/common/` | shared app components: `search-bar.tsx`, `patient-info.tsx`, `icons/` |
-| `components/forms/` | React Hook Form fields, `input-label.tsx`, `input-error.tsx` |
+| `components/forms/` | React Hook Form fields |
 | `utils/` | `format.ts` (display formatting), `helpers.ts` (other pure functions), `constants.ts` (shared option lists), `text.ts` |
 | `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |
 | `pages/<module>/` | `index.tsx`, `show.tsx`; private parts in `partials/` |
-| `types/` | auth and shared Inertia props, `.d.ts` declarations |
+| `types/` | auth and shared Inertia props, `form.ts` (shared field props), `.d.ts` declarations |
 | `interfaces/` | one file per model, re-exported by `index.ts` |
 | `config/` | `app.ts`, `navigation.ts` (sidebar items), `status-badges.ts` |
 
@@ -74,8 +74,6 @@ The patient list and form are the canonical baseline for code style and structur
 - `resources/js/components/forms/checkbox.tsx` — Checkbox, single or in a group (RHF)
 - `resources/js/components/forms/server-autocomplete.tsx` — Combobox that searches on the server
 - Also in that folder (RHF): `number`, `date`, `date-time`, `checkbox-group`, `autocomplete`, `multi-autocomplete`
-- `resources/js/components/forms/input-label.tsx` — Label component
-- `resources/js/components/forms/input-error.tsx` — Error message component
 
 ### RHF Form Component Standard
 - Use `useController` hook (not `<Controller>` render-prop)
