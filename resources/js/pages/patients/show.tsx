@@ -2,7 +2,7 @@ import { Deferred, Head, usePage } from '@inertiajs/react';
 import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useState, type SyntheticEvent } from 'react';
 
-import PatientInfo from '@/components/common/patient-info';
+import PatientInfo from '@/pages/patients/partials/patient-info';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient } from '@/interfaces';
 import type { Permission } from '@/types';

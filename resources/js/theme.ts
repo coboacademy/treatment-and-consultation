@@ -14,12 +14,27 @@ declare module '@mui/material/Button' {
   }
 }
 
+declare module '@mui/material/styles' {
+  interface Palette {
+    border: {
+      translucent: string;
+    };
+  }
+
+  interface PaletteOptions {
+    border?: {
+      translucent: string;
+    };
+  }
+}
+
 const blue = '#0d6efd';
 const red = '#dc3545';
 const bodyColor = '#212529';
 const borderColor = '#dee2e6';
 const tertiaryBg = '#f8f9fa';
-const translucentBorder = '1px solid rgba(0, 0, 0, 0.175)';
+const translucentBorderColor = 'rgba(0, 0, 0, 0.175)';
+const translucentBorder = `1px solid ${translucentBorderColor}`;
 const shadow = '0 0.5rem 1rem rgba(0, 0, 0, 0.15)';
 const focusRing = (color: string) => `0 0 0 0.25rem ${alpha(color, 0.25)}`;
 
@@ -156,6 +171,7 @@ const theme = createTheme({
       disabled: '#adb5bd',
     },
     divider: borderColor,
+    border: { translucent: translucentBorderColor },
     DataGrid: { headerBg: tertiaryBg },
   },
 
