@@ -18,6 +18,7 @@ const success = { bgcolor: green[50], color: 'success.dark' };
 const warning = { bgcolor: amber[50], color: 'warning.dark' };
 const error = { bgcolor: red[50], color: 'error.dark' };
 const info = { bgcolor: blue[50], color: blue[900] };
+const neutral = { bgcolor: grey[100], color: grey[700] };
 
 export const ORDER_STATUS: Record<string, StatusBadge> = {
   active: { label: 'Active', sx: success },
@@ -39,7 +40,7 @@ export const DOSE_STATUS: Record<string, StatusBadge> = {
   },
   cancelled: {
     label: 'Cancelled',
-    sx: { bgcolor: grey[100], color: grey[700] },
+    sx: neutral,
   },
   overdue: { label: 'Overdue', sx: error },
 };
@@ -48,7 +49,7 @@ export const VISIT_STATUS = {
   active: { label: 'Ongoing', sx: success },
   closed: {
     label: 'Discharged',
-    sx: { bgcolor: grey[100], color: grey[700] },
+    sx: neutral,
   },
 } satisfies Record<string, StatusBadge>;
 
@@ -57,3 +58,14 @@ export const PAYMENT_STATUS: Record<string, StatusBadge> = {
   Partial: { label: 'Partial', sx: warning },
   Paid: { label: 'Paid', sx: success },
 };
+
+export const VACCINATION_STATUS = {
+  progress: { label: 'In Progress', sx: info },
+  scheduled: { label: 'Scheduled', sx: info },
+  completed: { label: 'Completed', sx: success },
+  administered: { label: 'Administered', sx: success },
+  waived: { label: 'Waived', sx: warning },
+  ended: { label: 'Ended with waived doses', sx: warning },
+  closed: { label: 'Closed', sx: neutral },
+  upcoming: { label: 'Upcoming', sx: neutral },
+} satisfies Record<string, StatusBadge>;

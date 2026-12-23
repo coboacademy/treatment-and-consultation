@@ -20,7 +20,6 @@ type Props = {
   onClose: () => void;
 };
 
-// The app's prescription print rules hide all body descendants by default.
 const printStyles = {
   '@media print': {
     'body > :not(.course-card-dialog)': { display: 'none !important' },
