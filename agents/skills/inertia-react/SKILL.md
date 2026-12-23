@@ -21,7 +21,7 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 
 ## Props (server)
 ```php
-return Inertia::render('Projects/Index', [
+return Inertia::render('projects/index', [
     'projects' => Project::query()->paginate(20)->through(fn (Project $p) => $p->only('id', 'name')),
     'stats' => Inertia::defer(fn () => $this->stats()),    // slow: loads after first paint
     'logs' => Inertia::optional(fn () => $this->logs()),   // only when requested
@@ -52,13 +52,13 @@ Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` on
 - External or non-Inertia targets: `Inertia::location($url)`; plain `<a>` for downloads.
 
 ## Layouts, title, flash
-- Prefer the default `layout` resolver in `createInertiaApp`; do not wrap page JSX in a layout, it remounts on each visit.
-- Per page: `Page.layout = { breadcrumbs: [...] }` passes props to the default layout. For an arrow-function layout use `Page.layout = [Layout]`.
+- `resources/js/app.tsx` assigns the layout: `GuestLayout` for `auth/` pages, `AppLayout` for the rest. Do not wrap page JSX in a layout; it remounts on each visit.
+- To override it for one page: `Page.layout = (page: ReactNode) => <OtherLayout>{page}</OtherLayout>`.
 - Every page sets `<Head title="..." />`.
 - Flash: `->with('success', 'Patient created successfully')` or `->with('error', ...)`. `ToastProvider` shows it; it does not read `Inertia::flash()`, and pages must not show their own success toast.
 
 ## English only strings
-- This project uses English only. Do not add translation keys, locale files, `text()` calls, or `t()` calls.
+- This project uses English only. Do not add translation keys, locale files, `text()` calls, or `t()` calls. `utils/text.ts` and `english.json` only serve older code.
 - Put English labels directly in data such as tab definitions, then render the label as-is (for example, `label: 'Consultation'` and `label={label}`).
 - In JSX, write visible text as plain JSX text (`Start New Visit`) or use a plain string for props (`title="Patient Detail"`, `label="Visit History"`). Do not wrap static strings in braces.
 - Do not use `{' '}` or `&nbsp;` to add spacing in JSX. Use flexbox `gap` or margins when separate elements need spacing; keep regular spaces inside text.
@@ -73,16 +73,9 @@ Data entry uses React Hook Form: read the `forms` skill. Use Inertia `<Form>` on
 Type deferred and optional props as optional (`stats?: Stats`). Give failures a retry: `rescue` on both `Inertia::defer(..., rescue: true)` and `<Deferred>`.
 
 ## Types
-Declare shared props once in `types/global.d.ts`:
-```ts
-declare module '@inertiajs/core' {
-    export interface InertiaConfig {
-        sharedPageProps: { name: string; auth: Auth };
-        flashDataType: { toast?: { type: 'success' | 'error'; message: string } };
-    }
-}
-```
-The file needs a top-level import or export. Page props: `type Props = {...}` and `({ patients, search }: Props)`. `usePage` is for shared props.
+Shared props are declared once as `SharedProps` in `resources/js/types/index.ts` and attached to Inertia in `types/global.d.ts` and `types/inertia.d.ts`. When `HandleInertiaRequests::share` changes, update `SharedProps`.
+
+Page props: `type Props = {...}` and `({ patients, search }: Props)`. `usePage` is for shared props.
 
 ## SSR
 Keep `window`, `localStorage`, `Date.now()` and random values out of render.

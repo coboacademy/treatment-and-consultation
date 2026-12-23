@@ -1,6 +1,6 @@
 ---
 name: mui
-description: MUI v9 usage - imports, sx and styled, theme tokens, dark mode, layout, dialogs, Inertia links, DataGrid with server pagination and accessibility. Use when building or styling any React UI in this project.
+description: MUI v9 usage - imports, sx and styled, theme tokens, layout, dialogs, Inertia links, DataGrid with server pagination and accessibility. Use when building or styling any React UI in this project.
 ---
 # MUI 9
 
@@ -31,28 +31,18 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 - Avoid deep `Box` nesting; extract a component. Spacing in theme units (`p: 2`), not pixels.
 - Long text in flex rows needs `minWidth: 0` on the child plus `noWrap`.
 
-## Theme and dark mode
-```ts
-createTheme({
-    cssVariables: { colorSchemeSelector: 'class' },
-    colorSchemes: { light: { palette: {} }, dark: { palette: {} } },
-});
-```
-- One theme file owns colors, typography, spacing, radii, breakpoints and component defaults. Hex values live only there.
-- `CssBaseline` once at the app root. Custom tokens: augment `Theme` and `ThemeOptions` in `@mui/material/styles`.
-- In styles: `theme.vars.palette.*` and `theme.applyStyles('dark', {...})`. Never branch on `theme.palette.mode`; it flickers.
-- Toggle with `useColorScheme()`; `mode` is `undefined` on first render.
+## Theme
+- `resources/js/theme.ts` owns colors, typography, radii and component defaults, styled after Bootstrap 5.3. Hex values live only there.
+- The app is light only: no color schemes, CSS variables or dark mode toggle. Do not add `applyStyles('dark')` or `theme.vars`.
+- Already handled by the theme, so do not repeat in `sx`: button padding and radius, no ripple, focus rings, `small` text fields, label above the field, outlined cards, DataGrid row height and stripes, Tabs look.
+- `CssBaseline` is mounted once in `app.tsx`. Custom tokens: augment the theme types in `@mui/material/styles`.
 
 ## Links with Inertia
-Inertia's `component` prop clashes with MUI's, so wrap once:
+Inertia's `component` prop clashes with MUI's types, so cast `Link` as the existing pages do:
 ```tsx
-type Props = Omit<InertiaLinkProps, 'component'> & { ref?: Ref<HTMLAnchorElement> };
-export function RouterLink(props: Props) {
-    return <Link {...props} />;
-}
-```
-```tsx
-<Button component={RouterLink} href={route('dashboard')}>Home</Button>
+<Button component={Link as React.ElementType} href={route('dashboard')}>
+  Home
+</Button>
 ```
 
 ## Forms
@@ -79,7 +69,7 @@ Copy the grid from `resources/js/pages/patients/index.tsx`. It uses `usePaginati
 1. Loading: `Skeleton` for content, `loading` for actions.
 2. Empty: message plus the next action.
 3. Error: `Alert` with retry or recovery.
-4. Success: one `Snackbar` + `Alert`, not a stack of them.
+4. Success: flash from the server, shown by `ToastProvider`. Use `useToast()` only for results without a redirect.
 
 ## Performance
 Lazy-load heavy widgets, paginate on the server, virtualize only very long lists. Measure first.

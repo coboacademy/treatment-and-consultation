@@ -4,7 +4,9 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 ---
 # Forms: React Hook Form + MUI
 
-**Reference:** `resources/js/pages/patients/partials/create-or-edit.tsx`. Follow its layout, sections and naming; use the skeleton below for submitting.
+**References:**
+- `resources/js/pages/categories/partials/create-or-edit.tsx`: a complete small form. Copy it for a new form; its submit code is the standard for every form.
+- `resources/js/pages/patients/partials/create-or-edit.tsx`: layout, sections and dependent fields for a larger form.
 
 ## Choose
 | Form | Use |
@@ -16,7 +18,7 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 Do not add wrapper packages such as `react-hook-form-mui`.
 
 ## Shared fields
-Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Never use the `*-deprecated` files. Do not repeat `useController` + `TextField` in pages.
+Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Never use the `*-deprecated` files; `vaccines/` still does, do not copy it. Do not repeat `useController` + `TextField` in pages.
 
 ## Take from the patient form
 - Fixed options as a module constant: `BLOOD_GROUPS`.
@@ -33,106 +35,37 @@ These are older parts of that file. Do not change them unless the task is about 
 | Hardcoded `/patients/${id}` | `route('patients.update', patient.id)` |
 | The same options object written for `put` and `post` | one shared `visitOptions` |
 | Save button with `onClick`, no form element | `<Box component="form">` and `type="submit"`, so Enter works |
-| Server errors ignored | `onError` with `setError` |
+| Server errors ignored | `onError` with `setError`, for create and edit |
 | `watch()` | `useWatch` |
 | Four near-identical fetch effects | one small hook that takes the URL |
 
-## Skeleton
+## Submit
+From `CategoryForm`; the surrounding component, imports and markup are in that file.
 ```tsx
-import { useState } from 'react';
-import { router } from '@inertiajs/react';
-import { Save } from '@mui/icons-material';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { useForm, type Path } from 'react-hook-form';
+const onSubmit = handleSubmit((data) => {
+  const visitOptions = {
+    onStart: () => setIsProcessing(true),
+    onSuccess: () => closeModal(),
+    onError: (errors: Record<string, string>) => {
+      Object.entries(errors).forEach(([field, message]) => {
+        setError(field as Path<ICategoryFormData>, { type: 'server', message });
+      });
+    },
+    onFinish: () => setIsProcessing(false),
+  };
 
-import Input from '@/components/forms/input';
-import Textarea from '@/components/forms/textarea';
-import { useModal } from '@/components/ui/modal';
-import type { ICategory, ICategoryFormData } from '@/interfaces';
+  if (category) {
+    router.put(
+      route('settings.categories.update', category.id),
+      { ...data },
+      visitOptions,
+    );
 
-type Props = {
-  category?: ICategory;
-};
+    return;
+  }
 
-const getDefaultCategoryValues = (category?: ICategory): ICategoryFormData => ({
-  name: category?.name ?? '',
-  description: category?.description ?? '',
+  router.post(route('settings.categories.store'), { ...data }, visitOptions);
 });
-
-const CategoryForm = ({ category }: Props) => {
-  const { closeModal } = useModal();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit, setError } = useForm<ICategoryFormData>({
-    defaultValues: getDefaultCategoryValues(category),
-  });
-
-  const onSubmit = handleSubmit((data) => {
-    const visitOptions = {
-      onStart: () => setIsProcessing(true),
-      onSuccess: closeModal,
-      onError: (errors: Record<string, string>) => {
-        Object.entries(errors).forEach(([field, message]) => {
-          setError(field as Path<ICategoryFormData>, {
-            type: 'server',
-            message,
-          });
-        });
-      },
-      onFinish: () => setIsProcessing(false),
-    };
-
-    if (category) {
-      router.put(
-        route('settings.categories.update', category.id),
-        { ...data },
-        visitOptions,
-      );
-
-      return;
-    }
-
-    router.post(route('settings.categories.store'), { ...data }, visitOptions);
-  });
-
-  return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent dividers>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Input
-              control={control}
-              name="name"
-              label="Name"
-              rules={{ required: 'This field is required' }}
-            />
-          </Grid>
-          <Grid size={12}>
-            <Textarea
-              control={control}
-              name="description"
-              label="Description"
-            />
-          </Grid>
-        </Grid>
-      </DialogContent>
-      <DialogActions>
-        <Button type="button" onClick={closeModal} variant="outlined">
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          disabled={isProcessing}
-          variant="contained"
-          startIcon={<Save sx={{ fontSize: 16 }} />}
-        >
-          {category ? 'Save' : 'Create'}
-        </Button>
-      </DialogActions>
-    </Box>
-  );
-};
-
-export default CategoryForm;
 ```
 
 ## Rules

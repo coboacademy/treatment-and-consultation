@@ -4,25 +4,25 @@ description: Structure and steps for list pages and CRUD modules, based on the p
 ---
 # CRUD module
 
-The patient module is the template. Read these files first and match them; there are no separate templates to fill in.
+The patient module is the template. Read these files first and match them; there are no separate templates to fill in. For a small module (a few fields, `sm` modal), `categories/`, `units/`, `medicine-instructions/` and `routes/` already follow it: copy `categories/` end to end.
 
 | Building | Read |
 |---|---|
 | List page | `resources/js/pages/patients/index.tsx` |
-| Create/edit form | `resources/js/pages/patients/partials/create-or-edit.tsx` and the `forms` skill |
+| Create/edit form | `resources/js/pages/categories/partials/create-or-edit.tsx` (small) or `resources/js/pages/patients/partials/create-or-edit.tsx` (large), and the `forms` skill |
 | Interfaces | `resources/js/interfaces/patient.ts` |
-| Controller | `index`, `store`, `update`, `destroy` in `app/Http/Controllers/PatientController.php` |
-| Form Requests | `app/Http/Requests/StorePatientRequest.php`, `UpdatePatientRequest.php` |
-| Test | `tests/Feature/PatientResponseTest.php` |
+| Controller | `app/Http/Controllers/CategoryController.php` |
+| Form Requests | `app/Http/Requests/StoreCategoryRequest.php`, `UpdateCategoryRequest.php` (unique name) |
+| Test | `tests/Feature/MedicineSettingsTest.php`; add a similar small module to its `modules()` provider |
 
 ## Steps
-1. Migration, model, factory.
+1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.
 2. `Store<Model>Request` and `Update<Model>Request`.
-3. Controller and named routes inside the `auth` group.
+3. Controller and named routes inside the `auth` group: `index`, `store`, `update`, `destroy`. Forms open in a modal, so no `create` or `edit` route.
 4. Feature test; run it.
 5. `I<Model>` and `I<Model>FormData` in `resources/js/interfaces/<model>.ts`, exported from `interfaces/index.ts`.
 6. `resources/js/pages/<module>/index.tsx`, then `partials/create-or-edit.tsx`.
-7. Sidebar link, following the existing entries.
+7. Sidebar link in `resources/js/config/navigation.ts`, following the existing entries.
 
 Skip steps the task does not need. For backend rules (authorization, queries, migrations) read the `laravel-backend` skill.
 
@@ -47,6 +47,7 @@ const openPatientForm = (patient?: IPatient) => {
 7. Markup: `<Head>`, then the title row with `SearchBar` and the "New" button, then the `DataGrid` in a `flex: 1, minHeight: 0` box. `pageSizeOptions={[patients.per_page]}`, not a fixed number.
 
 ## Controller
+- Declare return types: `Response` for `index`, `RedirectResponse` for writes.
 - `index` returns the paginator with `->withQueryString()` plus `search`.
 - Writes use `$request->validated()`, then redirect to the index route with `->with('success', '<Model> created successfully')`.
 

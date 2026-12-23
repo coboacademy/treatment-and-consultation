@@ -1,6 +1,6 @@
 ---
 name: laravel-backend
-description: Laravel rules for routes, controllers, Form Requests, policies, Spatie permissions, Eloquent, migrations, transactions, queues, caching, logging and security in an Inertia app. Use when changing anything under app/, routes/, database/ or config/.
+description: Laravel rules for routes, controllers, Form Requests, authorization, Eloquent, migrations, transactions, queues, caching, logging and security in an Inertia app. Use when changing anything under app/, routes/, database/ or config/.
 ---
 # Laravel backend
 
@@ -12,6 +12,7 @@ Route (middleware, binding) → Form Request (`authorize`, `rules`) → controll
 ## Routes
 - `Route::resource(...)->only([...])` inside `auth` groups; add `verified` when used by siblings.
 - Extra state changes get their own verb: `PATCH projects/{project}/status`. Never change state on GET.
+- Register only routes with a working controller method and page. No `edit` or `create` route when the form is a modal.
 - Named routes and route model binding; no queries in route files.
 - Scope nested bindings: `->scoped()` or `scopeBindings()`.
 - Throttle login, password, export and mail endpoints.
@@ -19,7 +20,7 @@ Route (middleware, binding) → Form Request (`authorize`, `rules`) → controll
 ## Controllers
 - Seven resource methods; anything else is a new controller or `__invoke`.
 - Return `Inertia\Response` for GET and `RedirectResponse` for writes. JSON only for real API or `useHttp` endpoints.
-- Extract to `app/Actions` when a write has several steps or two callers. No repositories or services that only wrap Eloquent, no static utility classes for business logic.
+- Extract to a class in `app/Services` when a write has several steps or two callers (see `app/Services/Vaccination/`). No repositories or services that only wrap Eloquent, no static utility classes for business logic.
 
 ```php
 public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
@@ -34,6 +35,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 ## Validation and authorization
 - Write with `$request->validated()` or `safe()`, never `all()`.
 - Authorize in the Form Request: `return $this->user()->can('update', $this->route('project'));`. Without a request class: `Gate::authorize('delete', $project)`.
+- The project has no policies or roles yet: existing requests omit `authorize()` and rely on `auth`. RBAC with Spatie Permission is planned: follow the section below once it is installed, and do not build another permission scheme before then.
 - `auth` middleware is not authorization. Every bound model needs an ownership or role check.
 - Array rules, not pipe strings. `Rule::enum()`, `Rule::unique()->ignore($model)`; `sometimes` only for partial updates.
 - A foreign id from the client must be checked as accessible to the user, not only `exists`.
@@ -44,7 +46,8 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - Type relations with generics: `/** @return BelongsTo<User, $this> */`.
 - Use `casts()`: enums, `datetime`, `hashed`, `decimal:2`. Money is a decimal column, never float.
 - Local scopes for reused query conditions.
-- Use `Model::shouldBeStrict(! app()->isProduction())` to surface N+1 and missing attributes.
+- Use `HasFactory` only when the factory class exists in `database/factories/`.
+- Strict mode (`Model::shouldBeStrict`) is not enabled: check for N+1 yourself.
 
 ## Queries
 - Eager load what the page renders; `withCount`/`withExists` rather than loading a relation to count it.
@@ -68,7 +71,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - No irreversible external calls inside a transaction: it may retry.
 - Uploads: validate type and size, use `store()` generated names, keep private files off the public disk.
 
-## Spatie Laravel Permission (when installed)
+## Spatie Laravel Permission (planned for RBAC, not installed yet)
 - Permission names are snake_case `{action}_{resource}`: `view_patient`, `create_patient`, `update_patient`, `delete_patient`. Never dots, hyphens, spaces or camelCase.
 - Check permissions (`can()`, `permission:` middleware), not role names. Roles only group permissions.
 - Use a Policy when ownership or context matters; it may call `$user->can('update_patient')`.

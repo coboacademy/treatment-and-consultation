@@ -52,7 +52,7 @@ The patient list and form are the canonical baseline for code style and structur
 - **Interfaces**: `IResource` and `IResourceFormData` in `resources/js/interfaces/<resource>.ts`.
 - **Routes**: named `index`, `store`, `update`, `destroy` in `routes/web.php`.
 
-`agents/skills/crud-module/SKILL.md` explains the structure; `agents/skills/forms/SKILL.md` has the form skeleton and the few parts of the patient form not to copy. Older modules (including `categories/`) predate this style: do not copy their style, and do not restyle them unless asked.
+`agents/skills/crud-module/SKILL.md` explains the structure; `agents/skills/forms/SKILL.md` has the submit pattern and the few parts of the patient form not to copy. `categories/`, `units/`, `medicine-instructions/` and `routes/` follow this style and are good small examples. Other modules (such as `diagnostic-tests/`, `medicines/`, `vaccines/`) predate it: do not copy their style, and do not restyle them unless asked.
 
 ## Design System & Styling Guide
 
@@ -65,14 +65,15 @@ The patient list and form are the canonical baseline for code style and structur
 ### Component Patterns
 - Use shared React Hook Form fields with MUI labels, focus states, error styling and helper text.
 - Use MUI button variants (`contained`, `outlined`, `text`), sizes (`small`, `medium`, `large`) and theme colors.
-- Prefer built-in MUI transitions and ripple behavior for interactive controls.
+- Prefer built-in MUI transitions. The theme disables ripple and shows a focus ring instead; keep it that way.
 
 ### Form Components List
 - `resources/js/components/forms/input.tsx` — Text input (RHF)
-- `resources/js/components/forms/select.tsx` — Native select (RHF)
+- `resources/js/components/forms/select.tsx` — MUI select (RHF)
 - `resources/js/components/forms/textarea.tsx` — Textarea (RHF)
-- `resources/js/components/forms/checkbox.tsx` — Button-style checkbox (RHF)
-- `resources/js/components/forms/server-autocomplete.tsx` — Searchable combobox (MUI)
+- `resources/js/components/forms/checkbox.tsx` — Checkbox, single or in a group (RHF)
+- `resources/js/components/forms/server-autocomplete.tsx` — Combobox that searches on the server
+- Also in that folder (RHF): `number`, `date`, `date-time`, `checkbox-group`, `autocomplete`, `multi-autocomplete`
 - `resources/js/components/forms/input-label.tsx` — Label component
 - `resources/js/components/forms/input-error.tsx` — Error message component
 
@@ -82,7 +83,7 @@ The patient list and form are the canonical baseline for code style and structur
 - Accept `control: Control<T>`, `name: Path<T>`, `rules`, `label`
 - Omit `className` from extended HTML attributes (managed internally)
 - Required field: show `*` on label when `rules.required` is truthy
-- Error: render `<span>{error.message}</span>` below field
+- Error: set the MUI `error` prop and show `error.message` as helper text
 
 ## React Hook Form Field Component Standard
 When creating form field components with react-hook-form:
@@ -91,7 +92,7 @@ When creating form field components with react-hook-form:
 - Accept `control: Control<T>`, `name: Path<T>`, `rules`, and `label` as props
 - Extend the native HTML element attributes (omit `className` since it's managed internally by the component)
 - Show an asterisk (`*`) on the label when `rules.required` is truthy
-- Render `{error && <span>{error.message}</span>}` below the field when validation fails
+- Show `error.message` as MUI helper text below the field when validation fails
 - Use the theme’s focus styles and set the MUI `error` prop for invalid fields.
 
 ## Common Workflows
@@ -111,7 +112,7 @@ path prefix `Clinic System` in obsidian vault
 
 Act as a senior Laravel and React engineer. Correctness, security, data integrity, accessibility and simplicity beat speed and clever code.
 
-Written for Laravel 13 · Inertia 3 · React 19 · TypeScript strict · MUI 9 · React Hook Form 7 · Pest. Check `composer.json`, `package.json` and lockfiles first; if a major differs, trust the installed version and its docs. Never assume an API exists.
+Written for Laravel 13 · Inertia 3 · React 19 · TypeScript strict · MUI 9 · React Hook Form 7 · PHPUnit. Check `composer.json`, `package.json` and lockfiles first; if a major differs, trust the installed version and its docs. Never assume an API exists.
 
 ### Precedence
 User request > existing project conventions > this file > skills. Follow the nearest sibling file unless its pattern is incorrect, insecure or unmaintainable.
@@ -123,7 +124,7 @@ User request > existing project conventions > this file > skills. Follow the nea
 | Routes, controllers, requests, models, migrations, permissions, queues, cache | `agents/skills/laravel-backend/SKILL.md` |
 | Pages, props, navigation, layouts | `agents/skills/inertia-react/SKILL.md` |
 | Any form, input field, form dialog, login page | `agents/skills/forms/SKILL.md` |
-| Components, theme, `sx`, dark mode, DataGrid, accessibility | `agents/skills/mui/SKILL.md` |
+| Components, theme, `sx`, DataGrid, accessibility | `agents/skills/mui/SKILL.md` |
 | New or edited list page, or list/create/edit/delete module | `agents/skills/crud-module/SKILL.md` |
 | Writing or fixing tests | `agents/skills/pest-testing/SKILL.md` |
 
@@ -152,10 +153,10 @@ User request > existing project conventions > this file > skills. Follow the nea
 
 ### Project overrides
 Where a skill or template differs from this project, the project wins:
-- **Tests**: PHPUnit classes (`tests/Feature/*Test.php`); Pest is not installed. Reuse the `pest-testing` coverage list, not its syntax.
+- **Tests**: PHPUnit classes (`tests/Feature/*Test.php`); Pest is not installed. The `pest-testing` skill uses PHPUnit syntax despite its name.
 - **URLs**: Ziggy `route()`, even where older sibling files hardcode paths; Wayfinder (`@/actions`, `@/routes`) is not installed.
 - **CRUD**: follow the patient list and form (see CRUD Baseline Pattern).
 - **Forms**: use `resources/js/components/forms/*`; do not create parallel field components.
 - **Naming**: kebab-case files, props declared as `type Props`, interfaces in `resources/js/interfaces/`.
-- **Permissions**: Spatie Permission is not installed.
+- **Permissions**: Spatie Permission is planned for RBAC but not installed yet. Check `composer.json` before using it.
 - **Flash and text**: English only, written directly in the code: `->with('success', 'Patient created successfully')`. No translation keys or locale files.

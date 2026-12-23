@@ -6,5 +6,6 @@ export interface SharedProps {
   auth: Auth;
   flash: {
     success: string | null;
+    error: string | null;
   };
 }
