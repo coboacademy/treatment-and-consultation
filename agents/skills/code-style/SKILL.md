@@ -93,8 +93,9 @@ One blank line between groups:
 - Reuse `hooks/`, `utils/` and `components/` before writing a helper. Move a helper there only when a second file needs it.
 - Handler with one call: inline arrow. More than one step: a named handler above `return`.
 
-## Comments
-Do not leave comments in the code: no `//`, `/* */`, `{/* */}` or `#` notes, in PHP, TS, TSX or CSS. Make the code explain itself with clear names, and explain the reasons in your reply or the relevant skill.
-- Allowed only when tools need them: PHPDoc types (generics, array shapes) and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
-- Remove any comment you added before finishing. Leave existing comments in code you are not changing.
+## No comments
+Comments are banned in all code: PHP, TS, TSX and CSS. No `//`, `/* */`, `{/* */}` or `#` notes, and no section labels such as `{/* Action Buttons */}`.
+- Never write a comment. Use clear names or extract a named function or component; explain reasons in your reply.
+- Remove every existing comment in any file you edit. Before finishing, search those files and confirm none remain.
+- Only exception, because tools read them: PHPDoc types (generics, array shapes) and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
 - Remove dead code and unused imports.

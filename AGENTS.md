@@ -17,6 +17,7 @@ When implementing a new feature, limit context reading to these directories/file
 9. `public/` — **Only read when the task involves images, files, or publicly served assets**
 
 ## Code Style Guidelines
+- Never write comments in code, and remove existing ones from any file you edit (only PHPDoc types and tool directives are allowed)
 - Use descriptive variable names
 - Follow existing patterns in the codebase
 - Extract complex conditions into meaningful boolean variables
