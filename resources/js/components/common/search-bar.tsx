@@ -8,6 +8,10 @@ const SearchBar = (props: TextFieldProps) => {
       {...props}
       autoComplete="off"
       size="small"
+      sx={{
+        ...props.sx,
+        width: 350
+      }}
       slotProps={{
         input: {
           startAdornment: (
