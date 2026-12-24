@@ -11,7 +11,7 @@ const headingSx = {
   letterSpacing: 1,
 };
 
-const PrescriptionHeading = ({ titleSize }: Props) => {
+const ClinicHeading = ({ titleSize }: Props) => {
   return (
     <>
       <Typography sx={{ ...headingSx, fontSize: titleSize }}>
@@ -24,4 +24,4 @@ const PrescriptionHeading = ({ titleSize }: Props) => {
   );
 };
 
-export default PrescriptionHeading;
+export default ClinicHeading;

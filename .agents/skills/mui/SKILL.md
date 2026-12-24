@@ -27,7 +27,7 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 - Style props go in `sx`: `<Stack sx={{ alignItems: 'center' }}>`, never `<Box mt={2}>`.
 - Responsive: `sx={{ p: { xs: 2, md: 3 } }}`, not `useMediaQuery`, unless the rendered tree differs.
 - Inner parts: `slotProps={{ htmlInput: { maxLength: 80 } }}`; swap with `slots`.
-- Keep global styles, animation keyframes and print rules in `resources/css/app.css`; preserve scoped print selectors such as `.no-print` and `.prescription-printable`.
+- Keep global styles, animation keyframes and print rules in `resources/css/app.css`; preserve scoped print selectors such as `.no-print`, `.prescription-printable` (one page) and `.invoice-printable` (flows over pages). Printouts share `print-heading.tsx` and `print-toolbar.tsx` in `resources/js/pages/patients/partials/`.
 
 ## Theme
 - `resources/js/theme.ts` owns colors, typography, radii, spacing and component defaults, styled after Bootstrap 5.3, with Bootstrap 6 tabs. Hex values live only there.

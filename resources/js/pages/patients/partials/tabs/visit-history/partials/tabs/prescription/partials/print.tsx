@@ -1,7 +1,5 @@
-import { Close, Print } from '@mui/icons-material';
 import {
   Box,
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -10,13 +8,13 @@ import {
   TableRow,
 } from '@mui/material';
 
-import NoPrint from '@/components/common/no-print';
 import type { IOption, IPatient, IPrescription } from '@/interfaces';
+import PatientField from '@/pages/patients/partials/patient-field';
+import PrintHeading from '@/pages/patients/partials/print-heading';
+import PrintToolbar from '@/pages/patients/partials/print-toolbar';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
 import { calculateAge, getKhmerName } from '@/utils/helpers';
 
-import PatientField from './patient-field';
-import PrescriptionHeading from './prescription-heading';
 import PrescriptionUsage from './prescription-usage';
 
 type Props = {
@@ -37,49 +35,8 @@ const PrescriptionPrint = ({
   return (
     <Box className="prescription-printable">
       <Box>
-        <NoPrint
-          sx={{
-            display: 'flex',
-            gap: 1,
-            pb: 1,
-            mb: 1,
-            borderBottom: 1,
-            justifyContent: 'space-between',
-          }}
-        >
-          <Button
-            variant="contained"
-            startIcon={<Print sx={{ fontSize: 16 }} />}
-            onClick={() => window.print()}
-          >
-            Print Again
-          </Button>
-          <Button
-            onClick={onClose}
-            startIcon={<Close sx={{ fontSize: 16 }} />}
-            variant="outlined"
-            color="secondary"
-          >
-            Close
-          </Button>
-        </NoPrint>
-
-        <Box sx={{ position: 'relative' }}>
-          <Box
-            component="img"
-            src="/storage/logo-standalone-no-bg.png"
-            alt="logo"
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: 80,
-              height: 80,
-              objectFit: 'contain',
-            }}
-          />
-          <PrescriptionHeading titleSize="1.2rem" />
-        </Box>
+        <PrintToolbar onClose={onClose} />
+        <PrintHeading />
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField

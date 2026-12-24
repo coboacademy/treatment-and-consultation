@@ -16,7 +16,7 @@ import { useState } from 'react';
 
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { ICharge, IPatientBilling } from '@/interfaces';
+import type { ICharge, IPatient, IPatientBilling } from '@/interfaces';
 import { formatDate, formatPrice } from '@/utils/format';
 
 import { CHARGE_SOURCES } from './partials/billing-options';
@@ -27,10 +27,11 @@ import ReasonForm from './partials/reason-form';
 import WaivedChargeTable from './partials/waived-charge-table';
 
 type Props = {
-  patientId: number;
+  patient: IPatient;
 };
 
-const PatientBillingTab = ({ patientId }: Props) => {
+const PatientBillingTab = ({ patient }: Props) => {
+  const patientId = patient.id;
   const {
     charges,
     invoices,
@@ -73,7 +74,7 @@ const PatientBillingTab = ({ patientId }: Props) => {
   if (openInvoice) {
     return (
       <InvoiceDetails
-        patientId={patientId}
+        patient={patient}
         invoice={openInvoice}
         today={today}
         canUpdateBilling={canUpdateBilling}

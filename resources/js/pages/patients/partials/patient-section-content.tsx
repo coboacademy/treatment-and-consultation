@@ -46,7 +46,7 @@ const PatientSectionContent = ({
     case 'billing':
       return (
         <Deferred data="patientBilling" fallback={<TabLoading />}>
-          <PatientBillingTab patientId={patient.id} />
+          <PatientBillingTab patient={patient} />
         </Deferred>
       );
     case 'visit-history':

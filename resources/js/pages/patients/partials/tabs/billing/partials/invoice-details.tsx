@@ -1,4 +1,4 @@
-import { Add, ArrowBack, Block } from '@mui/icons-material';
+import { Add, ArrowBack, Block, Print } from '@mui/icons-material';
 import {
   Alert,
   Button,
@@ -12,10 +12,11 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { useState } from 'react';
 
 import { useModal } from '@/components/ui/modal';
 import { PAYMENT_STATUS } from '@/config/status-badges';
-import type { IBillingDecision, IInvoice, IPayment } from '@/interfaces';
+import type { IBillingDecision, IInvoice, IPatient, IPayment } from '@/interfaces';
 import {
   formatCreatedDateTime,
   formatDate,
@@ -23,11 +24,13 @@ import {
 } from '@/utils/format';
 
 import { PAYMENT_METHODS } from './billing-options';
+import InvoicePrintDialog from './invoice-print-dialog';
+import InvoiceTotals from './invoice-totals';
 import PaymentForm from './payment-form';
 import ReasonForm from './reason-form';
 
 type Props = {
-  patientId: number;
+  patient: IPatient;
   invoice: IInvoice;
   today: string;
   canUpdateBilling: boolean;
@@ -53,31 +56,20 @@ const getVoidText = ({ by, at, reason }: IBillingDecision) =>
   `Voided by ${by} on ${formatCreatedDateTime(at)}. Reason: ${reason}`;
 
 const InvoiceDetails = ({
-  patientId,
+  patient,
   invoice,
   today,
   canUpdateBilling,
   canVoidBilling,
   onBack,
 }: Props) => {
+  const patientId = patient.id;
   const { openModal } = useModal();
+  const [isPrintOpen, setIsPrintOpen] = useState(false);
   const status = PAYMENT_STATUS[invoice.status];
   const canVoidInvoice = canVoidBilling && !invoice.voided;
   const hasActivePayments = invoice.payments.some(({ voided }) => !voided);
   const hasVoidedPayments = invoice.payments.some(({ voided }) => voided);
-  const totals = [
-    { label: 'Subtotal', amount: formatPrice(invoice.subtotal) },
-    ...(invoice.discount > 0
-      ? [
-        {
-          label: `Discount (${invoice.discount_reason})`,
-          amount: `-${formatPrice(invoice.discount)}`,
-        },
-      ]
-      : []),
-    { label: 'Total', amount: formatPrice(invoice.total) },
-    { label: 'Balance', amount: formatPrice(invoice.balance) },
-  ];
 
   const openPaymentForm = () => {
     openModal({
@@ -149,6 +141,13 @@ const InvoiceDetails = ({
           </Typography>
         </Stack>
         <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+          <Button
+            variant="outlined"
+            startIcon={<Print sx={{ fontSize: 16 }} />}
+            onClick={() => setIsPrintOpen(true)}
+          >
+            Print
+          </Button>
           {canVoidInvoice && (
             <Button
               variant="outlined"
@@ -207,33 +206,7 @@ const InvoiceDetails = ({
         </Table>
       </TableContainer>
 
-      <Stack
-        component="dl"
-        sx={{
-          alignSelf: 'flex-end',
-          width: '100%',
-          maxWidth: 360,
-          gap: 1,
-          m: 0,
-          '& dd': { m: 0, fontWeight: 600 },
-        }}
-      >
-        {totals.map(({ label, amount }) => (
-          <Stack
-            key={label}
-            direction="row"
-            sx={{ justifyContent: 'space-between', gap: 2 }}
-          >
-            <Typography
-              component="dt"
-              sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
-            >
-              {label}
-            </Typography>
-            <Typography component="dd">{amount}</Typography>
-          </Stack>
-        ))}
-      </Stack>
+      <InvoiceTotals invoice={invoice} />
 
       <Typography id="payments-heading" variant="h6" component="h3">
         Payments
@@ -311,6 +284,13 @@ const InvoiceDetails = ({
           </Table>
         </TableContainer>
       )}
+
+      <InvoicePrintDialog
+        open={isPrintOpen}
+        onClose={() => setIsPrintOpen(false)}
+        patient={patient}
+        invoice={invoice}
+      />
     </Stack>
   );
 };

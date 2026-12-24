@@ -2,11 +2,10 @@ import type { ReactNode } from 'react';
 import { Box } from '@mui/material';
 
 import type { IPatient } from '@/interfaces';
+import ClinicHeading from '@/pages/patients/partials/clinic-heading';
+import PatientField from '@/pages/patients/partials/patient-field';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
 import { calculateAge, getKhmerName } from '@/utils/helpers';
-
-import PatientField from './patient-field';
-import PrescriptionHeading from './prescription-heading';
 
 type Props = {
   patient: IPatient;
@@ -35,7 +34,7 @@ const PrescriptionHeader = ({
 
   return (
     <Box>
-      <PrescriptionHeading titleSize="1.3rem" />
+      <ClinicHeading titleSize="1.3rem" />
       <Box
         component="img"
         src="/storage/logo-standalone-no-bg.png"

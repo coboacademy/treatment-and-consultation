@@ -24,6 +24,10 @@ body {
     justify-content: space-between;
 }
 
+.invoice-printable {
+    padding: 1rem;
+}
+
 .patient-info {
     display: flex;
     flex-wrap: wrap;
@@ -38,6 +42,10 @@ body {
 @page {
     size: auto;
     margin: 0;
+}
+
+@page invoice {
+    margin: 10mm;
 }
 
 @media print {
@@ -68,6 +76,52 @@ body {
     .patient-info p {
         margin: 0;
         font-size: 12px;
+    }
+
+    body:has(.invoice-printable) {
+        page: invoice;
+        overflow: visible !important;
+        background: none;
+    }
+
+    body:has(.invoice-printable) > :not(.invoice-print-dialog) {
+        display: none !important;
+    }
+
+    .invoice-print-dialog,
+    .invoice-print-dialog .MuiDialog-container {
+        position: static !important;
+        overflow: visible;
+    }
+
+    .invoice-print-dialog .MuiDialog-paper {
+        display: block;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        border: 0;
+        overflow: visible;
+    }
+
+    .invoice-printable {
+        padding: 0;
+    }
+
+    .invoice-printable,
+    .invoice-printable * {
+        visibility: visible;
+    }
+
+    .invoice-printable .MuiTableContainer-root {
+        overflow: visible;
+    }
+
+    .invoice-printable .MuiTableCell-root {
+        font-size: 12px;
+    }
+
+    .invoice-printable .MuiTableRow-root {
+        break-inside: avoid;
     }
 
     .no-print {
