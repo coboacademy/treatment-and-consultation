@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 
 import { VACCINATION_STATUS } from '@/config/status-badges';
+import { formatVaccinationDate } from '@/utils/format';
 
 import type { CourseDose, DoseAction, VaccineCourse } from './types';
 
@@ -32,6 +33,7 @@ const DOSE_COLUMNS = [
   'Administered date',
   'Status',
   'Note',
+  'Last modifier',
   'Action',
 ];
 
@@ -146,7 +148,7 @@ const CourseSection = ({
         <Table
           aria-labelledby={headingId}
           sx={{
-            minWidth: 810,
+            minWidth: 930,
             '& tbody tr:last-child td': { borderBottom: 0 },
           }}
         >
@@ -166,18 +168,12 @@ const CourseSection = ({
                   Dose {dose.number}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  {dose.scheduled}
+                  {formatVaccinationDate(dose.scheduled)}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  {dose.administered ?? '–'}
-                  {dose.corrected_at && (
-                    <Typography
-                      variant="caption"
-                      sx={{ display: 'block', color: 'text.secondary' }}
-                    >
-                      {`Edited by ${dose.corrected_by ?? '—'}, ${dose.corrected_at}`}
-                    </Typography>
-                  )}
+                  {dose.administered
+                    ? formatVaccinationDate(dose.administered)
+                    : '–'}
                 </TableCell>
                 <TableCell>{renderStatus(dose.status)}</TableCell>
                 <TableCell
@@ -190,20 +186,22 @@ const CourseSection = ({
                 >
                   {dose.note}
                 </TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  {dose.corrected_by ?? dose.staff ?? '–'}
+                </TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>
-                  {dose.status === 'administered' &&
-                    (canCorrect ? (
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        aria-label={`Edit dose ${dose.number} of ${course.name}`}
-                        onClick={() => onDoseAction('edit', dose)}
-                      >
-                        Edit
-                      </Button>
-                    ) : (
-                      'Recorded'
-                    ))}
+                  {canCorrect &&
+                    ['administered', 'waived'].includes(dose.status) && (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      aria-label={`Edit dose ${dose.number} of ${course.name}`}
+                      onClick={() => onDoseAction('edit', dose)}
+                    >
+                      Edit
+                    </Button>
+                  )}
+                  {!canCorrect && dose.status === 'administered' && 'Recorded'}
                   {canUpdate && dose.status === 'scheduled' && (
                     <Stack direction="row" sx={{ gap: 1 }}>
                       <Button

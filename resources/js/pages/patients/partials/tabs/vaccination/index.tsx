@@ -51,7 +51,10 @@ const VaccinationTab = ({ patient }: Props) => {
     dose: CourseDose,
   ) => {
     openModal({
-      title: DOSE_DIALOG_TITLES[action],
+      title:
+        action === 'edit' && dose.status === 'waived'
+          ? 'Edit Waived Dose'
+          : DOSE_DIALOG_TITLES[action],
       content: (
         <DoseDialog
           patientId={patient.id}

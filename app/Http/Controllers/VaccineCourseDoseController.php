@@ -19,19 +19,22 @@ class VaccineCourseDoseController extends Controller
             $course = VaccineCourse::where('patient_id', $patient->id)->lockForUpdate()->findOrFail($course);
             $dose = $course->doses()->findOrFail($dose);
 
-            if (! $dose->administered) {
-                throw ValidationException::withMessages(['dose' => 'Only an administered dose can be edited.']);
+            if (! $dose->administered && ! $dose->waived_at) {
+                throw ValidationException::withMessages(['dose' => 'Only an administered or waived dose can be edited.']);
             }
 
-            $previous = $course->doses->where('number', '<', $dose->number)->max('administered');
-            $next = $course->doses->where('number', '>', $dose->number)->whereNotNull('administered')->min('administered');
+            if ($dose->administered) {
+                $previous = $course->doses->where('number', '<', $dose->number)->max('administered');
+                $next = $course->doses->where('number', '>', $dose->number)->whereNotNull('administered')->min('administered');
 
-            if (($previous && $data['administered'] < $previous) || ($next && $data['administered'] > $next)) {
-                throw ValidationException::withMessages(['administered' => 'Enter the dose dates in chronological order.']);
+                if (($previous && $data['administered'] < $previous) || ($next && $data['administered'] > $next)) {
+                    throw ValidationException::withMessages(['administered' => 'Enter the dose dates in chronological order.']);
+                }
+
+                $dose->administered = $data['administered'];
+                $dose->route_id = $data['route_id'] ?? null;
             }
 
-            $dose->administered = $data['administered'];
-            $dose->route_id = $data['route_id'] ?? null;
             $dose->note = $data['note'] ?? null;
 
             if ($dose->isDirty()) {
@@ -41,6 +44,6 @@ class VaccineCourseDoseController extends Controller
             }
         });
 
-        return back()->with('success', 'Administered dose updated.');
+        return back()->with('success', 'Vaccine dose updated.');
     }
 }

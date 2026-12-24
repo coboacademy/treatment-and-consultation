@@ -47,6 +47,7 @@ const DoseDialog = ({ patientId, course, dose, action, routes }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const isWaive = action === 'waive';
+  const isWaivedDose = dose.status === 'waived';
   const {
     control,
     handleSubmit,
@@ -108,20 +109,21 @@ const DoseDialog = ({ patientId, course, dose, action, routes }: Props) => {
           {`${course.name} · Dose ${dose.number}`}
         </Typography>
         <Grid container spacing={3}>
-          {isWaive ? (
+          {isWaive && (
             <Grid size={12}>
               <Typography variant="body2">
                 This dose will be marked as waived, not administered. This
                 cannot be undone.
               </Typography>
             </Grid>
-          ) : (
+          )}
+          {!isWaive && !isWaivedDose && (
             <>
               <Grid size={12}>
                 <DateInput
                   control={control}
                   name="administered"
-                  format="YYYY-MM-DD"
+                  valueFormat="YYYY-MM-DD"
                   label="Administered Date"
                   rules={{ required: 'This field is required' }}
                 />

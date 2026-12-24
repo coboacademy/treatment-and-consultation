@@ -65,7 +65,7 @@ class VaccineCourseDoseTest extends TestCase
 
         $this->edit(2, ['administered' => '2026-11-05', 'note' => 'Wrong date'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('success', 'Administered dose updated.');
+            ->assertSessionHas('success', 'Vaccine dose updated.');
 
         $dose = $this->course->fresh()->summary()['doses'][1];
 
@@ -157,7 +157,37 @@ class VaccineCourseDoseTest extends TestCase
         $this->assertSame('2026-11-01', $this->dose(2)->administered);
     }
 
-    public function test_a_dose_that_was_not_administered_cannot_be_edited(): void
+    public function test_admin_edits_only_the_note_of_a_waived_dose(): void
+    {
+        $route = MedicationRoute::create(['name' => 'IM']);
+        $this->dose(4)->forceFill(['waived_at' => now(), 'recorded_by' => $this->nurse->id])->save();
+        $this->actingAs($this->admin);
+
+        $this->edit(4, ['administered' => '2026-12-10', 'route_id' => $route->id, 'note' => 'Parent refused'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Vaccine dose updated.');
+
+        $dose = $this->course->fresh()->summary()['doses'][3];
+
+        $this->assertSame('waived', $dose['status']);
+        $this->assertSame('Parent refused', $dose['note']);
+        $this->assertNull($dose['administered']);
+        $this->assertNull($dose['route_id']);
+        $this->assertSame($this->nurse->name, $dose['staff']);
+        $this->assertSame($this->admin->name, $dose['corrected_by']);
+    }
+
+    public function test_nurse_cannot_edit_a_waived_dose(): void
+    {
+        $this->dose(4)->forceFill(['waived_at' => now()])->save();
+
+        $this->actingAs($this->nurse);
+        $this->edit(4, ['note' => 'Changed'])->assertForbidden();
+
+        $this->assertNull($this->dose(4)->note);
+    }
+
+    public function test_a_dose_that_is_not_administered_or_waived_cannot_be_edited(): void
     {
         $this->actingAs($this->admin);
         $this->edit(4, ['administered' => '2026-12-10'])->assertSessionHasErrors('dose');
