@@ -1,6 +1,7 @@
 import {
   BloodtypeOutlined,
   ContentCopy,
+  Female,
   Male,
   PlaceOutlined,
 } from '@mui/icons-material';
@@ -19,7 +20,7 @@ import { useState } from 'react';
 
 import type { IPatient } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
-import { calculateAge } from '@/utils/helpers';
+import { calculateAge, getKhmerName } from '@/utils/helpers';
 
 type Props = {
   patient: IPatient;
@@ -40,9 +41,6 @@ type PatientDetailsProps = {
 type PhoneNumberFieldProps = {
   phoneNumber: string;
 };
-
-const getKhmerName = (patient: IPatient) =>
-  `${patient.khmer_first_name} ${patient.khmer_last_name}`;
 
 const getEnglishName = (patient: IPatient) =>
   [patient.last_name, patient.first_name].filter(Boolean).join(' ');
@@ -126,10 +124,10 @@ const PatientIdentity = ({ patient }: PatientIdentityProps) => {
         )}
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Chip
-            icon={isMale ? <Male /> : undefined}
+            icon={isMale ? <Male /> : <Female />}
             size="small"
             label={gender}
-            color={isMale ? 'info' : 'error'}
+            color={isMale ? 'primary' : 'error'}
             variant="outlined"
           />
           <Typography variant="body2" color="text.secondary">

@@ -14,6 +14,7 @@ import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IPatient } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
+import { getKhmerName } from '@/utils/helpers';
 
 import PatientForm from './partials/create-or-edit';
 
@@ -21,9 +22,6 @@ type Props = {
   patients: IPagination<IPatient>;
   search: string | null;
 };
-
-const getKhmerName = (patient: IPatient) =>
-  `${patient.khmer_first_name} ${patient.khmer_last_name}`;
 
 const PatientList = ({ patients, search }: Props) => {
   const { openModal, openAlert } = useModal();

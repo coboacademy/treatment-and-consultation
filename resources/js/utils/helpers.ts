@@ -1,5 +1,10 @@
 import dayjs from 'dayjs';
 
+import type { IPatient } from '@/interfaces';
+
+export const getKhmerName = (patient: IPatient) =>
+  `${patient.khmer_first_name} ${patient.khmer_last_name}`;
+
 export const calculateAge = (dateOfBirth: string | Date): number => {
   return dayjs().diff(dayjs(dateOfBirth), 'year');
 };
