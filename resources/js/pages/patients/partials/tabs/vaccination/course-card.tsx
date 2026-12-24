@@ -53,16 +53,17 @@ const GENDER_LABELS: Record<string, string> = {
 };
 
 const CARD_COLUMNS = [
-  { label: 'ល.រ.', width: '9%' },
-  { label: 'កាលបរិច្ឆេទ', width: '25%' },
+  { label: 'ល.រ.', width: 42 },
+  { label: 'ថ្ងៃណាត់', width: 100 },
+  { label: 'ថ្ងៃចាក់', width: 100 },
   { label: 'ផ្លូវចាក់', width: '15%' },
   { label: 'អ្នកកត់ត្រា', width: '23%' },
   { label: 'ផ្សេងៗ', width: 'auto' },
 ];
 
-const getDoseDate = (dose: CourseDose) => {
+const getAdministeredDate = (dose: CourseDose) => {
   if (dose.administered) {
-    return `បានចាក់ ${formatDate(dose.administered)}`;
+    return formatDate(dose.administered);
   }
 
   if (dose.status === 'waived') {
@@ -73,7 +74,7 @@ const getDoseDate = (dose: CourseDose) => {
     return 'បានបិទ';
   }
 
-  return dose.scheduled ? `ណាត់ ${formatDate(dose.scheduled)}` : '—';
+  return '—';
 };
 
 const CourseCard = ({ patient, course, onClose }: Props) => {
@@ -99,7 +100,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
       onClose={onClose}
       className="course-card-dialog"
       aria-labelledby="course-card-title"
-      maxWidth="md"
+      maxWidth="lg"
       fullWidth
     >
       <GlobalStyles styles={PRINT_STYLES} />
@@ -148,6 +149,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
               textAlign: 'center',
               fontWeight: 400,
             },
+            '& th:nth-of-type(-n + 3), & td:nth-of-type(-n + 3)': { px: 0.5 },
             '& td:last-child': { textAlign: 'left', whiteSpace: 'pre-wrap' },
           }}
         >
@@ -185,7 +187,8 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
               {course.doses.map((dose) => (
                 <tr key={dose.id}>
                   <td>{dose.number}</td>
-                  <td>{getDoseDate(dose)}</td>
+                  <td>{dose.scheduled ? formatDate(dose.scheduled) : '—'}</td>
+                  <td>{getAdministeredDate(dose)}</td>
                   <td>{dose.route || course.route || '—'}</td>
                   <td>{dose.staff}</td>
                   <td>{dose.note}</td>
