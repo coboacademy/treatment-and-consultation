@@ -79,6 +79,11 @@ enum Permission: string
     case ViewStock = 'view_stock';
     case AdjustStock = 'adjust_stock';
 
+    case ViewSupplier = 'view_supplier';
+    case CreateSupplier = 'create_supplier';
+    case UpdateSupplier = 'update_supplier';
+    case DeleteSupplier = 'delete_supplier';
+
     case ViewVaccine = 'view_vaccine';
     case CreateVaccine = 'create_vaccine';
     case UpdateVaccine = 'update_vaccine';
@@ -126,6 +131,7 @@ enum Permission: string
             'Appointments' => [self::ViewAppointment, self::CreateAppointment, self::UpdateAppointment, self::DeleteAppointment],
             'Medicines' => [self::ViewMedicine, self::CreateMedicine, self::UpdateMedicine, self::DeleteMedicine],
             'Stock' => [self::ViewStock, self::AdjustStock],
+            'Suppliers' => [self::ViewSupplier, self::CreateSupplier, self::UpdateSupplier, self::DeleteSupplier],
             'Vaccines' => [self::ViewVaccine, self::CreateVaccine, self::UpdateVaccine, self::DeleteVaccine],
             'Units' => [self::ViewUnit, self::CreateUnit, self::UpdateUnit, self::DeleteUnit],
             'Medication routes' => [self::ViewMedicationRoute, self::CreateMedicationRoute, self::UpdateMedicationRoute, self::DeleteMedicationRoute],

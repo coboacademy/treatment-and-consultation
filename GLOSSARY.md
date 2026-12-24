@@ -28,6 +28,10 @@ _Avoid_: Initial stock, starting balance
 A correction that adds to or removes from the quantity of one **Batch**, with a reason. It never changes what a patient owes; an amount taken off an **Invoice** is a **Discount**.
 _Avoid_: Write-off, stock edit
 
+**Supplier**:
+A company or person the clinic buys medicine from.
+_Avoid_: Vendor, provider
+
 ### Billing
 
 **Charge**:

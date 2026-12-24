@@ -1,5 +1,6 @@
 import {
   AdminPanelSettingsOutlined,
+  LocalShippingOutlined,
   ManageAccountsOutlined,
   Science as FlaskConical,
   DashboardOutlined as Dashboard,
@@ -68,6 +69,12 @@ export const sidebarItems: ISidebarOption[] = [
         icon: RulerDimensionLine,
         path: getPath('settings.units.index'),
         permission: 'view_unit',
+      },
+      {
+        label: 'Suppliers',
+        icon: LocalShippingOutlined,
+        path: getPath('settings.suppliers.index'),
+        permission: 'view_supplier',
       },
       {
         label: 'Routes',

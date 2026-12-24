@@ -21,6 +21,7 @@ export * from './patient-vaccination';
 export * from './prescription';
 export * from './role';
 export * from './sidebar';
+export * from './supplier';
 export * from './surveillance';
 export * from './unit';
 export * from './user-account';

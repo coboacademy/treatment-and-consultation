@@ -27,6 +27,7 @@ use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StockAdjustmentController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserStatusController;
@@ -56,6 +57,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('settings/units', [UnitController::class, 'store'])->name('settings.units.store')->can('create_unit');
     Route::put('settings/units/{unit}', [UnitController::class, 'update'])->name('settings.units.update')->can('update_unit');
     Route::delete('settings/units/{unit}', [UnitController::class, 'destroy'])->name('settings.units.destroy')->can('delete_unit');
+
+    Route::get('settings/suppliers', [SupplierController::class, 'index'])->name('settings.suppliers.index')->can('view_supplier');
+    Route::post('settings/suppliers', [SupplierController::class, 'store'])->name('settings.suppliers.store')->can('create_supplier');
+    Route::put('settings/suppliers/{supplier}', [SupplierController::class, 'update'])->name('settings.suppliers.update')->can('update_supplier');
+    Route::delete('settings/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('settings.suppliers.destroy')->can('delete_supplier');
 
     Route::resource('settings/routes', MedicationRouteController::class)
         ->only(['index', 'store', 'update', 'destroy'])
