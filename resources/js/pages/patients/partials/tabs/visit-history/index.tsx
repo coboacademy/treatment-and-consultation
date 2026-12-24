@@ -127,6 +127,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
           startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
           onClick={handleStartNewVisit}
           disabled={!canStartVisit || isStartingVisit}
+          sx={{ mb: 1 }}
         >
           Start New Visit
         </Button>

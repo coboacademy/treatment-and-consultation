@@ -87,9 +87,9 @@ const VisitList = ({
               gap: 0.75,
               borderRadius: 1,
               border: 1,
-              borderColor: isActive ? 'success.main' : 'divider',
+              borderColor: isSelected ? 'primary.main' : 'divider',
               borderLeftWidth: 3,
-              bgcolor: isActive ? 'action.selected' : 'background.paper',
+              bgcolor: isSelected ? 'action.selected' : 'background.paper',
               transition:
                 'background-color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out',
               '&:hover': {
