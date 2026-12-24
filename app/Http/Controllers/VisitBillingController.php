@@ -29,13 +29,15 @@ class VisitBillingController extends Controller
             $validated['payment_status'] = 'Paid';
         } elseif ($paidAmount > 0 && $paidAmount < $fee) {
             $validated['payment_status'] = 'Partial';
+        } elseif ($paidAmount <= 0 && $fee > 0) {
+            $validated['payment_status'] = 'Unpaid';
         }
 
         $visit->update([
             'fee' => $fee,
             'paid_amount' => $paidAmount,
             'payment_status' => $validated['payment_status'] ?? $visit->payment_status,
-            'payment_date' => $paidAmount > 0 ? now() : $visit->payment_date,
+            'payment_date' => $paidAmount > 0 ? now() : null,
         ]);
 
         return back()->with('success', 'Billing updated successfully');
