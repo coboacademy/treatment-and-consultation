@@ -72,6 +72,38 @@ class PatientResponseTest extends TestCase
                 ->where('consultations.current_page', 1)));
     }
 
+    public function test_dispensings_are_limited_to_the_selected_visit(): void
+    {
+        $user = User::factory()->admin()->create();
+        $this->actingAs($user);
+        $patient = Patient::factory()->create();
+        $visitData = ['type' => 'OPD', 'created_by' => $user->id];
+        $previous = $patient->visits()->create($visitData + ['status' => 'closed']);
+        $active = $patient->visits()->create($visitData + ['status' => 'active']);
+        $dispensing = ['medicine_id' => Medicine::factory()->create()->id, 'quantity' => 1, 'dispensed_at' => now()];
+        $previousDispensing = $patient->medicineDispensings()->create($dispensing + ['visit_id' => $previous->id]);
+        $activeDispensing = $patient->medicineDispensings()->create($dispensing + ['visit_id' => $active->id]);
+
+        foreach ([[$previous, $previousDispensing], [$active, $activeDispensing]] as [$visit, $expected]) {
+            $this->get(route('patients.show', [$patient, 'visit' => $visit->id, 'tab' => 'dispensing']))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->loadDeferredProps(fn (Assert $page) => $page
+                        ->where('dispensings.total', 1)
+                        ->where('dispensings.data.0.id', $expected->id)));
+        }
+    }
+
+    public function test_dispensing_requires_a_visit(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $patient = Patient::factory()->create();
+
+        $this->post(route('patients.dispensings.store', $patient), [
+            'items' => [['medicine_id' => Medicine::factory()->create()->id, 'quantity' => 1]],
+        ])->assertSessionHasErrors('visit_id');
+        $this->assertDatabaseCount('medicine_dispensings', 0);
+    }
+
     public function test_patient_changes_redirect_to_the_list_with_success_messages(): void
     {
         $this->actingAs(User::factory()->admin()->create());

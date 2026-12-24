@@ -165,7 +165,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
         }}
       >
         <Typography variant="h6">
-          Medicines dispensed to this patient
+          Medicines dispensed during this visit
         </Typography>
         {can('create_dispensing') && (
           <Button

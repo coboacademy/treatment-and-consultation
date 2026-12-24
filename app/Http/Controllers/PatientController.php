@@ -117,7 +117,7 @@ class PatientController extends Controller
                 'prescription' => Inertia::defer(fn () => $this->getPrescription($selectedVisit)),
             ] : []),
             ...($user->can(Permission::ViewDispensing) ? [
-                'dispensings' => Inertia::defer(fn () => $this->getDispensings($request, $patient)),
+                'dispensings' => Inertia::defer(fn () => $this->getDispensings($request, $patient, $selectedVisit)),
             ] : []),
             ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing]) ? [
                 'medicines' => Inertia::defer(fn () => $this->getMedicines()),
@@ -388,7 +388,7 @@ class PatientController extends Controller
         ];
     }
 
-    private function getDispensings(Request $request, Patient $patient): LengthAwarePaginator
+    private function getDispensings(Request $request, Patient $patient, ?Visit $visit): LengthAwarePaginator
     {
         return $patient->medicineDispensings()
             ->with([
@@ -397,6 +397,7 @@ class PatientController extends Controller
                 'visit',
                 'dispensedBy',
             ])
+            ->when($visit, fn ($query) => $query->where('visit_id', $visit->id))
             ->latest('dispensed_at')
             ->paginate(10, page: $this->getTabPage($request, 'dispensing'))
             ->withQueryString()

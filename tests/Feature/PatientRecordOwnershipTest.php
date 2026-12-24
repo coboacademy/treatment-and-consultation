@@ -199,6 +199,7 @@ class PatientRecordOwnershipTest extends TestCase
         return [
             'medication order' => ['patients.medications.store', 'visit_id', 'medication_orders'],
             'prescription' => ['patients.prescriptions.store', 'visit_id', 'prescriptions'],
+            'dispensing' => ['patients.dispensings.store', 'visit_id', 'medicine_dispensings'],
             'surveillance' => ['patients.surveillance.store', 'visit_id', 'patient_surveillance'],
             'attachment' => ['patients.attachments.upload', 'visit_id', 'patient_attachments'],
             'external dose' => ['vaccination.external-doses.store', 'visit_id', 'patient_vaccinations'],
@@ -226,6 +227,10 @@ class PatientRecordOwnershipTest extends TestCase
         return match ($routeName) {
             'patients.medications.store' => $this->orderPayload($visit),
             'patients.prescriptions.store' => $this->prescriptionPayload($visit),
+            'patients.dispensings.store' => [
+                'visit_id' => $visit->id,
+                'items' => [['medicine_id' => Medicine::factory()->create()->id, 'quantity' => 1]],
+            ],
             'patients.surveillance.store' => [...self::SURVEILLANCE, 'visit_id' => $visit->id],
             'patients.attachments.upload' => [
                 'visit_id' => $visit->id, 'file' => UploadedFile::fake()->create('note.txt', 1),

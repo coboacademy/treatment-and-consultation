@@ -13,7 +13,7 @@ class StoreMedicineDispensingRequest extends FormRequest
 
         return [
             'visit_id' => [
-                'nullable',
+                'required',
                 'integer',
                 Rule::exists('visits', 'id')->where(
                     fn ($query) => $query->where('patient_id', $patientId)
