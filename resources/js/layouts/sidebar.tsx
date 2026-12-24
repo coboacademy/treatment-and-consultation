@@ -137,10 +137,7 @@ const Sidebar = () => {
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
-                sx={{
-                  my: 0,
-                  '& .MuiTypography-root': { fontSize: 14, lineHeight: 1.5 },
-                }}
+                sx={{ my: 0 }}
               />
               {isExpanded ? (
                 <ChevronDown sx={{ fontSize: 16 }} />
@@ -182,8 +179,6 @@ const Sidebar = () => {
             sx={{
               my: 0,
               '& .MuiTypography-root': {
-                fontSize: 14,
-                lineHeight: 1.5,
                 fontWeight: isActive ? 600 : 450,
               },
             }}
