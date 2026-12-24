@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\Vaccine;
+use App\Services\Vaccination\VaccinationStatusService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -56,6 +57,20 @@ class PatientVaccinationTest extends TestCase
         $this->assertSame(2, $status['total_doses']);
         $this->assertSame(1, $status['next_dose_number']);
         $this->assertSame(now()->toDateString(), $status['next_dose_due_date']);
+    }
+
+    public function test_standard_dates_start_on_the_clinic_date_after_midnight(): void
+    {
+        $this->travelTo('2026-12-24 17:00:00');
+        $vaccine = $this->makeVaccine();
+        $vaccine->ageRules()->update(['min_age' => 30, 'min_age_unit' => 'day']);
+        $schedules = app(VaccinationStatusService::class);
+
+        $this->assertSame(
+            ['2026-12-25', '2027-01-24'],
+            $schedules->standardDates($this->makePatient('2026-11-25'), $vaccine),
+        );
+        $this->assertSame([], $schedules->standardDates($this->makePatient('2026-11-26'), $vaccine));
     }
 
     public function test_patient_outside_age_range_is_not_eligible(): void

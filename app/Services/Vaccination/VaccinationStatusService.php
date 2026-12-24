@@ -5,17 +5,19 @@ namespace App\Services\Vaccination;
 use App\Models\Patient;
 use App\Models\Vaccine;
 use App\Models\VaccineAgeRule;
+use Carbon\Carbon;
 
 class VaccinationStatusService
 {
     /** @return list<string> */
     public function standardDates(Patient $patient, Vaccine $vaccine): array
     {
-        $ageDays = (int) $patient->date_of_birth->diffInDays(today());
+        $today = Carbon::parse(now(config('app.clinic_timezone'))->toDateString());
+        $ageDays = (int) $patient->date_of_birth->diffInDays($today);
         $rule = $this->resolveAgeRule($vaccine, $ageDays);
         $offsets = VaccineAgeRule::doseOffsets($rule?->dose_rules ?? []) ?? [];
 
-        return array_map(fn (int $days) => today()->addDays($days)->toDateString(), $offsets);
+        return array_map(fn (int $days) => $today->copy()->addDays($days)->toDateString(), $offsets);
     }
 
     public function resolveAgeRule(Vaccine $vaccine, int $ageDays): ?VaccineAgeRule
