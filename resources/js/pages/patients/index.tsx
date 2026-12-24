@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Chip, Typography } from '@mui/material';
 import {
   DataGrid,
   GridActionsCellItem,
@@ -92,12 +92,12 @@ const PatientList = ({ patients, search, visitedToday }: Props) => {
         const isMale = row.gender === 'male';
 
         return (
-          <Typography
-            component="span"
-            color={isMale ? 'info.main' : 'error.main'}
-          >
-            {isMale ? 'Male' : 'Female'}
-          </Typography>
+          <Chip
+            size="small"
+            variant="outlined"
+            color={isMale ? 'primary' : 'error'}
+            label={isMale ? 'Male' : 'Female'}
+          />
         );
       },
     },

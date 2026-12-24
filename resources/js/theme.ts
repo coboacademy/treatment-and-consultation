@@ -40,7 +40,15 @@ const focusRing = (color: string) => `0 0 0 0.25rem ${alpha(color, 0.25)}`;
 
 const yellow = '#ffc107';
 const cyan = '#0dcaf0';
-const warningFill: CSSObject = { color: '#000', backgroundColor: yellow };
+const chipColors = {
+  default: 'oklch(60% .02 245)',
+  primary: 'oklch(60% .24 240)',
+  secondary: 'oklch(60% .02 245)',
+  success: 'oklch(64% .22 160)',
+  error: 'oklch(60% .22 20)',
+  warning: 'oklch(88% .24 88)',
+  info: 'oklch(69% .22 220)',
+};
 
 const radius = { sm: 4, base: 6, lg: 8, xl: 12 };
 
@@ -557,15 +565,71 @@ const theme = createTheme({
 
     MuiChip: {
       styleOverrides: {
-        root: { borderRadius: radius.base },
-        label: { fontWeight: 600 },
-      },
-      variants: [
-        {
-          props: { variant: 'filled', color: 'warning' },
-          style: warningFill,
+        root: {
+          height: '1.75rem',
+          paddingInline: '0.625rem',
+          gap: '0.3125rem',
+          border: '1px solid transparent',
+          borderRadius: '50rem',
+          fontSize: '0.875rem',
+          fontWeight: 400,
+          lineHeight: '1.25rem',
+          '& .MuiChip-avatar': {
+            width: '1.25rem',
+            height: '1.25rem',
+            margin: 0,
+            marginInlineStart: '-0.375rem',
+          },
+          '& .MuiChip-icon, & .MuiChip-deleteIcon': {
+            color: 'inherit',
+            fontSize: '1rem',
+            margin: 0,
+          },
+          '& .MuiChip-deleteIcon': {
+            opacity: 0.65,
+            '&:hover': { color: 'inherit', opacity: 1 },
+          },
         },
-      ],
+        label: { padding: 0 },
+      },
+      variants: (Object.keys(chipColors) as (keyof typeof chipColors)[]).map(
+        (color) => {
+          const base = chipColors[color];
+          const neutral = color === 'default' || color === 'secondary';
+          const backgroundColor = tint(base, neutral ? 90 : 80);
+          const selected = color === 'default' ? chipColors.primary : base;
+          const selectedBackground =
+            color === 'secondary' ? tint(base, 80) : selected;
+          const light =
+            color === 'warning' || color === 'info' || color === 'secondary';
+
+          return {
+            props: { color },
+            style: {
+              color:
+                color === 'default'
+                  ? bodyColor
+                  : shade(base, color === 'warning' ? 32 : 16),
+              backgroundColor,
+              '&.MuiChip-clickable:hover': {
+                backgroundColor: tint(base, neutral ? 80 : 60),
+              },
+              '&.Mui-focusVisible': {
+                outline: `3px solid ${tint(selected, 50)}`,
+                backgroundColor,
+              },
+              '&[aria-pressed="true"], &[aria-selected="true"], &.active': {
+                backgroundColor: selectedBackground,
+                color: light ? bodyColor : '#fff',
+                '&.MuiChip-clickable:hover': {
+                  backgroundColor: selectedBackground,
+                  opacity: 0.9,
+                },
+              },
+            },
+          };
+        },
+      ),
     },
 
     MuiAlert: {
