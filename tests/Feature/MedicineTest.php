@@ -9,7 +9,6 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -127,7 +126,7 @@ class MedicineTest extends TestCase
     #[DataProvider('references')]
     public function test_used_medicine_cannot_be_deleted(string $reference): void
     {
-        $medicine = Medicine::factory()->withStock()->create();
+        $medicine = Medicine::factory()->create();
         $visit = $this->visit();
 
         match ($reference) {
@@ -138,7 +137,10 @@ class MedicineTest extends TestCase
                 'medicine_id' => $medicine->id,
                 'route_id' => MedicationRoute::create(['name' => 'Oral'])->id,
             ]),
-            'dispensing' => $this->dispense($visit, [[$medicine, 1]])->assertSessionHasNoErrors(),
+            'dispensing' => $visit->medicineDispensings()->create([
+                'patient_id' => $visit->patient_id, 'medicine_id' => $medicine->id,
+                'quantity' => 1, 'dispensed_at' => now(),
+            ]),
         };
 
         $this->delete(route('medicines.destroy', $medicine))
@@ -194,14 +196,5 @@ class MedicineTest extends TestCase
     private function visit(): Visit
     {
         return Visit::create(['patient_id' => Patient::factory()->create()->id, 'type' => 'opd', 'status' => 'active']);
-    }
-
-    /** @param  list<array{Medicine, float}>  $items */
-    private function dispense(Visit $visit, array $items): TestResponse
-    {
-        return $this->post(route('patients.dispensings.store', $visit->patient_id), [
-            'visit_id' => $visit->id,
-            'items' => array_map(fn (array $item) => ['medicine_id' => $item[0]->id, 'quantity' => $item[1]], $items),
-        ]);
     }
 }

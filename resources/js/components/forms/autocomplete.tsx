@@ -21,6 +21,7 @@ type Props<T extends FieldValues, V extends OptionValue> = FieldProps<T> &
   > & {
     label: string;
     placeholder?: string;
+    helperText?: string;
     onChange?: (option: IOption<V> | null) => void;
   };
 
@@ -31,6 +32,7 @@ const Autocomplete = <T extends FieldValues, V extends OptionValue>({
   label,
   options,
   placeholder = 'Search...',
+  helperText,
   disabled,
   onChange,
   ...rest
@@ -69,7 +71,7 @@ const Autocomplete = <T extends FieldValues, V extends OptionValue>({
           placeholder={placeholder}
           required={!!rules?.required}
           error={!!error}
-          helperText={error?.message}
+          helperText={error?.message ?? helperText}
         />
       )}
     />

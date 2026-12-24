@@ -315,6 +315,145 @@ class MedicineStockTest extends TestCase
         $this->assertNotContains('view_stock', $after['Doctor']);
     }
 
+    public function test_history_lists_every_stock_change_newest_first(): void
+    {
+        $medicine = Medicine::factory()->create();
+        $other = Medicine::factory()->create();
+        $this->openStock($other)->assertSessionHasNoErrors();
+        $this->openStock($medicine, ['quantity' => 2, 'batch_number' => 'A', 'expiry_date' => '2027-01-01']);
+        $this->openStock($medicine, ['quantity' => 5, 'batch_number' => 'B', 'expiry_date' => '2028-01-01']);
+        $this->dispense([[$medicine, 3]])->assertSessionHasNoErrors();
+        $dispensing = MedicineDispensing::sole();
+        $patient = $this->visit->patient;
+        $history = route('medicines.show', [$medicine, 'tab' => 'history']);
+
+        $this->get($history)->assertInertia(fn (Assert $page) => $page
+            ->component('medicines/show')
+            ->missing('batches')
+            ->has('movements.data', 4)
+            ->where('movements.data.0.type', 'dispensing')
+            ->where('movements.data.0.quantity', -1)
+            ->where('movements.data.0.batch_number', 'B')
+            ->where('movements.data.0.expiry_date', '2028-01-01')
+            ->where('movements.data.0.user', $this->pharmacist->name)
+            ->where('movements.data.0.reason', null)
+            ->where('movements.data.0.created_at', '2026-12-24T05:00:00.000000Z')
+            ->where('movements.data.0.source', ['id' => $dispensing->id, 'patient' => [
+                'id' => $patient->id,
+                'name' => "{$patient->khmer_first_name} {$patient->khmer_last_name}",
+                'visit_id' => $this->visit->id,
+            ]])
+            ->where('movements.data.1.quantity', -2)
+            ->where('movements.data.1.batch_number', 'A')
+            ->where('movements.data.2.type', 'opening')
+            ->where('movements.data.2.quantity', 5)
+            ->where('movements.data.2.source', null));
+
+        $this->deleteDispensing($dispensing)->assertSessionHas('success');
+
+        $this->get($history)->assertInertia(fn (Assert $page) => $page
+            ->has('movements.data', 6)
+            ->where('movements.data.0.type', 'dispensing_return')
+            ->where('movements.data.0.source', ['id' => $dispensing->id, 'patient' => null]));
+    }
+
+    public function test_history_is_paginated_without_extra_queries(): void
+    {
+        $medicine = Medicine::factory()->create();
+        $this->openStock($medicine)->assertSessionHasNoErrors();
+        $this->dispense(array_fill(0, 24, [$medicine, 1]))->assertSessionHasNoErrors();
+
+        $this->get(route('medicines.show', [$medicine, 'tab' => 'history', 'page' => 2]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('movements.total', 25)
+                ->has('movements.data', 5)
+                ->where('movements.data.4.type', 'opening'));
+
+        DB::enableQueryLog();
+        $this->get(route('medicines.show', [$medicine, 'tab' => 'history']))->assertOk();
+        $this->assertLessThan(20, count(DB::getQueryLog()));
+    }
+
+    public function test_history_needs_stock_access_and_hides_patients_without_theirs(): void
+    {
+        $medicine = Medicine::factory()->withStock(5)->create();
+        $this->dispense([[$medicine, 1]])->assertSessionHasNoErrors();
+        $history = route('medicines.show', [$medicine, 'tab' => 'history']);
+
+        $viewer = User::factory()->create()->givePermissionTo('view_stock');
+        $this->actingAs($viewer)->get($history)->assertInertia(fn (Assert $page) => $page
+            ->where('movements.data.0.source.id', MedicineDispensing::sole()->id)
+            ->where('movements.data.0.source.patient', null));
+
+        $editor = User::factory()->create()->givePermissionTo('view_medicine', 'update_medicine');
+        $this->actingAs($editor)->get($history)->assertForbidden();
+    }
+
+    public function test_medicine_with_stock_history_cannot_be_deleted(): void
+    {
+        $medicine = Medicine::factory()->create();
+        $this->openStock($medicine, ['quantity' => 1])->assertSessionHasNoErrors();
+        $this->dispense([[$medicine, 1]])->assertSessionHasNoErrors();
+        $this->deleteDispensing(MedicineDispensing::sole());
+
+        $this->delete(route('medicines.destroy', $medicine))
+            ->assertRedirectToRoute('medicines.index')
+            ->assertSessionHas('error', 'This medicine has stock history and cannot be deleted.');
+
+        $this->assertNotSoftDeleted($medicine);
+    }
+
+    public function test_unit_is_locked_once_a_medicine_has_stock_history(): void
+    {
+        $tablet = Unit::create(['name' => 'tablet']);
+        $box = Unit::create(['name' => 'box']);
+        $medicine = Medicine::factory()->create(['unit_id' => $tablet->id]);
+        $details = ['name' => 'Renamed', 'strength' => '1 g', 'dosage_form' => 'capsule', 'unit_price' => 9];
+        $url = route('medicines.update', $medicine);
+
+        $this->put($url, [...$details, 'unit_id' => $box->id])->assertSessionHasNoErrors();
+        $this->openStock($medicine)->assertSessionHasNoErrors();
+
+        $this->put($url, [...$details, 'name' => 'Other', 'unit_id' => $tablet->id])->assertSessionHasErrors([
+            'unit_id' => 'The unit cannot be changed because this medicine has stock history.',
+        ]);
+        $this->assertSame(['Renamed', $box->id], [$medicine->fresh()->name, $medicine->fresh()->unit_id]);
+
+        $this->put($url, [...$details, 'name' => 'Other', 'unit_price' => 10, 'unit_id' => $box->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Other', $medicine->fresh()->name);
+        $this->get(route('medicines.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('medicines.data.0.has_stock_history', true));
+    }
+
+    public function test_missing_unit_can_be_set_on_a_medicine_with_stock_history(): void
+    {
+        $unit = Unit::create(['name' => 'tablet']);
+        $medicine = Medicine::factory()->withStock()->create(['unit_id' => null]);
+
+        $this->put(route('medicines.update', $medicine), [
+            'name' => 'A', 'dosage_form' => 'tablet', 'unit_price' => 1, 'unit_id' => $unit->id,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($unit->id, $medicine->fresh()->unit_id);
+    }
+
+    public function test_unit_of_a_medicine_with_stock_history_cannot_be_deleted(): void
+    {
+        $used = Unit::create(['name' => 'tablet']);
+        $unused = Unit::create(['name' => 'box']);
+        Medicine::factory()->withStock()->create(['unit_id' => $used->id]);
+        Medicine::factory()->create(['unit_id' => $unused->id]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->delete(route('settings.units.destroy', $used))
+            ->assertSessionHas('error', 'This unit is used by a medicine with stock history and cannot be deleted.');
+        $this->delete(route('settings.units.destroy', $unused))->assertSessionHas('success');
+
+        $this->assertModelExists($used);
+        $this->assertModelMissing($unused);
+    }
+
     /** @param  array<string, mixed>  $values */
     private function openStock(Medicine $medicine, array $values = []): TestResponse
     {

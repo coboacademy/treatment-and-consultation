@@ -38,6 +38,7 @@ export interface IMedicine {
   strength: string | null;
   unit_id: number | null;
   unit_price: number | null;
+  has_stock_history?: boolean;
   stock_quantity?: number;
   expired_quantity?: number;
   unit: IUnit | null;

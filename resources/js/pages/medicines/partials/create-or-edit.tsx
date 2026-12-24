@@ -39,6 +39,7 @@ const getDefaultMedicineValues = (medicine?: IMedicine): IMedicineFormData => ({
 
 const MedicineForm = ({ medicine, units }: Props) => {
   const { closeModal } = useModal();
+  const isUnitLocked = !!medicine?.has_stock_history && !!medicine.unit_id;
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, setError } = useForm<IMedicineFormData>({
     defaultValues: getDefaultMedicineValues(medicine),
@@ -114,6 +115,12 @@ const MedicineForm = ({ medicine, units }: Props) => {
                 label: unit.name,
               }))}
               rules={{ required: 'Please select unit' }}
+              disabled={isUnitLocked}
+              helperText={
+                isUnitLocked
+                  ? 'Cannot be changed because this medicine has stock history'
+                  : undefined
+              }
             />
           </Grid>
           <Grid size={{ md: 6 }}>

@@ -13,3 +13,21 @@ export interface IOpeningStockFormData {
   batch_number: string;
   unit_cost: number | null;
 }
+
+export type StockMovementType = 'opening' | 'dispensing' | 'dispensing_return';
+
+export interface IStockMovement {
+  id: number;
+  type: StockMovementType;
+  quantity: number;
+  batch_number: string | null;
+  expiry_date: string | null;
+  is_expired: boolean;
+  reason: string | null;
+  user: string | null;
+  created_at: string;
+  source: {
+    id: number;
+    patient: { id: number; name: string; visit_id: number | null } | null;
+  } | null;
+}

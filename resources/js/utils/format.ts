@@ -39,3 +39,19 @@ export const getStockLabel = ({
   stock_quantity?: number;
   unit?: { name: string } | null;
 }) => `${stock_quantity ?? 0} ${unit?.name ?? ''}`.trim();
+
+export const getExpiryText = ({
+  expiry_date,
+  is_expired,
+}: {
+  expiry_date: string | null;
+  is_expired: boolean;
+}) => {
+  if (!expiry_date) {
+    return 'Unknown';
+  }
+
+  const date = formatDate(expiry_date);
+
+  return is_expired ? `${date} (Expired)` : date;
+};

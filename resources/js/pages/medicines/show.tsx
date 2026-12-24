@@ -1,39 +1,49 @@
-import { Head, Link } from '@inertiajs/react';
+import type { SyntheticEvent } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Add, ArrowBack } from '@mui/icons-material';
-import { Box, Button, Typography } from '@mui/material';
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
+import { Box, Button, Tab, Tabs, Typography } from '@mui/material';
 
 import { useModal } from '@/components/ui/modal';
-import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IMedicine, IMedicineBatch, IPagination } from '@/interfaces';
-import { formatDate, formatPrice, getStockLabel } from '@/utils/format';
+import type {
+  IMedicine,
+  IMedicineBatch,
+  IPagination,
+  IStockMovement,
+} from '@/interfaces';
+import { formatPrice, getStockLabel } from '@/utils/format';
+import BatchList from './partials/batch-list';
 import OpeningStockForm from './partials/opening-stock';
+import StockHistory from './partials/stock-history';
 
 type Props = {
   medicine: IMedicine;
-  batches: IPagination<IMedicineBatch>;
+  batches?: IPagination<IMedicineBatch>;
+  movements?: IPagination<IStockMovement>;
 };
 
-const getExpiryText = ({ expiry_date, is_expired }: IMedicineBatch) => {
-  if (!expiry_date) {
-    return 'Unknown';
-  }
+type StockTab = 'batches' | 'history';
 
-  const date = formatDate(expiry_date);
+const TABS: { key: StockTab; label: string }[] = [
+  { key: 'batches', label: 'Batches' },
+  { key: 'history', label: 'Stock History' },
+];
 
-  return is_expired ? `${date} (Expired)` : date;
-};
-
-const MedicineShow = ({ medicine, batches }: Props) => {
+const MedicineShow = ({ medicine, batches, movements }: Props) => {
   const { openModal } = useModal();
   const { can } = usePermissions();
   const { label, unit, unit_price, stock_quantity, expired_quantity } =
     medicine;
 
-  const handlePaginationModelChange = usePagination({
-    route: route('medicines.show', medicine.id),
-  });
+  const activeTab: StockTab = movements ? 'history' : 'batches';
+
+  const handleTabChange = (_: SyntheticEvent, tab: StockTab) => {
+    router.get(
+      route('medicines.show', medicine.id),
+      { tab },
+      { preserveState: true, replace: true },
+    );
+  };
 
   const openOpeningStockForm = () => {
     openModal({
@@ -42,38 +52,6 @@ const MedicineShow = ({ medicine, batches }: Props) => {
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-
-  const columns: GridColDef<IMedicineBatch>[] = [
-    {
-      field: 'batch_number',
-      headerName: 'Batch Number',
-      flex: 1,
-      minWidth: 150,
-    },
-    {
-      field: 'expiry_date',
-      headerName: 'Expiry Date',
-      flex: 1,
-      minWidth: 180,
-      valueGetter: (_value, row) => getExpiryText(row),
-    },
-    {
-      field: 'unit_cost',
-      headerName: 'Unit Cost',
-      flex: 1,
-      minWidth: 120,
-      valueGetter: (_value, row) =>
-        row.unit_cost === null ? null : `$${row.unit_cost}`,
-    },
-    {
-      field: 'remaining_quantity',
-      headerName: 'Remaining',
-      flex: 1,
-      minWidth: 120,
-      valueGetter: (_value, row) =>
-        getStockLabel({ stock_quantity: row.remaining_quantity, unit }),
-    },
-  ];
 
   return (
     <>
@@ -137,27 +115,31 @@ const MedicineShow = ({ medicine, batches }: Props) => {
           <dd>{unit_price === null ? '—' : formatPrice(unit_price)}</dd>
         </Box>
 
-        <Typography variant="h6" component="h2">
-          Batches
-        </Typography>
-        <Box sx={{ flex: 1, mt: 2, minHeight: 0 }}>
-          <DataGrid
-            rows={batches.data}
-            columns={columns}
-            rowCount={batches.total}
-            paginationMode="server"
-            paginationModel={{
-              page: batches.current_page - 1,
-              pageSize: batches.per_page,
-            }}
-            onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[batches.per_page]}
-            disableRowSelectionOnClick
-            disableColumnSorting
-            disableColumnFilter
-            localeText={{ noRowsLabel: 'No batches yet' }}
-            sx={{ height: '100%' }}
-          />
+        <Tabs
+          aria-label="Medicine stock"
+          value={activeTab}
+          onChange={handleTabChange}
+        >
+          {TABS.map(({ key, label }) => (
+            <Tab
+              key={key}
+              id={`medicine-${key}-tab`}
+              value={key}
+              aria-controls="medicine-stock-panel"
+              label={label}
+            />
+          ))}
+        </Tabs>
+        <Box
+          role="tabpanel"
+          id="medicine-stock-panel"
+          aria-labelledby={`medicine-${activeTab}-tab`}
+          sx={{ flex: 1, mt: 2, minHeight: 0 }}
+        >
+          {batches && <BatchList medicine={medicine} batches={batches} />}
+          {movements && (
+            <StockHistory medicine={medicine} movements={movements} />
+          )}
         </Box>
       </Box>
     </>

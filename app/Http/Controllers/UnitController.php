@@ -43,7 +43,10 @@ class UnitController extends Controller
 
     public function destroy(Unit $unit): RedirectResponse
     {
-        $unit->delete();
+        if (! $unit->deleteIfNotInStock()) {
+            return redirect()->route('settings.units.index')
+                ->with('error', 'This unit is used by a medicine with stock history and cannot be deleted.');
+        }
 
         return redirect()->route('settings.units.index')
             ->with('success', 'Unit deleted successfully');

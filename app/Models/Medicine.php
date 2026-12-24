@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,7 @@ class Medicine extends Model
     /** @var list<string> */
     public const REFERENCING_TABLES = [
         'medication_orders',
+        'medicine_batches',
         'medicine_dispensings',
         'prescription_items',
     ];
@@ -53,6 +55,12 @@ class Medicine extends Model
     public function batches(): HasMany
     {
         return $this->hasMany(MedicineBatch::class);
+    }
+
+    /** @return HasManyThrough<StockMovement, MedicineBatch, $this> */
+    public function stockMovements(): HasManyThrough
+    {
+        return $this->hasManyThrough(StockMovement::class, MedicineBatch::class);
     }
 
     public function scopeWithStock(Builder $query): void
