@@ -104,8 +104,9 @@ export default PatientForm;
 - Handler with one call: inline arrow. More than one step: a named handler above `return`.
 
 ## No comments
-Comments are banned in all code: PHP, TS, TSX and CSS. No `//`, `/* */`, `{/* */}` or `#` notes, and no section labels such as `{/* Action Buttons */}`.
-- Never write a comment, including in new files. Use clear names or extract a named function or component; explain reasons in your reply.
-- In lines or blocks you change, remove existing comments. Leave comments in untouched code alone so the diff stays focused.
-- Only exception, because tools read them: PHPDoc types (generics, array shapes) and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
+Comments are banned in all code: PHP, TS, TSX, CSS and Blade. No `//`, `/* */`, `{/* */}`, `<!-- -->` or `#` notes, and no section labels such as `{/* Action Buttons */}`.
+- Use clear names, or extract a named function or component. Explain reasons in your reply or the commit body; protect a non-obvious rule with a test.
+- Only exceptions, because tools read them: PHPDoc types (generics, array shapes) with no prose, and directives such as `@ts-expect-error` or `eslint-disable-next-line`.
+- Delete the descriptions that `php artisan make:*` generates.
+- Enforced by the `local/no-comments` ESLint rule and `tests/Unit/NoCommentsTest.php`. Never disable them. Framework files in `config/` and migrations up to 2026-12-23 are exempt; do not edit those only to remove comments.
 - Remove dead code and unused imports.

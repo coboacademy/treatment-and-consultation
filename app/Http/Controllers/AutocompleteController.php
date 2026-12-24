@@ -11,10 +11,6 @@ use Illuminate\Support\Str;
 
 class AutocompleteController extends Controller
 {
-    /**
-     * The searchable models, and the permissions that each allow searching them.
-     * Diagnostic tests are also a lookup list for the para clinic request form.
-     */
     private const PERMISSIONS = [
         Patient::class => [Permission::ViewPatient],
         DiagnosticTest::class => [
@@ -26,7 +22,7 @@ class AutocompleteController extends Controller
 
     public function __invoke(Request $request, string $model): JsonResponse
     {
-        $class = 'App\\Models\\' . Str::studly(Str::singular($model));
+        $class = 'App\\Models\\'.Str::studly(Str::singular($model));
 
         abort_unless(array_key_exists($class, self::PERMISSIONS), 404);
         abort_unless($request->user()->canAny(self::PERMISSIONS[$class]), 403);
@@ -45,10 +41,9 @@ class AutocompleteController extends Controller
 
         $query = $class::query();
 
-        // Resolving known keys (edit form pre-fill) ignores the search term.
-        if (!empty($ids)) {
+        if (! empty($ids)) {
             $query->whereKey($ids);
-        } elseif ($q !== '' && !empty($columns)) {
+        } elseif ($q !== '' && ! empty($columns)) {
             $query->where(function ($query) use ($columns, $q) {
                 foreach ($columns as $column) {
                     $query->orWhere($column, 'like', "%{$q}%");
@@ -68,6 +63,7 @@ class AutocompleteController extends Controller
             foreach ($extraColumns as $column) {
                 $result[$column] = $record->{$column};
             }
+
             return $result;
         });
 

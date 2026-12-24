@@ -43,8 +43,6 @@ class Vaccine extends Model
     }
 
     /**
-     * Save the given age rules and delete the ones that are no longer listed.
-     *
      * @param  list<array<string, mixed>>  $ageRules
      */
     public function syncAgeRules(array $ageRules): void

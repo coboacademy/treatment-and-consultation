@@ -6,7 +6,7 @@ trait Autocompletable
 {
     public static function autocompleteSearchable(): array
     {
-        $model = new static();
+        $model = new static;
 
         if (! property_exists(static::class, 'autocompleteSearchable')) {
             return $model->getFillable();
@@ -23,9 +23,8 @@ trait Autocompletable
 
     public function autocompleteLabel(): string
     {
-        // Override in the model if you want a custom format.
-        // Defaults to first fillable text-ish column, or falls back to id.
         $column = static::autocompleteSearchable()[0] ?? null;
+
         return $column ? (string) $this->{$column} : (string) $this->id;
     }
 

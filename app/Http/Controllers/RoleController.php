@@ -73,7 +73,6 @@ class RoleController extends Controller
         abort_if($role->isAdmin(), 403, 'The Admin role cannot be deleted.');
 
         $isDeleted = DB::transaction(function () use ($role) {
-            // Locked so the role cannot be assigned between the check and the delete.
             Role::query()->whereKey($role->id)->lockForUpdate()->first();
 
             if ($role->users()->exists()) {

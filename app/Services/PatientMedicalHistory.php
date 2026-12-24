@@ -13,9 +13,6 @@ use Illuminate\Support\Collection;
 
 class PatientMedicalHistory
 {
-    /**
-     * Entries recorded here, plus records linked from the modules the user can view.
-     */
     public function records(Patient $patient, User $user): Collection
     {
         $records = MedicalHistoryEntry::where('patient_id', $patient->id)

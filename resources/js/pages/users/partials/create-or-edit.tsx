@@ -14,7 +14,6 @@ import type {
 } from '@/interfaces';
 
 type Props = {
-  /** When set, only the role can be changed: people edit their own profile. */
   user?: IUserAccount;
   roles: IUserRole[];
 };

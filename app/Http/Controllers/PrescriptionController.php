@@ -22,7 +22,6 @@ class PrescriptionController extends Controller
             'Cannot modify prescriptions for a closed visit.'
         );
 
-        // Fill unit from medicine if not provided
         foreach ($items as &$item) {
             if (empty($item['unit_id']) && isset($item['medicine_id'])) {
                 $medicine = Medicine::find($item['medicine_id']);
@@ -53,7 +52,6 @@ class PrescriptionController extends Controller
             'Cannot modify prescriptions for a closed visit.'
         );
 
-        // Fill unit from medicine if not provided
         foreach ($items as &$item) {
             if (empty($item['unit_id']) && isset($item['medicine_id'])) {
                 $medicine = Medicine::find($item['medicine_id']);

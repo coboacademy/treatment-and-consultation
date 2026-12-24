@@ -100,7 +100,6 @@ class UserManagementTest extends TestCase
 
     public function test_last_active_admin_keeps_the_role_and_the_account(): void
     {
-        // A deactivated Admin cannot take over, so it does not count.
         User::factory()->admin()->create()->forceFill(['deactivated_at' => now()])->save();
         $this->actingAs($this->admin);
 
@@ -132,7 +131,6 @@ class UserManagementTest extends TestCase
         $this->actingAs($this->admin)->patch(route('settings.users.status', $user), ['is_active' => false])
             ->assertSessionHas('success', 'User deactivated successfully');
 
-        // An open session ends on its next request, for reads and writes.
         $this->actingAs($user->fresh())->get(route('patients.index'))->assertRedirect(route('login'));
         $this->assertGuest();
         $this->actingAs($user->fresh())->post(route('settings.units.store'))->assertRedirect(route('login'));

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Permission;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,8 +20,6 @@ class User extends Authenticatable
     use HasFactory, HasRoles, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -52,11 +49,6 @@ class User extends Authenticatable
         return $this->hasRole(Role::ADMIN);
     }
 
-    /**
-     * Whether removing this user's access would leave nobody able to manage users and roles.
-     * Call it inside the transaction that makes the change: it locks the Admin rows so two
-     * Admins cannot remove each other at the same time.
-     */
     public function isLastActiveAdmin(): bool
     {
         $activeAdminIds = static::query()
@@ -80,9 +72,6 @@ class User extends Authenticatable
         return $this->getAllPermissions()->pluck('name')->values()->all();
     }
 
-    /**
-     * The first page after login. Help is open to every signed-in user.
-     */
     public function homeUrl(): string
     {
         $homeRoute = $this->can(Permission::ViewDashboard) ? 'dashboard' : 'help';

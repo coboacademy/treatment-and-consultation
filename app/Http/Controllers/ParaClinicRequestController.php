@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreParaClinicRequest;
 use App\Http\Requests\UpdateParaClinicRequest;
-use App\Models\ParaClinicRequest;
 use App\Models\DiagnosticTest;
+use App\Models\ParaClinicRequest;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +29,7 @@ class ParaClinicRequestController extends Controller
             'request_number' => $paraClinicRequest->request_number,
             'patient_id' => $paraClinicRequest->patient_id,
             'visit_id' => $paraClinicRequest->visit_id,
-            'request_date' => \Carbon\Carbon::parse($paraClinicRequest->request_date)->format('d-m-Y H:i'),
+            'request_date' => Carbon::parse($paraClinicRequest->request_date)->format('d-m-Y H:i'),
             'external_facility_name' => $paraClinicRequest->external_facility_name,
             'clinical_reason' => $paraClinicRequest->clinical_reason,
             'provisional_diagnosis' => $paraClinicRequest->provisional_diagnosis,
@@ -46,8 +46,8 @@ class ParaClinicRequestController extends Controller
                 'price' => (float) $t->price,
             ]),
             'created_by' => $paraClinicRequest->createdBy?->name,
-            'created_at' => \Carbon\Carbon::parse($paraClinicRequest->created_at)->format('d-m-Y H:i'),
-            'updated_at' => \Carbon\Carbon::parse($paraClinicRequest->updated_at)->format('d-m-Y H:i'),
+            'created_at' => Carbon::parse($paraClinicRequest->created_at)->format('d-m-Y H:i'),
+            'updated_at' => Carbon::parse($paraClinicRequest->updated_at)->format('d-m-Y H:i'),
         ]);
     }
 
@@ -93,7 +93,7 @@ class ParaClinicRequestController extends Controller
         return back()->with('success', 'Paraclinic request updated.');
     }
 
-    public function destroy(ParaclinicRequest $paraClinicRequest)
+    public function destroy(ParaClinicRequest $paraClinicRequest)
     {
         $paraClinicRequest->delete();
 
@@ -121,9 +121,6 @@ class ParaClinicRequestController extends Controller
         return back()->with('success', 'Status updated.');
     }
 
-    /**
-     * Snapshot the selected diagnostic tests onto the request.
-     */
     private function syncTests(ParaClinicRequest $paraClinicRequest, array $diagnosticTestIds): void
     {
         $paraClinicRequest->tests()->delete();

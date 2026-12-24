@@ -7,8 +7,6 @@ use App\Models\VaccineAgeRule;
 trait ValidatesVaccinePayload
 {
     /**
-     * Rules shared by vaccine store and update requests.
-     *
      * @param  array  $nameRules  Name rules, including uniqueness (ignore id on update).
      * @return array<string, array>
      */

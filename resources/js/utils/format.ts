@@ -12,7 +12,6 @@ export const formatCreatedDateTime = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY HH:mm');
 };
 
-/** Format Cambodian phone numbers for display, preserving unfamiliar formats. */
 export const formatPhoneNumber = (phoneNumber?: string | null): string => {
   const value = phoneNumber?.trim() ?? '';
   const compact = value.replace(/[\s().-]/g, '');

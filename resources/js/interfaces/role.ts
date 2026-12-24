@@ -15,6 +15,5 @@ export interface IPermissionGroup {
 
 export interface IRoleFormData {
   name: string;
-  /** Selected permissions, one list per permission group. */
   permissions: Permission[][];
 }

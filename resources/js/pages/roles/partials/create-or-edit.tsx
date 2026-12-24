@@ -54,7 +54,6 @@ const RoleForm = ({ role, permissionGroups }: Props) => {
       onError: ({ name, ...permissionErrors }: Record<string, string>) => {
         if (name) setError('name', { type: 'server', message: name });
 
-        // The server checks one flat list, so its errors belong to no single group.
         setPermissionError(Object.values(permissionErrors)[0] ?? null);
       },
       onFinish: () => setIsProcessing(false),

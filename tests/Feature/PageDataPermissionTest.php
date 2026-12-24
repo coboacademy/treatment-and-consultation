@@ -42,7 +42,6 @@ class PageDataPermissionTest extends TestCase
         $allergy->save();
     }
 
-    /** The module data each role may receive on the patient page. */
     public static function patientPageData(): array
     {
         $lookups = ['medicines', 'units', 'medicationRoutes', 'medicineInstructions'];
@@ -67,7 +66,6 @@ class PageDataPermissionTest extends TestCase
         $user = User::factory()->create()->assignRole($role);
         $modules = self::patientPageData()['Admin'][1];
 
-        // Allergies are a safety warning, so every role that opens the patient sees them.
         $response = $this->actingAs($user)->get(route('patients.show', $this->patient))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('activeAllergies', ['Penicillin']));

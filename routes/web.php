@@ -1,19 +1,21 @@
 <?php
 
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\AutocompleteController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\HelpController;
 use App\Http\Controllers\DiagnosticTestController;
+use App\Http\Controllers\GazetteerController;
+use App\Http\Controllers\HelpController;
+use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\MedicationAdministrationController;
 use App\Http\Controllers\MedicationOrderController;
+use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\MedicineDispensingController;
 use App\Http\Controllers\MedicineInstructionController;
-use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\ParaClinicRequestController;
-use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
 use App\Http\Controllers\PatientVaccinationController;
@@ -30,8 +32,6 @@ use App\Http\Controllers\VaccineCourseController;
 use App\Http\Controllers\VaccinePackageController;
 use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
-use App\Http\Controllers\AutocompleteController;
-use App\Http\Controllers\GazetteerController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -39,8 +39,6 @@ Route::get('/', function () {
     return redirect('/login');
 });
 
-// Every route in this group needs a permission from App\Enums\Permission, except the ones
-// open to any signed-in user: RoutePermissionTest lists those and fails on anything else.
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard')->can('view_dashboard');
     Route::get('/help', HelpController::class)->name('help');
@@ -56,13 +54,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('appointments/patients/search', [AppointmentController::class, 'searchPatients'])->name('api.appointments.patients.search')->can('view_patient');
     Route::get('appointments/patients/{patient}/vaccine-alerts', [AppointmentController::class, 'patientVaccineAlerts'])->name('api.appointments.patients.vaccine-alerts')->can('view_vaccination');
 
-    // Category
     Route::get('settings/categories', [CategoryController::class, 'index'])->name('settings.categories.index')->can('view_category');
     Route::post('settings/categories', [CategoryController::class, 'store'])->name('settings.categories.store')->can('create_category');
     Route::put('settings/categories/{category}', [CategoryController::class, 'update'])->name('settings.categories.update')->can('update_category');
     Route::delete('settings/categories/{category}', [CategoryController::class, 'destroy'])->name('settings.categories.destroy')->can('delete_category');
 
-    // Units
     Route::get('settings/units', [UnitController::class, 'index'])->name('settings.units.index')->can('view_unit');
     Route::post('settings/units', [UnitController::class, 'store'])->name('settings.units.store')->can('create_unit');
     Route::put('settings/units/{unit}', [UnitController::class, 'update'])->name('settings.units.update')->can('update_unit');
@@ -84,22 +80,18 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('destroy', 'can:delete_medicine_instruction')
         ->parameters(['medicine-instructions' => 'medicineInstruction']);
 
-    // Roles
     Route::get('settings/roles', [RoleController::class, 'index'])->name('settings.roles.index')->can('manage_role');
     Route::post('settings/roles', [RoleController::class, 'store'])->name('settings.roles.store')->can('manage_role');
     Route::put('settings/roles/{role}', [RoleController::class, 'update'])->name('settings.roles.update')->can('manage_role');
     Route::delete('settings/roles/{role}', [RoleController::class, 'destroy'])->name('settings.roles.destroy')->can('manage_role');
 
-    // Users
     Route::get('settings/users', [UserController::class, 'index'])->name('settings.users.index')->can('manage_user');
     Route::post('settings/users', [UserController::class, 'store'])->name('settings.users.store')->can('manage_user');
     Route::put('settings/users/{user}', [UserController::class, 'update'])->name('settings.users.update')->can('manage_user');
     Route::patch('settings/users/{user}/status', UserStatusController::class)->name('settings.users.status')->can('manage_user');
 
-    // Setting
     Route::prefix('settings')->group(function () {
 
-        // Diagnostic test
         Route::get('diagnostic-tests', [DiagnosticTestController::class, 'index'])->name('diagnostic-tests.index')->can('view_diagnostic_test');
         Route::post('diagnostic-tests', [DiagnosticTestController::class, 'store'])->name('diagnostic-tests.store')->can('create_diagnostic_test');
         Route::put('diagnostic-tests/{diagnosticTest}', [DiagnosticTestController::class, 'update'])->name('diagnostic-tests.update')->can('update_diagnostic_test');
@@ -155,7 +147,6 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor(['edit', 'update'], 'can:update_patient')
         ->middlewareFor('destroy', 'can:delete_patient');
 
-    // Address lookups for the patient form
     Route::prefix('gazetteers')->middleware('can:view_patient')->group(function () {
         Route::get('provinces', [GazetteerController::class, 'getProvinceAndCapitalCity']);
         Route::get('districts/{province_code}', [GazetteerController::class, 'getDistrictByProvince']);
@@ -195,7 +186,6 @@ Route::middleware(['auth'])->group(function () {
     Route::put('patients/{patient}/consultations/{consultation}', [ConsultationController::class, 'update'])->name('patients.consultations.update')->can('update_consultation');
     Route::delete('patients/{patient}/consultations/{consultation}', [ConsultationController::class, 'destroy'])->name('patients.consultations.destroy')->can('delete_consultation');
 
-    // Para-clinic requests (patient detail tab)
     Route::get('para-clinic-requests/{paraClinicRequest}', [ParaClinicRequestController::class, 'show'])->name('para-clinic-requests.show')->can('view_para_clinic_request');
     Route::post('para-clinic-requests', [ParaClinicRequestController::class, 'store'])->name('para-clinic-requests.store')->can('create_para_clinic_request');
     Route::put('para-clinic-requests/{paraClinicRequest}', [ParaClinicRequestController::class, 'update'])->name('para-clinic-requests.update')->can('update_para_clinic_request');
@@ -237,7 +227,6 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('components/index');
     })->can('view_component');
 
-    // Checks the permission of the requested model itself.
     Route::get('/autocomplete/{model}', AutocompleteController::class);
 });
 

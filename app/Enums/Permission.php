@@ -4,13 +4,8 @@ namespace App\Enums;
 
 use Illuminate\Support\Str;
 
-/**
- * Every permission in the app. Admins combine these into roles but cannot add new ones.
- * Mirrored for the frontend in resources/js/types/permission.ts.
- */
 enum Permission: string
 {
-    // Reserved for the Admin role: granting these would let a user raise their own access.
     case ManageRole = 'manage_role';
     case ManageUser = 'manage_user';
     case ViewComponent = 'view_component';
@@ -121,8 +116,6 @@ enum Permission: string
     case DeleteDiagnosticTest = 'delete_diagnostic_test';
 
     /**
-     * The permissions a role can hold, grouped by module for the role form.
-     *
      * @return array<string, list<self>>
      */
     public static function groups(): array
@@ -162,9 +155,6 @@ enum Permission: string
         return array_merge(...array_values(self::groups()));
     }
 
-    /**
-     * The action part of the name, shown next to its checkbox: "View", "Create".
-     */
     public function actionLabel(): string
     {
         return Str::ucfirst(Str::before($this->value, '_'));

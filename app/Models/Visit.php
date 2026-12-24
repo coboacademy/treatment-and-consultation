@@ -32,9 +32,6 @@ class Visit extends Model
         ];
     }
 
-    /**
-     * Hide the payment columns from users who cannot view billing.
-     */
     public function hideBillingFrom(User $user): static
     {
         return $user->can(Permission::ViewBilling)

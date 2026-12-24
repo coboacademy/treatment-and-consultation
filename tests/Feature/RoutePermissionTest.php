@@ -18,7 +18,6 @@ class RoutePermissionTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Open to any signed-in user, or checked in the controller (autocomplete). */
     private const WITHOUT_PERMISSION = [
         'help',
         'profile',
@@ -117,7 +116,6 @@ class RoutePermissionTest extends TestCase
         }
     }
 
-    /** Requests that pass the permission check then fail validation, so 302 means "allowed". */
     public static function roleActions(): array
     {
         return [

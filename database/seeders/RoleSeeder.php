@@ -8,10 +8,6 @@ use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission as PermissionModel;
 use Spatie\Permission\PermissionRegistrar;
 
-/**
- * Safe to run again: it adds permissions that are new in the code, and creates the
- * starting roles only on the first run, so it never undoes an admin's changes.
- */
 class RoleSeeder extends Seeder
 {
     public function run(): void
@@ -25,7 +21,6 @@ class RoleSeeder extends Seeder
             PermissionModel::firstOrCreate(['name' => $permission->value, 'guard_name' => 'web']);
         }
 
-        // Has no stored permissions: AppServiceProvider lets this role through every check.
         Role::firstOrCreate(['name' => Role::ADMIN, 'guard_name' => 'web']);
 
         if ($isFirstRun) {
@@ -38,9 +33,6 @@ class RoleSeeder extends Seeder
     }
 
     /**
-     * Prescriptions, dispensing and billing are tabs inside a visit, so the roles
-     * that work there also need to view visits.
-     *
      * @return array<string, list<Permission>>
      */
     private function startingRoles(): array

@@ -4,7 +4,6 @@ import type { FieldProps } from '@/types/form';
 
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
 
-// Laravel sends ISO dates, while edited values are stored in the display format.
 const parseDate = (value: string, format: string) =>
   ISO_DATE_PREFIX.test(value) ? dayjs(value) : dayjs(value, format);
 

@@ -11,8 +11,6 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserIsActive
 {
     /**
-     * End the session of a user who was deactivated while signed in.
-     *
      * @throws AuthenticationException
      */
     public function handle(Request $request, Closure $next): Response

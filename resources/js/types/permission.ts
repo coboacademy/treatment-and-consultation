@@ -1,4 +1,3 @@
-// Mirrors App\Enums\Permission; RoutePermissionTest fails when they differ.
 export type Permission =
   | 'manage_role'
   | 'manage_user'

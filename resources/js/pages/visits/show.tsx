@@ -165,7 +165,6 @@ const VisitShow = ({
       </Box>
 
       <Box>
-        {/* Consultations */}
         {consultations.length > 0 && (
           <Section title="Consultations" count={consultations.length}>
             {consultations.map((c) => (
@@ -189,7 +188,6 @@ const VisitShow = ({
           </Section>
         )}
 
-        {/* Medications */}
         {medicationOrders.length > 0 && (
           <Section title="Medications" count={medicationOrders.length}>
             {medicationOrders.map((m) => {
@@ -230,7 +228,6 @@ const VisitShow = ({
           </Section>
         )}
 
-        {/* Prescriptions */}
         {prescriptions.length > 0 && (
           <Section title="Prescriptions" count={prescriptions.length}>
             {prescriptions.map((p) => (
@@ -280,7 +277,6 @@ const VisitShow = ({
           </Section>
         )}
 
-        {/* Surveillance */}
         {surveillance.length > 0 && (
           <Section title="Vital Signs" count={surveillance.length}>
             {surveillance.map((s) => (
@@ -310,7 +306,6 @@ const VisitShow = ({
           </Section>
         )}
 
-        {/* Paraclinic Requests */}
         {paraclinicRequests.length > 0 && (
           <Section
             title="Paraclinic Requests"

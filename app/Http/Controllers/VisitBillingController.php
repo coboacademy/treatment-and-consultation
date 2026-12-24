@@ -32,7 +32,6 @@ class VisitBillingController extends Controller
         } elseif ($paidAmount > 0 && $paidAmount < $fee) {
             $validated['payment_status'] = 'Partial';
         } elseif ($paidAmount <= 0 && isset($validated['payment_status'])) {
-            // keep the explicit status if set
         }
 
         $visit->update([

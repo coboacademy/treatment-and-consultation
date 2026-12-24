@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\DiagnosticTest;
-use App\Models\MedicineInstruction;
 use App\Models\MedicationRoute;
+use App\Models\MedicineInstruction;
 use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
@@ -16,12 +16,8 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
 
         $this->call(RoleSeeder::class);
 
@@ -37,7 +33,6 @@ class DatabaseSeeder extends Seeder
                 ['name' => $attributes['name'], 'password' => 'password']
             );
 
-            // Only new accounts, so seeding again never restores access an admin removed.
             if ($user->wasRecentlyCreated) {
                 $user->assignRole(Role::ADMIN);
             }

@@ -8,9 +8,6 @@ use Illuminate\Database\Seeder;
 
 class MedicineSeeder extends Seeder
 {
-    /**
-     * Seed medicines from the WHO Model List of Essential Medicines (2025).
-     */
     public function run(): void
     {
         $units = Unit::pluck('id', 'name');

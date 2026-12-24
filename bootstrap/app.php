@@ -31,7 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*'),
         );
 
-        // Only denied permissions; abort(403) with a business message keeps its own response.
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
             $isPageDenied = $exception instanceof AccessDeniedHttpException
                 && $request->user()
