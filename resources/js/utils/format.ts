@@ -12,6 +12,9 @@ export const formatCreatedDateTime = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY HH:mm');
 };
 
+export const formatPrice = (price: number | string) =>
+  `$${Number(price).toFixed(2)}`;
+
 export const formatPhoneNumber = (phoneNumber?: string | null): string => {
   const value = phoneNumber?.trim() ?? '';
   const compact = value.replace(/[\s().-]/g, '');

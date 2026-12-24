@@ -46,6 +46,14 @@ export interface IMedicine {
   updated_at: string;
 }
 
+export interface IMedicineOption {
+  id: number;
+  name: string;
+  unit_id?: number | null;
+  strength?: string | null;
+  unit?: Pick<IUnit, 'id' | 'name'> | null;
+}
+
 export interface IMedicineFormData {
   name: string;
   dosage_form: DosageForm;
