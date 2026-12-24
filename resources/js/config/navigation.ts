@@ -32,7 +32,7 @@ export const sidebarItems: ISidebarOption[] = [
     permission: 'view_patient',
   },
   {
-    label: 'Visit Management',
+    label: 'Appointment',
     icon: CalendarMonth,
     path: getPath('appointments.index'),
     permission: 'view_appointment',

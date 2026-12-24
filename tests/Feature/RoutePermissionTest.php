@@ -131,7 +131,7 @@ class RoutePermissionTest extends TestCase
             'dispense medicine' => ['post', 'patients.dispensings.store', ['Pharmacist']],
             'record surveillance' => ['post', 'patients.surveillance.store', ['Nurse']],
             'record vaccination' => ['post', 'patients.vaccine-courses.store', ['Nurse']],
-            'create appointment' => ['post', 'appointments.store', ['Receptionist']],
+            'create appointment' => ['post', 'appointments.store', ['Doctor', 'Receptionist']],
             'create medicine' => ['post', 'medicines.store', ['Pharmacist']],
             'receive purchase' => ['post', 'purchases.store', ['Pharmacist']],
             'create supplier' => ['post', 'settings.suppliers.store', ['Pharmacist']],

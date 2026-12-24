@@ -12,6 +12,7 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 | `hooks/` | shared hooks: `use-debounced-search`, `use-pagination`, `use-date-field`, `use-permissions` |
 | `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/` |
 | `components/common/` | shared app components: `search-bar.tsx`, `no-print.tsx`, `icons/` |
+| `components/appointments/` | appointment form and grid, shared by the appointment list and the patient page |
 | `components/forms/` | React Hook Form fields (see `forms` skill) |
 | `utils/` | `format.ts`, `helpers.ts`, `constants.ts`, `server-errors.ts` |
 | `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |

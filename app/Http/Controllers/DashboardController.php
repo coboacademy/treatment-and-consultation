@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\Permission;
 use App\Enums\StockWarning;
 use App\Models\Appointment;
@@ -53,7 +54,7 @@ class DashboardController extends Controller
             ->with('patient')
             ->whereHas('patient')
             ->whereDate('appointment_date', $this->clinicNow()->toDateString())
-            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', AppointmentStatus::Cancelled)
             ->orderByRaw('appointment_time is null')
             ->orderBy('appointment_time')
             ->orderBy('id')

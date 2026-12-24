@@ -1,4 +1,4 @@
-import { APPOINTMENT_TYPES } from '@/config/appointment-types';
+import { getAppointmentTypeLabel } from '@/config/appointment-types';
 import {
   APPOINTMENT_STATUS,
   DOSE_STATUS,
@@ -71,7 +71,7 @@ const getUrgentNote = (
   badge: StatusBadge,
 ): Pick<Section, 'note' | 'noteSx'> => ({
   note: `${count} ${text}`,
-  noteSx: count > 0 ? badge.sx : APPOINTMENT_STATUS.completed.sx,
+  noteSx: count > 0 ? badge.sx : APPOINTMENT_STATUS.arrived.sx,
 });
 
 const getOverdueNote = (items: { is_overdue: boolean }[]) =>
@@ -88,18 +88,16 @@ const getAppointmentSection = (
   emptyText: 'No appointments today',
   count: appointments.filter(({ status }) => status === 'scheduled').length,
   note: `of ${appointments.length} still scheduled`,
-  rows: appointments.map(({ id, patient, appointment_time, type, status }) => {
-    const typeLabel =
-      APPOINTMENT_TYPES.find(({ value }) => value === type)?.label ?? type;
-
-    return {
-      id,
-      href: route('patients.show', patient.id),
-      title: getPatientName(patient),
-      details: `${appointment_time?.slice(0, 5) ?? 'No time'} · ${typeLabel}`,
-      badges: [APPOINTMENT_STATUS[status]],
-    };
-  }),
+  rows: appointments.map(({ id, patient, appointment_time, type, status }) => ({
+    id,
+    href: route('patients.show', {
+      patient: patient.id,
+      section: 'appointments',
+    }),
+    title: getPatientName(patient),
+    details: `${appointment_time?.slice(0, 5) ?? 'No time'} · ${getAppointmentTypeLabel(type)}`,
+    badges: [APPOINTMENT_STATUS[status]],
+  })),
 });
 
 const getVisitSection = (visits: IDashboardVisit[]): Section => ({

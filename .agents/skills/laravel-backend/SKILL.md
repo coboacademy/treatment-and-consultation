@@ -79,6 +79,13 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - The app timezone is UTC. For a calendar date such as "today", use `now(config('app.clinic_timezone'))`.
 - A clock time such as an 08:00 dose is clinic time: build it in the clinic timezone, then call `->setTimezone(config('app.timezone'))` before saving, as `MedicationOrder::generateNextDose()` does.
 
+## Appointments
+- `app/Services/AppointmentService.php` owns booking and every status change. Statuses are in `App\Enums\AppointmentStatus`, with labels in `APPOINTMENT_STATUS` in `resources/js/config/status-badges.ts`. "Not updated" is calculated (Scheduled with a past date), never stored.
+- A doctor or patient cannot have two Scheduled appointments at the same date and time. The service saves first and then checks, inside one transaction.
+- `arrive()` works only on the appointment day. It links the active visit or starts one with `Patient::startVisit()`; a vaccination (`AppointmentType::startsVisit()`) gets no visit.
+- `User::doctors()` lists active users who can create consultations, Admins included. Do not look for a role name.
+- `Appointment::summary()` shapes a row for the list and the patient page. It sends vaccine names only to users with `view_vaccination`.
+
 ## Medicine stock
 - `app/Services/StockService.php` owns every stock change. Call it inside the same transaction as the related save; never write `remaining_quantity` or `stock_movements` elsewhere.
 - Stock movements are never edited or deleted. Fix a mistake with a new movement.

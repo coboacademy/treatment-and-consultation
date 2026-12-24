@@ -3,6 +3,7 @@ import { Deferred } from '@inertiajs/react';
 import type { IPatient } from '@/interfaces';
 
 import TabLoading from './tab-loading';
+import PatientAppointmentsTab from './tabs/appointments';
 import PatientBillingTab from './tabs/billing';
 import MedicalHistory from './tabs/medical-history';
 import VaccinationTab from './tabs/vaccination';
@@ -12,6 +13,7 @@ export type PatientSection =
   | 'medical-history'
   | 'visit-history'
   | 'vaccination'
+  | 'appointments'
   | 'billing';
 
 type Props = {
@@ -41,6 +43,12 @@ const PatientSectionContent = ({
           fallback={<TabLoading />}
         >
           <VaccinationTab patient={patient} />
+        </Deferred>
+      );
+    case 'appointments':
+      return (
+        <Deferred data="patientAppointments" fallback={<TabLoading />}>
+          <PatientAppointmentsTab patient={patient} />
         </Deferred>
       );
     case 'billing':

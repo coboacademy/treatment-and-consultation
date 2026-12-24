@@ -1,49 +1,60 @@
 import { Head, router } from '@inertiajs/react';
-import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
-import { Box, Button, Chip, MenuItem, TextField, Typography } from '@mui/material';
+import { Add, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import {
-  DataGrid,
-  GridActionsCellItem,
-  type GridColDef,
-} from '@mui/x-data-grid';
+  Box,
+  Button,
+  IconButton,
+  MenuItem,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 
+import AppointmentForm from '@/components/appointments/appointment-form';
+import AppointmentGrid from '@/components/appointments/appointment-grid';
 import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
-import { APPOINTMENT_TYPES } from '@/config/appointment-types';
 import { APPOINTMENT_STATUS } from '@/config/status-badges';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IAppointment, IPagination } from '@/interfaces';
-import { formatDate } from '@/utils/format';
-import { getKhmerName } from '@/utils/helpers';
-
-import AppointmentForm from './partials/create-or-edit';
+import type { IAppointment, IDoctor, IPagination } from '@/interfaces';
 
 type Props = {
   appointments: IPagination<IAppointment>;
+  doctors: IDoctor[];
+  today: string;
   search: string | null;
   date: string | null;
   status: string | null;
+  doctor: number | null;
 };
 
 type Filters = {
-  date?: string;
+  date: string;
   status?: string;
+  doctor?: string | number;
 };
 
-const getAppointmentName = ({ patient }: IAppointment) =>
-  patient ? `appointment for ${getKhmerName(patient)}` : 'appointment';
+const ALL_DATES = 'all';
 
-const AppointmentList = ({ appointments, search, date, status }: Props) => {
-  const { openModal, openAlert } = useModal();
+const AppointmentList = ({
+  appointments,
+  doctors,
+  today,
+  search,
+  date,
+  status,
+  doctor,
+}: Props) => {
+  const { openModal } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('appointments.index');
   const filters: Filters = {
-    ...(date && { date }),
+    date: date ?? ALL_DATES,
     ...(status && { status }),
+    ...(doctor && { doctor }),
   };
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
@@ -57,7 +68,7 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
     extraParams: filters,
   });
 
-  const applyFilters = (changes: Filters) => {
+  const applyFilters = (changes: Partial<Filters>) => {
     const params = { search: searchTerm, ...filters, ...changes };
 
     router.get(
@@ -67,130 +78,22 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
     );
   };
 
-  const openAppointmentForm = (appointment?: IAppointment) => {
+  const changeDay = (days: number) =>
+    applyFilters({
+      date: dayjs(date ?? today)
+        .add(days, 'day')
+        .format('YYYY-MM-DD'),
+    });
+
+  const openAppointmentForm = () => {
     openModal({
-      title: appointment
-        ? `Edit ${getAppointmentName(appointment)}`
-        : 'New Appointment',
-      content: <AppointmentForm appointment={appointment} />,
+      title: 'New Appointment',
+      content: (
+        <AppointmentForm mode="create" doctors={doctors} today={today} />
+      ),
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
-
-  const openAppointmentDetail = (appointment: IAppointment) => {
-    openModal({
-      title: `View ${getAppointmentName(appointment)}`,
-      content: <AppointmentForm appointment={appointment} readOnly />,
-      config: { maxWidth: '4xl' },
-    });
-  };
-
-  const handleDelete = (appointment: IAppointment) => {
-    openAlert({
-      message: `Delete ${getAppointmentName(appointment)}?`,
-      description: 'This action cannot be undone.',
-      variant: 'danger',
-      confirmLabel: 'Delete appointment',
-      onConfirm: () =>
-        router.delete(route('appointments.destroy', appointment.id)),
-    });
-  };
-
-  const columns: GridColDef<IAppointment>[] = [
-    {
-      field: 'patient',
-      headerName: 'Patient',
-      flex: 1,
-      minWidth: 180,
-      valueGetter: (_value, row) =>
-        row.patient ? getKhmerName(row.patient) : null,
-    },
-    {
-      field: 'appointment_date',
-      headerName: 'Date',
-      flex: 1,
-      minWidth: 120,
-      valueGetter: (_value, row) => formatDate(row.appointment_date),
-    },
-    {
-      field: 'appointment_time',
-      headerName: 'Time',
-      flex: 1,
-      minWidth: 90,
-    },
-    {
-      field: 'type',
-      headerName: 'Type',
-      flex: 1,
-      minWidth: 130,
-      valueGetter: (_value, row) =>
-        APPOINTMENT_TYPES.find(({ value }) => value === row.type)?.label ??
-        row.type,
-    },
-    {
-      field: 'status',
-      headerName: 'Status',
-      flex: 1,
-      minWidth: 120,
-      renderCell: ({ row }) => {
-        const badge = APPOINTMENT_STATUS[row.status];
-
-        return (
-          <Chip size="small" label={badge?.label ?? row.status} sx={badge?.sx} />
-        );
-      },
-    },
-    {
-      field: 'notes',
-      headerName: 'Notes',
-      flex: 1,
-      minWidth: 200,
-    },
-    {
-      field: 'has_vaccine_alerts',
-      headerName: 'Vaccine',
-      flex: 1,
-      minWidth: 110,
-      renderCell: ({ row }) =>
-        row.has_vaccine_alerts && (
-          <Chip size="small" color="error" label="Due soon" />
-        ),
-    },
-    {
-      field: 'actions',
-      type: 'actions',
-      headerName: 'Actions',
-      width: 150,
-      getActions: ({ row }) =>
-        [
-          <GridActionsCellItem
-            key={`view-${row.id}`}
-            icon={<Visibility sx={{ color: 'text.secondary' }} />}
-            label={`View ${getAppointmentName(row)}`}
-            onClick={() => openAppointmentDetail(row)}
-            showInMenu={false}
-          />,
-          can('update_appointment') && (
-            <GridActionsCellItem
-              key={`edit-${row.id}`}
-              icon={<Edit sx={{ color: 'info.main' }} />}
-              label={`Edit ${getAppointmentName(row)}`}
-              onClick={() => openAppointmentForm(row)}
-              showInMenu={false}
-            />
-          ),
-          can('delete_appointment') && (
-            <GridActionsCellItem
-              key={`delete-${row.id}`}
-              icon={<Delete sx={{ color: 'error.main' }} />}
-              label={`Delete ${getAppointmentName(row)}`}
-              onClick={() => handleDelete(row)}
-              showInMenu={false}
-            />
-          ),
-        ].filter((action) => action !== false),
-    },
-  ];
 
   return (
     <>
@@ -216,40 +119,6 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
               gap: 2,
             }}
           >
-            <DatePicker
-              defaultValue={date ? dayjs(date) : null}
-              format="DD/MM/YYYY"
-              onAccept={(value) =>
-                applyFilters({
-                  date: value?.isValid() ? value.format('YYYY-MM-DD') : '',
-                })
-              }
-              slotProps={{
-                field: { clearable: true },
-                textField: {
-                  size: 'small',
-                  slotProps: { htmlInput: { 'aria-label': 'Filter by date' } },
-                  sx: { width: 180 },
-                },
-              }}
-            />
-            <TextField
-              select
-              value={status ?? ''}
-              onChange={(e) => applyFilters({ status: e.target.value })}
-              slotProps={{
-                select: { displayEmpty: true },
-                htmlInput: { 'aria-label': 'Filter by status' },
-              }}
-              sx={{ width: 150 }}
-            >
-              <MenuItem value="">All statuses</MenuItem>
-              {Object.entries(APPOINTMENT_STATUS).map(([value, { label }]) => (
-                <MenuItem key={value} value={value}>
-                  {label}
-                </MenuItem>
-              ))}
-            </TextField>
             <SearchBar
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -257,7 +126,7 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
             />
             {can('create_appointment') && (
               <Button
-                onClick={() => openAppointmentForm()}
+                onClick={openAppointmentForm}
                 variant="contained"
                 startIcon={<Add sx={{ fontSize: 16 }} />}
               >
@@ -267,10 +136,102 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
           </Box>
         </Box>
 
+        <Box
+          sx={{
+            mt: 2,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          <IconButton
+            aria-label="Previous day"
+            disabled={!date}
+            onClick={() => changeDay(-1)}
+          >
+            <ChevronLeft />
+          </IconButton>
+          <DatePicker
+            value={date ? dayjs(date) : null}
+            format="DD/MM/YYYY"
+            onAccept={(value) =>
+              applyFilters({
+                date: value?.isValid() ? value.format('YYYY-MM-DD') : ALL_DATES,
+              })
+            }
+            slotProps={{
+              textField: {
+                size: 'small',
+                slotProps: { htmlInput: { 'aria-label': 'Filter by date' } },
+                sx: { width: 180 },
+              },
+            }}
+          />
+          <IconButton
+            aria-label="Next day"
+            disabled={!date}
+            onClick={() => changeDay(1)}
+          >
+            <ChevronRight />
+          </IconButton>
+          <Button
+            variant={date === today ? 'subtle' : 'outlined'}
+            color="secondary"
+            aria-pressed={date === today}
+            onClick={() => applyFilters({ date: today })}
+          >
+            Today
+          </Button>
+          <Button
+            variant={date ? 'outlined' : 'subtle'}
+            color="secondary"
+            aria-pressed={!date}
+            onClick={() => applyFilters({ date: ALL_DATES })}
+          >
+            All dates
+          </Button>
+          <TextField
+            select
+            value={doctor ?? ''}
+            onChange={(e) => applyFilters({ doctor: e.target.value })}
+            slotProps={{
+              select: { displayEmpty: true },
+              htmlInput: { 'aria-label': 'Filter by doctor' },
+            }}
+            sx={{ width: 180 }}
+          >
+            <MenuItem value="">All doctors</MenuItem>
+            {doctors.map(({ id, name }) => (
+              <MenuItem key={id} value={id}>
+                {name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            value={status ?? ''}
+            onChange={(e) => applyFilters({ status: e.target.value })}
+            slotProps={{
+              select: { displayEmpty: true },
+              htmlInput: { 'aria-label': 'Filter by status' },
+            }}
+            sx={{ width: 150 }}
+          >
+            <MenuItem value="">All statuses</MenuItem>
+            {Object.entries(APPOINTMENT_STATUS).map(([value, { label }]) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
+
         <Box sx={{ flex: 1, mt: 3, minHeight: 0 }}>
-          <DataGrid
-            rows={appointments.data}
-            columns={columns}
+          <AppointmentGrid
+            appointments={appointments.data}
+            doctors={doctors}
+            today={today}
             rowCount={appointments.total}
             paginationMode="server"
             paginationModel={{
@@ -279,7 +240,6 @@ const AppointmentList = ({ appointments, search, date, status }: Props) => {
             }}
             onPaginationModelChange={handlePaginationModelChange}
             pageSizeOptions={[appointments.per_page]}
-            disableRowSelectionOnClick
             sx={{ height: '100%' }}
           />
         </Box>

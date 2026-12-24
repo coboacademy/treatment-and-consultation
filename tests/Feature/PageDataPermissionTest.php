@@ -48,14 +48,14 @@ class PageDataPermissionTest extends TestCase
         $vaccination = ['vaccineCourses', 'vaccineOptions'];
         $doctor = [
             'medicalHistory', 'activeVisits', 'consultations', 'surveillance', 'paraClinicRequests',
-            'medicationOrders', 'prescription', 'attachments', ...$lookups, ...$vaccination,
+            'medicationOrders', 'prescription', 'attachments', 'patientAppointments', ...$lookups, ...$vaccination,
         ];
 
         return [
             'Admin' => ['Admin', [...$doctor, 'dispensings', 'patientBilling']],
             'Doctor' => ['Doctor', $doctor],
-            'Nurse' => ['Nurse', ['activeVisits', 'surveillance', 'medicationOrders', ...$lookups, ...$vaccination]],
-            'Receptionist' => ['Receptionist', ['activeVisits', 'patientBilling']],
+            'Nurse' => ['Nurse', ['activeVisits', 'surveillance', 'medicationOrders', 'patientAppointments', ...$lookups, ...$vaccination]],
+            'Receptionist' => ['Receptionist', ['activeVisits', 'patientAppointments', 'patientBilling']],
             'Pharmacist' => ['Pharmacist', ['activeVisits', 'prescription', 'dispensings', ...$lookups]],
         ];
     }

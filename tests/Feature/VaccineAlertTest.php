@@ -144,21 +144,18 @@ class VaccineAlertTest extends TestCase
     {
         $dashboard = $this->getDashboardAlerts();
 
-        $this->post(route('appointments.store'), [
+        Appointment::firstOrCreate([
             'patient_id' => $this->patient->id,
-            'appointment_date' => '2026-12-26',
             'appointment_time' => '09:00',
             'type' => 'vaccination',
-        ])->assertSessionHasNoErrors();
+        ], ['appointment_date' => '2026-12-31']);
 
-        $appointment = Appointment::latest('id')->first()->vaccine_alerts ?? [];
-        $shared = array_map(
-            fn (array $alert) => array_diff_key($alert, ['patient' => null, 'is_overdue' => null]),
-            $dashboard,
-        );
+        $appointment = $this->get(route('appointments.index', ['date' => 'all']))
+            ->inertiaProps('appointments.data.0');
 
         $this->assertCount($count, $dashboard);
-        $this->assertEquals($shared, $appointment);
+        $this->assertSame($count > 0, $appointment['has_vaccines_due']);
+        $this->assertEqualsCanonicalizing(array_column($dashboard, 'vaccine_name'), $appointment['vaccines_due']);
 
         return $dashboard;
     }

@@ -10,6 +10,18 @@ The language of a clinic that treats patients, vaccinates them and bills them fo
 One episode of care for a patient, from arrival until it is closed.
 _Avoid_: Encounter, admission
 
+**Appointment**:
+A planned time for one patient to come to the clinic, with an optional doctor. It is Scheduled until the patient has Arrived, it is cancelled, or it becomes a **No Show**.
+_Avoid_: Booking, reservation
+
+**Arrived**:
+The patient came for the **Appointment**. This starts or links a **Visit**, except for a vaccination, which needs none.
+_Avoid_: Completed, checked in
+
+**No Show**:
+An **Appointment** the patient did not come to, marked by staff.
+_Avoid_: Missed, absent
+
 **Vaccine Course**:
 A patient's planned series of doses of one vaccine. It belongs to the patient, not to a **Visit**.
 _Avoid_: Vaccination series, vaccination schedule

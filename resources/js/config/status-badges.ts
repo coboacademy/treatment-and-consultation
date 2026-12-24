@@ -9,7 +9,7 @@ import {
 } from '@mui/material/colors';
 import { darken } from '@mui/material/styles';
 
-import type { StockWarning } from '@/interfaces';
+import type { AppointmentStatus, StockWarning } from '@/interfaces';
 
 export type StatusBadge = {
   label: string;
@@ -56,11 +56,15 @@ export const VISIT_STATUS = {
   not_closed: { label: 'Not closed', sx: warning },
 } satisfies Record<string, StatusBadge>;
 
-export const APPOINTMENT_STATUS: Record<string, StatusBadge> = {
+export const APPOINTMENT_STATUS: Record<
+  AppointmentStatus | 'not_updated',
+  StatusBadge
+> = {
   scheduled: { label: 'Scheduled', sx: info },
-  completed: { label: 'Completed', sx: success },
+  arrived: { label: 'Arrived', sx: success },
   cancelled: { label: 'Cancelled', sx: neutral },
   no_show: { label: 'No Show', sx: error },
+  not_updated: { label: 'Not updated', sx: warning },
 };
 
 export const PAYMENT_STATUS: Record<string, StatusBadge> = {

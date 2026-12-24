@@ -40,10 +40,12 @@ const sections: HelpSection[] = [
     description: 'Schedule and manage patient appointments.',
     link: { href: route('appointments.index'), permission: 'view_appointment' },
     items: [
-      'Create appointments with date, time, and doctor assignment',
-      'View appointments filtered by date, status, or patient search',
-      'Vaccine alerts shown during appointment creation',
-      'Edit or cancel existing appointments',
+      'Book a patient with a date, time, and optional doctor',
+      "See today's appointments first, or filter by date, doctor, status, or patient",
+      'Start a visit when the patient arrives, or mark a vaccination patient as arrived',
+      'Cancel, mark no show, or reschedule an appointment',
+      'Open an appointment to see if a vaccine is due by its date',
+      'Book the next appointment from the patient page',
     ],
   },
   {

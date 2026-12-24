@@ -41,6 +41,11 @@ const PATIENT_SECTIONS: PatientSectionDefinition[] = [
     permission: 'view_vaccination',
   },
   {
+    key: 'appointments',
+    label: 'Appointments',
+    permission: 'view_appointment',
+  },
+  {
     key: 'billing',
     label: 'Billing',
     permission: 'view_billing',

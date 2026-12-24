@@ -7,3 +7,6 @@ export const APPOINTMENT_TYPES: IOption<string>[] = [
   { value: 'checkup', label: 'Checkup' },
   { value: 'other', label: 'Other' },
 ];
+
+export const getAppointmentTypeLabel = (type: string) =>
+  APPOINTMENT_TYPES.find(({ value }) => value === type)?.label ?? type;

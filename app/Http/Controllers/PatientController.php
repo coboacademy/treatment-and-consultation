@@ -7,6 +7,7 @@ use App\Helpers\GazetteerHelper;
 use App\Http\Requests\StorePatientAttachmentRequest;
 use App\Http\Requests\StorePatientRequest;
 use App\Http\Requests\UpdatePatientRequest;
+use App\Models\Appointment;
 use App\Models\Consultation;
 use App\Models\MedicalHistoryEntry;
 use App\Models\MedicationAdministration;
@@ -21,6 +22,7 @@ use App\Models\PatientAttachment;
 use App\Models\PatientSurveillance;
 use App\Models\PrescriptionItem;
 use App\Models\Unit;
+use App\Models\User;
 use App\Models\Vaccine;
 use App\Models\VaccineCourse;
 use App\Models\Visit;
@@ -134,6 +136,9 @@ class PatientController extends Controller
             ...($user->can(Permission::ViewAttachment) ? [
                 'attachments' => Inertia::defer(fn () => ($selectedVisit ?? $patient)->attachments()->with('uploadedBy')->latest()->get()),
             ] : []),
+            ...($user->can(Permission::ViewAppointment) ? [
+                'patientAppointments' => Inertia::defer(fn () => $this->getAppointments($patient, $user), 'appointments'),
+            ] : []),
             ...($user->can(Permission::ViewBilling) ? [
                 'patientBilling' => Inertia::defer(fn () => app(BillingService::class)->patientSummary($patient), 'billing'),
             ] : []),
@@ -214,6 +219,24 @@ class PatientController extends Controller
     private function getTabPage(Request $request, string ...$tabs): int
     {
         return in_array($request->query('tab'), $tabs, true) ? max(1, $request->integer('page', 1)) : 1;
+    }
+
+    /** @return array<string, mixed> */
+    private function getAppointments(Patient $patient, User $user): array
+    {
+        $vaccines = Vaccine::with('ageRules')->get(['id', 'name']);
+
+        return [
+            'appointments' => $patient->appointments()
+                ->withSummary()
+                ->orderByDesc('appointment_date')
+                ->orderBy('appointment_time')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Appointment $appointment) => $appointment->summary($user, $vaccines)),
+            'doctors' => User::query()->doctors()->orderBy('name')->get(['id', 'name']),
+            'today' => Appointment::today(),
+        ];
     }
 
     private function getActiveVisits(Patient $patient): Collection

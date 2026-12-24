@@ -109,7 +109,7 @@ class DashboardTest extends TestCase
     public function test_appointments_are_todays_in_the_clinic_in_time_order_without_cancelled(): void
     {
         $noTime = $this->createAppointment('2026-12-24', null);
-        $late = $this->createAppointment('2026-12-24', '14:00', 'completed');
+        $late = $this->createAppointment('2026-12-24', '14:00', 'arrived');
         $early = $this->createAppointment('2026-12-24', '08:30');
         $this->createAppointment('2026-12-24', '09:00', 'cancelled');
         $this->createAppointment('2026-12-23', '09:00');

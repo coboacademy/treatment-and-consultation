@@ -8,6 +8,7 @@ import type { IAppointmentFormData } from '@/interfaces';
 
 type Props = {
   control: Control<IAppointmentFormData>;
+  today: string;
   readOnly: boolean;
 };
 
@@ -45,27 +46,31 @@ const PickerFrame = ({ error, children }: PickerFrameProps) => (
   </Box>
 );
 
-const AppointmentDateTime = ({ control, readOnly }: Props) => {
+const AppointmentDateTime = ({ control, today, readOnly }: Props) => {
   const { field: dateField, fieldState: dateState } = useController({
     control,
     name: 'appointment_date',
-    rules: { required: 'Please select a date' },
+    rules: { required: readOnly ? false : 'Please select a date' },
   });
   const { field: timeField, fieldState: timeState } = useController({
     control,
     name: 'appointment_time',
-    rules: { required: 'Please select a time' },
+    rules: { required: readOnly ? false : 'Please select a time' },
   });
 
   return (
     <>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        sx={{ alignItems: 'center', gap: 2 }}
+      >
         <PickerFrame error={dateState.error?.message}>
           <DateCalendar
             value={dateField.value ? dayjs(dateField.value) : null}
             onChange={(date) =>
               dateField.onChange(date ? date.format('YYYY-MM-DD') : '')
             }
+            minDate={readOnly ? undefined : dayjs(today)}
             readOnly={readOnly}
             sx={{ mx: 0 }}
           />

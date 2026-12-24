@@ -2,18 +2,22 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AppointmentStatus;
+use App\Http\Requests\Concerns\ValidatesAppointment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 class UpdateAppointmentRequest extends FormRequest
 {
+    use ValidatesAppointment;
+
     public function rules(): array
     {
-        return [
-            'appointment_date' => ['required', 'date'],
-            'appointment_time' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:consultation,vaccination,follow_up,checkup,other'],
-            'status' => ['required', 'string', 'in:scheduled,completed,cancelled,no_show'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ];
+        $appointment = $this->route('appointment');
+        $rules = $this->appointmentRules($appointment, canKeepDate: true);
+
+        return $appointment->status === AppointmentStatus::Scheduled
+            ? $rules
+            : Arr::only($rules, 'notes');
     }
 }

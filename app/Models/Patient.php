@@ -101,6 +101,21 @@ class Patient extends Model
         return $this->hasMany(Visit::class);
     }
 
+    public function startVisit(User $user): Visit
+    {
+        return $this->visits()->create([
+            'type' => 'OPD',
+            'status' => 'active',
+            'created_by' => $user->id,
+        ]);
+    }
+
+    /** @return HasMany<Appointment, $this> */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
     public function vaccinations(): HasMany
     {
         return $this->hasMany(PatientVaccination::class);

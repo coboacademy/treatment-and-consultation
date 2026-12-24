@@ -10,7 +10,7 @@ A dialog interrupts, so first check whether the page itself, or no extra step, w
 | Cannot be undone, or has effects the button name does not make clear | `openAlert` |
 | Easily reversed (resume, activate, toggle, filter) or routine (save, move) | No dialog: do it, then show the flash toast |
 | Create or edit a record; the action needs input, such as a reason | `openModal` with a form, `preventClickAway: true` |
-| The action needs only a reason (void, waive) | `openModal` with `resources/js/components/common/reason-form.tsx` |
+| The action needs only a reason (void, waive) | `openModal` with `resources/js/components/common/reason-form.tsx`; pass `isOptional` when the reason may be empty |
 | Read-only details | `openModal`; backdrop and Esc may close it |
 | Report the result of an action | Toast, never a dialog |
 

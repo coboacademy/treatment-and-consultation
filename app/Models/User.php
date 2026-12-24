@@ -39,6 +39,16 @@ class User extends Authenticatable
         $query->whereNull('deactivated_at');
     }
 
+    /**
+     * @param  Builder<User>  $query
+     */
+    public function scopeDoctors(Builder $query): void
+    {
+        $query->active()->where(fn (Builder $query) => $query
+            ->permission(Permission::CreateConsultation)
+            ->orWhereHas('roles', fn (Builder $query) => $query->where('name', Role::ADMIN)));
+    }
+
     public function isActive(): bool
     {
         return $this->deactivated_at === null;

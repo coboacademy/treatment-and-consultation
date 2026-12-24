@@ -54,6 +54,10 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('store', 'can:create_appointment')
         ->middlewareFor('update', 'can:update_appointment')
         ->middlewareFor('destroy', 'can:delete_appointment');
+    Route::patch('appointments/{appointment}/arrive', [AppointmentController::class, 'arrive'])->name('appointments.arrive')->can('update_appointment');
+    Route::patch('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel')->can('update_appointment');
+    Route::patch('appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])->name('appointments.no-show')->can('update_appointment');
+    Route::patch('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('appointments.reschedule')->can('update_appointment');
 
     Route::get('settings/units', [UnitController::class, 'index'])->name('settings.units.index')->can('view_unit');
     Route::post('settings/units', [UnitController::class, 'store'])->name('settings.units.store')->can('create_unit');

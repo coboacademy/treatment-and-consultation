@@ -20,6 +20,8 @@ type Props = {
   url: string;
   description: string;
   submitLabel: string;
+  cancelLabel?: string;
+  isOptional?: boolean;
   only?: string[];
 };
 
@@ -28,6 +30,8 @@ const ReasonForm = ({
   url,
   description,
   submitLabel,
+  cancelLabel = 'Cancel',
+  isOptional = false,
   only,
 }: Props) => {
   const { closeModal } = useModal();
@@ -73,10 +77,14 @@ const ReasonForm = ({
           control={control}
           name="reason"
           label="Reason"
-          rules={{
-            required: 'Enter a reason',
-            validate: (value) => !!value.trim() || 'Enter a reason',
-          }}
+          rules={
+            isOptional
+              ? undefined
+              : {
+                required: 'Enter a reason',
+                validate: (value) => !!value.trim() || 'Enter a reason',
+              }
+          }
           slotProps={{ htmlInput: { maxLength: 255 } }}
         />
       </DialogContent>
@@ -87,7 +95,7 @@ const ReasonForm = ({
           color="secondary"
           onClick={closeModal}
         >
-          Cancel
+          {cancelLabel}
         </Button>
         <Button
           type="submit"

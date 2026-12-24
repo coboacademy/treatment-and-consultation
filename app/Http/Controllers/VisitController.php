@@ -23,18 +23,14 @@ class VisitController extends Controller
 {
     private const ACTIVE_VISIT_ERROR = 'This patient already has an active visit. Close it before starting a new one.';
 
-    public function store(Patient $patient): RedirectResponse
+    public function store(Request $request, Patient $patient): RedirectResponse
     {
         if ($patient->visits()->where('status', 'active')->exists()) {
             return back()->with('error', self::ACTIVE_VISIT_ERROR);
         }
 
         try {
-            $visit = DB::transaction(fn () => $patient->visits()->create([
-                'type' => 'OPD',
-                'status' => 'active',
-                'created_by' => auth()->id(),
-            ]));
+            $visit = DB::transaction(fn () => $patient->startVisit($request->user()));
         } catch (QueryException $exception) {
             if (str_contains($exception->getMessage(), 'visits_one_active_per_patient')) {
                 return back()->with('error', self::ACTIVE_VISIT_ERROR);
