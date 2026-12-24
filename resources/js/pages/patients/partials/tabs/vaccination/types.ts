@@ -28,8 +28,7 @@ export type VaccineCourse = {
 export type DoseAction = 'record' | 'waive';
 
 export type CourseFormData = {
-  vaccine_id: number | '';
-  route: string;
+  vaccine_id: number | null;
   dates: { date: string }[];
 };
 

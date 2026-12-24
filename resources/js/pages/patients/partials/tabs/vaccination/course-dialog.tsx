@@ -17,8 +17,7 @@ import {
 } from '@mui/material';
 import { useForm, useWatch } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
-import Select from '@/components/forms/select';
+import Autocomplete from '@/components/forms/autocomplete';
 import { setServerErrors } from '@/utils/server-errors';
 
 import CustomSchedule from './partials/custom-schedule';
@@ -37,8 +36,7 @@ type Props = {
 };
 
 const getDefaultCourseValues = (): CourseFormData => ({
-  vaccine_id: '',
-  route: '',
+  vaccine_id: null,
   dates: [{ date: '' }],
 });
 
@@ -77,7 +75,6 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
       {
         vaccine_id: data.vaccine_id,
         schedule_type: scheduleType,
-        route: data.route,
         dates: isStandard
           ? selected.dates
           : data.dates.map(({ date }) => date),
@@ -142,8 +139,8 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
             Vaccine Information
           </Typography>
           <Grid container spacing={3}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Select
+            <Grid size={12}>
+              <Autocomplete
                 control={control}
                 name="vaccine_id"
                 label="Vaccine Name"
@@ -152,14 +149,6 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
                   value: id,
                   label: name,
                 }))}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Input
-                control={control}
-                name="route"
-                label="Route of Administration"
-                slotProps={{ htmlInput: { maxLength: 50 } }}
               />
             </Grid>
             {vaccines.length === 0 && (
