@@ -98,7 +98,8 @@ const MedicineForm = ({ medicine, units }: Props) => {
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Select
+            <Autocomplete
+              disableClearable
               control={control}
               name="dosage_form"
               label="Dosage Form"
