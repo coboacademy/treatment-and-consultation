@@ -1,109 +1,104 @@
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
+
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import Textarea from '@/components/forms/textarea';
-import { IDiagnosticTest, IDiagnosticTestFormData } from '@/interfaces';
-import { useState } from 'react';
-import { router } from '@inertiajs/react';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { useToast } from '@/components/ui/toast';
 import { useModal } from '@/components/ui/modal';
-import { Save } from '@mui/icons-material';
+import type { IDiagnosticTest, IDiagnosticTestFormData } from '@/interfaces';
 
-interface DiagnosticTestFormProps {
+type Props = {
   diagnosticTest?: IDiagnosticTest;
-}
+};
 
-const DiagnosticTestForm = ({ diagnosticTest }: DiagnosticTestFormProps) => {
+const getDefaultDiagnosticTestValues = (
+  diagnosticTest?: IDiagnosticTest,
+): IDiagnosticTestFormData => ({
+  name: diagnosticTest?.name ?? '',
+  price: diagnosticTest?.price ?? null,
+  description: diagnosticTest?.description ?? '',
+});
+
+const DiagnosticTestForm = ({ diagnosticTest }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<IDiagnosticTestFormData>({
-    defaultValues: diagnosticTest,
+  const { control, handleSubmit, setError } = useForm<IDiagnosticTestFormData>({
+    defaultValues: getDefaultDiagnosticTestValues(diagnosticTest),
   });
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (errors: Record<string, string>) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<IDiagnosticTestFormData>, {
+            type: 'server',
+            message,
+          });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    };
+
     if (diagnosticTest) {
       router.put(
-        `/settings/diagnostic-tests/${diagnosticTest.id}`,
+        route('diagnostic-tests.update', diagnosticTest.id),
         { ...data },
-        {
-          onSuccess: () => {
-            closeModal();
-          },
-          onFinish: () => {
-            setIsProcessing(false);
-          },
-        },
+        visitOptions,
       );
 
       return;
     }
 
-    router.post(
-      '/settings/diagnostic-tests',
-      { ...data },
-      {
-        onSuccess: () => {
-          closeModal();
-        },
-        onError: (errors) => {
-          if (errors.name) {
-            toast('Unable to create diagnostic test', {
-              variant: 'error',
-              description: errors.name,
-            });
-          }
-        },
-        onFinish: () => {
-          setIsProcessing(false);
-        },
-      },
-    );
+    router.post(route('diagnostic-tests.store'), { ...data }, visitOptions);
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Grid container spacing={2}>
-          <Grid size={{ md: 12 }}>
+      <DialogContent dividers>
+        <Grid container spacing={3}>
+          <Grid size={12}>
             <Input
-              label="Name"
               control={control}
-              placeholder="e.g. CBC"
               name="name"
+              label="Name"
+              placeholder="e.g. CBC"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 12 }}>
+          <Grid size={12}>
             <NumberInput
-              label="Price ($)"
               control={control}
               name="price"
+              label="Price ($)"
               placeholder="e.g. 12.50"
               rules={{
                 required: 'This field is required',
-                validate: (value) =>
-                  value == null ||
-                  value === '' ||
-                  /^\d*\.?\d+$/.test(String(value)) ||
-                  'Enter a valid number',
+                min: { value: 0, message: 'Enter a price of 0 or more' },
               }}
               slotProps={{ htmlInput: { step: '0.01', min: '0' } }}
             />
           </Grid>
-          <Grid size={{ md: 12 }}>
+          <Grid size={12}>
             <Textarea
-              label="Description"
               control={control}
               name="description"
+              label="Description"
             />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={() => closeModal()} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
         <Button
@@ -112,7 +107,7 @@ const DiagnosticTestForm = ({ diagnosticTest }: DiagnosticTestFormProps) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          Save
+          {diagnosticTest ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>

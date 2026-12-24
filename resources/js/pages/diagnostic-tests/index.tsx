@@ -1,50 +1,43 @@
-import { usePage, router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { useModal } from '@/components/ui/modal';
-import { Edit as Pencil, Add as Plus } from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import DiagnosticTestForm from './partials/create-or-edit';
-import { IDiagnosticTest, IPagination } from '@/interfaces';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
-  type GridColDef,
   GridActionsCellItem,
+  type GridColDef,
 } from '@mui/x-data-grid';
-import { usePagination } from '@/hooks/use-pagination';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import { usePermissions } from '@/hooks/use-permissions';
-import SearchBar from '@/components/common/search-bar';
-import { formatCreatedDateTime } from '@/utils/format';
-import { Box, Typography, Button, Stack } from '@mui/material';
 
-const DiagnosticTests = () => {
+import SearchBar from '@/components/common/search-bar';
+import { useModal } from '@/components/ui/modal';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
+import type { IDiagnosticTest, IPagination } from '@/interfaces';
+import { formatCreatedDateTime } from '@/utils/format';
+import DiagnosticTestForm from './partials/create-or-edit';
+
+type Props = {
+  diagnosticTests: IPagination<IDiagnosticTest>;
+  search: string | null;
+};
+
+const DiagnosticTestList = ({ diagnosticTests, search }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
-  const { diagnosticTests, search: searchProp } = usePage<{
-    diagnosticTests: IPagination<IDiagnosticTest>;
-    search: string | null;
-  }>().props;
+  const indexUrl = route('diagnostic-tests.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/settings/diagnostic-tests',
-    searchProp,
+    route: indexUrl,
+    searchProp: search,
   });
 
   const handlePaginationModelChange = usePagination({
-    route: '/settings/diagnostic-tests',
-    search: searchProp,
+    route: indexUrl,
+    search,
   });
 
-  const handleCreate = () => {
+  const openDiagnosticTestForm = (diagnosticTest?: IDiagnosticTest) => {
     openModal({
-      title: 'New Diagnostic Test',
-      content: <DiagnosticTestForm />,
-      config: { preventClickAway: true, maxWidth: 'sm' },
-    });
-  };
-
-  const handleEdit = (diagnosticTest: IDiagnosticTest) => {
-    openModal({
-      title: 'Edit Diagnostic Test',
+      title: diagnosticTest ? `Edit ${diagnosticTest.name}` : 'New Diagnostic Test',
       content: <DiagnosticTestForm diagnosticTest={diagnosticTest} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
@@ -52,67 +45,64 @@ const DiagnosticTests = () => {
 
   const handleDelete = (diagnosticTest: IDiagnosticTest) => {
     openAlert({
-      message: 'Delete this diagnostic test?',
+      message: `Delete ${diagnosticTest.name}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete diagnostic test',
       onConfirm: () =>
-        router.delete(`/settings/diagnostic-tests/${diagnosticTest.id}`),
+        router.delete(route('diagnostic-tests.destroy', diagnosticTest.id)),
     });
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<IDiagnosticTest>[] = [
     {
       field: 'name',
-      headerName: 'ឈ្មោះ',
+      headerName: 'Name',
       flex: 1,
-      minWidth: 500,
+      minWidth: 180,
     },
     {
       field: 'price',
-      headerName: 'តម្លៃ',
+      headerName: 'Price',
       flex: 1,
-      minWidth: 200,
-      valueGetter: (_value, row: IDiagnosticTest) => `$${row.price.toFixed(2)}`,
+      minWidth: 120,
+      valueGetter: (_value, row) => `$${row.price.toFixed(2)}`,
     },
     {
       field: 'description',
-      headerName: 'ការពិពណ៌នា',
+      headerName: 'Description',
       flex: 1,
-      minWidth: 500,
+      minWidth: 220,
     },
     {
       field: 'created_at',
-      headerName: 'កាលបរិច្ឆេទបង្កើត',
+      headerName: 'Created',
       flex: 1,
       minWidth: 180,
-      valueGetter: (_value, row: IDiagnosticTest) =>
-        formatCreatedDateTime(row.created_at),
+      valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
       field: 'actions',
       type: 'actions',
-      headerName: 'សកម្មភាព',
+      headerName: 'Actions',
       width: 150,
-      minWidth: 150,
-      maxWidth: 150,
-      getActions: (params) =>
+      getActions: ({ row }) =>
         [
           can('update_diagnostic_test') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
-              icon={<Pencil sx={{ color: 'info.main' }} />}
-              label={`Edit ${params.row.name}`}
-              onClick={() => handleEdit(params.row as IDiagnosticTest)}
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${row.name}`}
+              onClick={() => openDiagnosticTestForm(row)}
               showInMenu={false}
             />
           ),
           can('delete_diagnostic_test') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ color: 'error.main' }} />}
-              label={`Delete ${params.row.name}`}
-              onClick={() => handleDelete(params.row as IDiagnosticTest)}
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${row.name}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
@@ -123,7 +113,9 @@ const DiagnosticTests = () => {
   return (
     <>
       <Head title="Diagnostic Tests" />
-      <Stack sx={{ p: 4, height: '100%' }}>
+      <Box
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -136,21 +128,23 @@ const DiagnosticTests = () => {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1,
+              justifyContent: 'center',
+              gap: 2,
             }}
           >
             <SearchBar
+              sx={{ width: 350 }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search diagnostic test"
+              placeholder="Search diagnostic tests"
             />
             {can('create_diagnostic_test') && (
               <Button
-                onClick={handleCreate}
+                onClick={() => openDiagnosticTestForm()}
                 variant="contained"
-                startIcon={<Plus sx={{ fontSize: 16 }} />}
+                startIcon={<Add sx={{ fontSize: 16 }} />}
               >
-                New
+                New Diagnostic Test
               </Button>
             )}
           </Box>
@@ -167,14 +161,14 @@ const DiagnosticTests = () => {
               pageSize: diagnosticTests.per_page,
             }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={[20]}
+            pageSizeOptions={[diagnosticTests.per_page]}
             disableRowSelectionOnClick
             sx={{ height: '100%' }}
           />
         </Box>
-      </Stack>
+      </Box>
     </>
   );
 };
 
-export default DiagnosticTests;
+export default DiagnosticTestList;
