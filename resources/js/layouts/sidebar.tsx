@@ -10,6 +10,7 @@ import {
   ExpandMore as ChevronDown,
   Logout,
   MoreVert,
+  Settings,
 } from '@mui/icons-material';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
@@ -60,10 +61,11 @@ const Sidebar = () => {
   });
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const isMenuOpen = Boolean(menuAnchorEl);
+
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
-    event.stopPropagation();
     setMenuAnchorEl(event.currentTarget);
   };
+
   const closeMenu = () => setMenuAnchorEl(null);
   const toggleSection = (label: string) => {
     setExpandedSections((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -316,23 +318,27 @@ const Sidebar = () => {
           py: 1.25,
           '@media (max-width:1170px)': {
             px: 0.5,
-            '& .MuiListItemText-root': { display: 'none' },
-            '& .MuiListItemButton-root': { justifyContent: 'center', px: 0.5 },
             '& .MuiAvatar-root': { mr: 0 },
           },
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <ListItemButton
-            onClick={() => router.visit(route('profile.edit'))}
-            aria-label={`Profile: ${user?.name ?? 'User'}`}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+            '@media (max-width:1170px)': { flexDirection: 'column' },
+          }}
+        >
+          <Box
             sx={{
-              borderRadius: 2,
+              display: 'flex',
+              alignItems: 'center',
               px: 1.5,
               py: 1,
               flex: 1,
               minWidth: 0,
-              '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.06) },
+              '@media (max-width:1170px)': { p: 0 },
             }}
           >
             <Avatar
@@ -348,7 +354,12 @@ const Sidebar = () => {
             >
               {(user?.name ?? 'U').charAt(0).toUpperCase()}
             </Avatar>
-            <Box sx={{ minWidth: 0 }}>
+            <Box
+              sx={{
+                minWidth: 0,
+                '@media (max-width:1170px)': { display: 'none' },
+              }}
+            >
               <Typography
                 sx={{
                   color: theme.palette.text.primary,
@@ -370,10 +381,12 @@ const Sidebar = () => {
                 {user?.email ?? ''}
               </Typography>
             </Box>
-          </ListItemButton>
+          </Box>
           <IconButton
-            aria-label={'More options'}
-            aria-haspopup="true"
+            id="sidebar-profile-menu-button"
+            aria-label="Profile options"
+            aria-haspopup="menu"
+            aria-controls={isMenuOpen ? 'sidebar-profile-menu' : undefined}
             aria-expanded={isMenuOpen ? 'true' : undefined}
             onClick={openMenu}
             sx={{ color: theme.palette.text.secondary, flexShrink: 0 }}
@@ -387,8 +400,23 @@ const Sidebar = () => {
           onClose={closeMenu}
           anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
           transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-          slotProps={{ paper: { sx: { minWidth: 180 } } }}
+          slotProps={{
+            list: {
+              id: 'sidebar-profile-menu',
+              'aria-labelledby': 'sidebar-profile-menu-button',
+            },
+            paper: { sx: { minWidth: 180 } },
+          }}
         >
+          <MenuItem
+            component={SidebarLink as React.ElementType}
+            href={route('profile.edit')}
+            onClick={closeMenu}
+            sx={{ gap: 1.5 }}
+          >
+            <Settings fontSize="small" />
+            <Typography>Settings</Typography>
+          </MenuItem>
           <MenuItem
             onClick={handleLogout}
             sx={{

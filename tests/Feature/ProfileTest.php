@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -18,7 +19,21 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->get('/profile');
 
-        $response->assertOk();
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('profile/edit')
+            ->where('roles', []));
+    }
+
+    public function test_profile_shows_the_signed_in_users_roles(): void
+    {
+        $user = User::factory()->create()->assignRole('Nurse');
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('profile/edit')
+                ->where('roles', ['Nurse']));
     }
 
     public function test_profile_information_can_be_updated(): void

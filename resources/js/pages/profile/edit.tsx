@@ -1,15 +1,16 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Avatar, Box, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Card, Stack, Typography } from '@mui/material';
 
 import UpdatePasswordForm from './partials/update-password-form';
 import UpdateProfileInformationForm from './partials/update-profile-information-form';
 
 type Props = {
   mustVerifyEmail: boolean;
+  roles: string[];
   status?: string;
 };
 
-const Edit = ({ mustVerifyEmail, status }: Props) => {
+const Edit = ({ mustVerifyEmail, roles, status }: Props) => {
   const { user } = usePage().props.auth;
 
   return (
@@ -38,6 +39,18 @@ const Edit = ({ mustVerifyEmail, status }: Props) => {
           </Box>
         </Stack>
         <Stack spacing={3}>
+          <Card component="dl" sx={{ m: 0, p: { xs: 2, sm: 3 } }}>
+            <Typography component="dt" variant="body2" color="text.secondary">
+              {roles.length > 1 ? 'Roles' : 'Role'}
+            </Typography>
+            <Typography
+              component="dd"
+              variant="h6"
+              sx={{ m: 0, fontWeight: 700, overflowWrap: 'anywhere' }}
+            >
+              {roles.join(', ') || 'No role assigned'}
+            </Typography>
+          </Card>
           <UpdateProfileInformationForm
             mustVerifyEmail={mustVerifyEmail}
             status={status}
