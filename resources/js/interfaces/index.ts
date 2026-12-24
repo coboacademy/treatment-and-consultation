@@ -26,4 +26,3 @@ export * from './unit';
 export * from './user-account';
 export * from './vaccine';
 export * from './visit';
-export * from './visit-billing';

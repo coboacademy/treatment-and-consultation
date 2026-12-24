@@ -160,7 +160,6 @@ class VaccineDoseChargeTest extends TestCase
                 ->missing('patientBilling')
                 ->loadDeferredProps(fn (Assert $page) => $page
                     ->missing('patientBilling')
-                    ->missing('billing')
                     ->has('vaccineCourses', 1)
                     ->has('vaccineOptions', 1)
                     ->where('vaccineCourses', fn ($courses) => ! str_contains($courses->toJson(), '98.76'))

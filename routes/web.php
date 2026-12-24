@@ -32,7 +32,6 @@ use App\Http\Controllers\UserStatusController;
 use App\Http\Controllers\VaccineController;
 use App\Http\Controllers\VaccineCourseController;
 use App\Http\Controllers\VaccineCourseDoseController;
-use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -184,9 +183,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('visits/{visit}', [VisitController::class, 'show'])->name('visits.show')->can('view_patient')->can('view_visit');
     Route::patch('visits/{visit}/admit', [VisitController::class, 'admit'])->name('visits.admit')->can('update_visit');
     Route::patch('visits/{visit}/close', [VisitController::class, 'close'])->name('visits.close')->can('update_visit');
-
-    Route::get('visits/{visit}/billing', [VisitBillingController::class, 'show'])->name('visits.billing.show')->can('view_billing');
-    Route::patch('visits/{visit}/billing', [VisitBillingController::class, 'update'])->name('visits.billing.update')->can('update_billing');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -7,7 +7,6 @@ import {
   MedicalServices,
   Medication,
   MonitorHeart,
-  ReceiptLong,
 } from '@mui/icons-material';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import type { ElementType, SyntheticEvent } from 'react';
@@ -20,7 +19,6 @@ import { changePatientView } from '@/pages/patients/partials/patient-navigation'
 import type { Permission } from '@/types';
 
 import AttachmentsTab from './tabs/attachment';
-import BillingTab from './tabs/billing';
 import ConsultationTab from './tabs/consultation';
 import DispensingTab from './tabs/dispensing';
 import MedicationAdministrationTab from './tabs/medication-administration';
@@ -37,8 +35,7 @@ type VisitTab =
   | 'dispensing'
   | 'para-clinic'
   | 'attachment'
-  | 'surveillance'
-  | 'billing';
+  | 'surveillance';
 
 type VisitTabDefinition = {
   key: VisitTab;
@@ -88,12 +85,6 @@ const VISIT_TABS: VisitTabDefinition[] = [
     permission: 'view_attachment',
     label: 'Attachment',
     icon: AttachFile,
-  },
-  {
-    key: 'billing',
-    permission: 'view_billing',
-    label: 'Billing',
-    icon: ReceiptLong,
   },
   {
     key: 'medication-orders',
@@ -181,12 +172,6 @@ const VisitTabContent = ({
       return (
         <Deferred data="surveillance" fallback={<TabLoading />}>
           <SurveillanceTab patientId={patient.id} visitId={visit.id} />
-        </Deferred>
-      );
-    case 'billing':
-      return (
-        <Deferred data="billing" fallback={<TabLoading />}>
-          <BillingTab visitId={visit.id} />
         </Deferred>
       );
   }

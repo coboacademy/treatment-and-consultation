@@ -16,7 +16,7 @@ import PrintToolbar from '@/pages/patients/partials/print-toolbar';
 import { formatDate, formatPhoneNumber, formatPrice } from '@/utils/format';
 import { calculateAge, getKhmerName } from '@/utils/helpers';
 
-import { PAYMENT_METHODS } from './billing-options';
+import { getPaymentMethod } from './billing-options';
 import InvoiceTotals from './invoice-totals';
 
 type Props = {
@@ -147,8 +147,8 @@ const InvoicePrint = ({ onClose, patient, invoice }: Props) => {
               {payments.map((payment) => (
                 <TableRow key={payment.id}>
                   <TableCell>{formatDate(payment.date)}</TableCell>
-                  <TableCell>{PAYMENT_METHODS[payment.method]}</TableCell>
-                  <TableCell>{payment.received_by}</TableCell>
+                  <TableCell>{getPaymentMethod(payment.method)}</TableCell>
+                  <TableCell>{payment.received_by ?? 'Not recorded'}</TableCell>
                   <TableCell align="right">
                     {formatPrice(payment.amount)}
                   </TableCell>

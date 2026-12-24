@@ -23,7 +23,7 @@ import {
   formatPrice,
 } from '@/utils/format';
 
-import { PAYMENT_METHODS } from './billing-options';
+import { getPaymentMethod, MOVED_FROM_VISIT } from './billing-options';
 import InvoicePrintDialog from './invoice-print-dialog';
 import InvoiceTotals from './invoice-totals';
 import PaymentForm from './payment-form';
@@ -137,7 +137,7 @@ const InvoiceDetails = ({
             <Chip label={status.label} size="small" sx={status.sx} />
           </Stack>
           <Typography variant="body2" color="text.secondary">
-            {`${formatDate(invoice.date)} · Created by ${invoice.created_by}`}
+            {`${formatDate(invoice.date)} · ${invoice.created_by ? `Created by ${invoice.created_by}` : MOVED_FROM_VISIT}`}
           </Typography>
         </Stack>
         <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
@@ -236,8 +236,8 @@ const InvoiceDetails = ({
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>
                     {formatDate(payment.date)}
                   </TableCell>
-                  <TableCell>{PAYMENT_METHODS[payment.method]}</TableCell>
-                  <TableCell>{payment.received_by}</TableCell>
+                  <TableCell>{getPaymentMethod(payment.method)}</TableCell>
+                  <TableCell>{payment.received_by ?? 'Not recorded'}</TableCell>
                   {hasVoidedPayments && (
                     <TableCell sx={{ overflowWrap: 'anywhere' }}>
                       {payment.voided ? (

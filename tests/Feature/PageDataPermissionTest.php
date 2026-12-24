@@ -26,7 +26,7 @@ class PageDataPermissionTest extends TestCase
         $author = User::factory()->create();
         $this->patient = Patient::factory()->create(['allergy' => null]);
         $this->visit = $this->patient->visits()->create([
-            'type' => 'IPD', 'status' => 'active', 'created_by' => $author->id, 'paid_amount' => 25,
+            'type' => 'IPD', 'status' => 'active', 'created_by' => $author->id,
         ]);
         $this->patient->consultations()->create([
             'visit_id' => $this->visit->id, 'chief_complaint' => 'Fever', 'diagnosis' => 'Malaria',
@@ -52,10 +52,10 @@ class PageDataPermissionTest extends TestCase
         ];
 
         return [
-            'Admin' => ['Admin', [...$doctor, 'dispensings', 'billing', 'patientBilling']],
+            'Admin' => ['Admin', [...$doctor, 'dispensings', 'patientBilling']],
             'Doctor' => ['Doctor', $doctor],
             'Nurse' => ['Nurse', ['activeVisits', 'surveillance', 'medicationOrders', ...$lookups, ...$vaccination]],
-            'Receptionist' => ['Receptionist', ['activeVisits', 'billing', 'patientBilling']],
+            'Receptionist' => ['Receptionist', ['activeVisits', 'patientBilling']],
             'Pharmacist' => ['Pharmacist', ['activeVisits', 'prescription', 'dispensings', ...$lookups]],
         ];
     }
@@ -84,7 +84,7 @@ class PageDataPermissionTest extends TestCase
         $this->actingAs($receptionist)->get(route('patients.show', $this->patient))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('latestWeight', null)
-                ->where('selectedVisit.paid_amount', fn ($amount) => (float) $amount === 25.0)
+                ->missing('selectedVisit.paid_amount')
                 ->loadDeferredProps(fn (Assert $page) => $page->where('consultationDiagnoses', [])));
 
         $this->actingAs($doctor)->get(route('patients.show', $this->patient))

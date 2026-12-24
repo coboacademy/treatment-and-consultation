@@ -75,7 +75,6 @@ class PatientController extends Controller
 
         $allVisits = $canViewVisits
             ? $patient->visits()->with('createdBy')->latest()->orderByDesc('id')->get()
-                ->each(fn (Visit $visit) => $visit->hideBillingFrom($user))
             : collect();
 
         $selectedVisit = $allVisits->firstWhere('id', $request->integer('visit'))
@@ -136,7 +135,6 @@ class PatientController extends Controller
                 'attachments' => Inertia::defer(fn () => ($selectedVisit ?? $patient)->attachments()->with('uploadedBy')->latest()->get()),
             ] : []),
             ...($user->can(Permission::ViewBilling) ? [
-                'billing' => Inertia::defer(fn () => $selectedVisit?->billingSummary()),
                 'patientBilling' => Inertia::defer(fn () => app(BillingService::class)->patientSummary($patient), 'billing'),
             ] : []),
         ]);

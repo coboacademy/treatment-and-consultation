@@ -373,7 +373,7 @@ class BillingService
             'discount_reason' => $invoice->discount_reason,
             'total' => (float) $invoice->total,
             'balance' => $this->balance($invoice),
-            'created_by' => $invoice->createdBy->name,
+            'created_by' => $invoice->createdBy?->name,
             'voided' => $this->decision($invoice->voidedBy, $invoice->voided_at, $invoice->void_reason),
             'lines' => $invoice->lines->map(fn (InvoiceLine $line) => [
                 'id' => $line->id,
@@ -384,9 +384,9 @@ class BillingService
             'payments' => $invoice->payments->map(fn (Payment $payment) => [
                 'id' => $payment->id,
                 'amount' => (float) $payment->amount,
-                'method' => $payment->method->value,
+                'method' => $payment->method?->value,
                 'date' => $payment->date->toDateString(),
-                'received_by' => $payment->receivedBy->name,
+                'received_by' => $payment->receivedBy?->name,
                 'voided' => $this->decision($payment->voidedBy, $payment->voided_at, $payment->void_reason),
             ])->all(),
         ];

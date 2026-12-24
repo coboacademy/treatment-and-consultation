@@ -11,7 +11,10 @@ export interface ICharge {
     | 'consultation'
     | 'medicine_dispensing'
     | 'para_clinic_request'
-    | 'vaccine_course_dose';
+    | 'vaccine_course_dose'
+    | 'patient_vaccination'
+    | 'patient_vaccine_package'
+    | 'vaccination_visit_outcome';
   description: string;
   amount: number | null;
   date: string;
@@ -33,9 +36,9 @@ export type PaymentMethod = 'cash' | 'bank_transfer' | 'card';
 export interface IPayment {
   id: number;
   amount: number;
-  method: PaymentMethod;
+  method: PaymentMethod | null;
   date: string;
-  received_by: string;
+  received_by: string | null;
   voided: IBillingDecision | null;
 }
 
@@ -49,7 +52,7 @@ export interface IInvoice {
   discount_reason: string | null;
   total: number;
   balance: number;
-  created_by: string;
+  created_by: string | null;
   voided: IBillingDecision | null;
   lines: IInvoiceLine[];
   payments: IPayment[];
