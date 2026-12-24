@@ -32,6 +32,8 @@ class Patient extends Model
 {
     use Autocompletable, HasFactory, SoftDeletes;
 
+    public const NAME_FIELDS = ['id', 'khmer_first_name', 'khmer_last_name', 'first_name', 'last_name'];
+
     public array $autocompleteSearchable = [
         'khmer_first_name',
         'khmer_last_name',
@@ -155,7 +157,8 @@ class Patient extends Model
 
     public function nextDoseForVaccine(Vaccine $vaccine): array
     {
-        $ageDays = (int) $this->date_of_birth->diffInDays(now());
+        $today = now(config('app.clinic_timezone'))->toDateString();
+        $ageDays = (int) $this->date_of_birth->diffInDays($today);
 
         $rule = $vaccine->ageRules
             ->sortBy(fn (VaccineAgeRule $r) => VaccineAgeRule::toDays($r->min_age, $r->min_age_unit))
@@ -204,7 +207,7 @@ class Patient extends Model
         }
 
         if ($dosesCompleted === 0) {
-            $dueDate = now();
+            $dueDate = Carbon::parse($today);
         } else {
             $countsFromFirst = ($nextDoseDef['interval_from'] ?? null) === 'first';
             $firstDose = $vaccinations->firstWhere('dose_number', 1);

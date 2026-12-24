@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
 
 class BillingService
 {
+    private const PAYMENT_WEEKS = 8;
+
     public function syncCharge(Consultation|MedicineDispensing|ParaClinicRequest $source, float $previousFee = 0): void
     {
         $charge = $this->chargeFor($source)->first();
@@ -327,6 +329,48 @@ class BillingService
         $sequence->increment('last_number');
 
         return sprintf('INV-%d-%05d', $year, $sequence->value('last_number'));
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function unpaidInvoices(): array
+    {
+        return Invoice::query()
+            ->with(['patient', 'payments'])
+            ->whereHas('patient')
+            ->whereNull('voided_at')
+            ->where('total', '>', Payment::query()
+                ->whereNull('voided_at')
+                ->whereColumn('invoice_id', 'invoices.id')
+                ->selectRaw('round(coalesce(sum(amount), 0), 2)'))
+            ->orderBy('date')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Invoice $invoice) => [
+                'id' => $invoice->id,
+                'number' => $invoice->number,
+                'date' => $invoice->date->toDateString(),
+                'status' => $this->status($invoice),
+                'balance' => $this->balance($invoice),
+                'patient' => $invoice->patient->only(Patient::NAME_FIELDS),
+            ])
+            ->all();
+    }
+
+    /** @return list<array{week_start: string, total: float}> */
+    public function weeklyPayments(): array
+    {
+        $firstWeek = now(config('app.clinic_timezone'))->startOfWeek(CarbonInterface::MONDAY)->subWeeks(self::PAYMENT_WEEKS - 1);
+        $payments = Payment::query()
+            ->whereNull('voided_at')
+            ->whereDate('date', '>=', $firstWeek->toDateString())
+            ->get(['amount', 'date'])
+            ->groupBy(fn (Payment $payment) => $payment->date->startOfWeek(CarbonInterface::MONDAY)->toDateString());
+
+        return array_map(function (int $week) use ($firstWeek, $payments) {
+            $weekStart = $firstWeek->copy()->addWeeks($week)->toDateString();
+
+            return ['week_start' => $weekStart, 'total' => round((float) $payments->get($weekStart)?->sum('amount'), 2)];
+        }, range(0, self::PAYMENT_WEEKS - 1));
     }
 
     private function lockInvoice(Invoice $invoice): void

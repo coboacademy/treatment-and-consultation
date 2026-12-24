@@ -11,7 +11,7 @@ import { darken } from '@mui/material/styles';
 
 import type { StockWarning } from '@/interfaces';
 
-type StatusBadge = {
+export type StatusBadge = {
   label: string;
   sx: { bgcolor: string; color: string };
 };
@@ -53,6 +53,7 @@ export const VISIT_STATUS = {
     label: 'Discharged',
     sx: neutral,
   },
+  not_closed: { label: 'Not closed', sx: warning },
 } satisfies Record<string, StatusBadge>;
 
 export const APPOINTMENT_STATUS: Record<string, StatusBadge> = {

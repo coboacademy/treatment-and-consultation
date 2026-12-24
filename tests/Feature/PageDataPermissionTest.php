@@ -132,11 +132,12 @@ class PageDataPermissionTest extends TestCase
     {
         $this->actingAs(User::factory()->create()->assignRole('Receptionist'))->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('patientCount', 1)->where('vaccinationDueAlerts', null));
+                ->has('appointments')->has('openVisits')->has('unpaidInvoices')
+                ->whereNull('dosesDue')->whereNull('vaccinationDueAlerts')->whereNull('stockWarnings'));
 
         $this->actingAs(User::factory()->create()->givePermissionTo('view_dashboard', 'view_vaccination'))->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('patientCount', null)->where('vaccinationDueAlerts', null));
+                ->whereNull('vaccinationDueAlerts'));
 
         $this->actingAs(User::factory()->create()->assignRole('Nurse'))->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->where('vaccinationDueAlerts', []));

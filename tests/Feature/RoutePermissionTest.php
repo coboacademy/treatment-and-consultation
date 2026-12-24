@@ -87,8 +87,8 @@ class RoutePermissionTest extends TestCase
     {
         $open = ['dashboard', 'patients.index'];
         $pages = [
-            'Doctor' => [],
-            'Nurse' => [],
+            'Doctor' => ['appointments.index'],
+            'Nurse' => ['appointments.index'],
             'Receptionist' => ['appointments.index'],
             'Pharmacist' => ['medicines.index', 'purchases.index', 'purchases.create', 'settings.suppliers.index'],
         ];

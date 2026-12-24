@@ -1,237 +1,61 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { IDashboardVaccinationAlert } from '@/interfaces';
-import {
-  WarningAmber as AlertTriangle,
-  AccessTime as Clock,
-  Vaccines as Syringe,
-  CheckCircleOutlined as CheckCircle2,
-  Group as Users,
-} from '@mui/icons-material';
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
+import { Head, usePoll } from '@inertiajs/react';
+import { Box, Grid, Typography } from '@mui/material';
+import { grey } from '@mui/material/colors';
 
-const Dashboard = () => {
-  const { vaccinationDueAlerts, patientCount } = usePage<{
-    vaccinationDueAlerts: IDashboardVaccinationAlert[] | null;
-    patientCount: number | null;
-  }>().props;
+import DashboardSection from './partials/dashboard-section';
+import { getDashboardSections, type DashboardData } from './partials/sections';
+import SummaryStrip from './partials/summary-strip';
+import VisitTrendChart from './partials/visit-trend-chart';
+import WeeklyPaymentsChart from './partials/weekly-payments-chart';
+
+const REFRESH_INTERVAL = 60_000;
+
+const Dashboard = (props: DashboardData) => {
+  usePoll(REFRESH_INTERVAL);
+
+  const { visitTrend, weeklyPayments } = props;
+  const sections = getDashboardSections(props);
+
   return (
     <>
       <Head title="Dashboard" />
-      <Box sx={{ p: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
+      <Box sx={{ p: 3, minHeight: '100%', bgcolor: grey[100] }}>
+        <Typography variant="h3" component="h1" sx={{ mb: 3, fontWeight: 'regular' }}>
           Dashboard
         </Typography>
-        <Typography variant="body2" color="primary" sx={{ mb: 3 }}>
-          Overview of your clinic
-        </Typography>
-        {patientCount !== null && (
-          <Paper
-            component={Link as React.ElementType}
-            href={route('patients.index')}
-            variant="outlined"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 2,
-              p: 2,
-              pr: 4,
-              mb: 3,
-              borderRadius: 2,
-              textDecoration: 'none',
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                bgcolor: 'action.selected',
-                color: 'primary.main',
-              }}
-            >
-              <Users sx={{ fontSize: 24 }} />
-            </Box>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-                {patientCount}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Total Patients
-              </Typography>
-            </Box>
-          </Paper>
+        {sections.length === 0 ? (
+          <Typography sx={{ color: 'text.secondary' }}>
+            Your role does not include any part of the dashboard.
+          </Typography>
+        ) : (
+          <SummaryStrip items={sections} />
         )}
-        {vaccinationDueAlerts !== null && (
-          <VaccinationDueAlerts alerts={vaccinationDueAlerts} />
-        )}
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+          {visitTrend && (
+            <Grid size={{ xs: 12, lg: weeklyPayments ? 7 : 12 }}>
+              <VisitTrendChart days={visitTrend} />
+            </Grid>
+          )}
+          {weeklyPayments && (
+            <Grid size={{ xs: 12, lg: visitTrend ? 5 : 12 }}>
+              <WeeklyPaymentsChart weeks={weeklyPayments} />
+            </Grid>
+          )}
+        </Grid>
+        <Grid container spacing={2} sx={{ mt: 2, alignItems: 'flex-start' }}>
+          {sections.map(({ title, emptyText, rows }) => (
+            <Grid key={title} size={{ xs: 12, lg: 6 }}>
+              <DashboardSection
+                title={title}
+                emptyText={emptyText}
+                rows={rows}
+              />
+            </Grid>
+          ))}
+        </Grid>
       </Box>
     </>
   );
 };
-const VaccinationDueAlerts = ({
-  alerts,
-}: {
-  alerts: IDashboardVaccinationAlert[];
-}) => {
-  const overdue = alerts.filter((a) => a.is_overdue);
-  const upcoming = alerts.filter((a) => !a.is_overdue);
-  return (
-    <Paper variant="outlined" sx={{ overflow: 'hidden', borderRadius: 2 }}>
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{
-          p: 2,
-          borderBottom: 1,
-          borderColor: 'divider',
-          alignItems: 'center',
-        }}
-      >
-        <Syringe
-          sx={{ fontSize: 20, color: 'primary.main' }}
-        />
-        <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-          Vaccination Due Alerts
-        </Typography>
-        {alerts.length > 0 && (
-          <Chip
-            sx={{ ml: 'auto' }}
-            size="small"
-            color="primary"
-            label={`${alerts.length} alert${alerts.length !== 1 ? 's' : ''}`}
-          />
-        )}
-      </Stack>
-      {alerts.length === 0 ? (
-        <Stack spacing={1} sx={{ py: 8, alignItems: 'center' }}>
-          <CheckCircle2
-            sx={{ fontSize: 40, color: 'primary.light' }}
-          />
-          <Typography variant="h6">All caught up!</Typography>
-          <Typography variant="body2" color="text.secondary">
-            No vaccinations due within the next 7 days.
-          </Typography>
-        </Stack>
-      ) : (
-        <Stack
-          divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}
-        >
-          {overdue.length > 0 && (
-            <AlertGroup
-              title={`Overdue — ${overdue.length} patient${overdue.length !== 1 ? 's' : ''}`}
-              icon={<AlertTriangle sx={{ fontSize: 14 }} />}
-              alerts={overdue}
-            />
-          )}
-          {upcoming.length > 0 && (
-            <AlertGroup
-              title={`Due Within 7 Days — ${upcoming.length} patient${upcoming.length !== 1 ? 's' : ''}`}
-              icon={<Clock sx={{ fontSize: 14 }} />}
-              alerts={upcoming}
-            />
-          )}
-        </Stack>
-      )}
-    </Paper>
-  );
-};
-const AlertGroup = ({
-  title,
-  icon,
-  alerts,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  alerts: IDashboardVaccinationAlert[];
-}) => (
-  <Box sx={{ p: 2 }}>
-    <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: 'center' }}>
-      <Box color="error.main">{icon}</Box>
-      <Typography variant="overline" color="text.secondary">
-        {title}
-      </Typography>
-    </Stack>
-    <Stack spacing={1}>
-      {alerts.map((alert, i) => (
-        <AlertItem key={i} alert={alert} />
-      ))}
-    </Stack>
-  </Box>
-);
-const AlertItem = ({ alert }: { alert: IDashboardVaccinationAlert }) => {
-  const patientName = `${alert.patient.khmer_last_name} ${alert.patient.khmer_first_name}`;
-  const englishName = alert.patient.first_name
-    ? `${alert.patient.last_name ?? ''} ${alert.patient.first_name}`.trim()
-    : null;
-  return (
-    <Box
-      component={Link as React.ElementType}
-      href={route('patients.show', {
-        patient: alert.patient.id,
-        tab: 'vaccination',
-      })}
-      sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        p: 1.5,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2,
-        textDecoration: 'none',
-        '&:hover': { bgcolor: 'action.hover' },
-      }}
-    >
-      <Stack
-        direction="row"
-        spacing={1.5}
-        sx={{ minWidth: 0, alignItems: 'center' }}
-      >
-        <Box color={alert.is_overdue ? 'error.main' : 'warning.main'}>
-          {alert.is_overdue ? (
-            <AlertTriangle sx={{ fontSize: 16 }} />
-          ) : (
-            <Clock sx={{ fontSize: 16 }} />
-          )}
-        </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="body2" noWrap sx={{ fontWeight: 'medium' }}>
-            <Box component="span" sx={{ mr: 0.5 }}>
-              {patientName}
-            </Box>
-            {englishName && (
-              <Typography
-                component="span"
-                variant="body2"
-                color="text.secondary"
-              >
-                ({englishName})
-              </Typography>
-            )}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {alert.vaccine_name} — Dose {alert.dose_number} (
-            {alert.doses_completed}/{alert.total_doses} completed)
-          </Typography>
-        </Box>
-      </Stack>
-      <Typography
-        variant="caption"
-        color={alert.is_overdue ? 'error' : 'warning.main'}
-        sx={{ whiteSpace: 'nowrap' }}
-      >
-        {alert.is_overdue ? 'Overdue: ' : 'Due: '}
-        {new Date(alert.due_date).toLocaleDateString('en-US', {
-          timeZone: 'Asia/Phnom_Penh',
-          month: 'short',
-          day: '2-digit',
-        })}
-      </Typography>
-    </Box>
-  );
-};
+
 export default Dashboard;

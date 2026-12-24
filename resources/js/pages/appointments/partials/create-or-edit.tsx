@@ -14,11 +14,11 @@ import Select from '@/components/forms/select';
 import ServerAutocomplete from '@/components/forms/server-autocomplete';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
+import { APPOINTMENT_TYPES } from '@/config/appointment-types';
 import type { IAppointment, IAppointmentFormData } from '@/interfaces';
 import { getKhmerName } from '@/utils/helpers';
 
 import AppointmentDateTime from './appointment-date-time';
-import { APPOINTMENT_TYPES } from './appointment-types';
 
 type Props = {
   appointment?: IAppointment;

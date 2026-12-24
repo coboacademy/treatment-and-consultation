@@ -113,6 +113,17 @@ class VaccineAlertTest extends TestCase
         $this->assertTrue($alert['is_overdue']);
     }
 
+    public function test_alerts_use_the_clinic_date_before_the_utc_day_changes(): void
+    {
+        $this->travelTo('2026-12-23 23:00:00');
+        $this->createVaccine('Hepatitis B');
+        $this->createCourse(['2026-12-23']);
+
+        $alerts = array_column($this->getDashboardAlerts(), 'is_overdue', 'due_date');
+
+        $this->assertSame(['2026-12-23' => true, '2026-12-24' => false], $alerts);
+    }
+
     public function test_dashboard_query_count_does_not_grow_with_patients(): void
     {
         $this->createCourse(['2026-12-20']);

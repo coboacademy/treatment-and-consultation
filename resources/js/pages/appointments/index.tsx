@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 
 import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
+import { APPOINTMENT_TYPES } from '@/config/appointment-types';
 import { APPOINTMENT_STATUS } from '@/config/status-badges';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
@@ -19,7 +20,6 @@ import type { IAppointment, IPagination } from '@/interfaces';
 import { formatDate } from '@/utils/format';
 import { getKhmerName } from '@/utils/helpers';
 
-import { APPOINTMENT_TYPES } from './partials/appointment-types';
 import AppointmentForm from './partials/create-or-edit';
 
 type Props = {

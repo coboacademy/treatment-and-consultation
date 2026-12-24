@@ -50,6 +50,7 @@ class RoleSeeder extends Seeder
                 Permission::ViewAttachment, Permission::CreateAttachment,
                 Permission::ViewSurveillance,
                 Permission::ViewVaccination,
+                Permission::ViewAppointment,
             ],
             'Nurse' => [
                 Permission::ViewDashboard,
@@ -58,6 +59,7 @@ class RoleSeeder extends Seeder
                 Permission::ViewMedicationOrder, Permission::AdministerMedication,
                 Permission::ViewVaccination, Permission::CreateVaccination, Permission::UpdateVaccination,
                 Permission::ViewSurveillance, Permission::CreateSurveillance, Permission::UpdateSurveillance, Permission::DeleteSurveillance,
+                Permission::ViewAppointment,
             ],
             'Receptionist' => [
                 Permission::ViewDashboard,

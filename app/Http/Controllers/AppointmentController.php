@@ -7,7 +7,6 @@ use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\Vaccine;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -85,7 +84,7 @@ class AppointmentController extends Controller
     {
         return $patient->vaccineAlerts(
             Vaccine::with('ageRules')->get(['id', 'name']),
-            Carbon::now()->addDays(self::VACCINE_ALERT_DAYS),
+            now(config('app.clinic_timezone'))->addDays(self::VACCINE_ALERT_DAYS),
         );
     }
 }
