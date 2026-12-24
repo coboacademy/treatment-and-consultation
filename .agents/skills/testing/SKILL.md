@@ -4,7 +4,7 @@ description: PHPUnit feature tests for Laravel + Inertia - page props, validatio
 ---
 # Testing (PHPUnit)
 
-Feature tests through HTTP by default; unit tests only for pure logic and repository checks (`NoCommentsTest`, `AgentDocsTest`). Pest is not installed: write PHPUnit classes in `tests/Feature/*Test.php`, with `RefreshDatabase` and `test_snake_case` methods. Run one file while working: `php artisan test tests/Feature/MedicineSettingsTest.php`.
+Feature tests through HTTP by default; unit tests only for pure logic and repository checks (`NoCommentsTest`, `AgentDocsTest`, `DefinitionOfDoneHookTest`). Pest is not installed: write PHPUnit classes in `tests/Feature/*Test.php`, with `RefreshDatabase` and `test_snake_case` methods. Run one file while working: `php artisan test tests/Feature/MedicineSettingsTest.php`.
 
 **Reference:** `tests/Feature/MedicineSettingsTest.php` covers search, writes, validation and guests for several modules through one data provider.
 

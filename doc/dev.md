@@ -45,6 +45,9 @@ No static analyzer is configured. Tests use in-memory SQLite (`phpunit.xml`).
 ## Commits
 `.githooks/commit-msg` checks every message: start with a verb, no tag, at most 50 characters, no final period. Fix a rejected message; do not use `--no-verify`.
 
+## Agent prompts
+`.claude/hooks/ask-definition-of-done.php` runs on every Claude Code prompt. When a prompt is open-ended and has no definition of done, it tells the agent to ask first ("Define done" in `AGENTS.md`). To skip the question, add `Done when: ...` or `you decide` to the prompt.
+
 ## Database
 Development uses `database/database.sqlite`.
 ```bash

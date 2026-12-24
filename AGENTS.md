@@ -22,10 +22,15 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 | Choosing a confirmation dialog, its variant or wording | `.agents/skills/mui/references/dialogs.md` |
 
 ## Workflow
-1. **Understand**: read the related models, controllers, requests, migrations, pages and tests, plus the matched skills.
-2. **Plan**: smallest coherent change; note DB changes, validation, authorization, tests and compatibility.
-3. **Implement**: reuse existing patterns; touch only related files.
-4. **Verify** (narrowest first):
+1. **Define done**: before changing any file, know what result the user will accept. If the prompt is open-ended ("improve", "refactor", "clean up", a new feature with no behavior described) and neither it nor the conversation says what done means, stop and ask.
+   - Read the target first (reading only), so the questions name real things in it.
+   - Ask once, with at most 3 questions, using the question tool when there is one. Cover only what is unclear: the visible result, what must not change, how to check it. Offer concrete answers and put your recommendation first.
+   - Do not ask about concrete requests ("delete `x.tsx`", "make the chip blue"), questions, commits, or when the user says "you decide"; then state the definition you chose and continue.
+   - Restate the agreed definition in one to three lines, then check each line in the final report.
+2. **Understand**: read the related models, controllers, requests, migrations, pages and tests, plus the matched skills.
+3. **Plan**: smallest coherent change; note DB changes, validation, authorization, tests and compatibility.
+4. **Implement**: reuse existing patterns; touch only related files.
+5. **Verify** (narrowest first):
    - `php artisan test tests/Feature/<Name>Test.php` or `php artisan test --filter=<test_name>`
    - `php artisan test tests/Unit` (no comments in PHP, CSS or Blade; paths in agent docs exist)
    - `vendor/bin/pint --dirty`
@@ -33,9 +38,9 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
    - `npm run lint` (auto-fix: `npm run lint:fix`; fails on comments)
    - `npm run build`
    No static analyzer is configured. Never report a check as passed unless you ran it.
-5. **Review the diff**: matches the patient list/form style, security, authorization, N+1, data integrity, no unrelated formatting or comment churn.
-6. **Sync the skills**: when you rename, move or delete a file or shared helper, or change a pattern a skill describes, run `grep -rn "<old name>" AGENTS.md .agents doc` and update every match in the same change. If the user corrects a convention, update the skill that owns it. When a skill and the current code disagree, check the reference file it names, follow the code, and fix the skill.
-7. **Report**: what changed, files, DB changes, skills updated, checks run, remaining risks.
+6. **Review the diff**: matches the patient list/form style, security, authorization, N+1, data integrity, no unrelated formatting or comment churn.
+7. **Sync the skills**: when you rename, move or delete a file or shared helper, or change a pattern a skill describes, run `grep -rn "<old name>" AGENTS.md .agents doc` and update every match in the same change. If the user corrects a convention, update the skill that owns it. When a skill and the current code disagree, check the reference file it names, follow the code, and fix the skill.
+8. **Report**: what changed, files, DB changes, skills updated, checks run, remaining risks.
 
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
