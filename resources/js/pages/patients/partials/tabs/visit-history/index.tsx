@@ -16,6 +16,7 @@ import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient, IVisit, IVisitWithMetaData } from '@/interfaces';
+import { getKhmerName } from '@/utils/helpers';
 
 import VisitHistoryDrawer from './partials/visit-history-drawer';
 import VisitHistoryPanel from './partials/visit-history-panel';
@@ -37,7 +38,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
   const { can } = usePermissions();
   const { openAlert } = useModal();
   const { toast } = useToast();
-  const [isVisitDrawerOpen, setVisitDrawerOpen] = useState(false);
+  const [isVisitDrawerOpen, setIsVisitDrawerOpen] = useState(false);
   const [isStartingVisit, setIsStartingVisit] = useState(false);
 
   const canCreateVisit = can('create_visit');
@@ -49,7 +50,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
       message: 'Admit this visit?',
       description: 'The patient will be admitted for inpatient care.',
       variant: 'info',
-      confirmLabel: 'Admit',
+      confirmLabel: 'Admit patient',
       onConfirm: () => router.patch(route('visits.admit', visitId)),
     });
   };
@@ -59,7 +60,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
       message: 'Close this visit?',
       description: 'The visit will be marked as closed.',
       variant: 'warning',
-      confirmLabel: 'Close',
+      confirmLabel: 'Close visit',
       onConfirm: () =>
         router.patch(
           route('visits.close', visitId),
@@ -89,12 +90,12 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
   };
 
   const startNewVisit = () => {
-    setIsStartingVisit(true);
     router.post(
       route('patients.visits.store', patient.id),
       {},
       {
-        onSuccess: () => setVisitDrawerOpen(false),
+        onStart: () => setIsStartingVisit(true),
+        onSuccess: () => setIsVisitDrawerOpen(false),
         onError: () => {
           toast('Unable to start a new visit.', { variant: 'error' });
         },
@@ -110,9 +111,9 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
 
     openAlert({
       message: 'Start a new visit?',
-      description: `This will start a new outpatient visit (OPD) for ${patient.khmer_first_name} ${patient.khmer_last_name}`,
+      description: `This will start a new outpatient visit (OPD) for ${getKhmerName(patient)}.`,
       variant: 'info',
-      confirmLabel: 'Start New Visit',
+      confirmLabel: 'Start visit',
       onConfirm: startNewVisit,
     });
   };
@@ -232,7 +233,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
                 <IconButton
                   aria-label="Show visit history"
                   aria-haspopup="dialog"
-                  onClick={() => setVisitDrawerOpen(true)}
+                  onClick={() => setIsVisitDrawerOpen(true)}
                   sx={{ display: { xs: 'inline-flex', md: 'none' } }}
                 >
                   <ViewSidebarOutlined sx={{ fontSize: 19 }} />
@@ -274,7 +275,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
 
       <VisitHistoryDrawer
         isOpen={isVisitDrawerOpen}
-        onClose={() => setVisitDrawerOpen(false)}
+        onClose={() => setIsVisitDrawerOpen(false)}
       >
         {visitList}
       </VisitHistoryDrawer>

@@ -18,6 +18,7 @@ import type { IPatient, IPrescription, IVisitWithMetaData } from '@/interfaces';
 import TabLoading from '@/pages/patients/partials/tab-loading';
 import { changePatientView } from '@/pages/patients/partials/patient-navigation';
 import type { Permission } from '@/types';
+
 import AttachmentsTab from './tabs/attachment';
 import BillingTab from './tabs/billing';
 import ConsultationTab from './tabs/consultation';
@@ -192,10 +193,12 @@ const VisitTabContent = ({
 };
 
 const VisitTabs = ({ patient, visit }: Props) => {
-  const { prescription } = usePage<{ prescription: IPrescription | null }>()
-    .props;
+  const {
+    props: { prescription },
+    url: pageUrl,
+  } = usePage<{ prescription: IPrescription | null }>();
   const { can } = usePermissions();
-  const requestedTab = new URLSearchParams(usePage().url.split('?')[1]).get('tab');
+  const requestedTab = new URLSearchParams(pageUrl.split('?')[1]).get('tab');
 
   const visibleTabs = VISIT_TABS.filter(
     ({ permission, requiresIpd }) =>

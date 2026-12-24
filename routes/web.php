@@ -137,10 +137,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::resource('patients', PatientController::class)
-        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->only(['index', 'store', 'update', 'destroy'])
         ->middlewareFor('index', 'can:view_patient')
         ->middlewareFor('store', 'can:create_patient')
-        ->middlewareFor(['edit', 'update'], 'can:update_patient')
+        ->middlewareFor('update', 'can:update_patient')
         ->middlewareFor('destroy', 'can:delete_patient');
 
     Route::prefix('gazetteers')->middleware('can:view_patient')->group(function () {
@@ -150,7 +150,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('villages/{commune_code}', [GazetteerController::class, 'getVillageByCommune'])->name('gazetteers.villages');
     });
 
-    Route::get('patients/search', [PatientController::class, 'search'])->name('api.patients.search')->can('view_patient');
     Route::get('patients/{patient}', [PatientController::class, 'show'])->name('patients.show')->can('view_patient');
     Route::post('patients/{patient}/attachments', [PatientController::class, 'uploadAttachment'])->name('patients.attachments.upload')->can('create_attachment');
     Route::delete('patients/{patient}/attachments/{attachment}', [PatientController::class, 'deleteAttachment'])->name('patients.attachments.destroy')->can('delete_attachment');

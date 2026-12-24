@@ -7,7 +7,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import { type IVisit, type IVisitWithMetaData } from '@/interfaces';
+import type { IVisit, IVisitWithMetaData } from '@/interfaces';
 import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
 
@@ -33,6 +33,7 @@ const revealSelectedVisit = (item: HTMLElement | null) => {
     list.scrollTop = bottom - list.clientHeight;
   }
 };
+
 const VisitList = ({
   allVisits,
   selectedVisit,
@@ -67,15 +68,15 @@ const VisitList = ({
         overscrollBehaviorY: 'contain',
       }}
     >
-      {allVisits.map((v) => {
-        const isSelected = selectedVisit?.id === v.id;
-        const isActive = v.status === 'active';
+      {allVisits.map((visit) => {
+        const isSelected = selectedVisit?.id === visit.id;
+        const isActive = visit.status === 'active';
 
         return (
           <ListItemButton
-            key={v.id}
+            key={visit.id}
             ref={isSelected ? revealSelectedVisit : undefined}
-            onClick={() => onVisitSelect(v.id)}
+            onClick={() => onVisitSelect(visit.id)}
             selected={isSelected}
             sx={{
               mt: 1,
@@ -113,9 +114,9 @@ const VisitList = ({
                     color: isSelected ? 'text.primary' : 'text.secondary',
                   }}
                 >
-                  {`Started ${formatCreatedDateTime(v.created_at)}`}
+                  {`Started ${formatCreatedDateTime(visit.created_at)}`}
                 </Typography>
-                {v.status !== 'active' && (
+                {!isActive && (
                   <Typography
                     sx={{
                       mt: 0.25,
@@ -123,19 +124,19 @@ const VisitList = ({
                       color: 'text.secondary',
                     }}
                   >
-                    {`Ended ${formatCreatedDateTime(v.closed_at ?? v.updated_at)}`}
+                    {`Ended ${formatCreatedDateTime(visit.closed_at ?? visit.updated_at)}`}
                   </Typography>
                 )}
               </Box>
               <Chip
-                label={v.type}
+                label={visit.type}
                 size="small"
-                color={v.type === 'IPD' ? 'warning' : 'info'}
+                color={visit.type === 'IPD' ? 'warning' : 'info'}
                 sx={{ fontWeight: 500 }}
               />
             </Box>
 
-            {v.status === 'active' && can('update_visit') && (
+            {isActive && can('update_visit') && (
               <Box
                 sx={{
                   width: '100%',
@@ -143,13 +144,13 @@ const VisitList = ({
                   gap: 1,
                 }}
               >
-                {v.type === 'OPD' && (
+                {visit.type === 'OPD' && (
                   <Button
                     size="small"
                     variant="outlined"
                     onClick={(event) => {
                       event.stopPropagation();
-                      onAdmit(v.id);
+                      onAdmit(visit.id);
                     }}
                   >
                     Admit
@@ -161,7 +162,7 @@ const VisitList = ({
                   variant="outlined"
                   onClick={(event) => {
                     event.stopPropagation();
-                    onClose(v.id);
+                    onClose(visit.id);
                   }}
                 >
                   Close

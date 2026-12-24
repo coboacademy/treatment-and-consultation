@@ -1,19 +1,16 @@
-import { Deferred, Head, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useState, type SyntheticEvent } from 'react';
 
-import PatientInfo from '@/pages/patients/partials/patient-info';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient } from '@/interfaces';
 import type { Permission } from '@/types';
 
+import PatientInfo from './partials/patient-info';
 import { changePatientView } from './partials/patient-navigation';
-import TabLoading from './partials/tab-loading';
-import MedicalHistory from './partials/tabs/medical-history';
-import VaccinationTab from './partials/tabs/vaccination';
-import VisitHistory from './partials/tabs/visit-history';
-
-type PatientSection = 'medical-history' | 'visit-history' | 'vaccination';
+import PatientSectionContent, {
+  type PatientSection,
+} from './partials/patient-section-content';
 
 type PatientSectionDefinition = {
   key: PatientSection;
@@ -25,13 +22,6 @@ type Props = {
   patient: IPatient;
   latestWeight: number | null;
   activeAllergies: string[];
-};
-
-type PatientSectionContentProps = {
-  patient: IPatient;
-  section: PatientSection;
-  isVisitPanelOpen: boolean;
-  onVisitPanelOpenChange: (isOpen: boolean) => void;
 };
 
 const PATIENT_SECTIONS: PatientSectionDefinition[] = [
@@ -69,46 +59,15 @@ const getRequestedSection = (url: string) => {
   return isVisitLink ? 'visit-history' : 'medical-history';
 };
 
-const PatientSectionContent = ({
-  section,
-  patient,
-  isVisitPanelOpen,
-  onVisitPanelOpenChange,
-}: PatientSectionContentProps) => {
-  switch (section) {
-    case 'medical-history':
-      return (
-        <Deferred data="medicalHistory" fallback={<TabLoading />}>
-          <MedicalHistory patientId={patient.id} />
-        </Deferred>
-      );
-    case 'vaccination':
-      return (
-        <Deferred
-          data={['vaccineCourses', 'vaccineOptions']}
-          fallback={<TabLoading />}
-        >
-          <VaccinationTab patient={patient} />
-        </Deferred>
-      );
-    case 'visit-history':
-      return (
-        <VisitHistory
-          patient={patient}
-          isPanelOpen={isVisitPanelOpen}
-          onPanelOpenChange={onVisitPanelOpenChange}
-        />
-      );
-  }
-};
-
 const PatientShow = ({ patient, latestWeight, activeAllergies }: Props) => {
   const { can } = usePermissions();
   const visibleSections = PATIENT_SECTIONS.filter(({ permission }) =>
     can(permission),
   );
   const requestedSection = getRequestedSection(usePage().url);
-  const activeSection = visibleSections.find(({ key }) => key === requestedSection)?.key ?? visibleSections[0]?.key;
+  const activeSection =
+    visibleSections.find(({ key }) => key === requestedSection)?.key ??
+    visibleSections[0]?.key;
   const [isVisitPanelOpen, setIsVisitPanelOpen] = useState(false);
 
   const handleSectionChange = (_: SyntheticEvent, section: PatientSection) => {
