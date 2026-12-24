@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\Auth;
 #[Fillable(['name', 'description', 'price', 'created_by'])]
 class Vaccine extends Model
 {
+    /** @var list<string> */
+    public const REFERENCING_TABLES = [
+        'patient_vaccinations',
+        'patient_vaccine_package_items',
+        'vaccination_adverse_events',
+        'vaccination_screenings',
+        'vaccination_series',
+        'vaccine_courses',
+        'vaccine_lots',
+        'vaccine_package_items',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -44,6 +56,19 @@ class Vaccine extends Model
                 ['max_age' => null, ...Arr::except($ageRule, 'id')],
             );
         }
+    }
+
+    public function deleteIfUnused(): bool
+    {
+        $query = self::query()->whereKey($this->getKey());
+
+        foreach (self::REFERENCING_TABLES as $table) {
+            $query->whereNotExists(fn ($reference) => $reference
+                ->from($table)
+                ->whereColumn("$table.vaccine_id", 'vaccines.id'));
+        }
+
+        return $query->delete() > 0;
     }
 
     protected static function boot(): void

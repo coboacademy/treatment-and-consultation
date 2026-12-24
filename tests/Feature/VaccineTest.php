@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Patient;
 use App\Models\User;
 use App\Models\Vaccine;
+use App\Models\VaccineCourse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -111,5 +115,79 @@ class VaccineTest extends TestCase
             ->assertSessionHas('success', 'Vaccine deleted successfully');
 
         $this->assertModelMissing($vaccine);
+    }
+
+    public function test_vaccine_used_in_a_patient_course_cannot_be_deleted(): void
+    {
+        $vaccine = Vaccine::create(['name' => 'BCG']);
+        $vaccine->ageRules()->create($this->ageRule());
+        $course = VaccineCourse::create([
+            'patient_id' => Patient::factory()->create()->id,
+            'vaccine_id' => $vaccine->id,
+            'name' => 'BCG',
+            'created_by' => $this->user->id,
+        ]);
+
+        $this->assertDeleteIsRefused($vaccine);
+
+        $this->assertSame($vaccine->id, $course->refresh()->vaccine_id);
+        $this->assertSame(1, $vaccine->ageRules()->count());
+    }
+
+    public function test_vaccine_with_a_stock_lot_cannot_be_deleted(): void
+    {
+        $vaccine = Vaccine::create(['name' => 'BCG']);
+        DB::table('vaccine_lots')->insert([
+            'vaccine_id' => $vaccine->id,
+            'lot_number' => 'A1',
+            'expiry_date' => '2030-01-01',
+            'received_quantity' => 1,
+        ]);
+
+        $this->assertDeleteIsRefused($vaccine);
+
+        $this->assertDatabaseCount('vaccine_lots', 1);
+    }
+
+    public function test_unused_vaccine_can_be_deleted_while_another_is_used(): void
+    {
+        $used = Vaccine::create(['name' => 'BCG']);
+        $unused = Vaccine::create(['name' => 'Polio']);
+        $rule = $unused->ageRules()->create($this->ageRule());
+        VaccineCourse::create([
+            'patient_id' => Patient::factory()->create()->id,
+            'vaccine_id' => $used->id,
+            'name' => 'BCG',
+            'created_by' => $this->user->id,
+        ]);
+
+        $this->delete(route('vaccines.destroy', $unused))->assertSessionHas('success');
+
+        $this->assertModelMissing($unused);
+        $this->assertModelMissing($rule);
+        $this->assertModelExists($used);
+    }
+
+    public function test_every_table_that_references_vaccines_blocks_deletion(): void
+    {
+        $tables = collect(Schema::getTables())
+            ->pluck('name')
+            ->filter(fn (string $table) => collect(Schema::getForeignKeys($table))
+                ->contains('foreign_table', 'vaccines'))
+            ->reject(fn (string $table) => $table === 'vaccine_age_rules')
+            ->values()
+            ->all();
+
+        $this->assertEqualsCanonicalizing($tables, Vaccine::REFERENCING_TABLES);
+    }
+
+    private function assertDeleteIsRefused(Vaccine $vaccine): void
+    {
+        $this->delete(route('vaccines.destroy', $vaccine))
+            ->assertRedirectToRoute('vaccines.index')
+            ->assertSessionHas('error', 'This vaccine is already used in other records and cannot be deleted.')
+            ->assertSessionMissing('success');
+
+        $this->assertModelExists($vaccine);
     }
 }

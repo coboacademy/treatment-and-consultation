@@ -56,7 +56,7 @@ const VaccineList = ({ vaccines, search }: Props) => {
     openAlert({
       message: `Delete ${vaccine.name}?`,
       description:
-        'Its age rules and older vaccination records are deleted too. Patient vaccine schedules are kept. This action cannot be undone.',
+        'Its age rules are deleted too. A vaccine that is already used in other records cannot be deleted. This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete vaccine',
       onConfirm: () =>

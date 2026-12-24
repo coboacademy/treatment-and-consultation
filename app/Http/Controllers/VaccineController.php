@@ -53,7 +53,10 @@ class VaccineController extends Controller
 
     public function destroy(Vaccine $vaccine): RedirectResponse
     {
-        $vaccine->delete();
+        if (! $vaccine->deleteIfUnused()) {
+            return redirect()->route('vaccines.index')
+                ->with('error', 'This vaccine is already used in other records and cannot be deleted.');
+        }
 
         return redirect()->route('vaccines.index')
             ->with('success', 'Vaccine deleted successfully');
