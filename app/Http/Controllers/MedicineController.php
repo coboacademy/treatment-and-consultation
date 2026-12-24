@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Requests\UpdateMedicineRequest;
-use App\Models\Category;
 use App\Models\Medicine;
 use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
@@ -19,12 +18,12 @@ class MedicineController extends Controller
         $search = $request->query('search');
 
         return Inertia::render('medicines/index', [
-            'medicines' => Medicine::with(['category', 'unit'])
+            'medicines' => Medicine::with('unit')
                 ->latest()
                 ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
                 ->paginate(20)
-                ->withQueryString(),
-            'categories' => Category::orderBy('name')->get(['id', 'name']),
+                ->withQueryString()
+                ->through(fn (Medicine $medicine) => $medicine->append('label')),
             'units' => Unit::orderBy('name')->get(['id', 'name']),
             'search' => $search,
         ]);
@@ -48,7 +47,10 @@ class MedicineController extends Controller
 
     public function destroy(Medicine $medicine): RedirectResponse
     {
-        $medicine->delete();
+        if (! $medicine->deleteIfUnused()) {
+            return redirect()->route('medicines.index')
+                ->with('error', 'This medicine is already used in patient records and cannot be deleted.');
+        }
 
         return redirect()->route('medicines.index')
             ->with('success', 'Medicine deleted successfully');

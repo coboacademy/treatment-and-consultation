@@ -67,12 +67,12 @@ class ChargeTest extends TestCase
 
     public function test_dispensing_charge_keeps_the_price_of_that_day(): void
     {
-        $medicine = Medicine::factory()->create(['name' => 'Paracetamol', 'strength' => '500mg', 'unit_price' => 1.25]);
+        $medicine = Medicine::factory()->create(['name' => 'Paracetamol', 'strength' => '500mg', 'dosage_form' => 'tablet', 'unit_price' => 1.25]);
         $dispensing = $this->dispense($medicine, 2.5);
 
         $medicine->update(['unit_price' => 9]);
 
-        $this->assertCharge($dispensing, 3.13, 'Paracetamol 500mg × 2.5');
+        $this->assertCharge($dispensing, 3.13, 'Paracetamol 500mg (Tablet) × 2.5');
 
         $this->delete(route('patients.dispensings.destroy', [$this->patient, $dispensing]))->assertRedirect();
         $this->assertSame(0, Charge::count());

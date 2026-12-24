@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Add, Delete, Edit } from '@mui/icons-material';
+import { Add, Delete, Edit, Inventory } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
@@ -13,13 +13,13 @@ import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { ICategory, IMedicine, IPagination, IUnit } from '@/interfaces';
-import { formatCreatedDateTime } from '@/utils/format';
+import type { IMedicine, IPagination, IUnit } from '@/interfaces';
+import { formatCreatedDateTime, getStockLabel } from '@/utils/format';
+import StockForm from './partials/adjust-stock';
 import MedicineForm from './partials/create-or-edit';
 
 type Props = {
   medicines: IPagination<IMedicine>;
-  categories: Pick<ICategory, 'id' | 'name'>[];
   units: Pick<IUnit, 'id' | 'name'>[];
   search: string | null;
 };
@@ -33,7 +33,7 @@ const renderOptionalText = ({
     </Typography>
   );
 
-const MedicineList = ({ medicines, categories, units, search }: Props) => {
+const MedicineList = ({ medicines, units, search }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('medicines.index');
@@ -49,21 +49,23 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
 
   const openMedicineForm = (medicine?: IMedicine) => {
     openModal({
-      title: medicine ? `Edit ${medicine.name}` : 'New Medicine',
-      content: (
-        <MedicineForm
-          medicine={medicine}
-          categories={categories}
-          units={units}
-        />
-      ),
+      title: medicine ? `Edit ${medicine.label}` : 'New Medicine',
+      content: <MedicineForm medicine={medicine} units={units} />,
       config: { preventClickAway: true, maxWidth: '2xl' },
+    });
+  };
+
+  const openStockForm = (medicine: IMedicine) => {
+    openModal({
+      title: `Adjust stock of ${medicine.label}`,
+      content: <StockForm medicine={medicine} />,
+      config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
 
   const handleDelete = (medicine: IMedicine) => {
     openAlert({
-      message: `Delete ${medicine.name}?`,
+      message: `Delete ${medicine.label}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete medicine',
@@ -79,18 +81,17 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
       minWidth: 150,
     },
     {
+      field: 'strength',
+      headerName: 'Strength',
+      flex: 1,
+      minWidth: 120,
+      renderCell: renderOptionalText,
+    },
+    {
       field: 'dosage_form',
       headerName: 'Dosage Form',
       flex: 1,
       minWidth: 120,
-    },
-    {
-      field: 'category',
-      headerName: 'Category',
-      flex: 1,
-      minWidth: 180,
-      valueGetter: (_value, row) => row.category?.name ?? null,
-      renderCell: renderOptionalText,
     },
     {
       field: 'unit',
@@ -101,13 +102,6 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
       renderCell: renderOptionalText,
     },
     {
-      field: 'strength',
-      headerName: 'Strength',
-      flex: 1,
-      minWidth: 120,
-      renderCell: renderOptionalText,
-    },
-    {
       field: 'unit_price',
       headerName: 'Unit Price',
       flex: 1,
@@ -115,6 +109,13 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
       valueGetter: (_value, row) =>
         row.unit_price != null ? `$${Number(row.unit_price).toFixed(2)}` : null,
       renderCell: renderOptionalText,
+    },
+    {
+      field: 'stock_quantity',
+      headerName: 'Stock',
+      flex: 1,
+      minWidth: 120,
+      valueGetter: (_value, row) => getStockLabel(row),
     },
     {
       field: 'created_at',
@@ -132,9 +133,18 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
         [
           can('update_medicine') && (
             <GridActionsCellItem
+              key={`stock-${row.id}`}
+              icon={<Inventory sx={{ color: 'text.secondary' }} />}
+              label={`Adjust stock of ${row.label}`}
+              onClick={() => openStockForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('update_medicine') && (
+            <GridActionsCellItem
               key={`edit-${row.id}`}
               icon={<Edit sx={{ color: 'info.main' }} />}
-              label={`Edit ${row.name}`}
+              label={`Edit ${row.label}`}
               onClick={() => openMedicineForm(row)}
               showInMenu={false}
             />
@@ -143,7 +153,7 @@ const MedicineList = ({ medicines, categories, units, search }: Props) => {
             <GridActionsCellItem
               key={`delete-${row.id}`}
               icon={<Delete sx={{ color: 'error.main' }} />}
-              label={`Delete ${row.name}`}
+              label={`Delete ${row.label}`}
               onClick={() => handleDelete(row)}
               showInMenu={false}
             />

@@ -21,9 +21,9 @@ class StoreMedicineDispensingRequest extends FormRequest
             ],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.medicine_id' => ['required', 'integer', 'exists:medicines,id'],
+            'items.*.medicine_id' => ['required', 'integer', Rule::exists('medicines', 'id')->withoutTrashed()],
             'items.*.unit_id' => ['nullable', 'integer', 'exists:units,id'],
-            'items.*.quantity' => ['required', 'numeric', 'min:0.01', 'max:999999'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:999999'],
         ];
     }
 }

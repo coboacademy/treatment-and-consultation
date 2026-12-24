@@ -76,7 +76,7 @@ const sections: HelpSection[] = [
     description: 'Manage medicine catalog and track medication administration.',
     link: { href: route('medicines.index'), permission: 'view_medicine' },
     items: [
-      'Maintain a medicine catalog with brand/generic names, category, and unit',
+      'Maintain a medicine catalog with name, strength, dosage form, unit, price and stock',
       'Prescribe medications to patients during a visit',
       'Track administration status: Pending → Provided → Continued → Stopped',
       'Provide individual doses per administration',

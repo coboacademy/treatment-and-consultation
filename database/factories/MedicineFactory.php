@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Category;
 use App\Models\Medicine;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -67,11 +66,10 @@ class MedicineFactory extends Factory
         return [
             'name' => fake()->unique()->randomElement($medicineNames).' '.fake()->unique()->numberBetween(1000, 9999),
             'dosage_form' => fake()->randomElement($types),
-            'description' => fake()->optional()->sentence(),
             'strength' => fake()->randomElement($dosages),
             'unit_id' => Unit::inRandomOrder()->value('id'),
-            'category_id' => Category::inRandomOrder()->value('id'),
             'unit_price' => fake()->randomFloat(2, 1, 500),
+            'stock_quantity' => 1000,
         ];
     }
 }

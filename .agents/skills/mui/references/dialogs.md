@@ -23,24 +23,24 @@ Do not confirm every action: people learn to click through, and miss the confirm
 | `info` | Nothing is lost, but it starts something significant | Admit a patient, start a new visit |
 
 ## Wording
-- **`message`**: a question with the verb and the record: `Delete ${category.name}?`. Not "Are you sure?", "Delete Category" or "Delete this category?" when the record has a name. With no name, use its number, or `Delete this appointment?` plus a details table.
+- **`message`**: a question with the verb and the record: `Delete ${unit.name}?`. Not "Are you sure?", "Delete Unit" or "Delete this unit?" when the record has a name. With no name, use its number, or `Delete this appointment?` plus a details table.
 - **`description`**: what happens, what or who it affects, and whether it can be undone. Say "This action cannot be undone." only when that is true.
-- **`confirmLabel`**: always set it, as verb + noun: `Delete category`. Never "OK", "Yes" or "Confirm".
+- **`confirmLabel`**: always set it, as verb + noun: `Delete unit`. Never "OK", "Yes" or "Confirm".
 - **`cancelLabel`**: the default "Cancel" is fine, except when the action itself cancels something. Then name the safe choice: `Keep appointment` / `Cancel appointment`.
 - Color only supports the words; the text must be clear without it.
 
 ```tsx
 openAlert({
-  message: `Delete ${category.name}?`,
+  message: `Delete ${unit.name}?`,
   description: 'This action cannot be undone.',
   variant: 'danger',
-  confirmLabel: 'Delete category',
-  onConfirm: () => router.delete(route('settings.categories.destroy', category.id)),
+  confirmLabel: 'Delete unit',
+  onConfirm: () => router.delete(route('settings.units.destroy', unit.id)),
 });
 ```
 
 ## Details table
-Pass `details` when the title alone cannot tell similar records apart: appointments, lab requests, dispensing records, attachments. Skip it when the name is enough, such as a category or unit.
+Pass `details` when the title alone cannot tell similar records apart: appointments, lab requests, dispensing records, attachments. Skip it when the name is enough, such as a unit or route.
 
 - Give 2 to 4 rows that identify the record, most telling first: patient, date, number. Not every field.
 - `label` values must be unique; `value` is display text, so format dates and use an em dash for missing values.
@@ -86,7 +86,7 @@ Keep MUI's default layout: buttons in a row on the right, with the default paddi
     variant="contained"
     startIcon={<Save sx={{ fontSize: 16 }} />}
   >
-    {category ? 'Save' : 'Create'}
+    {unit ? 'Save' : 'Create'}
   </Button>
 </DialogActions>
 ```

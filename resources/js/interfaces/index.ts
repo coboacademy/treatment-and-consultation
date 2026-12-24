@@ -1,6 +1,5 @@
 export * from './appointment';
 export * from './auth';
-export * from './category';
 export * from './consultation';
 export * from './consultation-medication';
 export * from './diagnostic-test';

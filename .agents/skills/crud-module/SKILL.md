@@ -4,15 +4,15 @@ description: Structure and steps for list pages and CRUD modules, based on the p
 ---
 # CRUD module
 
-The patient module is the template. Read these files first and match them; there are no separate templates to fill in. For a small module (a few fields, `sm` modal), `categories/`, `units/`, `medicine-instructions/` and `routes/` already follow it: copy `categories/` end to end.
+The patient module is the template. Read these files first and match them; there are no separate templates to fill in. For a small module (a few fields, `sm` modal), `units/`, `medicine-instructions/` and `routes/` already follow it: copy `units/` end to end.
 
 | Building | Read |
 |---|---|
 | List page | `resources/js/pages/patients/index.tsx` |
-| Create/edit form | `resources/js/pages/categories/partials/create-or-edit.tsx` (small) or `resources/js/pages/patients/partials/create-or-edit.tsx` (large), and the `forms` skill |
+| Create/edit form | `resources/js/pages/units/partials/create-or-edit.tsx` (small) or `resources/js/pages/patients/partials/create-or-edit.tsx` (large), and the `forms` skill |
 | Interfaces | `resources/js/interfaces/patient.ts` |
-| Controller | `app/Http/Controllers/CategoryController.php` |
-| Form Requests | `app/Http/Requests/StoreCategoryRequest.php`, `UpdateCategoryRequest.php` (unique name) |
+| Controller | `app/Http/Controllers/UnitController.php` |
+| Form Requests | `app/Http/Requests/StoreUnitRequest.php`, `UpdateUnitRequest.php` (unique name) |
 | Test | `tests/Feature/MedicineSettingsTest.php`; add a similar small module to its `modules()` provider |
 
 For a form with nested lists, also read the vaccine module: `resources/js/pages/vaccines/`, `VaccineController.php`, `app/Models/Vaccine.php`, `tests/Feature/VaccineTest.php`.

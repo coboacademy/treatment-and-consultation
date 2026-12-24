@@ -2,20 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesMedicinePayload;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreMedicineRequest extends FormRequest
 {
+    use ValidatesMedicinePayload;
+
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255', 'unique:medicines,name'],
-            'dosage_form' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'strength' => ['nullable', 'string', 'max:255'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'unit_id' => ['nullable', 'exists:units,id'],
-            'unit_price' => ['required', 'numeric', 'min:0'],
-        ];
+        return $this->medicineRules();
     }
 }

@@ -1,4 +1,3 @@
-import { ICategory } from './category';
 import { IUnit } from './unit';
 import { IOption } from './option';
 
@@ -34,13 +33,12 @@ export const DOSAGE_FORMS: IOption<DosageForm>[] = [
 export interface IMedicine {
   id: number;
   name: string;
+  label: string;
   dosage_form: DosageForm;
-  description: string | null;
   strength: string | null;
-  category_id: number | null;
   unit_id: number | null;
   unit_price: number | null;
-  category: ICategory | null;
+  stock_quantity: number;
   unit: IUnit | null;
   created_at: string;
   updated_at: string;
@@ -50,16 +48,18 @@ export interface IMedicineOption {
   id: number;
   name: string;
   unit_id?: number | null;
-  strength?: string | null;
+  stock_quantity?: number;
   unit?: Pick<IUnit, 'id' | 'name'> | null;
 }
 
 export interface IMedicineFormData {
   name: string;
   dosage_form: DosageForm;
-  description: string | null;
   strength: string | null;
-  category_id: number | null;
   unit_id: number | null;
   unit_price: number | null;
+}
+
+export interface IMedicineStockFormData {
+  change: number | null;
 }

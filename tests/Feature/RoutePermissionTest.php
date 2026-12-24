@@ -104,7 +104,7 @@ class RoutePermissionTest extends TestCase
         $user = User::factory()->create()->assignRole($role);
         $pages = [
             'dashboard', 'patients.index', 'appointments.index', 'medicines.index', 'vaccines.index',
-            'settings.categories.index', 'settings.units.index',
+            'settings.units.index',
             'routes.index', 'medicine-instructions.index', 'diagnostic-tests.index',
             'settings.roles.index', 'settings.users.index',
         ];

@@ -328,7 +328,7 @@ class PatientController extends Controller
                 'id' => $order->id,
                 'medicine' => $order->medicine ? [
                     'id' => $order->medicine->id,
-                    'name' => $order->medicine->name,
+                    'name' => $order->medicine->label,
                     'unit_price' => $order->medicine->unit_price ? (float) $order->medicine->unit_price : null,
                 ] : null,
                 'route' => $order->route ? ['id' => $order->route->id, 'name' => $order->route->name] : null,
@@ -377,7 +377,7 @@ class PatientController extends Controller
             'created_at' => $prescription->created_at,
             'items' => $prescription->items->map(fn (PrescriptionItem $item) => [
                 'id' => $item->id,
-                'medicine' => $item->medicine ? ['id' => $item->medicine->id, 'name' => $item->medicine->name] : null,
+                'medicine' => $item->medicine ? ['id' => $item->medicine->id, 'name' => $item->medicine->label] : null,
                 'route' => $item->route ? ['id' => $item->route->id, 'name' => $item->route->name] : null,
                 'unit' => $item->unit ? ['id' => $item->unit->id, 'name' => $item->unit->name] : null,
                 'morning' => $item->morning !== null ? (float) $item->morning : null,
@@ -410,7 +410,7 @@ class PatientController extends Controller
                 'id' => $dispensing->id,
                 'medicine' => $dispensing->medicine ? [
                     'id' => $dispensing->medicine->id,
-                    'name' => $dispensing->medicine->name,
+                    'name' => $dispensing->medicine->label,
                 ] : null,
                 'quantity' => (float) $dispensing->quantity,
                 'unit' => $dispensing->unit?->name ?? $dispensing->medicine?->unit?->name,
@@ -430,12 +430,13 @@ class PatientController extends Controller
     {
         return Medicine::with('unit')
             ->orderBy('name')
-            ->get(['id', 'name', 'unit_id', 'strength'])
+            ->orderBy('strength')
+            ->get(['id', 'name', 'strength', 'dosage_form', 'unit_id', 'stock_quantity'])
             ->map(fn (Medicine $medicine) => [
                 'id' => $medicine->id,
-                'name' => $medicine->name,
+                'name' => $medicine->label,
                 'unit_id' => $medicine->unit_id,
-                'strength' => $medicine->strength,
+                'stock_quantity' => $medicine->stock_quantity,
                 'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,
             ]);
     }

@@ -17,6 +17,7 @@ import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import type { IMedicineDispensingFormData, IMedicineOption } from '@/interfaces';
+import { getStockLabel } from '@/utils/format';
 import { setServerErrors } from '@/utils/server-errors';
 
 import DispensingCartTable, { type CartItem } from './dispensing-cart-table';
@@ -56,6 +57,7 @@ const MedicineDispensingForm = ({ patientId, visitId, medicines }: Props) => {
     control: itemControl,
     handleSubmit: handleItemSubmit,
     reset: resetItemForm,
+    setError: setItemError,
     setValue: setItemValue,
   } = useForm<DispensingItemFormData>({ defaultValues: EMPTY_ITEM });
 
@@ -69,13 +71,27 @@ const MedicineDispensingForm = ({ patientId, visitId, medicines }: Props) => {
       return;
     }
 
+    const quantityInCart =
+      cart.find((item) => item.medicine_id === medicine.id)?.quantity ?? 0;
+    const totalQuantity = Number(
+      (quantityInCart + Number(quantity)).toFixed(6),
+    );
+
+    if (totalQuantity > (medicine.stock_quantity ?? 0)) {
+      setItemError('quantity', {
+        message: `Only ${getStockLabel(medicine)} in stock`,
+      });
+
+      return;
+    }
+
     setCart((current) => {
       const existing = current.find((item) => item.medicine_id === medicine.id);
 
       if (existing) {
         return current.map((item) =>
           item.medicine_id === medicine.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: totalQuantity }
             : item,
         );
       }
@@ -87,7 +103,7 @@ const MedicineDispensingForm = ({ patientId, visitId, medicines }: Props) => {
           name: medicine.name,
           unit_id: medicine.unit_id ?? null,
           unit_name: medicine.unit?.name ?? null,
-          quantity,
+          quantity: totalQuantity,
         },
       ];
     });
@@ -147,7 +163,7 @@ const MedicineDispensingForm = ({ patientId, visitId, medicines }: Props) => {
               label="Medicine"
               placeholder="Search medicine"
               options={medicines.map((medicine) => ({
-                label: medicine.name,
+                label: `${medicine.name}: ${getStockLabel(medicine)} in stock`,
                 value: medicine.id,
               }))}
               onChange={(option) =>

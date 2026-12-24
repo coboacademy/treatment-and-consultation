@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AutocompleteController;
-use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChargeWaiverController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
@@ -18,6 +17,7 @@ use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\MedicineDispensingController;
 use App\Http\Controllers\MedicineInstructionController;
+use App\Http\Controllers\MedicineStockController;
 use App\Http\Controllers\ParaClinicRequestController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
@@ -50,11 +50,6 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('store', 'can:create_appointment')
         ->middlewareFor('update', 'can:update_appointment')
         ->middlewareFor('destroy', 'can:delete_appointment');
-
-    Route::get('settings/categories', [CategoryController::class, 'index'])->name('settings.categories.index')->can('view_category');
-    Route::post('settings/categories', [CategoryController::class, 'store'])->name('settings.categories.store')->can('create_category');
-    Route::put('settings/categories/{category}', [CategoryController::class, 'update'])->name('settings.categories.update')->can('update_category');
-    Route::delete('settings/categories/{category}', [CategoryController::class, 'destroy'])->name('settings.categories.destroy')->can('delete_category');
 
     Route::get('settings/units', [UnitController::class, 'index'])->name('settings.units.index')->can('view_unit');
     Route::post('settings/units', [UnitController::class, 'store'])->name('settings.units.store')->can('create_unit');
@@ -101,6 +96,7 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('store', 'can:create_medicine')
         ->middlewareFor('update', 'can:update_medicine')
         ->middlewareFor('destroy', 'can:delete_medicine');
+    Route::patch('medicines/{medicine}/stock', MedicineStockController::class)->name('medicines.stock')->can('update_medicine');
 
     Route::resource('vaccines', VaccineController::class)
         ->only(['index', 'store', 'update', 'destroy'])
@@ -187,8 +183,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    Route::get('api/categories', [CategoryController::class, 'all'])->name('api.categories.all')->can('view_medicine');
 
     Route::get('components', function () {
         return Inertia::render('components/index');

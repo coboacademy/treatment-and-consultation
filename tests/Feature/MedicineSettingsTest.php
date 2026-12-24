@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\MedicationRoute;
 use App\Models\MedicineInstruction;
 use App\Models\Unit;
@@ -19,7 +18,6 @@ class MedicineSettingsTest extends TestCase
     public static function modules(): array
     {
         return [
-            'categories' => [Category::class, 'settings.categories', 'categories/index', 'categories', 'Category'],
             'units' => [Unit::class, 'settings.units', 'units/index', 'units', 'Unit'],
             'routes' => [MedicationRoute::class, 'routes', 'routes/index', 'medicationRoutes', 'Route'],
             'medicine instructions' => [MedicineInstruction::class, 'medicine-instructions', 'medicine-instructions/index', 'medicineInstructions', 'Medicine instruction'],

@@ -5,7 +5,7 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 # Forms: React Hook Form + MUI
 
 **References:**
-- `resources/js/pages/categories/partials/create-or-edit.tsx`: a complete small form. Copy it for a new form; its submit code is the standard for every form.
+- `resources/js/pages/units/partials/create-or-edit.tsx`: a complete small form. Copy it for a new form; its submit code is the standard for every form.
 - `resources/js/pages/patients/partials/create-or-edit.tsx`: layout, sections and dependent fields for a larger form.
 
 ## Choose
@@ -30,7 +30,7 @@ Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `
 - A parent field that changes clears its dependent fields in `onChange`, and dependents are `disabled` until the parent has a value.
 
 ## Submit
-From `CategoryForm`; the surrounding component, imports and markup are in that file.
+From `UnitForm`; the surrounding component, imports and markup are in that file.
 ```tsx
 const onSubmit = handleSubmit((data) => {
   const visitOptions = {
@@ -38,15 +38,15 @@ const onSubmit = handleSubmit((data) => {
     onSuccess: () => closeModal(),
     onError: (errors: Record<string, string>) => {
       Object.entries(errors).forEach(([field, message]) => {
-        setError(field as Path<ICategoryFormData>, { type: 'server', message });
+        setError(field as Path<IUnitFormData>, { type: 'server', message });
       });
     },
     onFinish: () => setIsProcessing(false),
   };
 
-  if (category) {
+  if (unit) {
     router.put(
-      route('settings.categories.update', category.id),
+      route('settings.units.update', unit.id),
       { ...data },
       visitOptions,
     );
@@ -54,7 +54,7 @@ const onSubmit = handleSubmit((data) => {
     return;
   }
 
-  router.post(route('settings.categories.store'), { ...data }, visitOptions);
+  router.post(route('settings.units.store'), { ...data }, visitOptions);
 });
 ```
 

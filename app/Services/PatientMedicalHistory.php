@@ -40,7 +40,7 @@ class PatientMedicalHistory
         }
 
         $visitIds = $patient->visits()->select('id');
-        $medicine = ['medicine' => fn ($query) => $query->withTrashed()->select('id', 'name', 'strength')];
+        $medicine = ['medicine' => fn ($query) => $query->withTrashed()->select('id', 'name', 'strength', 'dosage_form')];
         if ($user->can(Permission::ViewMedicationOrder)) {
             $orders = MedicationOrder::whereIn('visit_id', $visitIds)->with($medicine)->get();
             foreach ($orders as $order) {
@@ -90,9 +90,7 @@ class PatientMedicalHistory
 
     private function medicineName($record): string
     {
-        return $record->medicine
-            ? trim($record->medicine->name.' '.$record->medicine->strength)
-            : '#'.$record->medicine_id;
+        return $record->medicine?->label ?? '#'.$record->medicine_id;
     }
 
     private function linked(

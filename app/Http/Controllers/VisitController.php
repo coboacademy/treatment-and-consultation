@@ -144,7 +144,7 @@ class VisitController extends Controller
     {
         return $visit->medicationOrders->map(fn (MedicationOrder $order) => [
             'id' => $order->id,
-            'medicine' => $order->medicine?->name,
+            'medicine' => $order->medicine?->label,
             'route' => $order->route ? ['id' => $order->route->id, 'name' => $order->route->name] : null,
             'dosage' => (float) $order->dosage,
             'unit' => $order->unit,
@@ -166,7 +166,7 @@ class VisitController extends Controller
             'created_at' => $prescription->created_at,
             'items' => $prescription->items->map(fn (PrescriptionItem $item) => [
                 'id' => $item->id,
-                'medicine' => $item->medicine?->name,
+                'medicine' => $item->medicine?->label,
                 'route' => $item->route ? ['id' => $item->route->id, 'name' => $item->route->name] : null,
                 'unit' => $item->unit?->name,
                 'morning' => $item->morning !== null ? (float) $item->morning : null,

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMedicineDispensingRequest;
+use App\Models\Medicine;
 use App\Models\MedicineDispensing;
 use App\Models\Patient;
 use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MedicineDispensingController extends Controller
 {
@@ -19,7 +21,15 @@ class MedicineDispensingController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $patient) {
-            foreach ($validated['items'] as $item) {
+            foreach ($validated['items'] as $index => $item) {
+                $medicine = Medicine::findOrFail($item['medicine_id']);
+
+                if (! $medicine->adjustStock(-$item['quantity'])) {
+                    throw ValidationException::withMessages([
+                        "items.$index.quantity" => "Not enough {$medicine->label} in stock.",
+                    ]);
+                }
+
                 $dispensing = $patient->medicineDispensings()->create([
                     'visit_id' => $validated['visit_id'] ?? null,
                     'medicine_id' => $item['medicine_id'],
@@ -43,7 +53,10 @@ class MedicineDispensingController extends Controller
 
         DB::transaction(function () use ($request, $medicineDispensing) {
             $this->billing->removeCharge($medicineDispensing, $request->user());
-            $medicineDispensing->delete();
+
+            if (MedicineDispensing::whereKey($medicineDispensing->id)->delete() > 0) {
+                $medicineDispensing->medicine()->withTrashed()->first()?->adjustStock((float) $medicineDispensing->quantity);
+            }
         });
 
         return back()->with('success', 'Dispensing record deleted successfully');

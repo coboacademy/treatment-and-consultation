@@ -31,3 +31,11 @@ export const formatPhoneNumber = (phoneNumber?: string | null): string => {
 
   return `${displayPrefix}${areaCode} ${middle} ${end}`;
 };
+
+export const getStockLabel = ({
+  stock_quantity,
+  unit,
+}: {
+  stock_quantity?: number;
+  unit?: { name: string } | null;
+}) => `${stock_quantity ?? 0} ${unit?.name ?? ''}`.trim();

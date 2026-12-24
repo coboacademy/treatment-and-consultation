@@ -16,11 +16,9 @@ import Autocomplete from '@/components/forms/autocomplete';
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import Select from '@/components/forms/select';
-import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import {
   DOSAGE_FORMS,
-  type ICategory,
   type IMedicine,
   type IMedicineFormData,
   type IUnit,
@@ -28,21 +26,18 @@ import {
 
 type Props = {
   medicine?: IMedicine;
-  categories: Pick<ICategory, 'id' | 'name'>[];
   units: Pick<IUnit, 'id' | 'name'>[];
 };
 
 const getDefaultMedicineValues = (medicine?: IMedicine): IMedicineFormData => ({
   name: medicine?.name ?? '',
-  dosage_form: medicine?.dosage_form ?? 'tablet',
-  description: medicine?.description ?? '',
   strength: medicine?.strength ?? '',
-  category_id: medicine?.category_id ?? null,
+  dosage_form: medicine?.dosage_form ?? 'tablet',
   unit_id: medicine?.unit_id ?? null,
   unit_price: medicine?.unit_price ?? null,
 });
 
-const MedicineForm = ({ medicine, categories, units }: Props) => {
+const MedicineForm = ({ medicine, units }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, setError } = useForm<IMedicineFormData>({
@@ -93,23 +88,20 @@ const MedicineForm = ({ medicine, categories, units }: Props) => {
             />
           </Grid>
           <Grid size={{ md: 6 }}>
+            <Input
+              control={control}
+              name="strength"
+              label="Strength"
+              placeholder="e.g. 500 mg"
+            />
+          </Grid>
+          <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="dosage_form"
               label="Dosage Form"
               options={DOSAGE_FORMS}
               rules={{ required: 'This field is required' }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Select
-              control={control}
-              name="category_id"
-              label="Category"
-              options={categories.map((category) => ({
-                value: category.id,
-                label: category.name,
-              }))}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
@@ -125,9 +117,6 @@ const MedicineForm = ({ medicine, categories, units }: Props) => {
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input control={control} name="strength" label="Strength" />
-          </Grid>
-          <Grid size={{ md: 6 }}>
             <NumberInput
               control={control}
               name="unit_price"
@@ -140,13 +129,6 @@ const MedicineForm = ({ medicine, categories, units }: Props) => {
                   ),
                 },
               }}
-            />
-          </Grid>
-          <Grid size={12}>
-            <Textarea
-              control={control}
-              name="description"
-              label="Description"
             />
           </Grid>
         </Grid>

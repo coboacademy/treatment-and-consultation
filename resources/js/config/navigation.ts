@@ -2,7 +2,6 @@ import {
   AdminPanelSettingsOutlined,
   ManageAccountsOutlined,
   Science as FlaskConical,
-  Folder,
   DashboardOutlined as Dashboard,
   Checklist as ListChecks,
   MedicationOutlined as Pill,
@@ -63,12 +62,6 @@ export const sidebarItems: ISidebarOption[] = [
         icon: AdminPanelSettingsOutlined,
         path: getPath('settings.roles.index'),
         permission: 'manage_role',
-      },
-      {
-        label: 'Category',
-        icon: Folder,
-        path: getPath('settings.categories.index'),
-        permission: 'view_category',
       },
       {
         label: 'Units',

@@ -81,11 +81,6 @@ enum Permission: string
     case UpdateVaccine = 'update_vaccine';
     case DeleteVaccine = 'delete_vaccine';
 
-    case ViewCategory = 'view_category';
-    case CreateCategory = 'create_category';
-    case UpdateCategory = 'update_category';
-    case DeleteCategory = 'delete_category';
-
     case ViewUnit = 'view_unit';
     case CreateUnit = 'create_unit';
     case UpdateUnit = 'update_unit';
@@ -128,7 +123,6 @@ enum Permission: string
             'Appointments' => [self::ViewAppointment, self::CreateAppointment, self::UpdateAppointment, self::DeleteAppointment],
             'Medicines' => [self::ViewMedicine, self::CreateMedicine, self::UpdateMedicine, self::DeleteMedicine],
             'Vaccines' => [self::ViewVaccine, self::CreateVaccine, self::UpdateVaccine, self::DeleteVaccine],
-            'Categories' => [self::ViewCategory, self::CreateCategory, self::UpdateCategory, self::DeleteCategory],
             'Units' => [self::ViewUnit, self::CreateUnit, self::UpdateUnit, self::DeleteUnit],
             'Medication routes' => [self::ViewMedicationRoute, self::CreateMedicationRoute, self::UpdateMedicationRoute, self::DeleteMedicationRoute],
             'Medicine instructions' => [self::ViewMedicineInstruction, self::CreateMedicineInstruction, self::UpdateMedicineInstruction, self::DeleteMedicineInstruction],

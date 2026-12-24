@@ -425,7 +425,7 @@ class BillingService
         $quantity = (float) $dispensing->quantity;
 
         return [
-            'description' => trim("{$medicine->name} {$medicine->strength}")." × {$quantity}",
+            'description' => "{$medicine->label} × {$quantity}",
             'amount' => round($quantity * (float) $medicine->unit_price, 2),
             'date' => $this->clinicDate($dispensing->dispensed_at),
         ];
