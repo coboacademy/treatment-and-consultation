@@ -1,4 +1,4 @@
-export const statuses = {
+export const SECTION_STATUSES = {
   conditions: ['active', 'resolved', 'recorded'],
   surgeries: ['completed'],
   allergies: ['active', 'resolved', 'recorded'],
@@ -8,7 +8,7 @@ export const statuses = {
   social: ['recorded', 'active', 'stopped'],
 } as const;
 
-export type Section = keyof typeof statuses;
+export type Section = keyof typeof SECTION_STATUSES;
 
 export const SECTION_LABELS: Record<Section | 'overview', string> = {
   overview: 'Overview',
@@ -86,4 +86,29 @@ export type HistoryRecord = {
   sourceId?: number;
   visitId?: number | null;
   dose?: number;
+};
+
+export type HistoryFormData = {
+  name: string;
+  date: string;
+  status: string;
+  severity: string;
+  clinician: string;
+  source: string;
+  notes: string;
+};
+
+export const getHistoryLabel = (key: string) => STATUS_LABELS[key] ?? key;
+
+export const getSectionFields = (section: Section) => {
+  const isCondition = section === 'conditions';
+
+  return {
+    nameLabel: FIELD_LABELS[section],
+    dateLabel: isCondition ? 'Diagnosis Date' : 'Date',
+    clinicianLabel: isCondition ? 'Diagnosed By' : 'Clinician',
+    hasSeverity: isCondition || section === 'allergies',
+    hasClinician: section !== 'family' && section !== 'social',
+    requiresDate: isCondition || section === 'vaccinations',
+  };
 };

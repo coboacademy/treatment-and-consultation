@@ -11,8 +11,8 @@ import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { formatDate } from '@/utils/format';
 
 import {
+  getHistoryLabel,
   SECTION_LABELS,
-  STATUS_LABELS,
   type HistoryRecord,
   type Section,
 } from './types';
@@ -21,6 +21,7 @@ type Props = {
   records: HistoryRecord[];
   onManage: (section: Section) => void;
 };
+
 const panel = {
   bgcolor: 'background.paper',
   border: 1,
@@ -29,11 +30,15 @@ const panel = {
   minWidth: 0,
   p: 2,
 };
+
 const secondary = { typography: 'body2', color: 'text.secondary' };
+
 const isActive = (record: HistoryRecord) => record.status === 'active';
+
 const isHighSeverity = (record: HistoryRecord) =>
   record.severity === 'severe' || record.severity === 'critical';
-const latestDate = (records: HistoryRecord[]) => {
+
+const getLatestDate = (records: HistoryRecord[]) => {
   const latest = records.reduce(
     (date, record) => (record.date && record.date > date ? record.date : date),
     '',
@@ -41,6 +46,7 @@ const latestDate = (records: HistoryRecord[]) => {
 
   return latest ? formatDate(latest) : '—';
 };
+
 const Overview = ({ records, onManage }: Props) => {
   const sectionRecords = (section: Section) =>
     records.filter((record) => record.section === section);
@@ -89,7 +95,7 @@ const Overview = ({ records, onManage }: Props) => {
       label: 'Vaccination History',
       count: vaccinations.length,
       detail: 'Latest',
-      value: latestDate(vaccinations),
+      value: getLatestDate(vaccinations),
       icon: VaccinesOutlined,
       color: 'info',
     },
@@ -97,7 +103,7 @@ const Overview = ({ records, onManage }: Props) => {
       label: 'Surgical History',
       count: surgeries.length,
       detail: 'Latest',
-      value: latestDate(surgeries),
+      value: getLatestDate(surgeries),
       icon: MedicalServicesOutlined,
       color: 'primary',
     },
@@ -210,9 +216,9 @@ const Overview = ({ records, onManage }: Props) => {
                   <Box component="span" sx={{ mr: 0.5 }}>
                     {SECTION_LABELS[record.section]} ·
                   </Box>
-                  {STATUS_LABELS[status] ?? status}
+                  {getHistoryLabel(status)}
                   {record.severity &&
-                    ` · ${STATUS_LABELS[record.severity] ?? record.severity}`}
+                    ` · ${getHistoryLabel(record.severity)}`}
                 </Typography>
                 {record.notes && record.notes !== record.name && (
                   <Typography variant="body2">{record.notes}</Typography>
@@ -285,7 +291,7 @@ const Overview = ({ records, onManage }: Props) => {
                   size="small"
                   color="success"
                   variant="outlined"
-                  label={STATUS_LABELS[record.status] ?? record.status}
+                  label={getHistoryLabel(record.status)}
                 />
               </Stack>
             ))}

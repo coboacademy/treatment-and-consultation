@@ -1,29 +1,26 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Close, Save } from '@mui/icons-material';
+import { Save } from '@mui/icons-material';
 import {
   Alert,
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-  Typography,
+  Grid,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
+import { useModal } from '@/components/ui/modal';
+import { setServerErrors } from '@/utils/server-errors';
 
 import {
-  ADD_LABELS,
-  EDIT_LABELS,
-  FIELD_LABELS,
-  STATUS_LABELS,
-  statuses,
+  getHistoryLabel,
+  getSectionFields,
+  SECTION_STATUSES,
+  type HistoryFormData,
   type HistoryRecord,
   type Section,
 } from './types';
@@ -32,73 +29,69 @@ type Props = {
   patientId: number;
   section: Section;
   record?: HistoryRecord;
-  readOnly: boolean;
   suggestions: string[];
-  onClose: () => void;
 };
-type FormData = {
-  name: string;
-  date: string;
-  status: string;
-  severity: string;
-  clinician: string;
-  source: string;
-  notes: string;
-};
-const HistoryDialog = ({
-  patientId,
-  section,
-  record,
-  readOnly,
-  suggestions,
-  onClose,
-}: Props) => {
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const { control, handleSubmit } = useForm<FormData>({
-    defaultValues: {
-      name: record?.name ?? '',
-      date: record?.date ?? '',
-      status: record?.status ?? statuses[section][0],
-      severity: record?.severity ?? '',
-      clinician: record?.clinician ?? '',
-      source: record?.source ?? 'external',
-      notes: record?.notes ?? '',
-    },
-  });
-  const required = { required: 'This field is required' };
-  const options = (values: readonly string[]) =>
-    values.map((value) => ({ value, label: STATUS_LABELS[value] ?? value }));
-  const hasSeverity = section === 'conditions' || section === 'allergies';
-  const hasClinician = section !== 'family' && section !== 'social';
-  const requiresDate = section === 'conditions' || section === 'vaccinations';
-  const nameLabel = FIELD_LABELS[section];
-  const dateLabel = section === 'conditions' ? 'Diagnosis Date' : 'Date';
-  const clinicianLabel =
-    section === 'conditions' ? 'Diagnosed By' : 'Clinician';
-  const submit = (values: FormData) => {
-    if (saving || readOnly) {
-      return;
-    }
 
-    setSaving(true);
-    setError('');
-    const data = { ...values, section };
-    const config = {
+const SEVERITIES = ['mild', 'moderate', 'severe', 'critical'];
+
+const SOURCES = ['external', 'reported', 'clinic'];
+
+const REQUIRED = { required: 'This field is required' };
+
+const getOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: getHistoryLabel(value) }));
+
+const getDefaultHistoryValues = (
+  section: Section,
+  record?: HistoryRecord,
+): HistoryFormData => ({
+  name: record?.name ?? '',
+  date: record?.date ?? '',
+  status: record?.status ?? SECTION_STATUSES[section][0],
+  severity: record?.severity ?? '',
+  clinician: record?.clinician ?? '',
+  source: record?.source ?? 'external',
+  notes: record?.notes ?? '',
+});
+
+const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
+  const { closeModal } = useModal();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<HistoryFormData>({
+    defaultValues: getDefaultHistoryValues(section, record),
+  });
+  const {
+    nameLabel,
+    dateLabel,
+    clinicianLabel,
+    hasSeverity,
+    hasClinician,
+    requiresDate,
+  } = getSectionFields(section);
+
+  const onSubmit = handleSubmit((data) => {
+    const payload = { ...data, section };
+    const visitOptions = {
       preserveScroll: true,
       preserveState: true,
       only: ['medicalHistory', 'activeAllergies', 'errors', 'flash'],
-      onSuccess: onClose,
-      onError: (errors: Record<string, string>) =>
-        setError(Object.values(errors)[0]),
-      onFinish: () => setSaving(false),
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (serverErrors: Record<string, string>) =>
+        setServerErrors(serverErrors, data, setError),
+      onFinish: () => setIsProcessing(false),
     };
 
     if (record) {
       router.put(
         route('patients.medical-history.update', [patientId, record.id]),
-        data,
-        config,
+        payload,
+        visitOptions,
       );
 
       return;
@@ -106,106 +99,26 @@ const HistoryDialog = ({
 
     router.post(
       route('patients.medical-history.store', patientId),
-      data,
-      config,
+      payload,
+      visitOptions,
     );
-  };
-  const title = readOnly
-    ? 'View Details'
-    : record
-      ? EDIT_LABELS[section]
-      : ADD_LABELS[section];
-  const pair = {
-    display: 'grid',
-    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' },
-    gap: 3,
-  };
+  });
 
   return (
-    <Dialog
-      open
-      fullWidth
-      maxWidth="sm"
-      aria-labelledby="history-dialog-title"
-      onClose={saving ? undefined : onClose}
-    >
-      <DialogTitle
-        id="history-dialog-title"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        {title}
-        <IconButton
-          size="small"
-          onClick={onClose}
-          disabled={saving}
-          aria-label="Close"
-        >
-          <Close fontSize="small" />
-        </IconButton>
-      </DialogTitle>
+    <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        {readOnly && record ? (
-          <Box component="dl" sx={{ ...pair, my: 1, overflowWrap: 'anywhere' }}>
-            {[
-              [nameLabel, record.name],
-              [dateLabel, record.date],
-              ['Status', STATUS_LABELS[record.status] ?? record.status],
-              [
-                'Severity',
-                record.severity &&
-                  (STATUS_LABELS[record.severity] ?? record.severity),
-              ],
-              [clinicianLabel, record.clinician],
-              ['Source', STATUS_LABELS[record.source] ?? record.source],
-              ['Clinical Notes', record.notes],
-            ].map(
-              ([label, value]) =>
-                value && (
-                  <Box
-                    key={label}
-                    sx={{
-                      gridColumn:
-                        label === nameLabel || label === 'Clinical Notes'
-                          ? '1 / -1'
-                          : 'auto',
-                    }}
-                  >
-                    <Typography
-                      component="dt"
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      {label}
-                    </Typography>
-                    <Typography
-                      component="dd"
-                      variant="body2"
-                      sx={{ whiteSpace: 'pre-wrap' }}
-                    >
-                      {value}
-                    </Typography>
-                  </Box>
-                ),
-            )}
-          </Box>
-        ) : (
-          <Stack
-            component="form"
-            id="history-entry"
-            noValidate
-            onSubmit={handleSubmit(submit)}
-            spacing={3}
-          >
-            {error && <Alert severity="error">{error}</Alert>}
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Grid container spacing={3}>
+          <Grid size={12}>
             <Input
               control={control}
               name="name"
               label={nameLabel}
-              rules={required}
+              rules={REQUIRED}
               variant="outlined"
               slotProps={{
                 htmlInput: { maxLength: 255, list: 'history-suggestions' },
@@ -216,54 +129,62 @@ const HistoryDialog = ({
                 <option key={name} value={name} />
               ))}
             </datalist>
-            <Box sx={pair}>
-              <Input
-                control={control}
-                name="date"
-                variant="outlined"
-                label={dateLabel}
-                rules={requiresDate ? required : undefined}
-                slotProps={{
-                  htmlInput: { type: 'date' },
-                  inputLabel: { shrink: true },
-                }}
-              />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Input
+              control={control}
+              name="date"
+              type="date"
+              variant="outlined"
+              label={dateLabel}
+              rules={requiresDate ? REQUIRED : undefined}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Select
+              control={control}
+              name="status"
+              variant="outlined"
+              label="Status"
+              rules={REQUIRED}
+              options={getOptions(SECTION_STATUSES[section])}
+            />
+          </Grid>
+          {hasSeverity && (
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Select
                 control={control}
-                name="status"
+                name="severity"
                 variant="outlined"
-                label="Status"
-                rules={required}
-                options={options(statuses[section])}
+                clearable
+                label="Severity"
+                options={getOptions(SEVERITIES)}
               />
-              {hasSeverity && (
-                <Select
-                  control={control}
-                  name="severity"
-                  variant="outlined"
-                  clearable
-                  label="Severity"
-                  options={options(['mild', 'moderate', 'severe', 'critical'])}
-                />
-              )}
-              {hasClinician && (
-                <Input
-                  control={control}
-                  name="clinician"
-                  variant="outlined"
-                  label={clinicianLabel}
-                  slotProps={{ htmlInput: { maxLength: 255 } }}
-                />
-              )}
-            </Box>
+            </Grid>
+          )}
+          {hasClinician && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Input
+                control={control}
+                name="clinician"
+                variant="outlined"
+                label={clinicianLabel}
+                slotProps={{ htmlInput: { maxLength: 255 } }}
+              />
+            </Grid>
+          )}
+          <Grid size={12}>
             <Select
               control={control}
               name="source"
               variant="outlined"
               label="Source"
-              rules={required}
-              options={options(['external', 'reported', 'clinic'])}
+              rules={REQUIRED}
+              options={getOptions(SOURCES)}
             />
+          </Grid>
+          <Grid size={12}>
             <Input
               control={control}
               name="notes"
@@ -273,31 +194,28 @@ const HistoryDialog = ({
               rows={4}
               slotProps={{ htmlInput: { maxLength: 5000 } }}
             />
-          </Stack>
-        )}
+          </Grid>
+        </Grid>
       </DialogContent>
       <DialogActions>
         <Button
-          color="secondary"
+          type="button"
           variant="outlined"
-          disabled={saving}
-          onClick={onClose}
+          color="secondary"
+          onClick={() => closeModal()}
         >
-          {readOnly ? 'Close' : 'Cancel'}
+          Cancel
         </Button>
-        {!readOnly && (
-          <Button
-            variant="contained"
-            startIcon={<Save sx={{ fontSize: 16 }} />}
-            disabled={saving}
-            type="submit"
-            form="history-entry"
-          >
-            {section === 'conditions' ? 'Save Condition' : 'Save'}
-          </Button>
-        )}
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          {section === 'conditions' ? 'Save Condition' : 'Save'}
+        </Button>
       </DialogActions>
-    </Dialog>
+    </Box>
   );
 };
 
