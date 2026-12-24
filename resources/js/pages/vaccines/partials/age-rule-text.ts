@@ -11,7 +11,7 @@ export const DAYS_PER_UNIT: Record<AgeUnit, number> = {
   year: 365,
 };
 
-const formatAge = (value: number, unit: AgeUnit): string =>
+const formatDuration = (value: number, unit: AgeUnit): string =>
   `${value} ${unit}${value === 1 ? '' : 's'}`;
 
 export const getAgeRangeTitle = (
@@ -24,13 +24,28 @@ export const getAgeRangeTitle = (
     return 'Age not set';
   }
 
-  const minAge = formatAge(ageRule.min_age, ageRule.min_age_unit);
+  const minAge = formatDuration(ageRule.min_age, ageRule.min_age_unit);
 
   if (ageRule.max_age === null) {
     return `Age ${minAge} and over`;
   }
 
-  return `Age ${minAge} to ${formatAge(ageRule.max_age, ageRule.max_age_unit)}`;
+  return `Age ${minAge} to ${formatDuration(ageRule.max_age, ageRule.max_age_unit)}`;
+};
+
+export const getIntervalText = (
+  { interval, interval_unit, interval_from }: IVaccineDoseRuleFormData,
+  doseIndex: number,
+): string => {
+  if (doseIndex === 0) {
+    return 'First dose';
+  }
+
+  if (interval === null || !interval_unit) {
+    return 'Interval not set';
+  }
+
+  return `${formatDuration(interval, interval_unit)} after ${interval_from} dose`;
 };
 
 export const getScheduleDays = (

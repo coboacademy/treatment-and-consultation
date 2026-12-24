@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Add, Delete, Edit } from '@mui/icons-material';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
@@ -15,6 +15,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IVaccine } from '@/interfaces';
 import { formatCreatedDateTime, formatPrice } from '@/utils/format';
 import VaccineForm from './partials/create-or-edit';
+import VaccineDetails from './partials/details';
 
 type Props = {
   vaccines: IPagination<IVaccine>;
@@ -40,6 +41,14 @@ const VaccineList = ({ vaccines, search }: Props) => {
       title: vaccine ? `Edit ${vaccine.name}` : 'New Vaccine',
       content: <VaccineForm vaccine={vaccine} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
+    });
+  };
+
+  const openVaccineDetails = (vaccine: IVaccine) => {
+    openModal({
+      title: vaccine.name,
+      content: <VaccineDetails vaccine={vaccine} />,
+      config: { maxWidth: '2xl' },
     });
   };
 
@@ -90,6 +99,13 @@ const VaccineList = ({ vaccines, search }: Props) => {
       width: 150,
       getActions: ({ row }) =>
         [
+          <GridActionsCellItem
+            key={`view-${row.id}`}
+            icon={<Visibility sx={{ color: 'text.secondary' }} />}
+            label={`View ${row.name}`}
+            onClick={() => openVaccineDetails(row)}
+            showInMenu={false}
+          />,
           can('update_vaccine') && (
             <GridActionsCellItem
               key={`edit-${row.id}`}
