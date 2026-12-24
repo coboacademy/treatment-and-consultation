@@ -35,7 +35,7 @@ const PatientSectionContent = ({
     case 'vaccination':
       return (
         <Deferred
-          data={['vaccineCourses', 'vaccineOptions']}
+          data={['vaccineCourses', 'vaccineOptions', 'medicationRoutes']}
           fallback={<TabLoading />}
         >
           <VaccinationTab patient={patient} />

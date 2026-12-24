@@ -13,8 +13,10 @@ import {
 import { useForm } from 'react-hook-form';
 
 import DateInput from '@/components/forms/date';
+import Select from '@/components/forms/select';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
+import type { IMedicationRoute } from '@/interfaces';
 import { setServerErrors } from '@/utils/server-errors';
 
 import {
@@ -30,16 +32,18 @@ type Props = {
   course: VaccineCourse;
   dose: CourseDose;
   action: DoseAction;
+  routes: Pick<IMedicationRoute, 'id' | 'name'>[];
 };
 
 const getDefaultDoseValues = (
   dose: CourseDose,
 ): DoseFormData => ({
   administered: dose.administered ?? '',
+  route_id: dose.route_id,
   note: dose.note ?? '',
 });
 
-const DoseDialog = ({ patientId, course, dose, action }: Props) => {
+const DoseDialog = ({ patientId, course, dose, action, routes }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const isWaive = action === 'waive';
@@ -120,6 +124,18 @@ const DoseDialog = ({ patientId, course, dose, action }: Props) => {
                   format="YYYY-MM-DD"
                   label="Administered Date"
                   rules={{ required: 'This field is required' }}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Select
+                  control={control}
+                  name="route_id"
+                  label="Administration Route"
+                  options={routes.map(({ id, name }) => ({
+                    value: id,
+                    label: name,
+                  }))}
+                  clearable
                 />
               </Grid>
             </>

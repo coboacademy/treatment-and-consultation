@@ -122,8 +122,10 @@ class PatientController extends Controller
             ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing]) ? [
                 'medicines' => Inertia::defer(fn () => $this->getMedicines()),
                 'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),
-                'medicationRoutes' => Inertia::defer(fn () => MedicationRoute::orderBy('name')->get(['id', 'name'])),
                 'medicineInstructions' => Inertia::defer(fn () => MedicineInstruction::orderBy('name')->get(['id', 'name'])),
+            ] : []),
+            ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing, Permission::ViewVaccination]) ? [
+                'medicationRoutes' => Inertia::defer(fn () => MedicationRoute::orderBy('name')->get(['id', 'name'])),
             ] : []),
             ...($user->can(Permission::ViewVaccination) ? [
                 'vaccineCourses' => Inertia::defer(fn () => $this->getVaccineCourses($patient), 'courses'),
@@ -437,7 +439,7 @@ class PatientController extends Controller
     private function getVaccineCourses(Patient $patient): Collection
     {
         return VaccineCourse::where('patient_id', $patient->id)
-            ->with(['doses.recorder:id,name', 'doses.corrector:id,name'])
+            ->with(['doses.recorder:id,name', 'doses.corrector:id,name', 'doses.route:id,name'])
             ->latest('id')
             ->get()
             ->map(fn (VaccineCourse $course) => $course->summary());

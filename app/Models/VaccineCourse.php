@@ -40,6 +40,8 @@ class VaccineCourse extends Model
                 'number' => $dose->number,
                 'scheduled' => $dose->scheduled,
                 'administered' => $dose->administered,
+                'route_id' => $dose->route_id,
+                'route' => $dose->route?->name,
                 'note' => $dose->note,
                 'staff' => $dose->recorder?->name,
                 'corrected_by' => $dose->corrector?->name,

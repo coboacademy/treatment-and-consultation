@@ -31,6 +31,7 @@ class VaccineCourseDoseController extends Controller
             }
 
             $dose->administered = $data['administered'];
+            $dose->route_id = $data['route_id'] ?? null;
             $dose->note = $data['note'] ?? null;
 
             if ($dose->isDirty()) {

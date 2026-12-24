@@ -19,6 +19,11 @@ class VaccineCourseDose extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    public function route(): BelongsTo
+    {
+        return $this->belongsTo(MedicationRoute::class);
+    }
+
     public function corrector(): BelongsTo
     {
         return $this->belongsTo(User::class, 'corrected_by');

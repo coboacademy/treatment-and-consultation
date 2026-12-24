@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MedicationRoute;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\VaccineCourse;
@@ -74,6 +75,48 @@ class VaccineCourseDoseTest extends TestCase
         $this->assertSame($this->nurse->name, $dose['staff']);
         $this->assertSame($this->admin->name, $dose['corrected_by']);
         $this->assertSame('2026-12-24 12:00', $dose['corrected_at']);
+    }
+
+    public function test_nurse_records_a_dose_with_its_route(): void
+    {
+        $route = MedicationRoute::create(['name' => 'IM']);
+        $payload = ['action' => 'record', 'dose' => $this->dose(4)->id, 'administered' => '2026-12-24'];
+        $url = route('patients.vaccine-courses.update', [$this->course->patient_id, $this->course->id]);
+        $this->actingAs($this->nurse);
+
+        $this->patch($url, [...$payload, 'route_id' => 999])->assertSessionHasErrors('route_id');
+        $this->assertNull($this->dose(4)->administered);
+
+        $this->patch($url, [...$payload, 'route_id' => $route->id])->assertSessionHasNoErrors();
+        $this->assertSame('IM', $this->course->fresh()->summary()['doses'][3]['route']);
+    }
+
+    public function test_route_is_optional_and_ignored_for_a_waived_dose(): void
+    {
+        $route = MedicationRoute::create(['name' => 'IM']);
+
+        $this->actingAs($this->nurse)
+            ->patch(route('patients.vaccine-courses.update', [$this->course->patient_id, $this->course->id]), [
+                'action' => 'waive', 'dose' => $this->dose(4)->id, 'route_id' => $route->id,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotNull($this->dose(4)->waived_at);
+        $this->assertNull($this->dose(4)->route_id);
+    }
+
+    public function test_admin_edits_and_clears_the_route(): void
+    {
+        $route = MedicationRoute::create(['name' => 'SC']);
+        $this->actingAs($this->admin);
+
+        $this->edit(2, ['administered' => '2026-11-01', 'route_id' => 999])->assertSessionHasErrors('route_id');
+        $this->edit(2, ['administered' => '2026-11-01', 'route_id' => $route->id])->assertSessionHasNoErrors();
+        $this->assertSame($route->id, $this->dose(2)->route_id);
+        $this->assertSame($this->admin->id, $this->dose(2)->corrected_by);
+
+        $this->edit(2, ['administered' => '2026-11-01', 'route_id' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($this->dose(2)->route_id);
     }
 
     public function test_admin_can_edit_a_dose_in_a_closed_schedule(): void

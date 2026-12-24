@@ -82,6 +82,7 @@ class VaccineCourseController extends Controller
                     throw ValidationException::withMessages(['administered' => 'Enter the dose dates in chronological order.']);
                 }
                 $dose->administered = $data['administered'];
+                $dose->route_id = $data['route_id'] ?? null;
             } else {
                 $dose->waived_at = now();
             }

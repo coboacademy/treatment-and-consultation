@@ -11,6 +11,8 @@ export type CourseDose = {
   number: number;
   scheduled: string;
   administered: string | null;
+  route_id: number | null;
+  route: string | null;
   status: 'administered' | 'scheduled' | 'upcoming' | 'waived' | 'closed';
   note: string | null;
   staff: string | null;
@@ -36,6 +38,7 @@ export type CourseFormData = {
 
 export type DoseFormData = {
   administered: string;
+  route_id: number | null;
   note: string;
 };
 

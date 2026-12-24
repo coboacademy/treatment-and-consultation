@@ -186,7 +186,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
                 <tr key={dose.id}>
                   <td>{dose.number}</td>
                   <td>{getDoseDate(dose)}</td>
-                  <td>{course.route || '—'}</td>
+                  <td>{dose.route || course.route || '—'}</td>
                   <td>{dose.staff}</td>
                   <td>{dose.note}</td>
                 </tr>

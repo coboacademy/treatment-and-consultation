@@ -18,6 +18,7 @@ class UpdateVaccineCourseDoseRequest extends FormRequest
                 "before_or_equal:{$today}",
                 "after_or_equal:{$dateOfBirth}",
             ],
+            'route_id' => ['nullable', 'integer', 'exists:medication_routes,id'],
             'note' => ['nullable', 'string', 'max:2000'],
         ];
     }

@@ -3,7 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import { Add, VaccinesOutlined } from '@mui/icons-material';
 import { Button, Stack, Typography } from '@mui/material';
 
-import type { IPatient } from '@/interfaces';
+import type { IMedicationRoute, IPatient } from '@/interfaces';
 import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -27,6 +27,7 @@ type Props = {
 type PageProps = {
   vaccineCourses: VaccineCourse[];
   vaccineOptions: VaccineOption[];
+  medicationRoutes: Pick<IMedicationRoute, 'id' | 'name'>[];
 };
 
 const DOSE_DIALOG_TITLES: Record<DoseAction, string> = {
@@ -36,7 +37,8 @@ const DOSE_DIALOG_TITLES: Record<DoseAction, string> = {
 };
 
 const VaccinationTab = ({ patient }: Props) => {
-  const { vaccineCourses, vaccineOptions } = usePage<PageProps>().props;
+  const { vaccineCourses, vaccineOptions, medicationRoutes } =
+    usePage<PageProps>().props;
   const { can } = usePermissions();
   const { openModal, openAlert } = useModal();
   const { toast } = useToast();
@@ -56,6 +58,7 @@ const VaccinationTab = ({ patient }: Props) => {
           course={course}
           dose={dose}
           action={action}
+          routes={medicationRoutes}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'sm' },
