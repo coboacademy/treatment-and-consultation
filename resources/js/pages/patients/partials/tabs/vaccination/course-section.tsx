@@ -14,13 +14,14 @@ import {
 
 import { VACCINATION_STATUS } from '@/config/status-badges';
 
-import type { CourseAction, CourseDose, VaccineCourse } from './types';
+import type { CourseDose, DoseAction, VaccineCourse } from './types';
 
 type Props = {
   course: VaccineCourse;
   position: number;
   canUpdate: boolean;
-  onAction: (action: CourseAction) => void;
+  onDoseAction: (action: DoseAction, dose: CourseDose) => void;
+  onClose: (dose: CourseDose) => void;
   onShowCard: () => void;
 };
 
@@ -60,7 +61,8 @@ const CourseSection = ({
   course,
   position,
   canUpdate,
-  onAction,
+  onDoseAction,
+  onClose,
   onShowCard,
 }: Props) => {
   const headingId = `course-${course.id}`;
@@ -121,9 +123,7 @@ const CourseSection = ({
               color="error"
               size="small"
               startIcon={<Close sx={{ fontSize: 16 }} />}
-              onClick={() =>
-                onAction({ kind: 'close', course, dose: nextDose })
-              }
+              onClick={() => onClose(nextDose)}
             >
               Close
             </Button>
@@ -187,9 +187,7 @@ const CourseSection = ({
                       <Button
                         variant="contained"
                         size="small"
-                        onClick={() =>
-                          onAction({ kind: 'record', course, dose })
-                        }
+                        onClick={() => onDoseAction('record', dose)}
                       >
                         Record Dose
                       </Button>
@@ -197,9 +195,7 @@ const CourseSection = ({
                         variant="outlined"
                         color="secondary"
                         size="small"
-                        onClick={() =>
-                          onAction({ kind: 'waive', course, dose })
-                        }
+                        onClick={() => onDoseAction('waive', dose)}
                       >
                         Waive
                       </Button>

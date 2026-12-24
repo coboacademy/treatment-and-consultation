@@ -1,20 +1,27 @@
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
 import { Save } from '@mui/icons-material';
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
 import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
-import { router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
 
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
 import DateInput from '@/components/forms/date';
 import Textarea from '@/components/forms/textarea';
-import {
-  type IPatientVaccination,
-  type IPatientVaccinationFormData,
-  type IVaccineOption,
+import type {
+  IPatientVaccination,
+  IPatientVaccinationFormData,
+  IVaccineOption,
 } from '@/interfaces';
-import { useToast } from '@/components/ui/toast';
+import { setServerErrors } from '@/utils/server-errors';
 
 type Props = {
   patientId: number;
@@ -22,6 +29,18 @@ type Props = {
   vaccination?: IPatientVaccination;
   onClose: () => void;
 };
+
+const getDefaultVaccinationValues = (
+  vaccination?: IPatientVaccination,
+): IPatientVaccinationFormData => ({
+  vaccine_id: vaccination?.vaccine?.id ?? null,
+  dose_number: vaccination?.dose_number ?? null,
+  administered_date: vaccination?.administered_date
+    ? new Date(vaccination.administered_date).toISOString().split('T')[0]
+    : dayjs().format('YYYY-MM-DD'),
+  notes: vaccination?.notes ?? '',
+});
+
 const VaccinationForm = ({
   patientId,
   vaccines,
@@ -29,46 +48,32 @@ const VaccinationForm = ({
   onClose,
 }: Props) => {
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit, watch, setValue } =
-    useForm<IPatientVaccinationFormData>({
-      defaultValues: {
-        vaccine_id: vaccination?.vaccine?.id ?? null,
-        dose_number: vaccination?.dose_number ?? null,
-        administered_date: vaccination?.administered_date
-          ? new Date(vaccination.administered_date).toISOString().split('T')[0]
-          : dayjs().format('YYYY-MM-DD'),
-        notes: vaccination?.notes ?? '',
-      },
-    });
-  const selectedVaccineId = watch('vaccine_id');
-  useEffect(() => {
-    if (vaccination) {
+  const {
+    control,
+    handleSubmit,
+    setError,
+    setValue,
+    formState: { errors },
+  } = useForm<IPatientVaccinationFormData>({
+    defaultValues: getDefaultVaccinationValues(vaccination),
+  });
+
+  const handleVaccineChange = (vaccineId: number) => {
+    const selected = vaccines.find(({ id }) => id === vaccineId);
+
+    if (vaccination || !selected) {
       return;
     }
 
-    const selected = vaccines.find((v) => v.id === selectedVaccineId);
+    setValue('dose_number', selected.next_dose_number ?? 1);
+  };
 
-    if (selected) {
-      setValue('dose_number', selected.next_dose_number ?? 1);
-    }
-  }, [selectedVaccineId, vaccines, vaccination, setValue]);
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
-    const options = {
-      onSuccess: () => {
-        onClose();
-      },
-      onError: (errors: Record<string, string>) => {
-        const firstError = Object.values(errors)[0];
-
-        if (firstError) {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: firstError,
-          });
-        }
-      },
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => onClose(),
+      onError: (serverErrors: Record<string, string>) =>
+        setServerErrors(serverErrors, data, setError),
       onFinish: () => setIsProcessing(false),
     };
 
@@ -76,27 +81,40 @@ const VaccinationForm = ({
       router.put(
         route('patients.vaccinations.update', [patientId, vaccination.id]),
         { ...data },
-        options,
+        visitOptions,
       );
-    } else {
-      router.post(
-        route('patients.vaccinations.store', patientId),
-        { ...data },
-        options,
-      );
+
+      return;
     }
+
+    router.post(
+      route('patients.vaccinations.store', patientId),
+      { ...data },
+      visitOptions,
+    );
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="vaccine_id"
               label="Vaccine"
-              options={vaccines.map((v) => ({ value: v.id, label: v.name }))}
+              options={vaccines.map(({ id, name }) => ({
+                value: id,
+                label: name,
+              }))}
+              onChange={(event) =>
+                handleVaccineChange(Number(event.target.value))
+              }
               rules={{ required: 'This field is required' }}
             />
           </Grid>

@@ -2,26 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreVaccineCourseRequest;
+use App\Http\Requests\UpdateVaccineCourseRequest;
 use App\Models\Patient;
 use App\Models\Vaccine;
 use App\Models\VaccineCourse;
 use App\Services\Vaccination\VaccinationStatusService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class VaccineCourseController extends Controller
 {
-    public function store(Request $request, Patient $patient, VaccinationStatusService $schedules): RedirectResponse
+    public function store(StoreVaccineCourseRequest $request, Patient $patient, VaccinationStatusService $schedules): RedirectResponse
     {
-        $data = $request->validate([
-            'vaccine_id' => ['required', 'integer', 'exists:vaccines,id'],
-            'schedule_type' => ['required', 'in:standard,custom'],
-            'route' => ['nullable', 'string', 'max:50'],
-            'dates' => ['required', 'array', 'list', 'min:1', 'max:100'],
-            'dates.*' => ['required', 'date_format:Y-m-d'],
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($data, $request, $patient, $schedules) {
             $vaccine = Vaccine::lockForUpdate()->findOrFail($data['vaccine_id']);
@@ -60,14 +55,9 @@ class VaccineCourseController extends Controller
         return back()->with('success', 'Vaccination schedule added.');
     }
 
-    public function update(Request $request, Patient $patient, int $course): RedirectResponse
+    public function update(UpdateVaccineCourseRequest $request, Patient $patient, int $course): RedirectResponse
     {
-        $data = $request->validate([
-            'action' => ['required', 'in:record,waive,close'],
-            'dose' => ['required', 'integer'],
-            'administered' => ['exclude_unless:action,record', 'required', 'date_format:Y-m-d', 'before_or_equal:'.now(config('app.clinic_timezone'))->toDateString(), 'after_or_equal:'.$patient->date_of_birth],
-            'note' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($patient, $course, $data, $request) {
             $course = VaccineCourse::where('patient_id', $patient->id)->lockForUpdate()->findOrFail($course);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Add, Close, RemoveCircleOutlined, Save } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
 import {
   Alert,
   Button,
@@ -12,119 +12,98 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
-  Typography,
 } from '@mui/material';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
+import { setServerErrors } from '@/utils/server-errors';
 
-import type { CourseAction, ScheduleType, VaccineOption } from './types';
+import CustomSchedule from './partials/custom-schedule';
+import StandardSchedule from './partials/standard-schedule';
+import {
+  COURSE_RELOAD_PROPS,
+  type CourseFormData,
+  type ScheduleType,
+  type VaccineOption,
+} from './types';
 
 type Props = {
   patientId: number;
   vaccines: VaccineOption[];
-  action: CourseAction;
   onClose: () => void;
 };
-type FormData = {
-  vaccineId: number | '';
-  route: string;
-  dates: {
-    date: string;
-  }[];
-  administered: string;
-  note: string;
-};
-const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const { control, handleSubmit } = useForm<FormData>({
-    defaultValues: {
-      vaccineId: '',
-      route: '',
-      dates: [{ date: '' }],
-      administered: '',
-      note: '',
-    },
-  });
-  const { fields, append, remove } = useFieldArray({ control, name: 'dates' });
-  const [mode, setMode] = useState<ScheduleType>('standard');
-  const vaccineId = useWatch({ control, name: 'vaccineId' });
-  const selected = vaccines.find((vaccine) => vaccine.id === vaccineId);
-  const standard = mode === 'standard';
-  const cannotAdd =
-    action.kind === 'add' &&
-    (!selected || (standard && !selected.dates.length));
-  const required = { required: 'This field is required' };
-  const titles = {
-    add: 'Add Vaccine',
-    record: 'Administered Dose',
-    close: 'Close this vaccination schedule?',
-    waive: 'Waive this dose?',
-  };
-  const confirmLabels = {
-    add: 'Add Vaccine',
-    record: 'Save',
-    close: 'Close schedule',
-    waive: 'Waive',
-  };
-  const submit = (data: FormData) => {
-    if (saving || cannotAdd) {
+
+const getDefaultCourseValues = (): CourseFormData => ({
+  vaccine_id: '',
+  route: '',
+  dates: [{ date: '' }],
+});
+
+const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [scheduleType, setScheduleType] = useState<ScheduleType>('standard');
+  const {
+    control,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<CourseFormData>({ defaultValues: getDefaultCourseValues() });
+  const vaccineId = useWatch({ control, name: 'vaccine_id' });
+  const selected = vaccines.find(({ id }) => id === vaccineId);
+  const isStandard = scheduleType === 'standard';
+  const canSubmit =
+    !!selected && (!isStandard || selected.dates.length > 0);
+
+  const handleScheduleTypeChange = (value: ScheduleType | null) => {
+    if (!value) {
       return;
     }
 
-    setError('');
-    setSaving(true);
-    const options = {
-      preserveScroll: true,
-      preserveState: true,
-      only: [
-        'vaccineCourses',
-        'vaccineOptions',
-        'medicalHistory',
-        'errors',
-        'flash',
-      ],
-      onSuccess: onClose,
-      onError: (errors: Record<string, string>) =>
-        setError(Object.values(errors)[0]),
-      onFinish: () => setSaving(false),
-    };
-
-    if (action.kind === 'add') {
-      router.post(
-        route('patients.vaccine-courses.store', patientId),
-        {
-          vaccine_id: data.vaccineId,
-          schedule_type: mode,
-          route: data.route,
-          dates: standard
-            ? selected?.dates
-            : data.dates.map((item) => item.date),
-        },
-        options,
-      );
-    } else {
-      router.patch(
-        route('patients.vaccine-courses.update', [patientId, action.course.id]),
-        {
-          action: action.kind,
-          dose: action.dose.id,
-          administered: data.administered,
-          note: data.note,
-        },
-        options,
-      );
-    }
+    setScheduleType(value);
+    clearErrors('root');
   };
+
+  const onSubmit = handleSubmit((data) => {
+    if (isProcessing || !canSubmit) {
+      return;
+    }
+
+    router.post(
+      route('patients.vaccine-courses.store', patientId),
+      {
+        vaccine_id: data.vaccine_id,
+        schedule_type: scheduleType,
+        route: data.route,
+        dates: isStandard
+          ? selected.dates
+          : data.dates.map(({ date }) => date),
+      },
+      {
+        preserveScroll: true,
+        preserveState: true,
+        only: COURSE_RELOAD_PROPS,
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => onClose(),
+        onError: ({ dates, ...fieldErrors }: Record<string, string>) => {
+          setServerErrors(fieldErrors, data, setError);
+
+          if (dates) {
+            setError('root', { type: 'server', message: dates });
+          }
+        },
+        onFinish: () => setIsProcessing(false),
+      },
+    );
+  });
 
   return (
     <Dialog
       open
       fullWidth
       maxWidth="sm"
-      onClose={saving ? undefined : onClose}
+      onClose={isProcessing ? undefined : onClose}
       aria-labelledby="course-dialog-title"
     >
       <DialogTitle
@@ -135,9 +114,9 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        {titles[action.kind]}
+        Add Vaccine
         <IconButton
-          disabled={saving}
+          disabled={isProcessing}
           onClick={onClose}
           aria-label="Close"
           size="small"
@@ -150,191 +129,66 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           id="course-form"
           component="form"
           noValidate
-          onSubmit={handleSubmit(submit)}
+          onSubmit={onSubmit}
           sx={{ gap: 3 }}
         >
-          {error && <Alert severity="error">{error}</Alert>}
-          {action.kind === 'add' ? (
-            <>
-              <ToggleButtonGroup
-                exclusive
-                fullWidth
-                size="small"
-                value={mode}
-                aria-label="Schedule type"
-                onChange={(_, value: ScheduleType | null) => {
-                  if (value) {
-                    setMode(value);
-                    setError('');
-                  }
-                }}
-                sx={{
-                  '& .MuiToggleButton-root': { textTransform: 'none' },
-                  '& .Mui-selected, & .Mui-selected:hover': {
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                  },
-                }}
-              >
-                <ToggleButton value="standard">Standard</ToggleButton>
-                <ToggleButton value="custom">Custom</ToggleButton>
-              </ToggleButtonGroup>
-              <Select
-                control={control}
-                name="vaccineId"
-                variant="outlined"
-                label="Vaccine name"
-                rules={required}
-                options={vaccines.map(({ id, name }) => ({
-                  value: id,
-                  label: name,
-                }))}
-              />
-              {!vaccines.length && (
-                <Alert severity="info">
-                  Add a vaccine in Vaccines before creating a schedule.
-                </Alert>
-              )}
-              <Input
-                control={control}
-                name="route"
-                variant="outlined"
-                label="Route of administration"
-                slotProps={{ htmlInput: { maxLength: 50 } }}
-              />
-              {standard ? (
-                selected &&
-                (selected.dates.length ? (
-                  <Stack
-                    role="list"
-                    aria-label="Scheduled date"
-                    sx={{
-                      border: 1,
-                      borderColor: 'divider',
-                      borderRadius: 2,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {selected.dates.map((date, index) => (
-                      <Stack
-                        role="listitem"
-                        key={index}
-                        direction="row"
-                        sx={{
-                          justifyContent: 'space-between',
-                          px: 2,
-                          py: 1.25,
-                          bgcolor:
-                            index % 2 ? 'background.paper' : 'action.hover',
-                        }}
-                      >
-                        <Typography variant="body2">
-                          {`Dose ${index + 1}`}
-                        </Typography>
-                        <Typography
-                          component="time"
-                          dateTime={date}
-                          variant="body2"
-                          sx={{ fontWeight: 600, color: 'info.dark' }}
-                        >
-                          {date}
-                        </Typography>
-                      </Stack>
-                    ))}
-                  </Stack>
-                ) : (
-                  <Alert severity="warning">
-                    No standard schedule matches this patient’s age. Check the
-                    vaccine rules or choose Custom.
-                  </Alert>
-                ))
-              ) : (
-                <>
-                  {fields.map((field, index) => (
-                    <Stack
-                      key={field.id}
-                      direction="row"
-                      sx={{ alignItems: 'center', gap: 1 }}
-                    >
-                      <Input
-                        control={control}
-                        name={`dates.${index}.date`}
-                        variant="outlined"
-                        label={`Dose ${index + 1} scheduled date`}
-                        rules={required}
-                        slotProps={{
-                          htmlInput: { type: 'date' },
-                          inputLabel: { shrink: true },
-                        }}
-                      />
-                      {fields.length > 1 && (
-                        <IconButton
-                          onClick={() => remove(index)}
-                          aria-label={`Remove dose ${index + 1}`}
-                        >
-                          <RemoveCircleOutlined />
-                        </IconButton>
-                      )}
-                    </Stack>
-                  ))}
-                  <Button
-                    sx={{ alignSelf: 'flex-start' }}
-                    disabled={fields.length >= 100}
-                    startIcon={<Add sx={{ fontSize: 16 }} />}
-                    onClick={() => append({ date: '' })}
-                  >
-                    Add dose
-                  </Button>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <Typography
-                sx={{ fontSize: 14, fontWeight: 500, overflowWrap: 'anywhere' }}
-              >
-                {action.course.name}
-                {action.kind !== 'close' && ` · Dose ${action.dose.number}`}
-              </Typography>
-              {action.kind === 'record' ? (
-                <Input
-                  control={control}
-                  name="administered"
-                  label="Administered date"
-                  variant="outlined"
-                  rules={required}
-                  slotProps={{
-                    htmlInput: { type: 'date' },
-                    inputLabel: { shrink: true },
-                  }}
-                />
-              ) : (
-                <Typography variant="body2">
-                  {action.kind === 'close'
-                    ? 'This will close all remaining appointments and keep the recorded doses. You cannot reopen this schedule.'
-                    : 'This dose will be marked as waived, not administered. This cannot be undone.'}
-                </Typography>
-              )}
-              {action.kind !== 'close' && (
-                <Input
-                  multiline
-                  rows={4}
-                  control={control}
-                  name="note"
-                  variant="outlined"
-                  label="Note"
-                  slotProps={{ htmlInput: { maxLength: 2000 } }}
-                />
-              )}
-            </>
+          {errors.root?.message && (
+            <Alert severity="error">{errors.root.message}</Alert>
           )}
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            size="small"
+            value={scheduleType}
+            aria-label="Schedule type"
+            onChange={(_, value: ScheduleType | null) =>
+              handleScheduleTypeChange(value)
+            }
+            sx={{
+              '& .MuiToggleButton-root': { textTransform: 'none' },
+              '& .Mui-selected, & .Mui-selected:hover': {
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
+              },
+            }}
+          >
+            <ToggleButton value="standard">Standard</ToggleButton>
+            <ToggleButton value="custom">Custom</ToggleButton>
+          </ToggleButtonGroup>
+          <Select
+            control={control}
+            name="vaccine_id"
+            variant="outlined"
+            label="Vaccine name"
+            rules={{ required: 'This field is required' }}
+            options={vaccines.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
+          />
+          {vaccines.length === 0 && (
+            <Alert severity="info">
+              Add a vaccine in Vaccines before creating a schedule.
+            </Alert>
+          )}
+          <Input
+            control={control}
+            name="route"
+            variant="outlined"
+            label="Route of administration"
+            slotProps={{ htmlInput: { maxLength: 50 } }}
+          />
+          {isStandard && selected && (
+            <StandardSchedule dates={selected.dates} />
+          )}
+          {!isStandard && <CustomSchedule control={control} />}
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button
           variant="outlined"
           color="secondary"
-          disabled={saving}
+          disabled={isProcessing}
           onClick={onClose}
         >
           Cancel
@@ -343,15 +197,9 @@ const CourseDialog = ({ patientId, vaccines, action, onClose }: Props) => {
           type="submit"
           form="course-form"
           variant="contained"
-          startIcon={
-            action.kind === 'record' ? (
-              <Save sx={{ fontSize: 16 }} />
-            ) : undefined
-          }
-          disabled={saving || cannotAdd}
-          color={action.kind === 'close' ? 'error' : 'primary'}
+          disabled={isProcessing || !canSubmit}
         >
-          {confirmLabels[action.kind]}
+          Add Vaccine
         </Button>
       </DialogActions>
     </Dialog>

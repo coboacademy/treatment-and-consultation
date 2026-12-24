@@ -10,7 +10,7 @@ import {
   IconButton,
 } from '@mui/material';
 
-import { type IPatient } from '@/interfaces';
+import type { IPatient } from '@/interfaces';
 import { calculateAge } from '@/utils/helpers';
 import { formatDate } from '@/utils/format';
 
@@ -22,7 +22,7 @@ type Props = {
   onClose: () => void;
 };
 
-const printStyles = {
+const PRINT_STYLES = {
   '@media print': {
     'body > :not(.course-card-dialog)': { display: 'none !important' },
     body: { overflow: 'visible !important', padding: '0 !important' },
@@ -47,7 +47,20 @@ const printStyles = {
   },
 };
 
-const doseDate = (dose: CourseDose) => {
+const GENDER_LABELS: Record<string, string> = {
+  male: 'ប្រុស',
+  female: 'ស្រី',
+};
+
+const CARD_COLUMNS = [
+  { label: 'ល.រ.', width: '9%' },
+  { label: 'កាលបរិច្ឆេទ', width: '25%' },
+  { label: 'ផ្លូវចាក់', width: '15%' },
+  { label: 'អ្នកកត់ត្រា', width: '23%' },
+  { label: 'ផ្សេងៗ', width: 'auto' },
+];
+
+const getDoseDate = (dose: CourseDose) => {
   if (dose.administered) {
     return `បានចាក់ ${formatDate(dose.administered)}`;
   }
@@ -78,12 +91,6 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
     .map((place) => place?.name_in_khmer || place?.name_in_latin)
     .filter(Boolean)
     .join(', ');
-  const gender =
-    patient.gender === 'male'
-      ? 'ប្រុស'
-      : patient.gender === 'female'
-        ? 'ស្រី'
-        : '—';
   const age = calculateAge(patient.date_of_birth);
 
   return (
@@ -95,7 +102,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
       maxWidth="md"
       fullWidth
     >
-      <GlobalStyles styles={printStyles} />
+      <GlobalStyles styles={PRINT_STYLES} />
       <DialogTitle
         id="course-card-title"
         sx={{
@@ -116,11 +123,12 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           component="article"
           lang="km"
           sx={{
-            border: '1px solid #888',
+            border: 1,
+            borderColor: 'grey.600',
             minWidth: 540,
             p: 3,
-            color: '#111',
-            bgcolor: '#fff',
+            color: 'text.primary',
+            bgcolor: 'background.paper',
             fontFamily: '"Roboto Variable", "Siemreap", sans-serif',
             fontSize: 14,
             lineHeight: 1.8,
@@ -133,7 +141,8 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
             },
             '& tr': { breakInside: 'avoid' },
             '& th, & td': {
-              border: '1px solid #222',
+              border: 1,
+              borderColor: 'grey.900',
               px: 1,
               py: 0.5,
               textAlign: 'center',
@@ -157,7 +166,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           </Box>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
             <span>ឈ្មោះ៖ {name || '—'}</span>
-            <span>ភេទ៖ {gender}</span>
+            <span>ភេទ៖ {GENDER_LABELS[patient.gender] ?? '—'}</span>
             <span>អាយុ៖ {Number.isFinite(age) ? `${age} ឆ្នាំ` : '—'}</span>
           </Box>
           <p>អាសយដ្ឋាន៖ {address || patient.address || '—'}</p>
@@ -165,26 +174,18 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
           <table>
             <thead>
               <tr>
-                <th scope="col" style={{ width: '9%' }}>
-                  ល.រ.
-                </th>
-                <th scope="col" style={{ width: '25%' }}>
-                  កាលបរិច្ឆេទ
-                </th>
-                <th scope="col" style={{ width: '15%' }}>
-                  ផ្លូវចាក់
-                </th>
-                <th scope="col" style={{ width: '23%' }}>
-                  អ្នកកត់ត្រា
-                </th>
-                <th scope="col">ផ្សេងៗ</th>
+                {CARD_COLUMNS.map(({ label, width }) => (
+                  <th key={label} scope="col" style={{ width }}>
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {course.doses.map((dose) => (
                 <tr key={dose.id}>
                   <td>{dose.number}</td>
-                  <td>{doseDate(dose)}</td>
+                  <td>{getDoseDate(dose)}</td>
                   <td>{course.route || '—'}</td>
                   <td>{dose.staff}</td>
                   <td>{dose.note}</td>
@@ -206,7 +207,6 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
         </Button>
         <Button
           variant="contained"
-          disableElevation
           startIcon={<Print sx={{ fontSize: 16 }} />}
           onClick={() => window.print()}
         >

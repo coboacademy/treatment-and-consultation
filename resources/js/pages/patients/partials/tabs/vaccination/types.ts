@@ -25,10 +25,23 @@ export type VaccineCourse = {
   doses: CourseDose[];
 };
 
-export type CourseAction =
-  | { kind: 'add' }
-  | {
-      kind: 'record' | 'waive' | 'close';
-      course: VaccineCourse;
-      dose: CourseDose;
-    };
+export type DoseAction = 'record' | 'waive';
+
+export type CourseFormData = {
+  vaccine_id: number | '';
+  route: string;
+  dates: { date: string }[];
+};
+
+export type DoseFormData = {
+  administered: string;
+  note: string;
+};
+
+export const COURSE_RELOAD_PROPS = [
+  'vaccineCourses',
+  'vaccineOptions',
+  'medicalHistory',
+  'errors',
+  'flash',
+];
