@@ -14,7 +14,7 @@ Route (middleware, binding) → Form Request (`authorize`, `rules`) → controll
 - Extra state changes get their own verb: `PATCH projects/{project}/status`. Never change state on GET.
 - Register only routes with a working controller method and page. No `edit` or `create` route when the form is a modal.
 - Named routes and route model binding; no queries in route files.
-- Scope nested bindings: `->scoped()` or `scopeBindings()`.
+- A nested record must belong to its parent, or the route returns 404: start the method with `abort_unless($consultation->patient_id === $patient->id, 404)`, or use `scopeBindings()` when the parent has the matching relationship. Check ids in the body too: `Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)`. Test: `tests/Feature/PatientRecordOwnershipTest.php`.
 - Throttle login, password, export and mail endpoints.
 
 ## Controllers

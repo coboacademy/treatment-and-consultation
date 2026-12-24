@@ -13,7 +13,7 @@ class StorePrescriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'visit_id' => ['required', 'exists:visits,id', Rule::unique('prescriptions', 'visit_id')],
+            'visit_id' => ['required', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id), Rule::unique('prescriptions', 'visit_id')],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.medicine_id' => ['required', 'exists:medicines,id'],

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreVaccinationScreeningRequest extends FormRequest
 {
@@ -10,7 +11,7 @@ class StoreVaccinationScreeningRequest extends FormRequest
     {
         return [
             'vaccine_id' => ['required', 'exists:vaccines,id'],
-            'visit_id' => ['nullable', 'exists:visits,id'],
+            'visit_id' => ['nullable', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)],
             'responses' => ['nullable', 'array'],
             'consent_given' => ['required', 'boolean'],
             'eligible' => ['required', 'boolean'],

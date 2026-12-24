@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 
 class MedicationOrderController extends Controller
 {
-    public function store(StoreMedicationOrderRequest $request): RedirectResponse
+    public function store(StoreMedicationOrderRequest $request, Patient $patient): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -41,6 +41,8 @@ class MedicationOrderController extends Controller
 
     public function update(StoreMedicationOrderRequest $request, Patient $patient, MedicationOrder $medicationOrder): RedirectResponse
     {
+        abort_unless($medicationOrder->visit->patient_id === $patient->id, 404);
+
         abort_if($medicationOrder->status === 'stopped', 403, 'Cannot edit a stopped medication.');
         abort_if($medicationOrder->hasAdministrationActivity(), 403,
             'Cannot edit an order with administration history. Stop and create a new order instead.');
@@ -70,6 +72,8 @@ class MedicationOrderController extends Controller
 
     public function continue(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
+        abort_unless($medicationOrder->visit_id === $visit->id, 404);
+
         abort_if($medicationOrder->status !== 'completed', 403, 'Only completed orders can be continued.');
 
         $newCycleNo = $medicationOrder->cycle_no + 1;
@@ -94,6 +98,8 @@ class MedicationOrderController extends Controller
 
     public function stop(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
+        abort_unless($medicationOrder->visit_id === $visit->id, 404);
+
         abort_if($medicationOrder->status === 'stopped', 403, 'Already stopped.');
 
         $medicationOrder->update([
@@ -115,6 +121,8 @@ class MedicationOrderController extends Controller
 
     public function hold(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
+        abort_unless($medicationOrder->visit_id === $visit->id, 404);
+
         abort_if($medicationOrder->status !== 'active', 403, 'Only active orders can be placed on hold.');
 
         $medicationOrder->update(['status' => 'on_hold']);
@@ -126,6 +134,8 @@ class MedicationOrderController extends Controller
 
     public function resume(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
+        abort_unless($medicationOrder->visit_id === $visit->id, 404);
+
         abort_if($medicationOrder->status !== 'on_hold', 403, 'Only on-hold orders can be resumed.');
 
         $medicationOrder->update(['status' => 'active']);

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesPrescriptionDoses;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdatePrescriptionRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class UpdatePrescriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'visit_id' => ['required', 'exists:visits,id'],
+            'visit_id' => ['required', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.medicine_id' => ['required', 'exists:medicines,id'],

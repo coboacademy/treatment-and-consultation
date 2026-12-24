@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 
 class PrescriptionController extends Controller
 {
-    public function store(StorePrescriptionRequest $request): RedirectResponse
+    public function store(StorePrescriptionRequest $request, Patient $patient): RedirectResponse
     {
         $validated = $request->validated();
         $items = $validated['items'];
@@ -44,6 +44,8 @@ class PrescriptionController extends Controller
 
     public function update(UpdatePrescriptionRequest $request, Patient $patient, Prescription $prescription): RedirectResponse
     {
+        abort_unless($prescription->visit->patient_id === $patient->id, 404);
+
         $validated = $request->validated();
         $items = $validated['items'];
 

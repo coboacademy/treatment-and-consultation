@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreParaClinicRequest extends FormRequest
 {
@@ -10,7 +11,7 @@ class StoreParaClinicRequest extends FormRequest
     {
         return [
             'patient_id' => ['required', 'exists:patients,id'],
-            'visit_id' => ['nullable', 'exists:visits,id'],
+            'visit_id' => ['nullable', Rule::exists('visits', 'id')->where('patient_id', $this->input('patient_id'))],
             'request_date' => ['required', 'date_format:d-m-Y H:i'],
             'clinical_reason' => ['nullable', 'string'],
             'provisional_diagnosis' => ['nullable', 'string', 'max:255'],

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePatientAttachmentRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class StorePatientAttachmentRequest extends FormRequest
                 'max:20480',
                 'extensions:'.implode(',', self::ALLOWED_EXTENSIONS),
             ],
-            'visit_id' => ['nullable', 'integer', 'exists:visits,id'],
+            'visit_id' => ['nullable', 'integer', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)],
         ];
     }
 

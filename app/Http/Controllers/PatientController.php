@@ -176,6 +176,8 @@ class PatientController extends Controller
 
     public function deleteAttachment(Patient $patient, PatientAttachment $attachment): RedirectResponse
     {
+        abort_unless($attachment->patient_id === $patient->id, 404);
+
         Storage::delete($attachment->file_path);
         $attachment->delete();
 

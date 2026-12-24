@@ -257,6 +257,8 @@ class VaccinationController extends Controller
 
     public function storeOutcome(StoreVaccinationOutcomeRequest $request, Visit $visit, Patient $patient): RedirectResponse
     {
+        abort_unless($visit->patient_id === $patient->id, 404);
+
         $this->workflowService->recordOutcome($visit, $patient, $request->validated(), auth()->id());
 
         return back()->with('success', 'Visit outcome saved successfully');
@@ -264,6 +266,8 @@ class VaccinationController extends Controller
 
     public function storeAdverseEvent(StoreVaccinationAdverseEventRequest $request, Visit $visit, Patient $patient): RedirectResponse
     {
+        abort_unless($visit->patient_id === $patient->id, 404);
+
         $vaccinationId = $request->validated('patient_vaccination_id');
         $vaccination = $vaccinationId
             ? PatientVaccination::query()

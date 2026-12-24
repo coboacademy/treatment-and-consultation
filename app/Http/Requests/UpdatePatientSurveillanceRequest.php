@@ -3,13 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdatePatientSurveillanceRequest extends FormRequest
 {
     public function rules(): array
     {
         return [
-            'visit_id' => ['nullable', 'integer', 'exists:visits,id'],
+            'visit_id' => ['nullable', 'integer', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)],
             'systolic' => ['required', 'integer', 'min:0', 'max:300'],
             'diastolic' => ['required', 'integer', 'min:0', 'max:200'],
             'pulse' => ['required', 'integer', 'min:0', 'max:300'],

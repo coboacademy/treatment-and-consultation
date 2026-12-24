@@ -80,6 +80,8 @@ class PatientVaccinationController extends Controller
 
     public function update(UpdatePatientVaccinationRequest $request, Patient $patient, PatientVaccination $vaccination): RedirectResponse
     {
+        abort_unless($vaccination->patient_id === $patient->id, 404);
+
         $vaccination->update($request->validated());
 
         return back()->with('success', 'Vaccination record updated successfully');
@@ -87,6 +89,8 @@ class PatientVaccinationController extends Controller
 
     public function destroy(Patient $patient, PatientVaccination $vaccination): RedirectResponse
     {
+        abort_unless($vaccination->patient_id === $patient->id, 404);
+
         $vaccination->delete();
 
         return back()->with('success', 'Vaccination record deleted successfully');

@@ -3,13 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreMedicationOrderRequest extends FormRequest
 {
     public function rules(): array
     {
         return [
-            'visit_id' => ['required', 'exists:visits,id'],
+            'visit_id' => ['required', Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)],
             'medicine_id' => ['required', 'exists:medicines,id'],
             'route_id' => ['required', 'exists:medication_routes,id'],
             'dosage' => ['required', 'numeric', 'min:0'],

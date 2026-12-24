@@ -70,6 +70,8 @@ class ConsultationController extends Controller
 
     public function show(Patient $patient, Consultation $consultation): Response
     {
+        abort_unless($consultation->patient_id === $patient->id, 404);
+
         return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/show', [
             'patient' => $patient,
             'consultation' => $this->getConsultationData($consultation),
@@ -78,6 +80,8 @@ class ConsultationController extends Controller
 
     public function edit(Patient $patient, Consultation $consultation): Response
     {
+        abort_unless($consultation->patient_id === $patient->id, 404);
+
         return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/edit', [
             'patient' => $patient,
             'consultation' => $this->getConsultationData($consultation),
@@ -86,6 +90,8 @@ class ConsultationController extends Controller
 
     public function update(UpdateConsultationRequest $request, Patient $patient, Consultation $consultation): RedirectResponse
     {
+        abort_unless($consultation->patient_id === $patient->id, 404);
+
         $consultation->update($request->validated());
 
         return redirect()->route('patients.show', [
@@ -97,6 +103,8 @@ class ConsultationController extends Controller
 
     public function destroy(Patient $patient, Consultation $consultation): RedirectResponse
     {
+        abort_unless($consultation->patient_id === $patient->id, 404);
+
         $consultation->delete();
 
         return back()->with('success', 'Consultation deleted successfully');

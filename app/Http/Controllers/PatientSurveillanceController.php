@@ -44,6 +44,8 @@ class PatientSurveillanceController extends Controller
 
     public function update(UpdatePatientSurveillanceRequest $request, Patient $patient, PatientSurveillance $surveillance): RedirectResponse
     {
+        abort_unless($surveillance->patient_id === $patient->id, 404);
+
         $surveillance->update($request->validated());
 
         return back()->with('success', 'Surveillance record updated successfully');
@@ -51,6 +53,8 @@ class PatientSurveillanceController extends Controller
 
     public function destroy(Patient $patient, PatientSurveillance $surveillance): RedirectResponse
     {
+        abort_unless($surveillance->patient_id === $patient->id, 404);
+
         $surveillance->delete();
 
         return back()->with('success', 'Surveillance record deleted successfully');
