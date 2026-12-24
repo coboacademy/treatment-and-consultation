@@ -15,13 +15,7 @@ class UpdateVaccineRequest extends FormRequest
         $vaccine = $this->route('vaccine');
 
         return array_merge(
-            $this->vaccineRules([
-                'required',
-                'string',
-                'min:2',
-                'max:255',
-                Rule::unique('vaccines', 'name')->ignore($vaccine),
-            ]),
+            $this->vaccineRules($vaccine),
             [
                 'age_rules.*.id' => [
                     'nullable',

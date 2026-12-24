@@ -88,8 +88,8 @@ class VaccineTest extends TestCase
             'description' => 'Updated',
             'price' => 0,
             'age_rules' => [
-                $this->ageRule(['id' => $kept->id, 'min_age' => 1]),
-                $this->ageRule(['min_age' => 9]),
+                $this->ageRule(['id' => $kept->id, 'min_age' => 9]),
+                $this->ageRule(['min_age' => 1, 'max_age' => 9]),
             ],
         ])
             ->assertRedirectToRoute('vaccines.index')
@@ -97,7 +97,7 @@ class VaccineTest extends TestCase
 
         $this->assertSame('BCG 2', $vaccine->refresh()->name);
         $this->assertModelMissing($removed);
-        $this->assertSame(1, $kept->refresh()->min_age);
+        $this->assertSame(9, $kept->refresh()->min_age);
         $this->assertNull($kept->max_age);
         $this->assertSame([1, 9], $vaccine->ageRules()->orderBy('min_age')->pluck('min_age')->all());
     }

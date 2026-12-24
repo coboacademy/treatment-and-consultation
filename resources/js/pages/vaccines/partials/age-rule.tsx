@@ -5,7 +5,7 @@ import { useWatch, type Control } from 'react-hook-form';
 import type { IVaccineFormData } from '@/interfaces';
 import { DAYS_PER_UNIT, getAgeRangeTitle } from './age-rule-text';
 import DoseRules from './dose-rules';
-import { validateWholeNumber } from './validation';
+import { validateAgeOverlap, validateWholeNumber } from './validation';
 import ValueWithUnit from './value-with-unit';
 
 type Props = {
@@ -64,11 +64,17 @@ const AgeRule = ({ control, ageRuleIndex, onRemove }: Props) => {
             name={`${fieldPath}.min_age`}
             rules={{
               required: 'This field is required',
-              validate: validateWholeNumber('Min age'),
+              validate: {
+                wholeNumber: validateWholeNumber('Min age'),
+                overlap: (_value: unknown, formValues: IVaccineFormData) =>
+                  validateAgeOverlap(formValues.age_rules, ageRuleIndex),
+              },
               deps: [`${fieldPath}.max_age`],
             }}
             unitName={`${fieldPath}.min_age_unit`}
-            unitRules={{ deps: [`${fieldPath}.max_age`] }}
+            unitRules={{
+              deps: [`${fieldPath}.min_age`, `${fieldPath}.max_age`],
+            }}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
@@ -81,9 +87,12 @@ const AgeRule = ({ control, ageRuleIndex, onRemove }: Props) => {
                 wholeNumber: validateWholeNumber('Max age'),
                 ageRange: validateAgeRange,
               },
+              deps: [`${fieldPath}.min_age`],
             }}
             unitName={`${fieldPath}.max_age_unit`}
-            unitRules={{ deps: [`${fieldPath}.max_age`] }}
+            unitRules={{
+              deps: [`${fieldPath}.min_age`, `${fieldPath}.max_age`],
+            }}
           />
         </Grid>
         <Grid size={12}>

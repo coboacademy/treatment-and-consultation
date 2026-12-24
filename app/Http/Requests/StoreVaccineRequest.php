@@ -11,12 +11,6 @@ class StoreVaccineRequest extends FormRequest
 
     public function rules(): array
     {
-        return $this->vaccineRules([
-            'required',
-            'string',
-            'min:2',
-            'max:255',
-            'unique:vaccines,name',
-        ]);
+        return $this->vaccineRules();
     }
 }

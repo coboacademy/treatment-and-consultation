@@ -2,20 +2,21 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Models\Vaccine;
 use App\Models\VaccineAgeRule;
+use Closure;
 
 trait ValidatesVaccinePayload
 {
     /**
-     * @param  array  $nameRules  Name rules, including uniqueness (ignore id on update).
      * @return array<string, array>
      */
-    protected function vaccineRules(array $nameRules): array
+    protected function vaccineRules(?Vaccine $vaccine = null): array
     {
         return [
-            'name' => [...$nameRules],
+            'name' => ['bail', 'required', 'string', 'min:2', 'max:255', $this->uniqueName($vaccine)],
             'description' => ['nullable', 'string', 'max:2000'],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'age_rules' => ['required', 'array', 'min:1', 'max:20'],
             'age_rules.*.min_age' => ['required', 'integer', 'min:0', 'max:100000'],
             'age_rules.*.min_age_unit' => ['required', 'string', 'in:day,month,year'],
@@ -39,7 +40,73 @@ trait ValidatesVaccinePayload
                 $this->validateAgeRange($validator, (int) $ageIndex, $ageRule);
                 $this->validateDoseIntervals($validator, (int) $ageIndex, $ageRule);
             }
+
+            $this->validateAgeOverlaps($validator);
         });
+    }
+
+    private function uniqueName(?Vaccine $vaccine): Closure
+    {
+        return function (string $attribute, string $value, Closure $fail) use ($vaccine): void {
+            $isTaken = Vaccine::whereRaw('lower(name) = lower(?)', [$value])
+                ->when($vaccine, fn ($query) => $query->whereKeyNot($vaccine->getKey()))
+                ->exists();
+
+            if ($isTaken) {
+                $fail('validation.unique')->translate();
+            }
+        };
+    }
+
+    private function validateAgeOverlaps($validator): void
+    {
+        $ranges = [];
+
+        foreach ((array) $this->input('age_rules', []) as $ageIndex => $ageRule) {
+            $range = is_array($ageRule) ? $this->ageRangeInDays($ageRule) : null;
+
+            if ($range === null) {
+                continue;
+            }
+
+            [$min, $max] = $range;
+
+            foreach ($ranges as $otherIndex => [$otherMin, $otherMax]) {
+                if ($min === $otherMin || ($min < $otherMax && $otherMin < $max)) {
+                    $validator->errors()->add(
+                        "age_rules.$ageIndex.min_age",
+                        'This age range overlaps age rule '.($otherIndex + 1).'.'
+                    );
+
+                    break;
+                }
+            }
+
+            $ranges[$ageIndex] = $range;
+        }
+    }
+
+    /**
+     * @return array{float, float}|null
+     */
+    private function ageRangeInDays(array $ageRule): ?array
+    {
+        $minAge = $ageRule['min_age'] ?? null;
+        $maxAge = $ageRule['max_age'] ?? null;
+        $hasMaxAge = $maxAge !== null && $maxAge !== '';
+
+        if (! is_numeric($minAge) || ! $this->isAgeUnit($ageRule['min_age_unit'] ?? null)) {
+            return null;
+        }
+
+        if ($hasMaxAge && (! is_numeric($maxAge) || ! $this->isAgeUnit($ageRule['max_age_unit'] ?? null))) {
+            return null;
+        }
+
+        return [
+            VaccineAgeRule::toDays($minAge, $ageRule['min_age_unit']),
+            $hasMaxAge ? VaccineAgeRule::toDays($maxAge, $ageRule['max_age_unit']) : INF,
+        ];
     }
 
     private function validateAgeRange($validator, int $ageIndex, array $ageRule): void
@@ -98,6 +165,11 @@ trait ValidatesVaccinePayload
                 $validator->errors()->add(
                     "age_rules.$ageIndex.dose_rules.$doseIndex.interval",
                     'The interval is required.'
+                );
+            } elseif (is_numeric($interval) && $interval < 1) {
+                $validator->errors()->add(
+                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval",
+                    'The interval must be at least 1.'
                 );
             }
 

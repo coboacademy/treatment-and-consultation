@@ -100,6 +100,10 @@ const DoseRules = ({ control, ageRuleIndex }: Props) => {
                             name={`${name}.${doseRuleIndex}.interval`}
                             rules={{
                               required: 'This field is required',
+                              min: {
+                                value: 1,
+                                message: 'Interval must be at least 1',
+                              },
                               validate: validateWholeNumber('Interval'),
                             }}
                             unitName={`${name}.${doseRuleIndex}.interval_unit`}

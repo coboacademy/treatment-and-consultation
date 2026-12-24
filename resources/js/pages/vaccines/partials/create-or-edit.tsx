@@ -25,6 +25,7 @@ import {
   getDefaultAgeRuleValues,
   getDefaultVaccineValues,
 } from './default-values';
+import { validatePrice } from './validation';
 
 type Props = {
   vaccine?: IVaccine;
@@ -125,6 +126,7 @@ const VaccineForm = ({ vaccine }: Props) => {
               rules={{
                 required: 'This field is required',
                 min: { value: 0, message: 'Enter a price of 0 or more' },
+                validate: validatePrice,
               }}
               slotProps={{
                 input: {

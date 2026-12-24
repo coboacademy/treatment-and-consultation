@@ -45,7 +45,7 @@ class VaccineValidationTest extends TestCase
 
     public static function invalidPrices(): array
     {
-        return ['missing' => [null], 'negative' => [-1], 'not a number' => ['free'], 'too large' => [100000000]];
+        return ['missing' => [null], 'negative' => [-1], 'not a number' => ['free'], 'too large' => [100000000], 'three decimals' => [1.239]];
     }
 
     #[DataProvider('invalidPrices')]
@@ -69,6 +69,99 @@ class VaccineValidationTest extends TestCase
             ->post('/vaccines', $this->validPayload());
 
         $response->assertSessionHasErrors(['name']);
+    }
+
+    public static function takenNames(): array
+    {
+        return ['same case' => ['BCG'], 'other case' => ['bcg']];
+    }
+
+    #[DataProvider('takenNames')]
+    public function test_name_of_another_vaccine_is_rejected_in_any_case(string $name): void
+    {
+        Vaccine::create(['name' => 'BCG']);
+        $vaccine = Vaccine::create(['name' => 'Mine']);
+        $payload = $this->validPayload(['name' => $name]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->post(route('vaccines.store'), $payload)->assertSessionHasErrors('name');
+        $this->put(route('vaccines.update', $vaccine), $payload)->assertSessionHasErrors('name');
+
+        $this->assertSame(['BCG', 'Mine'], Vaccine::orderBy('id')->pluck('name')->all());
+    }
+
+    public function test_update_can_change_the_case_of_its_own_name(): void
+    {
+        $vaccine = Vaccine::create(['name' => 'bcg']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->put(route('vaccines.update', $vaccine), $this->validPayload())
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('BCG', $vaccine->refresh()->name);
+    }
+
+    public function test_name_must_be_a_string(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('vaccines.store'), [...$this->validPayload(), 'name' => ['BCG']])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_follow_up_dose_interval_must_be_at_least_one(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('vaccines.store'), $this->validPayload([
+                'age_rules' => [['dose_rules' => [
+                    [],
+                    ['interval' => 0, 'interval_unit' => 'day', 'interval_from' => 'previous'],
+                ]]],
+            ]))
+            ->assertSessionHasErrors('age_rules.0.dose_rules.1.interval');
+
+        $this->assertDatabaseCount('vaccines', 0);
+    }
+
+    public static function ageRanges(): array
+    {
+        return [
+            'identical' => [[1, 'year', 5, 'year'], [1, 'year', 5, 'year'], false],
+            'partly shared' => [[1, 'year', 5, 'year'], [4, 'year', 9, 'year'], false],
+            'one inside the other' => [[1, 'year', null, 'year'], [2, 'year', 3, 'year'], false],
+            'both without max age' => [[1, 'year', null, 'year'], [2, 'year', null, 'year'], false],
+            'across units' => [[0, 'day', 3, 'month'], [60, 'day', null, 'day'], false],
+            'listed in reverse' => [[4, 'year', null, 'year'], [1, 'year', 5, 'year'], false],
+            'shared boundary' => [[0, 'day', 20, 'year'], [20, 'year', null, 'year'], true],
+            'shared boundary in reverse' => [[20, 'year', null, 'year'], [0, 'day', 20, 'year'], true],
+            'gap between' => [[1, 'year', 2, 'year'], [5, 'year', 6, 'year'], true],
+        ];
+    }
+
+    /**
+     * @param  array{int, string, int|null, string}  $first
+     * @param  array{int, string, int|null, string}  $second
+     */
+    #[DataProvider('ageRanges')]
+    public function test_age_rules_must_not_overlap(array $first, array $second, bool $isValid): void
+    {
+        $payload = $this->validPayload();
+        $payload['age_rules'] = array_map(fn (array $range) => [
+            ...$payload['age_rules'][0],
+            ...array_combine(['min_age', 'min_age_unit', 'max_age', 'max_age_unit'], $range),
+        ], [$first, $second]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->post(route('vaccines.store'), $payload);
+
+        if ($isValid) {
+            $response->assertSessionHasNoErrors();
+            $this->assertDatabaseCount('vaccine_age_rules', 2);
+
+            return;
+        }
+
+        $response->assertSessionHasErrors('age_rules.1.min_age');
+        $this->assertDatabaseCount('vaccines', 0);
     }
 
     public function test_store_requires_interval_on_follow_up_doses(): void
