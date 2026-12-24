@@ -1,62 +1,63 @@
-import { Box, IconButton } from '@mui/material';
 import { router } from '@inertiajs/react';
 import { Check, Close, WarningAmber } from '@mui/icons-material';
+import { Box, IconButton } from '@mui/material';
 
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IMedicationAdministration } from '@/interfaces';
+import type { IMedicationAdministration, IMedicationOrder } from '@/interfaces';
+import { formatCreatedDateTime, formatPrice } from '@/utils/format';
+
 import DoseStatusBadge, {
   getEffectiveStatus,
-} from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
-import { formatCreatedDateTime } from '@/utils/format';
+} from '../../../dose-status-badge';
 
 type Props = {
   administration: IMedicationAdministration;
   visitId: number;
-  orderStatus: string;
+  orderStatus: IMedicationOrder['status'];
 };
+
 const DoseRow = ({ administration, visitId, orderStatus }: Props) => {
   const { openAlert } = useModal();
   const { can } = usePermissions();
-  const effective = getEffectiveStatus(administration);
-  const actionEnabled =
+
+  const { status, administered_by, unit_price, reason, note } = administration;
+  const effectiveStatus = getEffectiveStatus(administration);
+  const canRecordDose =
     can('administer_medication') &&
     orderStatus === 'active' &&
-    (effective === 'pending' || effective === 'overdue');
+    (effectiveStatus === 'pending' || effectiveStatus === 'overdue');
+  const isNotGiven =
+    status === 'missed' || status === 'refused' || status === 'cancelled';
+  const routeParams = [visitId, administration.id];
+
   const handleProvide = () => {
-    router.post(
-      route('visits.doses.administer', [visitId, administration.id]),
-      {},
-    );
+    router.post(route('visits.doses.administer', routeParams), {});
   };
+
   const handleMissed = () => {
     openAlert({
-      message: 'Record Missed Dose',
-      description: 'Mark this scheduled dose as missed?',
+      message: 'Record this dose as missed?',
+      description: 'The reason will be saved as "Patient absent".',
       variant: 'warning',
-      confirmLabel: 'Patient absent',
+      confirmLabel: 'Record missed dose',
       onConfirm: () =>
-        router.post(
-          route('visits.doses.missed', [visitId, administration.id]),
-          {
-            reason: 'Patient absent',
-          },
-        ),
+        router.post(route('visits.doses.missed', routeParams), {
+          reason: 'Patient absent',
+        }),
     });
   };
+
   const handleRefused = () => {
     openAlert({
-      message: 'Record Refused Dose',
-      description: 'Mark this scheduled dose as refused by the patient?',
+      message: 'Record this dose as refused?',
+      description: 'The reason will be saved as "Patient declined".',
       variant: 'warning',
-      confirmLabel: 'Patient declined',
+      confirmLabel: 'Record refused dose',
       onConfirm: () =>
-        router.post(
-          route('visits.doses.refused', [visitId, administration.id]),
-          {
-            reason: 'Patient declined',
-          },
-        ),
+        router.post(route('visits.doses.refused', routeParams), {
+          reason: 'Patient declined',
+        }),
     });
   };
 
@@ -68,7 +69,8 @@ const DoseRow = ({ administration, visitId, orderStatus }: Props) => {
         justifyContent: 'space-between',
         py: 1.5,
         px: 2,
-        borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+        borderBottom: 1,
+        borderColor: 'divider',
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -83,35 +85,22 @@ const DoseRow = ({ administration, visitId, orderStatus }: Props) => {
           )}
         </Box>
         <DoseStatusBadge administration={administration} />
-        {administration.status === 'provided' &&
-          administration.administered_by && (
+        {status === 'provided' && administered_by && (
           <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
-            {`by ${administration.administered_by}`}
-            {administration.unit_price != null && (
-              <Box component="span" sx={{ color: 'text.secondary' }}>
-                <Box component="span" sx={{ mx: 0.5 }}>
-                    — $
-                </Box>
-                {Number(administration.unit_price).toFixed(2)}
-              </Box>
-            )}
+            {`by ${administered_by}`}
+            {unit_price !== null && ` — ${formatPrice(unit_price)}`}
           </Box>
         )}
-        {(administration.status === 'missed' ||
-          administration.status === 'refused' ||
-          administration.status === 'cancelled') &&
-          administration.reason && (
+        {isNotGiven && reason && (
           <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
-              &mdash; {administration.reason}
+            &mdash; {reason}
           </Box>
         )}
-        {administration.note && (
-          <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
-            {administration.note}
-          </Box>
+        {note && (
+          <Box sx={{ fontSize: 13, color: 'text.secondary' }}>{note}</Box>
         )}
       </Box>
-      {actionEnabled && (
+      {canRecordDose && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <IconButton
             onClick={handleProvide}

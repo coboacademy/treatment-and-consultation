@@ -1,16 +1,37 @@
-import { Save } from '@mui/icons-material';
-import { Box, DialogActions, DialogContent, Grid, Button } from '@mui/material';
-import { useForm } from 'react-hook-form';
-import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
+import dayjs from 'dayjs';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
+import Autocomplete from '@/components/forms/autocomplete';
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
-import Autocomplete from '@/components/forms/autocomplete';
-import {
-  type IMedicationOrder,
-  type IMedicationOrderFormData,
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type {
+  IMedicationOrder,
+  IMedicationOrderFormData,
+  IMedicationRoute,
+  IMedicineOption,
 } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+type Props = {
+  patientId: number;
+  visitId: number;
+  medicines: IMedicineOption[];
+  routes: Pick<IMedicationRoute, 'id' | 'name'>[];
+  order?: IMedicationOrder;
+};
 
 const INTERVAL_OPTIONS = [
   { value: 'QD', label: 'QD (once daily)' },
@@ -20,116 +41,77 @@ const INTERVAL_OPTIONS = [
   { value: 'QHS', label: 'QHS (at bedtime)' },
   { value: 'PRN', label: 'PRN (as needed)' },
 ];
-type Props = {
-  patientId: number;
-  activeVisits: {
-    id: number;
-    type: string;
-    visit_date: string;
-    created_by?: string;
-  }[];
-  medicines: {
-    id: number;
-    name: string;
-  }[];
-  routes: {
-    id: number;
-    name: string;
-  }[];
-  order?: IMedicationOrder;
-  selectedVisitId?: number;
-  onClose: () => void;
-};
-const MarForm = ({
-  patientId,
-  activeVisits,
-  medicines,
-  routes,
-  order,
-  selectedVisitId,
-  onClose,
-}: Props) => {
+
+const getDefaultMedicationOrderValues = (
+  order?: IMedicationOrder,
+): IMedicationOrderFormData => ({
+  medicine_id: order?.medicine?.id ?? null,
+  route_id: order?.route?.id ?? null,
+  dosage: order?.dosage ?? null,
+  unit: order?.unit ?? '',
+  interval: order?.interval ?? '',
+  duration: order?.duration ?? null,
+  starts_at: dayjs(order?.starts_at ?? undefined).format('YYYY-MM-DDTHH:mm'),
+  notes: order?.notes ?? '',
+});
+
+const MarForm = ({ patientId, visitId, medicines, routes, order }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  const defaultStartsAt = now.toISOString().slice(0, 16);
-  const getStartsAtValue = () => {
-    if (order?.starts_at) {
-      const d = new Date(order.starts_at);
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-
-      return d.toISOString().slice(0, 16);
-    }
-
-    return defaultStartsAt;
-  };
-  const { control, handleSubmit } = useForm<IMedicationOrderFormData>({
-    defaultValues: order
-      ? {
-        visit_id: selectedVisitId ?? activeVisits[0]?.id ?? 0,
-        medicine_id: order.medicine?.id ?? null,
-        route_id: order.route?.id ?? null,
-        dosage: order.dosage,
-        unit: order.unit,
-        interval: order.interval,
-        duration: order.duration,
-        starts_at: getStartsAtValue(),
-        notes: order.notes ?? '',
-      }
-      : {
-        visit_id: selectedVisitId ?? activeVisits[0]?.id ?? 0,
-        medicine_id: null,
-        route_id: null,
-        dosage: null,
-        unit: '',
-        interval: '',
-        duration: null,
-        starts_at: defaultStartsAt,
-        notes: '',
-      },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IMedicationOrderFormData>({
+    defaultValues: getDefaultMedicationOrderValues(order),
   });
-  const medicineOptions = medicines.map((m) => ({
-    value: m.id,
-    label: m.name,
-  }));
+
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
+    const payload = { ...data, visit_id: visitId };
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (errors: Record<string, string>) =>
+        setServerErrors(errors, data, setError),
+      onFinish: () => setIsProcessing(false),
+    };
 
     if (order) {
       router.put(
         route('patients.medications.update', [patientId, order.id]),
-        { ...data },
-        {
-          onSuccess: () => {
-            onClose();
-          },
-          onFinish: () => setIsProcessing(false),
-        },
+        payload,
+        visitOptions,
       );
-    } else {
-      router.post(
-        route('patients.medications.store', patientId),
-        { ...data },
-        {
-          onSuccess: () => {
-            onClose();
-          },
-          onFinish: () => setIsProcessing(false),
-        },
-      );
+
+      return;
     }
+
+    router.post(
+      route('patients.medications.store', patientId),
+      payload,
+      visitOptions,
+    );
   });
 
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Autocomplete
               label="Medicine"
               control={control}
               name="medicine_id"
-              options={medicineOptions}
+              options={medicines.map(({ id, name }) => ({
+                value: id,
+                label: name,
+              }))}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -138,9 +120,9 @@ const MarForm = ({
               label="Route"
               control={control}
               name="route_id"
-              options={routes.map((route) => ({
-                value: route.id,
-                label: route.name,
+              options={routes.map(({ id, name }) => ({
+                value: id,
+                label: name,
               }))}
               rules={{ required: 'This field is required' }}
             />
@@ -150,10 +132,7 @@ const MarForm = ({
               label="Interval"
               control={control}
               name="interval"
-              options={INTERVAL_OPTIONS.map((option) => ({
-                ...option,
-                label: option.label,
-              }))}
+              options={INTERVAL_OPTIONS}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -177,7 +156,6 @@ const MarForm = ({
             <Input
               label="Unit"
               control={control}
-              type="text"
               placeholder="e.g. tablet"
               name="unit"
               rules={{ required: 'This field is required' }}
@@ -209,35 +187,34 @@ const MarForm = ({
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input
+            <Textarea
               label="Notes"
               control={control}
               name="notes"
               placeholder="Enter any additional notes"
-              multiline
               rows={3}
             />
           </Grid>
         </Grid>
-        <DialogActions>
-          <Button
-            type="button"
-            onClick={() => onClose()}
-            variant="outlined"
-            color="secondary"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            disabled={isProcessing}
-            variant="contained"
-            startIcon={<Save sx={{ fontSize: 16 }} />}
-          >
-            {order ? 'Save' : 'Create'}
-          </Button>
-        </DialogActions>
       </DialogContent>
+      <DialogActions>
+        <Button
+          type="button"
+          onClick={() => closeModal()}
+          variant="outlined"
+          color="secondary"
+        >
+            Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          {order ? 'Save' : 'Create'}
+        </Button>
+      </DialogActions>
     </Box>
   );
 };

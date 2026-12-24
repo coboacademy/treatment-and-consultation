@@ -1,24 +1,34 @@
-import { Box, Button, DialogActions, DialogContent } from '@mui/material';
-import { useForm } from 'react-hook-form';
 import { router } from '@inertiajs/react';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+} from '@mui/material';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
-import { useToast } from '@/components/ui/toast';
-import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { IMedicationAdministration, IMedicationOrder } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+import { getDoseDetails } from './dose-details';
 
 type NotAdministeredFormData = {
   reason: string;
   note: string;
 };
+
 type Props = {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
   visitId: number;
   variant: 'missed' | 'refused';
-  onClose: () => void;
 };
+
 const MISSED_REASONS = [
   { value: 'Patient absent', label: 'Patient absent' },
   { value: 'Patient unavailable', label: 'Patient unavailable' },
@@ -26,6 +36,7 @@ const MISSED_REASONS = [
   { value: 'Patient condition', label: 'Patient condition' },
   { value: 'Other', label: 'Other' },
 ];
+
 const REFUSED_REASONS = [
   { value: 'Patient declined', label: 'Patient declined' },
   {
@@ -36,52 +47,41 @@ const REFUSED_REASONS = [
   { value: 'Patient taking alternative', label: 'Patient taking alternative' },
   { value: 'Other', label: 'Other' },
 ];
+
 const NotAdministeredDialog = ({
   order,
   administration,
   visitId,
   variant,
-  onClose,
 }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const reasons = variant === 'missed' ? MISSED_REASONS : REFUSED_REASONS;
-  const title = variant === 'missed' ? 'Record as missed' : 'Record as refused';
-  const endpoint =
-    variant === 'missed' ? 'visits.doses.missed' : 'visits.doses.refused';
-  const tone = variant === 'missed' ? 'warning' : 'info';
-  const { control, handleSubmit } = useForm<NotAdministeredFormData>({
+  const isMissed = variant === 'missed';
+  const tone = isMissed ? 'warning' : 'info';
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<NotAdministeredFormData>({
     defaultValues: { reason: '', note: '' },
   });
-  const medicineName = order.medicine?.name ?? 'Unknown';
-  const scheduledTime = new Date(
-    administration.scheduled_at,
-  ).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
     router.post(
-      route(endpoint, [visitId, administration.id]),
+      route(isMissed ? 'visits.doses.missed' : 'visits.doses.refused', [
+        visitId,
+        administration.id,
+      ]),
       {
         reason: data.reason,
         note: data.note || null,
       },
       {
-        onSuccess: () => {
-          onClose();
-        },
-        onError: (errors) => {
-          const message = Object.values(errors)[0];
-          toast(
-            typeof message === 'string'
-              ? message
-              : `Unable to record this dose as ${variant}.`,
-            { variant: 'error' },
-          );
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -91,6 +91,9 @@ const NotAdministeredDialog = ({
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          {errors.root?.message && (
+            <Alert severity="error">{errors.root.message}</Alert>
+          )}
           <Box
             sx={{
               p: 2,
@@ -108,7 +111,7 @@ const NotAdministeredDialog = ({
                 mb: 1,
               }}
             >
-              {title}
+              Record as {variant}
             </Box>
             <Box
               sx={{
@@ -119,24 +122,12 @@ const NotAdministeredDialog = ({
                 gap: 0.5,
               }}
             >
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <span>Medicine:</span>
-                <strong>{medicineName}</strong>
-              </Box>
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <span>Dose:</span>
-                <strong>
-                  {order.dosage} {order.unit}
-                </strong>
-              </Box>
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <span>Route:</span>
-                <strong>{order.route?.name}</strong>
-              </Box>
-              <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <span>Scheduled:</span>
-                <strong>{scheduledTime}</strong>
-              </Box>
+              {getDoseDetails(order, administration).map(({ label, value }) => (
+                <Box key={label} sx={{ display: 'flex', gap: 0.5 }}>
+                  <span>{label}:</span>
+                  <strong>{value}</strong>
+                </Box>
+              ))}
             </Box>
           </Box>
 
@@ -144,18 +135,15 @@ const NotAdministeredDialog = ({
             label="Reason"
             control={control}
             name="reason"
-            options={reasons}
-            rules={{
-              required: 'Select a reason',
-            }}
+            options={isMissed ? MISSED_REASONS : REFUSED_REASONS}
+            rules={{ required: 'Select a reason' }}
           />
 
-          <Input
+          <Textarea
             label="Notes (optional)"
             control={control}
             name="note"
             placeholder="Enter additional details"
-            multiline
             rows={2}
           />
         </Box>
@@ -163,7 +151,7 @@ const NotAdministeredDialog = ({
       <DialogActions>
         <Button
           type="button"
-          onClick={onClose}
+          onClick={() => closeModal()}
           variant="outlined"
           color="secondary"
         >
@@ -175,7 +163,7 @@ const NotAdministeredDialog = ({
           variant="outlined"
           color="error"
         >
-          Confirm {variant === 'missed' ? 'Missed' : 'Refused'}
+          Confirm {isMissed ? 'Missed' : 'Refused'}
         </Button>
       </DialogActions>
     </Box>

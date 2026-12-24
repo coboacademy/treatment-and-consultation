@@ -1,40 +1,34 @@
-import { Box, Typography } from '@mui/material';
 import { usePage } from '@inertiajs/react';
+import { Box, Typography } from '@mui/material';
 
-import { useModal } from '@/components/ui/modal';
 import SearchBar from '@/components/common/search-bar';
-import {
-  type IMedicationOrder,
-  type IMedicationAdministration,
-} from '@/interfaces';
+import { useModal } from '@/components/ui/modal';
 import Pagination from '@/components/ui/table/pagination';
+import type {
+  IMedicationAdministration,
+  IMedicationOrder,
+  IPagination,
+} from '@/interfaces';
+
 import { useMedicationSearch } from '../../use-medication-search';
-
-import MedicationOrderCard from './partials/medication-order-card';
 import AdministerDialog from './partials/administer-dialog';
-import NotAdministeredDialog from './partials/not-administered-dialog';
 import AdministrationHistoryDialog from './partials/administration-history-dialog';
+import MedicationOrderCard from './partials/medication-order-card';
+import NotAdministeredDialog from './partials/not-administered-dialog';
 
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
 type Props = {
   visitId: number;
 };
+
 const MedicationAdministrationTab = ({ visitId }: Props) => {
   const { medicationOrders } = usePage<{
-    medicationOrders: PaginatedData<IMedicationOrder>;
+    medicationOrders: IPagination<IMedicationOrder>;
   }>().props;
-  const { openModal, closeModal } = useModal();
+  const { openModal } = useModal();
   const { searchTerm, setSearchTerm, baseUrl } = useMedicationSearch(visitId, 'medication-administration');
-  const { data, ...pagination } = medicationOrders;
-  const handleAdminister = (
+  const { data: orders, ...pagination } = medicationOrders;
+
+  const openAdministerForm = (
     order: IMedicationOrder,
     administration: IMedicationAdministration,
   ) => {
@@ -45,40 +39,37 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
           order={order}
           administration={administration}
           visitId={visitId}
-          onClose={() => closeModal()}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'md' },
     });
   };
-  const handleNotAdministered = (
+
+  const openNotAdministeredForm = (
     order: IMedicationOrder,
     administration: IMedicationAdministration,
     variant: 'missed' | 'refused',
   ) => {
-    const title =
-      variant === 'missed' ? 'Record as missed' : 'Record as refused';
     openModal({
-      title,
+      title: `Record as ${variant}`,
       content: (
         <NotAdministeredDialog
           order={order}
           administration={administration}
           visitId={visitId}
           variant={variant}
-          onClose={() => closeModal()}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'md' },
     });
   };
-  const handleViewHistory = (order: IMedicationOrder) => {
+
+  const openHistory = (order: IMedicationOrder) => {
     openModal({
       title: `Administration history: ${order.medicine?.name ?? 'Medication'}`,
       content: (
         <AdministrationHistoryDialog
           order={order}
-          onClose={() => closeModal()}
         />
       ),
       config: { maxWidth: 'lg' },
@@ -88,13 +79,13 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
   return (
     <>
       <SearchBar
-        sx={{ width: 350, maxWidth: '100%', mb: 3 }}
+        sx={{ maxWidth: '100%', mb: 3 }}
         placeholder="Search medicine"
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
       />
 
-      {data.length === 0 ? (
+      {orders.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
             No medication administrations yet
@@ -107,14 +98,14 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {data.map((order) => (
+          {orders.map((order) => (
             <MedicationOrderCard
               key={order.id}
               order={order}
               visitId={visitId}
-              onAdminister={handleAdminister}
-              onNotAdministered={handleNotAdministered}
-              onViewHistory={handleViewHistory}
+              onAdminister={openAdministerForm}
+              onNotAdministered={openNotAdministeredForm}
+              onViewHistory={openHistory}
             />
           ))}
         </Box>
@@ -123,14 +114,7 @@ const MedicationAdministrationTab = ({ visitId }: Props) => {
       {pagination.last_page > 1 && (
         <Box sx={{ mt: 2 }}>
           <Pagination
-            meta={{
-              current_page: pagination.current_page,
-              last_page: pagination.last_page,
-              per_page: pagination.per_page,
-              total: pagination.total,
-              from: pagination.from,
-              to: pagination.to,
-            }}
+            meta={pagination}
             baseUrl={baseUrl}
             only={['medicationOrders']}
           />

@@ -8,17 +8,20 @@ use App\Models\MedicationOrder;
 use App\Models\Patient;
 use App\Models\Visit;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 
 class MedicationOrderController extends Controller
 {
-    public function store(StoreMedicationOrderRequest $request)
+    public function store(StoreMedicationOrderRequest $request): RedirectResponse
     {
-        $visit = Visit::findOrFail($request->visit_id);
+        $validated = $request->validated();
 
-        $startsAt = $request->starts_at ? Carbon::parse($request->starts_at) : now();
+        $visit = Visit::findOrFail($validated['visit_id']);
+
+        $startsAt = isset($validated['starts_at']) ? Carbon::parse($validated['starts_at']) : now();
 
         $order = $visit->medicationOrders()->create(array_merge(
-            $request->validated(),
+            $validated,
             [
                 'status' => 'active',
                 'cycle_no' => 1,
@@ -29,25 +32,26 @@ class MedicationOrderController extends Controller
 
         MedicationAudit::log(auth()->user(), 'created', $order, null, $order->toArray());
 
-        if ($request->interval !== 'PRN') {
+        if ($validated['interval'] !== 'PRN') {
             $order->generateNextDose();
         }
 
-        return back()->with('success', 'Medication order created.');
+        return back()->with('success', 'Medication order created successfully');
     }
 
-    public function update(StoreMedicationOrderRequest $request, Patient $patient, MedicationOrder $medicationOrder)
+    public function update(StoreMedicationOrderRequest $request, Patient $patient, MedicationOrder $medicationOrder): RedirectResponse
     {
         abort_if($medicationOrder->status === 'stopped', 403, 'Cannot edit a stopped medication.');
         abort_if($medicationOrder->hasAdministrationActivity(), 403,
             'Cannot edit an order with administration history. Stop and create a new order instead.');
 
+        $validated = $request->validated();
         $oldValues = $medicationOrder->toArray();
 
-        $startsAt = $request->starts_at ? Carbon::parse($request->starts_at) : $medicationOrder->starts_at;
+        $startsAt = isset($validated['starts_at']) ? Carbon::parse($validated['starts_at']) : $medicationOrder->starts_at;
 
         $medicationOrder->update(array_merge(
-            $request->validated(),
+            $validated,
             ['starts_at' => $startsAt]
         ));
 
@@ -57,14 +61,14 @@ class MedicationOrderController extends Controller
             ->where('status', 'pending')
             ->delete();
 
-        if ($request->interval !== 'PRN') {
+        if ($validated['interval'] !== 'PRN') {
             $medicationOrder->generateNextDose();
         }
 
-        return back()->with('success', 'Medication order updated.');
+        return back()->with('success', 'Medication order updated successfully');
     }
 
-    public function continue(Visit $visit, MedicationOrder $medicationOrder)
+    public function continue(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
         abort_if($medicationOrder->status !== 'completed', 403, 'Only completed orders can be continued.');
 
@@ -85,10 +89,10 @@ class MedicationOrderController extends Controller
             $medicationOrder->generateNextDose();
         }
 
-        return back()->with('success', 'Medication order continued.');
+        return back()->with('success', 'Medication order continued successfully');
     }
 
-    public function stop(Visit $visit, MedicationOrder $medicationOrder)
+    public function stop(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
         abort_if($medicationOrder->status === 'stopped', 403, 'Already stopped.');
 
@@ -106,10 +110,10 @@ class MedicationOrderController extends Controller
                 'administered_at' => now(),
             ]);
 
-        return back()->with('success', 'Medication order stopped.');
+        return back()->with('success', 'Medication order stopped successfully');
     }
 
-    public function hold(Visit $visit, MedicationOrder $medicationOrder)
+    public function hold(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
         abort_if($medicationOrder->status !== 'active', 403, 'Only active orders can be placed on hold.');
 
@@ -117,10 +121,10 @@ class MedicationOrderController extends Controller
 
         MedicationAudit::log(auth()->user(), 'held', $medicationOrder);
 
-        return back()->with('success', 'Medication order placed on hold.');
+        return back()->with('success', 'Medication order placed on hold successfully');
     }
 
-    public function resume(Visit $visit, MedicationOrder $medicationOrder)
+    public function resume(Visit $visit, MedicationOrder $medicationOrder): RedirectResponse
     {
         abort_if($medicationOrder->status !== 'on_hold', 403, 'Only on-hold orders can be resumed.');
 
@@ -128,6 +132,6 @@ class MedicationOrderController extends Controller
 
         MedicationAudit::log(auth()->user(), 'resumed', $medicationOrder);
 
-        return back()->with('success', 'Medication order resumed.');
+        return back()->with('success', 'Medication order resumed successfully');
     }
 }

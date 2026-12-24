@@ -1,33 +1,33 @@
+import { ExpandMore } from '@mui/icons-material';
 import { Box } from '@mui/material';
 import { useState } from 'react';
-import { ExpandMore } from '@mui/icons-material';
 
-import type { IMedicationAdministration } from '@/interfaces';
+import type { IMedicationAdministration, IMedicationOrder } from '@/interfaces';
 
+import { getEffectiveStatus } from '../../../dose-status-badge';
 import DoseRow from './dose-row';
+import { isHandledDose } from './is-handled-dose';
 
 type Props = {
   cycleNo: number;
   administrations: IMedicationAdministration[];
   totalDoses: number;
   visitId: number;
-  orderStatus: string;
+  orderStatus: IMedicationOrder['status'];
 };
-const DOSE_INDICATOR_COLORS: Record<string, string> = {
-  pending: 'primary.dark',
-  overdue: 'error.dark',
-  provided: 'success.dark',
-  missed: 'warning.dark',
-  refused: 'info.dark',
-  cancelled: 'text.secondary',
+
+const DOSE_INDICATORS: Record<
+  string,
+  { symbol: string; label: string; color: string }
+> = {
+  pending: { symbol: 'P', label: 'Pending', color: 'primary.dark' },
+  overdue: { symbol: 'P', label: 'Overdue', color: 'error.dark' },
+  provided: { symbol: '✓', label: 'Provided', color: 'success.dark' },
+  missed: { symbol: 'M', label: 'Missed', color: 'warning.dark' },
+  refused: { symbol: 'R', label: 'Refused', color: 'info.dark' },
+  cancelled: { symbol: 'X', label: 'Cancelled', color: 'text.secondary' },
 };
-const DOSE_STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  provided: 'Provided',
-  missed: 'Missed',
-  refused: 'Refused',
-  cancelled: 'Cancelled',
-};
+
 const CycleRow = ({
   cycleNo,
   administrations,
@@ -35,26 +35,19 @@ const CycleRow = ({
   visitId,
   orderStatus,
 }: Props) => {
-  const [expanded, setExpanded] = useState(() => {
-    return administrations.some((d) => d.status === 'pending');
-  });
-  const actioned = administrations.filter(
-    (d) =>
-      d.status === 'provided' ||
-      d.status === 'missed' ||
-      d.status === 'refused',
-  ).length;
+  const hasPending = administrations.some(({ status }) => status === 'pending');
+  const [isExpanded, setIsExpanded] = useState(hasPending);
+  const handledCount = administrations.filter(isHandledDose).length;
   const cycleTotal = totalDoses > 0 ? totalDoses : administrations.length;
   const progressPercent =
     cycleTotal > 0
-      ? Math.min(100, Math.round((actioned / cycleTotal) * 100))
+      ? Math.min(100, Math.round((handledCount / cycleTotal) * 100))
       : 0;
-  const hasPending = administrations.some((d) => d.status === 'pending');
 
   return (
     <Box>
       <Box
-        onClick={() => setExpanded(!expanded)}
+        onClick={() => setIsExpanded((current) => !current)}
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -62,7 +55,8 @@ const CycleRow = ({
           px: 2,
           cursor: 'pointer',
           '&:hover': { bgcolor: 'action.hover' },
-          borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+          borderBottom: 1,
+          borderColor: 'divider',
         }}
       >
         <Box
@@ -94,32 +88,14 @@ const CycleRow = ({
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1 }}>
-          {administrations.map((admin) => {
-            const labels: Record<string, string> = {
-              pending: 'P',
-              provided: '✓',
-              missed: 'M',
-              refused: 'R',
-              cancelled: 'X',
-            };
-            const l = labels[admin.status] ?? '?';
-            const isOverdue =
-              admin.status === 'pending' &&
-              new Date(admin.scheduled_at) < new Date();
-            const color = isOverdue
-              ? DOSE_INDICATOR_COLORS.overdue
-              : (DOSE_INDICATOR_COLORS[admin.status] ?? 'divider');
-            const statusLabel =
-              DOSE_STATUS_LABELS[admin.status] ?? admin.status;
+          {administrations.map((administration) => {
+            const { symbol, label, color } =
+              DOSE_INDICATORS[getEffectiveStatus(administration)];
 
             return (
               <Box
-                key={admin.id}
-                title={
-                  isOverdue
-                    ? `Dose ${admin.administration_no ?? '?'} — Overdue`
-                    : `Dose ${admin.administration_no ?? '?'} — ${statusLabel}`
-                }
+                key={administration.id}
+                title={`Dose ${administration.administration_no ?? '?'} — ${label}`}
                 sx={{
                   width: 24,
                   height: 24,
@@ -133,7 +109,7 @@ const CycleRow = ({
                   bgcolor: color,
                 }}
               >
-                {l}
+                {symbol}
               </Box>
             );
           })}
@@ -163,31 +139,29 @@ const CycleRow = ({
             />
           </Box>
           <Box sx={{ fontSize: 12, color: 'text.secondary', minWidth: 36 }}>
-            {actioned}/{cycleTotal}
+            {handledCount}/{cycleTotal}
           </Box>
           <ExpandMore
             sx={{
               fontSize: 16,
               color: 'text.secondary',
               transition: 'transform 0.2s ease',
-              transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+              transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
             }}
           />
         </Box>
       </Box>
 
-      {expanded && (
+      {isExpanded && (
         <Box sx={{ bgcolor: 'action.hover' }}>
-          <Box>
-            {administrations.map((admin) => (
-              <DoseRow
-                key={admin.id}
-                administration={admin}
-                visitId={visitId}
-                orderStatus={orderStatus}
-              />
-            ))}
-          </Box>
+          {administrations.map((administration) => (
+            <DoseRow
+              key={administration.id}
+              administration={administration}
+              visitId={visitId}
+              orderStatus={orderStatus}
+            />
+          ))}
         </Box>
       )}
     </Box>

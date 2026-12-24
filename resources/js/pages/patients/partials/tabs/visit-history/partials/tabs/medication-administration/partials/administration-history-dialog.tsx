@@ -1,96 +1,86 @@
-import { Box, Button, DialogContent } from '@mui/material';
+import { Box, Button, DialogActions, DialogContent } from '@mui/material';
 
-import DoseStatusBadge from '@/pages/patients/partials/tabs/visit-history/partials/dose-status-badge';
-import { formatCreatedDateTime } from '@/utils/format';
+import { useModal } from '@/components/ui/modal';
 import type { IMedicationOrder } from '@/interfaces';
+import { formatCreatedDateTime, formatPrice } from '@/utils/format';
+
+import DoseStatusBadge from '../../../dose-status-badge';
 
 type Props = {
   order: IMedicationOrder;
-  onClose: () => void;
 };
 
-const AdministrationHistoryDialog = ({ order, onClose }: Props) => {
-  const sortedAdmins = [...order.administrations].sort(
-    (a, b) =>
-      new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
+const SUMMARY_ITEMS = [
+  { status: 'provided', label: 'Given', tone: 'success' },
+  { status: 'missed', label: 'Missed', tone: 'warning' },
+  { status: 'refused', label: 'Refused', tone: 'info' },
+] as const;
+
+const NOT_GIVEN_STATUSES = ['missed', 'refused', 'cancelled'];
+
+const AdministrationHistoryDialog = ({ order }: Props) => {
+  const { closeModal } = useModal();
+  const administrations = [...order.administrations].sort(
+    (first, second) =>
+      new Date(second.scheduled_at).getTime() -
+      new Date(first.scheduled_at).getTime(),
   );
 
-  const givenCount = sortedAdmins.filter((a) => a.status === 'provided').length;
-  const missedCount = sortedAdmins.filter((a) => a.status === 'missed').length;
-  const refusedCount = sortedAdmins.filter(
-    (a) => a.status === 'refused',
-  ).length;
-
   return (
-    <DialogContent dividers>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-          <Box
-            sx={{
-              px: 2,
-              py: 1,
-              borderRadius: 1,
-              bgcolor: (theme) => theme.alpha(theme.palette.success.main, 0.08),
-              border: (theme) => `1px solid ${theme.palette.success.light}`,
-              fontSize: 12,
-              color: 'success.dark',
-            }}
-          >
-            <strong>{givenCount}</strong> Given
+    <>
+      <DialogContent dividers>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            {SUMMARY_ITEMS.map(({ status, label, tone }) => (
+              <Box
+                key={status}
+                sx={{
+                  px: 2,
+                  py: 1,
+                  borderRadius: 1,
+                  bgcolor: (theme) =>
+                    theme.alpha(theme.palette[tone].main, 0.08),
+                  border: 1,
+                  borderColor: `${tone}.light`,
+                  fontSize: 12,
+                  color: `${tone}.dark`,
+                }}
+              >
+                <strong>
+                  {
+                    administrations.filter((dose) => dose.status === status)
+                      .length
+                  }
+                </strong>{' '}
+                {label}
+              </Box>
+            ))}
           </Box>
-          <Box
-            sx={{
-              px: 2,
-              py: 1,
-              borderRadius: 1,
-              bgcolor: (theme) => theme.alpha(theme.palette.warning.main, 0.08),
-              border: (theme) => `1px solid ${theme.palette.warning.light}`,
-              fontSize: 12,
-              color: 'warning.dark',
-            }}
-          >
-            <strong>{missedCount}</strong> Missed
-          </Box>
-          <Box
-            sx={{
-              px: 2,
-              py: 1,
-              borderRadius: 1,
-              bgcolor: (theme) => theme.alpha(theme.palette.info.main, 0.08),
-              border: (theme) => `1px solid ${theme.palette.info.light}`,
-              fontSize: 12,
-              color: 'info.dark',
-            }}
-          >
-            <strong>{refusedCount}</strong> Refused
-          </Box>
-        </Box>
 
-        {sortedAdmins.length === 0 ? (
-          <Box
-            sx={{
-              textAlign: 'center',
-              py: 4,
-              color: 'text.secondary',
-              fontSize: 13,
-            }}
-          >
-            No administration records yet.
-          </Box>
-        ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-            {sortedAdmins.map((admin) => {
-              return (
+          {administrations.length === 0 ? (
+            <Box
+              sx={{
+                textAlign: 'center',
+                py: 4,
+                color: 'text.secondary',
+                fontSize: 13,
+              }}
+            >
+              No administration records yet.
+            </Box>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              {administrations.map((administration) => (
                 <Box
-                  key={admin.id}
+                  key={administration.id}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     py: 1.5,
                     px: 1,
-                    borderBottom: (theme) =>
-                      `1px solid ${theme.palette.divider}`,
+                    borderBottom: 1,
+                    borderColor: 'divider',
                     gap: 2,
                   }}
                 >
@@ -110,8 +100,8 @@ const AdministrationHistoryDialog = ({ order, onClose }: Props) => {
                         minWidth: 28,
                       }}
                     >
-                      {admin.administration_no != null
-                        ? `#${admin.administration_no}`
+                      {administration.administration_no != null
+                        ? `#${administration.administration_no}`
                         : ''}
                     </Box>
                     <Box
@@ -122,10 +112,11 @@ const AdministrationHistoryDialog = ({ order, onClose }: Props) => {
                       }}
                     >
                       {formatCreatedDateTime(
-                        admin.administered_at ?? admin.scheduled_at,
+                        administration.administered_at ??
+                          administration.scheduled_at,
                       )}
                     </Box>
-                    <DoseStatusBadge administration={admin} />
+                    <DoseStatusBadge administration={administration} />
                   </Box>
                   <Box
                     sx={{
@@ -135,46 +126,37 @@ const AdministrationHistoryDialog = ({ order, onClose }: Props) => {
                       flexShrink: 0,
                     }}
                   >
-                    {admin.status === 'provided' && admin.administered_by && (
+                    {administration.status === 'provided' &&
+                      administration.administered_by && (
                       <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
-                        by {admin.administered_by}
-                        {admin.unit_price != null && (
-                          <Box
-                            component="span"
-                            sx={{
-                              display: 'inline-flex',
-                              gap: 0.5,
-                              color: 'text.secondary',
-                            }}
-                          >
-                            <span>— $</span>
-                            <span>{Number(admin.unit_price).toFixed(2)}</span>
-                          </Box>
-                        )}
+                        by {administration.administered_by}
+                        {administration.unit_price !== null &&
+                          ` — ${formatPrice(administration.unit_price)}`}
                       </Box>
                     )}
-                    {(admin.status === 'missed' ||
-                      admin.status === 'refused' ||
-                      admin.status === 'cancelled') &&
-                      admin.reason && (
+                    {NOT_GIVEN_STATUSES.includes(administration.status) &&
+                      administration.reason && (
                       <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
-                          &mdash; {admin.reason}
+                          &mdash; {administration.reason}
                       </Box>
                     )}
                   </Box>
                 </Box>
-              );
-            })}
-          </Box>
-        )}
-
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 1 }}>
-          <Button onClick={onClose} variant="outlined" color="secondary">
-            Close
-          </Button>
+              ))}
+            </Box>
+          )}
         </Box>
-      </Box>
-    </DialogContent>
+      </DialogContent>
+      <DialogActions>
+        <Button
+          onClick={() => closeModal()}
+          variant="outlined"
+          color="secondary"
+        >
+          Close
+        </Button>
+      </DialogActions>
+    </>
   );
 };
 

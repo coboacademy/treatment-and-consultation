@@ -1,25 +1,21 @@
-import { Box, Button, Typography } from '@mui/material';
 import { usePage } from '@inertiajs/react';
 import { Add } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 
-import { useModal } from '@/components/ui/modal';
-import { usePermissions } from '@/hooks/use-permissions';
 import SearchBar from '@/components/common/search-bar';
-import MarForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/mar-form';
-import MedicationOrderGroup from '@/pages/patients/partials/tabs/visit-history/partials/tabs/medication-orders/partials/medication-order-group';
-import { type IMedicationOrder } from '@/interfaces';
+import { useModal } from '@/components/ui/modal';
 import Pagination from '@/components/ui/table/pagination';
-import { useMedicationSearch } from '../../use-medication-search';
+import { usePermissions } from '@/hooks/use-permissions';
+import type {
+  IMedicationOrder,
+  IMedicationRoute,
+  IMedicineOption,
+  IPagination,
+} from '@/interfaces';
 
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
+import { useMedicationSearch } from '../../use-medication-search';
+import MarForm from './partials/mar-form';
+import MedicationOrderGroup from './partials/medication-order-group';
 
 type Props = {
   patientId: number;
@@ -27,54 +23,32 @@ type Props = {
 };
 
 const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
-  const { openModal, closeModal } = useModal();
+  const { openModal } = useModal();
   const { can } = usePermissions();
-  const { medicationOrders, activeVisits, medicines, medicationRoutes } =
-    usePage<{
-      medicationOrders: PaginatedData<IMedicationOrder>;
-      activeVisits: {
-        id: number;
-        type: string;
-        visit_date: string;
-        created_by?: string;
-      }[];
-      medicines: { id: number; name: string }[];
-      medicationRoutes: { id: number; name: string }[];
-    }>().props;
+  const { medicationOrders, medicines, medicationRoutes } = usePage<{
+    medicationOrders: IPagination<IMedicationOrder>;
+    medicines: IMedicineOption[];
+    medicationRoutes: Pick<IMedicationRoute, 'id' | 'name'>[];
+  }>().props;
+  const { searchTerm, setSearchTerm, baseUrl } = useMedicationSearch(
+    visitId,
+    'medication-orders',
+  );
 
-  const { searchTerm, setSearchTerm, baseUrl } = useMedicationSearch(visitId, 'medication-orders');
+  const { data: orders, ...pagination } = medicationOrders;
 
-  const { data, ...pagination } = medicationOrders;
-
-  const handleCreate = () => {
+  const openMedicationOrderForm = (order?: IMedicationOrder) => {
     openModal({
-      title: 'Add to Drug Chart',
+      title: order
+        ? `Edit ${order.medicine?.name ?? 'medication order'}`
+        : 'Add to Drug Chart',
       content: (
         <MarForm
           patientId={patientId}
-          activeVisits={activeVisits}
-          medicines={medicines}
-          routes={medicationRoutes}
-          selectedVisitId={visitId}
-          onClose={() => closeModal()}
-        />
-      ),
-      config: { preventClickAway: true, maxWidth: '2xl' },
-    });
-  };
-
-  const handleEdit = (order: IMedicationOrder) => {
-    openModal({
-      title: 'Edit Prescription',
-      content: (
-        <MarForm
-          patientId={patientId}
-          activeVisits={activeVisits}
+          visitId={visitId}
           medicines={medicines}
           routes={medicationRoutes}
           order={order}
-          selectedVisitId={visitId}
-          onClose={() => closeModal()}
         />
       ),
       config: { preventClickAway: true, maxWidth: '2xl' },
@@ -94,14 +68,14 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         }}
       >
         <SearchBar
-          sx={{ width: 350, maxWidth: '100%' }}
+          sx={{ maxWidth: '100%' }}
           placeholder="Search medicine"
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
         />
         {can('create_medication_order') && (
           <Button
-            onClick={handleCreate}
+            onClick={() => openMedicationOrderForm()}
             startIcon={<Add sx={{ fontSize: 16 }} />}
             variant="contained"
           >
@@ -110,7 +84,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         )}
       </Box>
 
-      {data.length === 0 ? (
+      {orders.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 6 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
             No Medication Orders
@@ -123,12 +97,12 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {data.map((order) => (
+          {orders.map((order) => (
             <MedicationOrderGroup
               key={order.id}
               order={order}
               visitId={visitId}
-              onEdit={handleEdit}
+              onEdit={openMedicationOrderForm}
             />
           ))}
         </Box>
@@ -137,14 +111,7 @@ const MedicationOrdersTab = ({ patientId, visitId }: Props) => {
       {pagination.last_page > 1 && (
         <Box sx={{ mt: 2 }}>
           <Pagination
-            meta={{
-              current_page: pagination.current_page,
-              last_page: pagination.last_page,
-              per_page: pagination.per_page,
-              total: pagination.total,
-              from: pagination.from,
-              to: pagination.to,
-            }}
+            meta={pagination}
             baseUrl={baseUrl}
             only={['medicationOrders']}
           />

@@ -1,61 +1,57 @@
-import { Box, Button, DialogActions, DialogContent } from '@mui/material';
-import { useForm } from 'react-hook-form';
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
 import { VerifiedUser } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+} from '@mui/material';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
-import { useToast } from '@/components/ui/toast';
-import type { IMedicationOrder, IMedicationAdministration } from '@/interfaces';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { IMedicationAdministration, IMedicationOrder } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+import { getDoseDetails } from './dose-details';
 
 type AdministerFormData = {
   note: string;
 };
+
 type Props = {
   order: IMedicationOrder;
   administration: IMedicationAdministration;
   visitId: number;
-  onClose: () => void;
 };
+
 const AdministerDialog = ({
   order,
   administration,
   visitId,
-  onClose,
 }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<AdministerFormData>({
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<AdministerFormData>({
     defaultValues: { note: '' },
   });
-  const medicineName = order.medicine?.name ?? 'Unknown';
-  const scheduledTime = new Date(
-    administration.scheduled_at,
-  ).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
     router.post(
       route('visits.doses.administer', [visitId, administration.id]),
+      { ...data },
       {
-        ...data,
-      },
-      {
-        onSuccess: () => {
-          onClose();
-        },
-        onError: (errors) => {
-          const message = Object.values(errors)[0];
-          toast(
-            typeof message === 'string'
-              ? message
-              : 'Unable to record medication administration.',
-            { variant: 'error' },
-          );
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -65,12 +61,16 @@ const AdministerDialog = ({
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          {errors.root?.message && (
+            <Alert severity="error">{errors.root.message}</Alert>
+          )}
           <Box
             sx={{
               p: 2,
               borderRadius: 1,
               bgcolor: (theme) => theme.alpha(theme.palette.success.main, 0.08),
-              border: (theme) => `1px solid ${theme.palette.success.light}`,
+              border: 1,
+              borderColor: 'success.light',
             }}
           >
             <Box
@@ -92,45 +92,26 @@ const AdministerDialog = ({
                 color: 'text.primary',
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
-                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  <span>Medicine:</span>
-                  <strong>{medicineName}</strong>
+              {getDoseDetails(order, administration).map(({ label, value }) => (
+                <Box
+                  key={label}
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                >
+                  <Box sx={{ color: 'success.main' }}>&#10003;</Box>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    <span>{label}:</span>
+                    <strong>{value}</strong>
+                  </Box>
                 </Box>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
-                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  <span>Dose:</span>
-                  <strong>
-                    {order.dosage} {order.unit}
-                  </strong>
-                </Box>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
-                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  <span>Route:</span>
-                  <strong>{order.route?.name}</strong>
-                </Box>
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ color: 'success.main' }}>&#10003;</Box>
-                <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  <span>Scheduled:</span>
-                  <strong>{scheduledTime}</strong>
-                </Box>
-              </Box>
+              ))}
             </Box>
           </Box>
 
-          <Input
+          <Textarea
             label="Notes (optional)"
             control={control}
             name="note"
             placeholder="Enter administration notes"
-            multiline
             rows={2}
           />
         </Box>
@@ -138,7 +119,7 @@ const AdministerDialog = ({
       <DialogActions>
         <Button
           type="button"
-          onClick={onClose}
+          onClick={() => closeModal()}
           variant="outlined"
           color="secondary"
         >

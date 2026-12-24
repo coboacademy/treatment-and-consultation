@@ -18,7 +18,6 @@ export interface IMedicationOrder {
 }
 
 export interface IMedicationOrderFormData {
-  visit_id: number;
   medicine_id: number | null;
   route_id: number | null;
   dosage: number | null;

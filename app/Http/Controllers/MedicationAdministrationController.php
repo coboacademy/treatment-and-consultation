@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AdministerDoseRequest;
 use App\Http\Requests\MissedDoseRequest;
 use App\Http\Requests\RefusedDoseRequest;
 use App\Models\MedicationAdministration;
 use App\Models\MedicationAudit;
 use App\Models\Visit;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class MedicationAdministrationController extends Controller
 {
-    public function administer(Visit $visit, MedicationAdministration $medicationAdministration, Request $request)
+    public function administer(Visit $visit, MedicationAdministration $medicationAdministration, AdministerDoseRequest $request): RedirectResponse
     {
         abort_unless($medicationAdministration->medicationOrder->visit_id === $visit->id, 404);
 
@@ -21,12 +22,13 @@ class MedicationAdministrationController extends Controller
 
         if ($medicationAdministration->status !== 'pending') {
             if ($medicationAdministration->status === 'provided') {
-                $msg = 'Dose already provided by '.($medicationAdministration->administeredBy?->name ?? 'unknown')
+                $message = 'Dose already provided by '.($medicationAdministration->administeredBy?->name ?? 'unknown')
                     .' at '.$medicationAdministration->administered_at->format('H:i');
             } else {
-                $msg = 'Dose already handled (status: '.$medicationAdministration->status.').';
+                $message = 'Dose already handled (status: '.$medicationAdministration->status.').';
             }
-            abort(409, $msg);
+
+            abort(409, $message);
         }
 
         $medicine = $order->medicine;
@@ -36,7 +38,7 @@ class MedicationAdministrationController extends Controller
             'administered_at' => now(),
             'administered_by' => auth()->id(),
             'unit_price' => $medicine?->unit_price,
-            'note' => $request->input('note'),
+            'note' => $request->validated('note'),
         ]);
 
         MedicationAudit::log(auth()->user(), 'dose_provided', $medicationAdministration);
@@ -50,10 +52,10 @@ class MedicationAdministrationController extends Controller
             }
         }
 
-        return back()->with('success', 'Dose provided.');
+        return back()->with('success', 'Dose provided successfully');
     }
 
-    public function missed(Visit $visit, MedicationAdministration $medicationAdministration, MissedDoseRequest $request)
+    public function missed(Visit $visit, MedicationAdministration $medicationAdministration, MissedDoseRequest $request): RedirectResponse
     {
         abort_unless($medicationAdministration->medicationOrder->visit_id === $visit->id, 404);
 
@@ -65,8 +67,8 @@ class MedicationAdministrationController extends Controller
         $medicationAdministration->update([
             'status' => 'missed',
             'administered_at' => now(),
-            'reason' => $request->reason,
-            'note' => $request->note,
+            'reason' => $request->validated('reason'),
+            'note' => $request->validated('note'),
         ]);
 
         MedicationAudit::log(auth()->user(), 'dose_missed', $medicationAdministration);
@@ -80,10 +82,10 @@ class MedicationAdministrationController extends Controller
             }
         }
 
-        return back()->with('success', 'Dose recorded as missed.');
+        return back()->with('success', 'Missed dose recorded successfully');
     }
 
-    public function refused(Visit $visit, MedicationAdministration $medicationAdministration, RefusedDoseRequest $request)
+    public function refused(Visit $visit, MedicationAdministration $medicationAdministration, RefusedDoseRequest $request): RedirectResponse
     {
         abort_unless($medicationAdministration->medicationOrder->visit_id === $visit->id, 404);
 
@@ -95,8 +97,8 @@ class MedicationAdministrationController extends Controller
         $medicationAdministration->update([
             'status' => 'refused',
             'administered_at' => now(),
-            'reason' => $request->reason,
-            'note' => $request->note,
+            'reason' => $request->validated('reason'),
+            'note' => $request->validated('note'),
         ]);
 
         MedicationAudit::log(auth()->user(), 'dose_refused', $medicationAdministration);
@@ -110,6 +112,6 @@ class MedicationAdministrationController extends Controller
             }
         }
 
-        return back()->with('success', 'Dose recorded as refused.');
+        return back()->with('success', 'Refused dose recorded successfully');
     }
 }
