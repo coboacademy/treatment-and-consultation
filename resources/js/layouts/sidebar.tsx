@@ -201,7 +201,7 @@ const Sidebar = () => {
         bgcolor: 'background.paper',
         borderRight: `1px solid ${theme.palette.divider}`,
         zIndex: 30,
-        width: 'clamp(195px, 16.8vw, 258px)',
+        width: 'clamp(230px, 19vw, 290px)',
         transition: 'width 200ms ease, transform 200ms ease',
         '@media (max-width:1170px)': { width: 64 },
         '@media (max-width:670px)': { display: 'none' },
