@@ -29,6 +29,13 @@ class ParaClinicRequest extends Model
 {
     use SoftDeletes;
 
+    public const STATUS_TRANSITIONS = [
+        'pending' => ['requested', 'cancelled'],
+        'requested' => ['completed', 'cancelled'],
+        'completed' => [],
+        'cancelled' => [],
+    ];
+
     protected $casts = [
         'fee' => 'float',
     ];
@@ -55,6 +62,12 @@ class ParaClinicRequest extends Model
             }
         });
         static::updating(fn (ParaClinicRequest $model) => $model->updated_by = auth()->id());
+    }
+
+    /** @return list<string> */
+    public function nextStatuses(): array
+    {
+        return self::STATUS_TRANSITIONS[$this->status] ?? [];
     }
 
     public function patient(): BelongsTo

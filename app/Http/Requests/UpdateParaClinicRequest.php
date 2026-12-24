@@ -18,6 +18,8 @@ class UpdateParaClinicRequest extends FormRequest
 
     public function rules(): array
     {
+        $paraClinicRequest = $this->route('paraClinicRequest');
+
         return [
             'patient_id' => ['required', 'exists:patients,id'],
             'visit_id' => ['nullable', Rule::exists('visits', 'id')->where('patient_id', $this->input('patient_id'))],
@@ -26,7 +28,11 @@ class UpdateParaClinicRequest extends FormRequest
             'clinical_reason' => ['nullable', 'string'],
             'provisional_diagnosis' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
-            'status' => ['nullable', 'in:pending,requested,completed,cancelled'],
+            'status' => [
+                'sometimes',
+                'required',
+                Rule::in([$paraClinicRequest->status, ...$paraClinicRequest->nextStatuses()]),
+            ],
             'payment_status' => ['nullable', 'in:unpaid,partial,paid'],
             'payment_date' => ['nullable', 'date'],
             'tests' => ['required', 'array', 'min:1'],

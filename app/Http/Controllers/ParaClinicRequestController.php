@@ -15,13 +15,6 @@ use Illuminate\Support\Facades\DB;
 
 class ParaClinicRequestController extends Controller
 {
-    private const STATUS_TRANSITIONS = [
-        'pending' => ['requested', 'cancelled'],
-        'requested' => ['completed', 'cancelled'],
-        'completed' => [],
-        'cancelled' => [],
-    ];
-
     public function show(ParaClinicRequest $paraClinicRequest): JsonResponse
     {
         $paraClinicRequest->load(['tests.diagnosticTest', 'createdBy', 'updatedBy']);
@@ -100,9 +93,8 @@ class ParaClinicRequestController extends Controller
     public function updateStatus(UpdateParaClinicStatusRequest $request, ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
         $status = $request->validated('status');
-        $allowed = self::STATUS_TRANSITIONS[$paraClinicRequest->status] ?? [];
 
-        if (! in_array($status, $allowed, true)) {
+        if (! in_array($status, $paraClinicRequest->nextStatuses(), true)) {
             return back()->withErrors(['status' => 'Invalid status transition.']);
         }
 
