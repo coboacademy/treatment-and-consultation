@@ -17,41 +17,43 @@ import {
 } from '@mui/icons-material';
 import type { ISidebarOption } from '@/interfaces';
 
+const getPath = (name: string) => route(name, undefined, false);
+
 export const sidebarItems: ISidebarOption[] = [
   {
     label: 'Dashboard',
     icon: Dashboard,
-    path: '/dashboard',
+    path: getPath('dashboard'),
     permission: 'view_dashboard',
   },
   {
     label: 'Patients',
     icon: Users,
-    path: '/patients',
+    path: getPath('patients.index'),
     permission: 'view_patient',
   },
   {
     label: 'Visit Management',
     icon: CalendarMonth,
-    path: '/appointments',
+    path: getPath('appointments.index'),
     permission: 'view_appointment',
   },
   {
     label: 'Medicines',
     icon: Pill,
-    path: '/medicines',
+    path: getPath('medicines.index'),
     permission: 'view_medicine',
   },
   {
     label: 'Vaccines',
     icon: Syringe,
-    path: '/vaccines',
+    path: getPath('vaccines.index'),
     permission: 'view_vaccine',
   },
   {
     label: 'Vaccination',
     icon: Syringe,
-    path: '/vaccination',
+    path: getPath('vaccination.index'),
     permission: 'view_vaccination',
   },
   {
@@ -61,55 +63,55 @@ export const sidebarItems: ISidebarOption[] = [
       {
         label: 'Users',
         icon: ManageAccountsOutlined,
-        path: '/settings/users',
+        path: getPath('settings.users.index'),
         permission: 'manage_user',
       },
       {
         label: 'Roles',
         icon: AdminPanelSettingsOutlined,
-        path: '/settings/roles',
+        path: getPath('settings.roles.index'),
         permission: 'manage_role',
       },
       {
         label: 'Category',
         icon: Folder,
-        path: '/settings/categories',
+        path: getPath('settings.categories.index'),
         permission: 'view_category',
       },
       {
         label: 'Units',
         icon: RulerDimensionLine,
-        path: '/settings/units',
+        path: getPath('settings.units.index'),
         permission: 'view_unit',
       },
       {
         label: 'Routes',
         icon: Route,
-        path: '/settings/routes',
+        path: getPath('routes.index'),
         permission: 'view_medication_route',
       },
       {
         label: 'Medicine Instructions',
         icon: ListChecks,
-        path: '/settings/medicine-instructions',
+        path: getPath('medicine-instructions.index'),
         permission: 'view_medicine_instruction',
       },
       {
         label: 'Diagnostic Test',
         icon: FlaskConical,
-        path: '/settings/diagnostic-tests',
+        path: getPath('diagnostic-tests.index'),
         permission: 'view_diagnostic_test',
       },
       {
         label: 'Vaccine Inventory',
         icon: InventoryIcon,
-        path: '/vaccination/inventory',
+        path: getPath('vaccination.inventory.index'),
         permission: 'view_vaccine_lot',
       },
       {
         label: 'Vaccine Packages',
         icon: PackageIcon,
-        path: '/settings/vaccine-packages',
+        path: getPath('settings.vaccine-packages.index'),
         permission: 'view_vaccine_package',
       },
     ],

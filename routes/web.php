@@ -148,10 +148,10 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('destroy', 'can:delete_patient');
 
     Route::prefix('gazetteers')->middleware('can:view_patient')->group(function () {
-        Route::get('provinces', [GazetteerController::class, 'getProvinceAndCapitalCity']);
-        Route::get('districts/{province_code}', [GazetteerController::class, 'getDistrictByProvince']);
-        Route::get('communes/{district_code}', [GazetteerController::class, 'getCommuneByDistrict']);
-        Route::get('villages/{commune_code}', [GazetteerController::class, 'getVillageByCommune']);
+        Route::get('provinces', [GazetteerController::class, 'getProvinceAndCapitalCity'])->name('gazetteers.provinces');
+        Route::get('districts/{province_code}', [GazetteerController::class, 'getDistrictByProvince'])->name('gazetteers.districts');
+        Route::get('communes/{district_code}', [GazetteerController::class, 'getCommuneByDistrict'])->name('gazetteers.communes');
+        Route::get('villages/{commune_code}', [GazetteerController::class, 'getVillageByCommune'])->name('gazetteers.villages');
     });
 
     Route::get('patients/search', [PatientController::class, 'search'])->name('api.patients.search')->can('view_patient');
@@ -227,7 +227,7 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('components/index');
     })->can('view_component');
 
-    Route::get('/autocomplete/{model}', AutocompleteController::class);
+    Route::get('/autocomplete/{model}', AutocompleteController::class)->name('autocomplete');
 });
 
 require __DIR__.'/auth.php';

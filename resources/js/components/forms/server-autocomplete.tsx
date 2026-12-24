@@ -11,7 +11,7 @@ type Props<T extends FieldValues = FieldValues> = FieldProps<T> & {
   initialOption?: IOption<string | number>;
   placeholder?: string;
   disabled?: boolean;
-  onSelect?: (option: IOption<any>) => void;
+  onSelect?: (option: IOption<string | number>) => void;
   excludeValues?: (string | number)[];
 };
 
@@ -38,25 +38,24 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [isEditingSearch, setIsEditingSearch] = useState(false);
-  const [options, setOptions] = useState<IOption<any>[]>([]);
-  const [resolvedOption, setResolvedOption] = useState<IOption<any> | null>(
+  const [options, setOptions] = useState<IOption<string | number>[]>([]);
+  const [resolvedOption, setResolvedOption] = useState<IOption<string | number> | null>(
     null,
   );
   const [isLoading, setIsLoading] = useState(false);
 
-  const endpoint = apiUrl ?? (model ? `/autocomplete/${model}` : null);
-  const hasInitialOption = initialOption != null;
+  const endpoint = apiUrl ?? (model ? route('autocomplete', model) : null);
   const initialOptionValue = initialOption?.value ?? null;
   const initialOptionLabel = initialOption?.label ?? '';
   const normalizedInitialOption = useMemo(
     () =>
-      hasInitialOption
+      initialOptionValue !== null
         ? {
           value: initialOptionValue,
           label: initialOptionLabel,
         }
         : null,
-    [hasInitialOption, initialOptionLabel, initialOptionValue],
+    [initialOptionLabel, initialOptionValue],
   );
 
   const onSelectRef = useRef(onSelect);
@@ -97,7 +96,7 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
         signal: controller.signal,
       })
         .then((response) => response.json())
-        .then((data: IOption<any>[]) => {
+        .then((data: IOption<string | number>[]) => {
           const nextOptions = normalizedInitialOption
             ? [
               normalizedInitialOption,
@@ -157,7 +156,7 @@ const ServerAutocomplete = <T extends FieldValues = FieldValues>({
       signal: controller.signal,
     })
       .then((response) => response.json())
-      .then((data: IOption<any>[]) => {
+      .then((data: IOption<string | number>[]) => {
         const option = data.find((item) => item.value === value) ?? null;
 
         if (option) {

@@ -26,7 +26,7 @@ const sections: HelpSection[] = [
     title: 'Patients',
     description:
       'Manage patient records, view medical history, and track visits.',
-    link: { href: '/patients', permission: 'view_patient' },
+    link: { href: route('patients.index'), permission: 'view_patient' },
     items: [
       'Register new patients with Khmer and English name fields',
       'Upload and view patient attachments (photos, documents)',
@@ -38,7 +38,7 @@ const sections: HelpSection[] = [
     icon: Calendar,
     title: 'Appointments',
     description: 'Schedule and manage patient appointments.',
-    link: { href: '/appointments', permission: 'view_appointment' },
+    link: { href: route('appointments.index'), permission: 'view_appointment' },
     items: [
       'Create appointments with date, time, and doctor assignment',
       'View appointments filtered by date, status, or patient search',
@@ -51,7 +51,7 @@ const sections: HelpSection[] = [
     title: 'Consultations',
     description:
       'Record clinical consultations with detailed symptom checklists.',
-    link: { href: '/patients', permission: 'view_patient' },
+    link: { href: route('patients.index'), permission: 'view_patient' },
     items: [
       'Create consultations linked to a patient and visit',
       'Document physical exam findings via organized body system checklists',
@@ -63,7 +63,7 @@ const sections: HelpSection[] = [
     icon: Activity,
     title: 'Surveillance',
     description: 'Record and track patient vital signs.',
-    link: { href: '/patients', permission: 'view_patient' },
+    link: { href: route('patients.index'), permission: 'view_patient' },
     items: [
       'Record vital signs: blood pressure, pulse, temperature, respiratory rate, SpO2',
       'Each surveillance record is linked to an active visit',
@@ -74,7 +74,7 @@ const sections: HelpSection[] = [
     icon: Pill,
     title: 'Medications',
     description: 'Manage medicine catalog and track medication administration.',
-    link: { href: '/medicines', permission: 'view_medicine' },
+    link: { href: route('medicines.index'), permission: 'view_medicine' },
     items: [
       'Maintain a medicine catalog with brand/generic names, category, and unit',
       'Prescribe medications to patients during a visit',
@@ -86,7 +86,7 @@ const sections: HelpSection[] = [
     icon: Syringe,
     title: 'Vaccinations',
     description: 'Track vaccination schedules and administer doses.',
-    link: { href: '/vaccines', permission: 'view_vaccine' },
+    link: { href: route('vaccines.index'), permission: 'view_vaccine' },
     items: [
       'Configure vaccine types with custom dose schedules and age rules',
       'View vaccination due alerts on the dashboard',
@@ -99,8 +99,8 @@ const sections: HelpSection[] = [
     title: 'Para Clinic Requests',
     description: 'Manage lab tests, imaging, and other diagnostic requests.',
     link: {
-      href: '/para-clinic-requests',
-      permission: 'view_para_clinic_request',
+      href: route('patients.index'),
+      permission: 'view_patient',
     },
     items: [
       'Create diagnostic requests with multiple tests',
@@ -113,7 +113,7 @@ const sections: HelpSection[] = [
     icon: Stethoscope,
     title: 'Visits',
     description: 'Track patient visits (OPD and IPD).',
-    link: { href: '/patients', permission: 'view_patient' },
+    link: { href: route('patients.index'), permission: 'view_patient' },
     items: [
       'Visits are created automatically when starting a consultation or surveillance',
       'OPD (outpatient) and IPD (inpatient) visit types',
@@ -143,14 +143,14 @@ const Help = () => {
                   sx={{
                     p: 1,
                     height: 'fit-content',
-                    bgcolor: 'primary.50',
+                    bgcolor: 'action.selected',
                     borderRadius: 1,
                   }}
                 >
                   <Icon
                     sx={{
                       fontSize: 20,
-                      color: 'var(--mui-palette-primary-main)',
+                      color: 'primary.main',
                     }}
                   />
                 </Box>

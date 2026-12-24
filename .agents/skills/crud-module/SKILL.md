@@ -27,7 +27,7 @@ Any module you build or are asked to align must match the patient module as a wh
 - **UI/UX**: the same search, pagination, modal, delete alert, empty values and success messages.
 - **Tests**: a feature test covers the module's writes.
 
-Differ only where the module's data requires it, and say so in the report. Where Patient itself breaks a rule in these skills (such as the hardcoded `/gazetteers/` URLs in its form), follow the skill. Work on one module at a time; do not restyle modules the task does not touch.
+Differ only where the module's data requires it, and say so in the report. Where Patient itself breaks a rule in these skills, follow the skill. Work on one module at a time; do not restyle modules the task does not touch.
 
 ## Steps
 1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.

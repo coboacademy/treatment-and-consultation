@@ -152,15 +152,15 @@ const PatientForm = ({ patient }: Props) => {
     control,
     name: ['province_code', 'district_code', 'commune_code'],
   });
-  const provinces = useGazetteerOptions('/gazetteers/provinces');
+  const provinces = useGazetteerOptions(route('gazetteers.provinces'));
   const districts = useGazetteerOptions(
-    provinceCode ? `/gazetteers/districts/${provinceCode}` : null,
+    provinceCode ? route('gazetteers.districts', provinceCode) : null,
   );
   const communes = useGazetteerOptions(
-    districtCode ? `/gazetteers/communes/${districtCode}` : null,
+    districtCode ? route('gazetteers.communes', districtCode) : null,
   );
   const villages = useGazetteerOptions(
-    communeCode ? `/gazetteers/villages/${communeCode}` : null,
+    communeCode ? route('gazetteers.villages', communeCode) : null,
   );
 
   const onSubmit = handleSubmit((data) => {

@@ -27,7 +27,7 @@ const Dashboard = () => {
         {patientCount !== null && (
           <Paper
             component={Link as React.ElementType}
-            href="/patients"
+            href={route('patients.index')}
             variant="outlined"
             sx={{
               display: 'inline-flex',
@@ -38,7 +38,7 @@ const Dashboard = () => {
               mb: 3,
               borderRadius: 2,
               textDecoration: 'none',
-              '&:hover': { bgcolor: 'primary.50' },
+              '&:hover': { bgcolor: 'action.hover' },
             }}
           >
             <Box
@@ -49,7 +49,7 @@ const Dashboard = () => {
                 width: 48,
                 height: 48,
                 borderRadius: 2,
-                bgcolor: 'primary.50',
+                bgcolor: 'action.selected',
                 color: 'primary.main',
               }}
             >
@@ -92,7 +92,7 @@ const VaccinationDueAlerts = ({
         }}
       >
         <Syringe
-          sx={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
+          sx={{ fontSize: 20, color: 'primary.main' }}
         />
         <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
           Vaccination Due Alerts
@@ -109,7 +109,7 @@ const VaccinationDueAlerts = ({
       {alerts.length === 0 ? (
         <Stack spacing={1} sx={{ py: 8, alignItems: 'center' }}>
           <CheckCircle2
-            sx={{ fontSize: 40, color: 'var(--mui-palette-primary-light)' }}
+            sx={{ fontSize: 40, color: 'primary.light' }}
           />
           <Typography variant="h6">All caught up!</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -170,17 +170,20 @@ const AlertItem = ({ alert }: { alert: IDashboardVaccinationAlert }) => {
   return (
     <Box
       component={Link as React.ElementType}
-      href={`/patients/${alert.patient.id}?tab=vaccination`}
+      href={route('patients.show', {
+        patient: alert.patient.id,
+        tab: 'vaccination',
+      })}
       sx={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         p: 1.5,
         border: 1,
-        borderColor: 'primary.100',
+        borderColor: 'divider',
         borderRadius: 2,
         textDecoration: 'none',
-        '&:hover': { bgcolor: 'primary.50' },
+        '&:hover': { bgcolor: 'action.hover' },
       }}
     >
       <Stack

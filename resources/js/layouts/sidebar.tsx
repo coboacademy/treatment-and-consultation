@@ -69,7 +69,7 @@ const Sidebar = () => {
   };
   const handleLogout = () => {
     closeMenu();
-    router.post('/logout');
+    router.post(route('logout'));
   };
   const activeItemSx = {
     color: theme.palette.primary.dark,
@@ -344,7 +344,7 @@ const Sidebar = () => {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <ListItemButton
-            onClick={() => router.visit('/profile')}
+            onClick={() => router.visit(route('profile.edit'))}
             aria-label={`Profile: ${user?.name ?? 'User'}`}
             sx={{
               borderRadius: 2,
