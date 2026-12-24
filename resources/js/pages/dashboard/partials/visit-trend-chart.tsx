@@ -9,6 +9,7 @@ import ChartPanel from './chart-panel';
 
 type Props = {
   days: IDashboardVisitDay[];
+  period: string;
 };
 
 type SeriesKey = 'opd' | 'ipd';
@@ -54,14 +55,20 @@ const getTooltipShift = (index: number, count: number) => {
   return index >= (count * 2) / 3 ? '-100%' : '-50%';
 };
 
-const VisitTrendChart = ({ days }: Props) => {
+const VisitTrendChart = ({ days, period }: Props) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const max = Math.max(...days.flatMap(({ opd, ipd }) => [opd, ipd]));
   const step = getTickStep(max);
   const top = Math.max(1, Math.ceil(max / step)) * step;
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
-  const axisDays = [days[0], days[Math.floor(days.length / 2)], days[days.length - 1]];
+  const axisDays = [
+    ...new Set([
+      days[0],
+      days[Math.floor(days.length / 2)],
+      days[days.length - 1],
+    ]),
+  ];
   const activeDay = activeIndex === null ? undefined : days[activeIndex];
   const activePosition =
     activeIndex === null ? 0 : ((activeIndex + 0.5) / days.length) * 100;
@@ -109,9 +116,9 @@ const VisitTrendChart = ({ days }: Props) => {
   return (
     <ChartPanel
       title="Visits per day"
-      period="Last 30 days"
+      period={period}
       legend={legend}
-      emptyText="No visits in the last 30 days"
+      emptyText="No visits in this period"
       isEmpty={max === 0}
       columns={['Date', ...SERIES.map(({ label }) => label)]}
       rows={days.map(({ date, opd, ipd }) => [
@@ -177,11 +184,7 @@ const VisitTrendChart = ({ days }: Props) => {
 
               return (
                 <g key={key}>
-                  <path
-                    d={`${path}V100H0Z`}
-                    fill={color}
-                    fillOpacity={0.1}
-                  />
+                  <path d={`${path}V100H0Z`} fill={color} fillOpacity={0.1} />
                   <path
                     d={path}
                     fill="none"

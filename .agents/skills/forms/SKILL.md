@@ -6,7 +6,7 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 
 **References:**
 - `resources/js/pages/units/partials/create-or-edit.tsx`: a complete small form. Copy it for a new form; its submit code is the standard for every form.
-- `resources/js/pages/patients/partials/create-or-edit.tsx`: layout, sections and dependent fields for a larger form.
+- `resources/js/components/patients/patient-form.tsx`: layout, sections and dependent fields for a larger form.
 
 ## Choose
 | Form | Use |

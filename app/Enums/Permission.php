@@ -11,6 +11,7 @@ enum Permission: string
     case ViewComponent = 'view_component';
 
     case ViewDashboard = 'view_dashboard';
+    case ViewFinancialSummary = 'view_financial_summary';
 
     case ViewPatient = 'view_patient';
     case CreatePatient = 'create_patient';
@@ -119,6 +120,7 @@ enum Permission: string
     {
         return [
             'Dashboard' => [self::ViewDashboard],
+            'Financial summary' => [self::ViewFinancialSummary],
             'Patients' => [self::ViewPatient, self::CreatePatient, self::UpdatePatient, self::DeletePatient],
             'Medical history' => [self::ViewMedicalHistory, self::CreateMedicalHistory, self::UpdateMedicalHistory],
             'Visits' => [self::ViewVisit, self::CreateVisit, self::UpdateVisit],

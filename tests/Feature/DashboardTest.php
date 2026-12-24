@@ -46,7 +46,7 @@ class DashboardTest extends TestCase
             'Doctor' => ['Doctor', ['appointments', 'openVisits', 'dosesDue', 'vaccinationDueAlerts']],
             'Nurse' => ['Nurse', ['appointments', 'openVisits', 'dosesDue', 'vaccinationDueAlerts']],
             'Receptionist' => ['Receptionist', ['appointments', 'openVisits', 'unpaidInvoices']],
-            'Pharmacist' => ['Pharmacist', ['openVisits', 'stockWarnings']],
+            'Pharmacist' => ['Pharmacist', ['stockWarnings']],
             'no role' => [null, []],
         ];
     }
@@ -68,7 +68,12 @@ class DashboardTest extends TestCase
         }
 
         $this->assertSame(in_array('openVisits', $visible, true), $props['visitTrend'] !== null);
-        $this->assertSame(in_array('unpaidInvoices', $visible, true), $props['weeklyPayments'] !== null);
+        $this->assertSame(in_array('openVisits', $visible, true), $props['patientSummary'] !== null);
+        $this->assertSame($role === 'Admin', $props['dailyPayments'] !== null);
+        $this->assertSame($role === 'Admin', $props['paymentSummary'] !== null);
+        $this->assertSame(in_array($role, ['Admin', 'Doctor'], true), $props['canFilter']);
+        $this->assertSame(in_array($role, ['Admin', 'Doctor', 'Receptionist'], true), $props['doctors'] !== null);
+        $this->assertSame($visible, array_keys($props['summaries']));
     }
 
     public function test_visit_trend_counts_the_last_30_clinic_days_by_type(): void
@@ -88,7 +93,7 @@ class DashboardTest extends TestCase
         $this->assertSame(4, array_sum(array_column($trend, 'opd')) + array_sum(array_column($trend, 'ipd')));
     }
 
-    public function test_weekly_payments_total_eight_weeks_from_monday_without_voided(): void
+    public function test_daily_payments_sum_by_payment_date_excluding_voided_and_out_of_range_payments(): void
     {
         $invoice = $this->createInvoice('INV-1', '2026-10-01', 500);
         $this->createPayment($invoice, 10.1, date: '2026-12-21');
@@ -98,12 +103,97 @@ class DashboardTest extends TestCase
         $this->createPayment($invoice, 5, date: '2026-11-02');
         $this->createPayment($invoice, 7, date: '2026-11-01');
 
-        $weeks = $this->get(route('dashboard'))->assertOk()->inertiaProps('weeklyPayments');
+        $this->createPayment($invoice, 7, date: '2026-12-24');
+        $this->createPayment($invoice, 3, date: '2026-12-23');
+        $this->createPayment($invoice, 11, date: '2026-12-25');
 
-        $this->assertCount(8, $weeks);
-        $this->assertEquals(['week_start' => '2026-11-02', 'total' => 5], $weeks[0]);
-        $this->assertEquals(['week_start' => '2026-12-14', 'total' => 40], $weeks[6]);
-        $this->assertEquals(['week_start' => '2026-12-21', 'total' => 30.3], $weeks[7]);
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->has('dailyPayments', 30)
+            ->where('dailyPayments.0.date', '2026-11-25')
+            ->where('dailyPayments.0.total', 0)
+            ->where('dailyPayments.26.total', 10.1)
+            ->where('dailyPayments.29.total', 27.2)
+            ->where('paymentSummary.today', 27.2)
+            ->where('paymentSummary.yesterday', 3));
+    }
+
+    public function test_financial_summary_can_be_granted_without_patient_billing_access(): void
+    {
+        $user = User::factory()->create()->givePermissionTo('view_dashboard', 'view_financial_summary');
+        $this->createPayment($this->createInvoice('INV-1', '2026-12-24', 50), 10, date: '2026-12-24');
+
+        $this->actingAs($user)->get(route('dashboard', ['section' => 'unpaidInvoices']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('paymentSummary.today', 10)
+                ->where('dailyPayments.29.total', 10)
+                ->whereNull('unpaidInvoices')->whereNull('expanded')
+                ->whereNull('patientSummary')->whereNull('doctors'));
+    }
+
+    public function test_chart_filter_changes_both_charts_only_and_handles_new_year(): void
+    {
+        $this->travelTo('2026-12-31 18:00:00');
+        $this->createVisit($this->patient, '2026-12-31 17:30:00');
+        $this->createPayment($this->createInvoice('INV-1', '2026-12-31', 50), 10, date: '2026-12-31');
+
+        foreach (['year' => 1, '7' => 7, '90' => 90, 'invalid' => 30] as $period => $days) {
+            $this->get(route('dashboard', ['period' => $period]))->assertInertia(fn (Assert $page) => $page
+                ->has('visitTrend', $days)->has('dailyPayments', $days)
+                ->where('today', '2027-01-01')->where('updatedAt', '01:00:00')
+                ->where('patientSummary.today', 1)->where('paymentSummary.yesterday', 10)
+                ->where('paymentSummary.today', 0)->has('openVisits', 1));
+        }
+    }
+
+    public function test_patient_count_and_link_include_distinct_patients_with_visits_started_today(): void
+    {
+        $this->createVisit($this->patient, '2026-12-23 17:00:00', 'closed');
+        $this->createVisit($this->patient, '2026-12-23 20:00:00');
+        $this->createVisit(Patient::factory()->create(), '2026-12-22 17:00:00');
+        $this->createVisit(Patient::factory()->create(), '2026-12-22 23:01:00');
+        $deleted = Patient::factory()->create();
+        $this->createVisit($deleted, '2026-12-23 21:00:00');
+        $deleted->delete();
+
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('patientSummary.today', 1)->where('patientSummary.yesterday', 1)
+            ->where('summaries.openVisits.detail', 2));
+        $this->get(route('patients.index', ['visitedToday' => 1]))->assertInertia(fn (Assert $page) => $page
+            ->where('visitedToday', true)->where('patients.total', 1)->where('patients.data.0.id', $this->patient->id));
+        $user = User::factory()->create()->givePermissionTo('view_patient');
+        $this->actingAs($user)->get(route('patients.index', ['visitedToday' => 1]))
+            ->assertInertia(fn (Assert $page) => $page->where('visitedToday', false)->where('patients.total', 3));
+    }
+
+    public function test_my_appointments_only_filters_the_signed_in_doctor_and_does_not_change_visits(): void
+    {
+        $doctor = User::factory()->create()->assignRole('Doctor');
+        $assigned = $this->createAppointment('2026-12-24', '10:00');
+        $assigned->update(['doctor_id' => $doctor->id]);
+        $this->createAppointment('2026-12-24', '11:00')->update(['doctor_id' => $this->admin->id]);
+        $this->createAppointment('2026-12-24', '09:00');
+        $this->createVisit($this->patient, '2026-12-23 17:30:00');
+
+        $this->actingAs($doctor)->get(route('dashboard', ['mine' => 1]))->assertInertia(fn (Assert $page) => $page
+            ->where('mine', true)->has('appointments', 1)->where('appointments.0.id', $assigned->id)
+            ->where('summaries.appointments.detail', 1)->has('openVisits', 1));
+        $this->actingAs(User::factory()->create()->assignRole('Nurse'))->get(route('dashboard', ['mine' => 1]))
+            ->assertInertia(fn (Assert $page) => $page->where('mine', false)->has('appointments', 3));
+    }
+
+    public function test_preview_and_expanded_pages_keep_the_full_outstanding_balance(): void
+    {
+        foreach (range(1, 16) as $number) {
+            $this->createInvoice("INV-$number", '2026-12-20', 10.5);
+        }
+
+        $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->has('unpaidInvoices', 5)->where('summaries.unpaidInvoices.count', 16)
+            ->where('summaries.unpaidInvoices.detail', 168));
+        $this->get(route('dashboard', ['section' => 'unpaidInvoices', 'page' => 99]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('page', 2)->has('unpaidInvoices', 1)
+                ->where('unpaidInvoices.0.number', 'INV-16')->where('summaries.unpaidInvoices.detail', 168));
     }
 
     public function test_appointments_are_todays_in_the_clinic_in_time_order_without_cancelled(): void
@@ -142,7 +232,7 @@ class DashboardTest extends TestCase
         $this->createDose($closed, '2026-12-23 13:00:00');
 
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->has('dosesDue', 2)
+            ->has('dosesDue', 2)->where('summaries.dosesDue.detail', 1)
             ->where('dosesDue.0.id', $overdue->id)->where('dosesDue.0.is_overdue', true)
             ->where('dosesDue.1.id', $lastToday->id)->where('dosesDue.1.is_overdue', false));
     }
@@ -173,7 +263,7 @@ class DashboardTest extends TestCase
         MedicineBatch::factory()->for(Medicine::factory())->create();
 
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->has('stockWarnings', 2)
+            ->has('stockWarnings', 2)->where('summaries.stockWarnings.detail', 1)
             ->where('stockWarnings.0.id', $expired->id)
             ->where('stockWarnings.0.stock_warnings', ['low', 'expired'])
             ->where('stockWarnings.1.id', $low->id)

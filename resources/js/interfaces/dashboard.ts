@@ -55,8 +55,8 @@ export interface IDashboardVisitDay {
   ipd: number;
 }
 
-export interface IDashboardPaymentWeek {
-  week_start: string;
+export interface IDashboardPaymentDay {
+  date: string;
   total: number;
 }
 

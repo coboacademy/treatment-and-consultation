@@ -51,7 +51,7 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 ## Page styling patterns
 Patient pages are the source of truth; match their current layout if notes drift:
 - `resources/js/pages/patients/index.tsx` — list, toolbar, grid, row actions.
-- `resources/js/pages/patients/partials/create-or-edit.tsx` — form sections, fields, footer.
+- `resources/js/components/patients/patient-form.tsx` — form sections, fields, footer.
 
 List pages:
 - Page `Box`: `sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}`.

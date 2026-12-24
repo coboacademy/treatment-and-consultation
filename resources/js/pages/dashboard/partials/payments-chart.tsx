@@ -1,13 +1,14 @@
 import { Box, Stack, Tooltip, Typography } from '@mui/material';
-import { deepOrange } from '@mui/material/colors';
+import { green } from '@mui/material/colors';
 
-import type { IDashboardPaymentWeek } from '@/interfaces';
+import type { IDashboardPaymentDay } from '@/interfaces';
 import { formatDate, formatPrice } from '@/utils/format';
 
 import ChartPanel from './chart-panel';
 
 type Props = {
-  weeks: IDashboardPaymentWeek[];
+  days: IDashboardPaymentDay[];
+  period: string;
 };
 
 const PLOT_HEIGHT = 200;
@@ -20,18 +21,31 @@ const compactPrice = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 1,
 });
 
-const WeeklyPaymentsChart = ({ weeks }: Props) => {
-  const max = Math.max(...weeks.map(({ total }) => total));
+const PaymentsChart = ({ days, period }: Props) => {
+  const axisDays = [
+    ...new Set([
+      days[0],
+      days[Math.floor(days.length / 2)],
+      days[days.length - 1],
+    ]),
+  ];
+  const max = Math.max(...days.map(({ total }) => total));
 
   return (
     <ChartPanel
       title="Payments received"
-      period="Per week, last 8 weeks"
-      emptyText="No payments in the last 8 weeks"
+      period={period}
+      emptyText="No payments in this period"
       isEmpty={max === 0}
-      columns={['Week starting', 'Payments received']}
-      rows={weeks.map(({ week_start, total }) => [
-        formatDate(week_start),
+      legend={
+        <Typography
+          variant="caption"
+          sx={{ ml: 'auto' }}
+        >{`Peak ${compactPrice.format(max)}`}</Typography>
+      }
+      columns={['Date', 'Payments received']}
+      rows={days.map(({ date, total }) => [
+        formatDate(date),
         formatPrice(total),
       ])}
     >
@@ -44,10 +58,10 @@ const WeeklyPaymentsChart = ({ weeks }: Props) => {
           borderColor: 'divider',
         }}
       >
-        {weeks.map(({ week_start, total }) => (
+        {days.map(({ date, total }) => (
           <Tooltip
-            key={week_start}
-            title={`Week of ${formatDate(week_start)}: ${formatPrice(total)}`}
+            key={date}
+            title={`${formatDate(date)}: ${formatPrice(total)}`}
           >
             <Stack
               sx={{
@@ -55,40 +69,34 @@ const WeeklyPaymentsChart = ({ weeks }: Props) => {
                 minWidth: 0,
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                '&:hover > div': { bgcolor: deepOrange[700] },
+                '&:hover > div': { bgcolor: green[700] },
               }}
             >
-              <Typography variant="caption">
-                {compactPrice.format(total)}
-              </Typography>
               <Box
                 sx={{
                   width: '65%',
                   maxWidth: 48,
                   height: `${(total / max) * 85}%`,
                   borderRadius: '4px 4px 0 0',
-                  bgcolor: deepOrange[600],
+                  bgcolor: green[600],
                 }}
               />
             </Stack>
           </Tooltip>
         ))}
       </Stack>
-      <Stack aria-hidden direction="row" sx={{ mt: 1 }}>
-        {weeks.map(({ week_start }, index) => (
+      <Stack
+        aria-hidden
+        direction="row"
+        sx={{ mt: 1, justifyContent: 'space-between' }}
+      >
+        {axisDays.map(({ date }) => (
           <Typography
-            key={week_start}
+            key={date}
             variant="caption"
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              textAlign: 'center',
-              color: 'text.secondary',
-            }}
+            sx={{ color: 'text.secondary' }}
           >
-            {index === weeks.length - 1
-              ? 'This week'
-              : formatDate(week_start).slice(0, 5)}
+            {formatDate(date).slice(0, 5)}
           </Typography>
         ))}
       </Stack>
@@ -96,4 +104,4 @@ const WeeklyPaymentsChart = ({ weeks }: Props) => {
   );
 };
 
-export default WeeklyPaymentsChart;
+export default PaymentsChart;

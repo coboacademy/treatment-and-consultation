@@ -1,5 +1,6 @@
 export const PANEL_SX = {
-  border: 0,
+  border: 1,
+  borderColor: 'divider',
   borderRadius: 2,
-  boxShadow: 1,
+  boxShadow: 0,
 };

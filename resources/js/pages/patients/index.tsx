@@ -7,6 +7,7 @@ import {
   type GridColDef,
 } from '@mui/x-data-grid';
 
+import PatientForm from '@/components/patients/patient-form';
 import { useModal } from '@/components/ui/modal';
 import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
@@ -16,24 +17,26 @@ import type { IPagination, IPatient } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
 import { getKhmerName } from '@/utils/helpers';
 
-import PatientForm from './partials/create-or-edit';
-
 type Props = {
+  visitedToday: boolean;
   patients: IPagination<IPatient>;
   search: string | null;
 };
 
-const PatientList = ({ patients, search }: Props) => {
+const PatientList = ({ patients, search, visitedToday }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('patients.index');
+  const extraParams = visitedToday ? { visitedToday: 1 } : undefined;
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
+    extraParams,
     searchProp: search,
   });
 
   const handlePaginationModelChange = usePagination({
     route: indexUrl,
+    extraParams,
     search,
   });
 
@@ -160,7 +163,14 @@ const PatientList = ({ patients, search }: Props) => {
             justifyContent: 'space-between',
           }}
         >
-          <Typography variant="h5">Patient List</Typography>
+          <Typography variant="h5">
+            {visitedToday ? "Today's patients" : 'Patient List'}
+          </Typography>
+          {visitedToday && (
+            <Button variant="text" onClick={() => router.get(indexUrl)}>
+              All patients
+            </Button>
+          )}
           <Box
             sx={{
               display: 'flex',

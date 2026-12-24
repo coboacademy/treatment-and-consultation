@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Autocompletable;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -94,6 +95,14 @@ class Patient extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function scopeWithVisitStartedOn(Builder $query, Carbon $until): void
+    {
+        $query->whereHas('visits', fn ($visits) => $visits->whereBetween('created_at', [
+            $until->copy()->startOfDay()->setTimezone(config('app.timezone')),
+            $until->copy()->setTimezone(config('app.timezone')),
+        ]));
     }
 
     public function visits(): HasMany

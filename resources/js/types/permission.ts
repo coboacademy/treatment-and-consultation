@@ -3,6 +3,7 @@ export type Permission =
   | 'manage_user'
   | 'view_component'
   | 'view_dashboard'
+  | 'view_financial_summary'
   | 'view_patient'
   | 'create_patient'
   | 'update_patient'

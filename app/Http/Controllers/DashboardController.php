@@ -9,6 +9,7 @@ use App\Models\Appointment;
 use App\Models\MedicationAdministration;
 use App\Models\Medicine;
 use App\Models\Patient;
+use App\Models\User;
 use App\Models\Vaccine;
 use App\Models\Visit;
 use App\Services\BillingService;
@@ -23,36 +24,142 @@ class DashboardController extends Controller
 
     private const RECENT_VACCINATION_DAYS = 90;
 
-    private const VISIT_TREND_DAYS = 30;
+    private const PREVIEW_SIZE = 5;
+
+    private const PAGE_SIZE = 15;
 
     public function __invoke(Request $request, BillingService $billing): Response
     {
         $user = $request->user();
+        $now = $this->clinicNow();
+        $today = $now->copy()->startOfDay();
+        $period = $request->query('period');
+
+        if (! in_array($period, ['7', '30', '90', 'year'], true)) {
+            $period = '30';
+        }
+
+        $firstDay = $period === 'year' ? $today->copy()->startOfYear() : $today->copy()->subDays((int) $period - 1);
         $canViewPatients = $user->can(Permission::ViewPatient);
-        $canViewVisits = $canViewPatients && $user->can(Permission::ViewVisit);
         $canViewAppointments = $canViewPatients && $user->can(Permission::ViewAppointment);
+        $canViewVisits = $canViewPatients && $user->can(Permission::ViewVisit);
         $canViewDoses = $canViewVisits && $user->can(Permission::ViewMedicationOrder);
         $canViewVaccinations = $canViewPatients && $user->can(Permission::ViewVaccination);
         $canViewInvoices = $canViewPatients && $user->can(Permission::ViewBilling);
-
-        return Inertia::render('dashboard/index', [
-            'appointments' => $canViewAppointments ? $this->todaysAppointments() : null,
-            'openVisits' => $canViewVisits ? $this->openVisits() : null,
+        $canViewStock = $user->can(Permission::ViewStock);
+        $showVisits = $canViewVisits && $user->canAny([
+            Permission::ViewAppointment, Permission::CreateVisit, Permission::ViewConsultation,
+            Permission::ViewMedicationOrder, Permission::ViewSurveillance, Permission::ViewBilling,
+        ]);
+        $canFilter = $canViewAppointments && $user->can(Permission::CreateConsultation);
+        $mine = $canFilter && $request->boolean('mine');
+        $sections = [
+            'appointments' => $canViewAppointments ? $this->todaysAppointments($mine ? $user->id : null) : null,
+            'openVisits' => $showVisits ? $this->openVisits() : null,
             'dosesDue' => $canViewDoses ? $this->dosesDue() : null,
             'vaccinationDueAlerts' => $canViewVaccinations ? $this->vaccinationDueAlerts() : null,
             'unpaidInvoices' => $canViewInvoices ? $billing->unpaidInvoices() : null,
-            'stockWarnings' => $user->can(Permission::ViewStock) ? $this->stockWarnings() : null,
-            'visitTrend' => $canViewVisits ? $this->visitTrend() : null,
-            'weeklyPayments' => $canViewInvoices ? $billing->weeklyPayments() : null,
+            'stockWarnings' => $canViewStock ? $this->stockWarnings() : null,
+        ];
+
+        $summaries = $this->summaries($sections);
+        $expanded = $request->query('section');
+        $page = 1;
+
+        if (! is_string($expanded) || empty($sections[$expanded])) {
+            $expanded = null;
+        }
+
+        foreach ($sections as $key => $rows) {
+            if ($rows === null) {
+                continue;
+            }
+
+            if ($key === $expanded) {
+                $page = min(max(1, $request->integer('page')), (int) ceil(count($rows) / self::PAGE_SIZE));
+                $sections[$key] = array_slice($rows, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
+            } else {
+                $sections[$key] = array_slice($rows, 0, self::PREVIEW_SIZE);
+            }
+        }
+
+        $payments = null;
+        $paymentSummary = null;
+
+        if ($user->can(Permission::ViewFinancialSummary)) {
+            $payments = $billing->dailyPayments($firstDay->min($today->copy()->subDay()), $today);
+            $paymentSummary = [
+                'today' => $payments[count($payments) - 1]['total'],
+                'yesterday' => $payments[count($payments) - 2]['total'],
+            ];
+
+            if ($firstDay->isSameDay($today)) {
+                array_shift($payments);
+            }
+        }
+
+        return Inertia::render('dashboard/index', [
+            ...$sections,
+            'summaries' => $summaries,
+            'expanded' => $expanded,
+            'page' => $page,
+            'pageSize' => self::PAGE_SIZE,
+            'period' => $period,
+            'mine' => $mine,
+            'canFilter' => $canFilter,
+            'today' => $today->toDateString(),
+            'updatedAt' => $now->format('H:i:s'),
+            'doctors' => $canViewPatients && $user->can(Permission::CreateAppointment)
+                ? User::query()->doctors()->orderBy('name')->get(['id', 'name']) : null,
+            'patientSummary' => $showVisits ? $this->patientSummary($now) : null,
+            'visitTrend' => $showVisits ? $this->visitTrend($firstDay, $now) : null,
+            'paymentSummary' => $paymentSummary,
+            'dailyPayments' => $payments,
         ]);
     }
 
+    /**
+     * @param  array<string, list<array<string, mixed>>|null>  $sections
+     * @return array<string, array{count: int, detail: int|float}>
+     */
+    private function summaries(array $sections): array
+    {
+        $summaries = [];
+
+        foreach ($sections as $key => $rows) {
+            if ($rows === null) {
+                continue;
+            }
+
+            $detail = match ($key) {
+                'appointments' => collect($rows)->whereStrict('status', AppointmentStatus::Scheduled->value)->count(),
+                'openVisits' => collect($rows)->where('type', 'OPD')->where('days_open', '>', 0)->count(),
+                'dosesDue', 'vaccinationDueAlerts' => collect($rows)->where('is_overdue', true)->count(),
+                'unpaidInvoices' => round(array_sum(array_column($rows, 'balance')), 2),
+                'stockWarnings' => count(array_filter($rows, fn ($row) => in_array(StockWarning::Expired, $row['stock_warnings'], true))),
+            };
+
+            $summaries[$key] = ['count' => count($rows), 'detail' => $detail];
+        }
+
+        return $summaries;
+    }
+
+    /** @return array{today: int, yesterday: int} */
+    private function patientSummary(Carbon $now): array
+    {
+        $count = fn (Carbon $until) => Patient::query()->withVisitStartedOn($until)->count();
+
+        return ['today' => $count($now), 'yesterday' => $count($now->copy()->subDay())];
+    }
+
     /** @return list<array<string, mixed>> */
-    private function todaysAppointments(): array
+    private function todaysAppointments(?int $doctorId): array
     {
         return Appointment::query()
             ->with('patient')
             ->whereHas('patient')
+            ->when($doctorId, fn ($query) => $query->where('doctor_id', $doctorId))
             ->whereDate('appointment_date', $this->clinicNow()->toDateString())
             ->where('status', '!=', AppointmentStatus::Cancelled)
             ->orderByRaw('appointment_time is null')
@@ -60,7 +167,8 @@ class DashboardController extends Controller
             ->orderBy('id')
             ->get()
             ->map(fn (Appointment $appointment) => [
-                ...$appointment->only('id', 'appointment_time', 'type', 'status'),
+                ...$appointment->only('id', 'appointment_time', 'type'),
+                'status' => $appointment->status->value,
                 'patient' => $appointment->patient->only(Patient::NAME_FIELDS),
             ])
             ->all();
@@ -185,11 +293,15 @@ class DashboardController extends Controller
     }
 
     /** @return list<array{date: string, opd: int, ipd: int}> */
-    private function visitTrend(): array
+    private function visitTrend(Carbon $firstDay, Carbon $now): array
     {
-        $firstDay = $this->clinicNow()->startOfDay()->subDays(self::VISIT_TREND_DAYS - 1);
+        $days = (int) $firstDay->diffInDays($now->copy()->startOfDay());
         $counts = Visit::query()
-            ->where('created_at', '>=', $firstDay->copy()->setTimezone(config('app.timezone')))
+            ->whereHas('patient')
+            ->whereBetween('created_at', [
+                $firstDay->copy()->setTimezone(config('app.timezone')),
+                $now->copy()->setTimezone(config('app.timezone')),
+            ])
             ->get(['type', 'created_at'])
             ->countBy(fn (Visit $visit) => $visit->created_at
                 ->setTimezone($firstDay->getTimezone())
@@ -199,7 +311,7 @@ class DashboardController extends Controller
             $date = $firstDay->copy()->addDays($day)->toDateString();
 
             return ['date' => $date, 'opd' => $counts->get($date.'OPD', 0), 'ipd' => $counts->get($date.'IPD', 0)];
-        }, range(0, self::VISIT_TREND_DAYS - 1));
+        }, range(0, $days));
     }
 
     private function clinicNow(): Carbon

@@ -1,74 +1,103 @@
-import { Box, Card, Chip, Typography } from '@mui/material';
-
-import type { StatusBadge } from '@/config/status-badges';
+import { Link } from '@inertiajs/react';
+import {
+  Box,
+  Card,
+  CardActionArea,
+  Stack,
+  Typography,
+  type SvgIcon,
+} from '@mui/material';
+import type { ElementType } from 'react';
 
 import { PANEL_SX } from './panel';
 
 export type Summary = {
   title: string;
-  count: number;
+  value: number | string;
   note: string;
-  noteSx?: StatusBadge['sx'];
+  color: string;
+  icon: typeof SvgIcon;
+  urgent?: boolean;
+  href?: string;
+  target?: string;
 };
 
 type Props = {
   items: Summary[];
 };
 
-const SummaryStrip = ({ items }: Props) => {
-  return (
-    <Card sx={PANEL_SX}>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(2, 1fr)',
-            md: `repeat(${Math.min(items.length, 3)}, 1fr)`,
-            lg: `repeat(${items.length}, 1fr)`,
-          },
-          rowGap: 2,
-          py: 2,
-          ml: '-1px',
-        }}
-      >
-        {items.map(({ title, count, note, noteSx }) => (
-          <Box
-            key={title}
+const SummaryStrip = ({ items }: Props) => (
+  <Box
+    sx={{
+      display: 'grid',
+      gap: 1.5,
+      gridTemplateColumns: {
+        xs: 'repeat(2, minmax(0, 1fr))',
+        md: `repeat(${Math.min(items.length, 3)}, minmax(0, 1fr))`,
+        lg: `repeat(${items.length}, minmax(0, 1fr))`,
+      },
+    }}
+  >
+    {items.map(
+      ({ title, value, note, icon: Icon, urgent, color, href, target }) => (
+        <Card key={title} sx={PANEL_SX}>
+          <CardActionArea
+            component={(href ? Link : 'button') as ElementType}
+            href={href}
+            onClick={
+              target
+                ? () => {
+                  const section = document.getElementById(target);
+                  section?.focus({ preventScroll: true });
+                  section?.scrollIntoView({ block: 'start' });
+                }
+                : undefined
+            }
             sx={{
+              height: '100%',
+              p: 2,
+              textAlign: 'left',
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'flex-start',
+              alignItems: 'stretch',
               gap: 1,
-              px: 2,
-              borderLeft: 1,
-              borderColor: 'divider',
             }}
           >
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {title}
-            </Typography>
-            <Typography
-              variant="h2"
-              component="p"
-              sx={{ mt: 'auto', fontWeight: 'light' }}
-            >
-              {count}
-            </Typography>
-            {noteSx ? (
-              <Chip size="small" label={note} sx={noteSx} />
-            ) : (
+            <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
+              <Icon
+                fontSize="small"
+                sx={{ color: urgent ? 'error.main' : color }}
+              />
               <Typography
                 variant="body2"
-                sx={{ py: 0.25, color: 'text.secondary' }}
+                sx={{ color: 'text.secondary', fontWeight: 'medium' }}
               >
-                {note}
+                {title}
               </Typography>
-            )}
-          </Box>
-        ))}
-      </Box>
-    </Card>
-  );
-};
+            </Stack>
+            <Typography
+              component="p"
+              variant="h5"
+              sx={{
+                mt: 'auto',
+                fontWeight: 'bold',
+                overflowWrap: 'anywhere',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {value}
+            </Typography>
+            <Typography
+              variant="caption"
+              sx={{ color: urgent ? 'error.main' : 'text.secondary' }}
+            >
+              {note}
+            </Typography>
+          </CardActionArea>
+        </Card>
+      ),
+    )}
+  </Box>
+);
 
 export default SummaryStrip;

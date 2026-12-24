@@ -22,8 +22,6 @@ use Illuminate\Validation\ValidationException;
 
 class BillingService
 {
-    private const PAYMENT_WEEKS = 8;
-
     public function syncCharge(Consultation|MedicineDispensing|ParaClinicRequest $source, float $previousFee = 0): void
     {
         $charge = $this->chargeFor($source)->first();
@@ -356,21 +354,24 @@ class BillingService
             ->all();
     }
 
-    /** @return list<array{week_start: string, total: float}> */
-    public function weeklyPayments(): array
+    /** @return list<array{date: string, total: float}> */
+    public function dailyPayments(CarbonInterface $firstDay, CarbonInterface $today): array
     {
-        $firstWeek = now(config('app.clinic_timezone'))->startOfWeek(CarbonInterface::MONDAY)->subWeeks(self::PAYMENT_WEEKS - 1);
         $payments = Payment::query()
             ->whereNull('voided_at')
-            ->whereDate('date', '>=', $firstWeek->toDateString())
-            ->get(['amount', 'date'])
-            ->groupBy(fn (Payment $payment) => $payment->date->startOfWeek(CarbonInterface::MONDAY)->toDateString());
+            ->whereBetween('date', [$firstDay->toDateString(), $today->toDateString().' 23:59:59'])
+            ->selectRaw('date(date) as day, round(sum(amount), 2) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
 
-        return array_map(function (int $week) use ($firstWeek, $payments) {
-            $weekStart = $firstWeek->copy()->addWeeks($week)->toDateString();
+        $days = [];
 
-            return ['week_start' => $weekStart, 'total' => round((float) $payments->get($weekStart)?->sum('amount'), 2)];
-        }, range(0, self::PAYMENT_WEEKS - 1));
+        for ($day = $firstDay->copy(); $day <= $today; $day->addDay()) {
+            $date = $day->toDateString();
+            $days[] = ['date' => $date, 'total' => (float) $payments->get($date, 0)];
+        }
+
+        return $days;
     }
 
     private function lockInvoice(Invoice $invoice): void

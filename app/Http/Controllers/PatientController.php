@@ -45,15 +45,19 @@ class PatientController extends Controller
     {
         $search = $request->query('search');
 
+        $visitedToday = $request->boolean('visitedToday') && $request->user()->can(Permission::ViewVisit);
+
         return Inertia::render('patients/index', [
+            'visitedToday' => $visitedToday,
             'patients' => Patient::query()
                 ->latest()
-                ->when($search, fn ($query) => $query
+                ->when($visitedToday, fn ($query) => $query->withVisitStartedOn(now(config('app.clinic_timezone'))))
+                ->when($search, fn ($query) => $query->where(fn ($query) => $query
                     ->where('khmer_first_name', 'like', "%{$search}%")
                     ->orWhere('khmer_last_name', 'like', "%{$search}%")
                     ->orWhere('first_name', 'like', "%{$search}%")
                     ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('phone_number', 'like', "%{$search}%"))
+                    ->orWhere('phone_number', 'like', "%{$search}%")))
                 ->paginate(20)
                 ->withQueryString(),
             'search' => $search,

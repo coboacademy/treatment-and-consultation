@@ -9,7 +9,7 @@ The patient module is the template. Read these files first and match them; there
 | Building | Read |
 |---|---|
 | List page | `resources/js/pages/patients/index.tsx` |
-| Create/edit form | `resources/js/pages/units/partials/create-or-edit.tsx` (small) or `resources/js/pages/patients/partials/create-or-edit.tsx` (large), and the `forms` skill |
+| Create/edit form | `resources/js/pages/units/partials/create-or-edit.tsx` (small) or `resources/js/components/patients/patient-form.tsx` (large), and the `forms` skill |
 | Interfaces | `resources/js/interfaces/patient.ts` |
 | Controller | `app/Http/Controllers/UnitController.php` |
 | Form Requests | `app/Http/Requests/StoreUnitRequest.php`, `UpdateUnitRequest.php` (unique name) |
