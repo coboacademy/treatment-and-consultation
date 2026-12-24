@@ -61,8 +61,6 @@ export type DashboardData = Lists & {
   today: string;
   updatedAt: string;
   doctors: IDoctor[] | null;
-  mine: boolean;
-  canFilter: boolean;
   period: '7' | '30' | '90' | 'year';
   expanded: SectionKey | null;
   page: number;

@@ -2,12 +2,10 @@ import { Head, router, usePoll } from '@inertiajs/react';
 import { Refresh } from '@mui/icons-material';
 import {
   Box,
-  FormControlLabel,
   Grid,
   IconButton,
   MenuItem,
   Stack,
-  Switch,
   TextField,
   Tooltip,
   Typography,
@@ -47,7 +45,6 @@ const Dashboard = (props: DashboardData) => {
     visitTrend,
     dailyPayments,
     period,
-    mine,
     expanded,
     page,
     pageSize,
@@ -72,13 +69,11 @@ const Dashboard = (props: DashboardData) => {
 
   const filter = (changes: {
     period?: string;
-    mine?: number;
     section?: SectionKey | null;
     page?: number;
   }) => {
     const params = {
       period,
-      mine: Number(mine),
       section: expanded,
       page,
       ...changes,
@@ -137,24 +132,6 @@ const Dashboard = (props: DashboardData) => {
         ) : (
           <Typography color="text.secondary">
             Your role does not include any part of the dashboard.
-          </Typography>
-        )}
-        {props.canFilter && (
-          <FormControlLabel
-            control={
-              <Switch
-                checked={mine}
-                onChange={(_, checked) =>
-                  filter({ mine: Number(checked), page: 1 })
-                }
-              />
-            }
-            label="My appointments"
-          />
-        )}
-        {mine && !props.summaries.appointments?.count && (
-          <Typography color="text.secondary">
-            No appointments assigned to you today.
           </Typography>
         )}
         {visible.length > 0 && (

@@ -71,7 +71,6 @@ class DashboardTest extends TestCase
         $this->assertSame(in_array('openVisits', $visible, true), $props['patientSummary'] !== null);
         $this->assertSame($role === 'Admin', $props['dailyPayments'] !== null);
         $this->assertSame($role === 'Admin', $props['paymentSummary'] !== null);
-        $this->assertSame(in_array($role, ['Admin', 'Doctor'], true), $props['canFilter']);
         $this->assertSame(in_array($role, ['Admin', 'Doctor', 'Receptionist'], true), $props['doctors'] !== null);
         $this->assertSame($visible, array_keys($props['summaries']));
     }
@@ -165,20 +164,16 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('visitedToday', false)->where('patients.total', 3));
     }
 
-    public function test_my_appointments_only_filters_the_signed_in_doctor_and_does_not_change_visits(): void
+    public function test_dashboard_ignores_the_old_my_appointments_filter(): void
     {
         $doctor = User::factory()->create()->assignRole('Doctor');
-        $assigned = $this->createAppointment('2026-12-24', '10:00');
-        $assigned->update(['doctor_id' => $doctor->id]);
+        $this->createAppointment('2026-12-24', '10:00')->update(['doctor_id' => $doctor->id]);
         $this->createAppointment('2026-12-24', '11:00')->update(['doctor_id' => $this->admin->id]);
         $this->createAppointment('2026-12-24', '09:00');
-        $this->createVisit($this->patient, '2026-12-23 17:30:00');
 
         $this->actingAs($doctor)->get(route('dashboard', ['mine' => 1]))->assertInertia(fn (Assert $page) => $page
-            ->where('mine', true)->has('appointments', 1)->where('appointments.0.id', $assigned->id)
-            ->where('summaries.appointments.detail', 1)->has('openVisits', 1));
-        $this->actingAs(User::factory()->create()->assignRole('Nurse'))->get(route('dashboard', ['mine' => 1]))
-            ->assertInertia(fn (Assert $page) => $page->where('mine', false)->has('appointments', 3));
+            ->missing('mine')->missing('canFilter')->has('appointments', 3)
+            ->where('summaries.appointments.detail', 3));
     }
 
     public function test_preview_and_expanded_pages_keep_the_full_outstanding_balance(): void

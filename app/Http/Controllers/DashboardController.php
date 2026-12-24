@@ -51,10 +51,8 @@ class DashboardController extends Controller
             Permission::ViewAppointment, Permission::CreateVisit, Permission::ViewConsultation,
             Permission::ViewMedicationOrder, Permission::ViewSurveillance, Permission::ViewBilling,
         ]);
-        $canFilter = $canViewAppointments && $user->can(Permission::CreateConsultation);
-        $mine = $canFilter && $request->boolean('mine');
         $sections = [
-            'appointments' => $canViewAppointments ? $this->todaysAppointments($mine ? $user->id : null) : null,
+            'appointments' => $canViewAppointments ? $this->todaysAppointments() : null,
             'openVisits' => $showVisits ? $this->openVisits() : null,
             'dosesDue' => $canViewDoses ? $this->dosesDue() : null,
             'vaccinationDueAlerts' => $canViewVaccinations ? $this->vaccinationDueAlerts() : null,
@@ -105,8 +103,6 @@ class DashboardController extends Controller
             'page' => $page,
             'pageSize' => self::PAGE_SIZE,
             'period' => $period,
-            'mine' => $mine,
-            'canFilter' => $canFilter,
             'today' => $today->toDateString(),
             'updatedAt' => $now->format('H:i:s'),
             'doctors' => $canViewPatients && $user->can(Permission::CreateAppointment)
@@ -154,12 +150,11 @@ class DashboardController extends Controller
     }
 
     /** @return list<array<string, mixed>> */
-    private function todaysAppointments(?int $doctorId): array
+    private function todaysAppointments(): array
     {
         return Appointment::query()
             ->with('patient')
             ->whereHas('patient')
-            ->when($doctorId, fn ($query) => $query->where('doctor_id', $doctorId))
             ->whereDate('appointment_date', $this->clinicNow()->toDateString())
             ->where('status', '!=', AppointmentStatus::Cancelled)
             ->orderByRaw('appointment_time is null')
