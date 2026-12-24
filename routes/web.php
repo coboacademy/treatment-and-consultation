@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosticTestController;
 use App\Http\Controllers\GazetteerController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\MedicationAdministrationController;
 use App\Http\Controllers\MedicationOrderController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\MedicineInstructionController;
 use App\Http\Controllers\ParaClinicRequestController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -135,6 +137,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('patients/{patient}/vaccine-courses', [VaccineCourseController::class, 'store'])->name('patients.vaccine-courses.store')->can('create_vaccination');
     Route::patch('patients/{patient}/vaccine-courses/{course}', [VaccineCourseController::class, 'update'])->name('patients.vaccine-courses.update')->can('update_vaccination');
     Route::patch('patients/{patient}/vaccine-courses/{course}/doses/{dose}', [VaccineCourseDoseController::class, 'update'])->name('patients.vaccine-courses.doses.update')->can('correct_vaccination');
+
+    Route::post('patients/{patient}/invoices', [InvoiceController::class, 'store'])->name('patients.invoices.store')->can('update_billing');
+    Route::post('patients/{patient}/invoices/{invoice}/payments', [PaymentController::class, 'store'])->name('patients.invoices.payments.store')->can('update_billing');
 
     Route::post('patients/{patient}/visits', [VisitController::class, 'store'])->name('patients.visits.store')->can('create_visit');
 

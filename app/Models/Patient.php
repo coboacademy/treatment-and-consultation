@@ -88,6 +88,12 @@ class Patient extends Model
         return $this->hasMany(Charge::class);
     }
 
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function visits(): HasMany
     {
         return $this->hasMany(Visit::class);

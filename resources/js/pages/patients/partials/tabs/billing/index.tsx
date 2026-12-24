@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ReceiptLong } from '@mui/icons-material';
+import { Add, ReceiptLong } from '@mui/icons-material';
 import {
   Button,
   Chip,
@@ -12,10 +12,16 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { useState } from 'react';
 
+import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { ICharge, IPatientBilling } from '@/interfaces';
 import { formatDate, formatPrice } from '@/utils/format';
+
+import InvoiceDetails from './partials/invoice-details';
+import InvoiceForm from './partials/invoice-form';
+import InvoiceTable from './partials/invoice-table';
 
 type Props = {
   patientId: number;
@@ -29,11 +35,34 @@ const CHARGE_SOURCES: Record<ICharge['source'], string> = {
 };
 
 const PatientBillingTab = ({ patientId }: Props) => {
-  const { charges, not_invoiced_total } = usePage<{
-    patientBilling: IPatientBilling;
-  }>().props.patientBilling;
+  const { charges, invoices, not_invoiced_total, today, unpaid_balance } =
+    usePage<{ patientBilling: IPatientBilling }>().props.patientBilling;
   const { can } = usePermissions();
+  const { openModal } = useModal();
+  const [openInvoiceId, setOpenInvoiceId] = useState<number | null>(null);
+  const openInvoice = invoices.find(({ id }) => id === openInvoiceId);
+  const canUpdateBilling = can('update_billing');
   const canViewVisits = can('view_visit');
+
+  const openInvoiceForm = () => {
+    openModal({
+      title: 'New Invoice',
+      content: <InvoiceForm patientId={patientId} charges={charges} />,
+      config: { preventClickAway: true, maxWidth: 'sm' },
+    });
+  };
+
+  if (openInvoice) {
+    return (
+      <InvoiceDetails
+        patientId={patientId}
+        invoice={openInvoice}
+        today={today}
+        canUpdateBilling={canUpdateBilling}
+        onBack={() => setOpenInvoiceId(null)}
+      />
+    );
+  }
 
   return (
     <Stack sx={{ p: 2, gap: 2 }}>
@@ -49,9 +78,21 @@ const PatientBillingTab = ({ patientId }: Props) => {
         <Typography id="not-invoiced-heading" variant="h6" component="h2">
           Not Invoiced
         </Typography>
-        <Typography variant="subtitle1" component="p">
-          {`Total: ${formatPrice(not_invoiced_total)}`}
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
+          <Typography variant="subtitle1" component="p">
+            {`Total: ${formatPrice(not_invoiced_total)}`}
+          </Typography>
+          {canUpdateBilling && charges.length > 0 && (
+            <Button
+              variant="contained"
+              startIcon={<Add sx={{ fontSize: 16 }} />}
+              disabled={charges.every(({ amount }) => amount === null)}
+              onClick={openInvoiceForm}
+            >
+              Create invoice
+            </Button>
+          )}
+        </Stack>
       </Stack>
 
       {charges.length === 0 ? (
@@ -138,6 +179,25 @@ const PatientBillingTab = ({ patientId }: Props) => {
           </Table>
         </TableContainer>
       )}
+
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+          flexWrap: 'wrap',
+          mt: 2,
+        }}
+      >
+        <Typography id="invoices-heading" variant="h6" component="h2">
+          Invoices
+        </Typography>
+        <Typography variant="subtitle1" component="p">
+          {`Unpaid balance: ${formatPrice(unpaid_balance)}`}
+        </Typography>
+      </Stack>
+      <InvoiceTable invoices={invoices} onOpen={setOpenInvoiceId} />
     </Stack>
   );
 };
