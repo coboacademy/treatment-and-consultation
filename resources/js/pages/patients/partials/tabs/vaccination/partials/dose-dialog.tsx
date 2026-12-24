@@ -7,12 +7,13 @@ import {
   Button,
   DialogActions,
   DialogContent,
-  Stack,
+  Grid,
   Typography,
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
+import DateInput from '@/components/forms/date';
+import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import { setServerErrors } from '@/utils/server-errors';
 
@@ -31,6 +32,11 @@ type Props = {
   action: DoseAction;
 };
 
+const getDefaultDoseValues = (): DoseFormData => ({
+  administered: '',
+  note: '',
+});
+
 const DoseDialog = ({ patientId, course, dose, action }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -40,9 +46,7 @@ const DoseDialog = ({ patientId, course, dose, action }: Props) => {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<DoseFormData>({
-    defaultValues: { administered: '', note: '' },
-  });
+  } = useForm<DoseFormData>({ defaultValues: getDefaultDoseValues() });
 
   const onSubmit = handleSubmit((data) => {
     router.patch(
@@ -62,50 +66,58 @@ const DoseDialog = ({ patientId, course, dose, action }: Props) => {
   });
 
   return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
       <DialogContent dividers>
-        <Stack sx={{ gap: 3 }}>
-          {errors.root?.message && (
-            <Alert severity="error">{errors.root.message}</Alert>
-          )}
-          <Typography
-            sx={{ fontSize: 14, fontWeight: 500, overflowWrap: 'anywhere' }}
-          >
-            {`${course.name} · Dose ${dose.number}`}
-          </Typography>
-          {isRecord ? (
-            <Input
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Typography
+          variant="h6"
+          component="h3"
+          sx={{ mb: 3, overflowWrap: 'anywhere' }}
+        >
+          {`${course.name} · Dose ${dose.number}`}
+        </Typography>
+        <Grid container spacing={3}>
+          <Grid size={12}>
+            {isRecord ? (
+              <DateInput
+                control={control}
+                name="administered"
+                format="YYYY-MM-DD"
+                label="Administered Date"
+                rules={{ required: 'This field is required' }}
+              />
+            ) : (
+              <Typography variant="body2">
+                This dose will be marked as waived, not administered. This
+                cannot be undone.
+              </Typography>
+            )}
+          </Grid>
+          <Grid size={12}>
+            <Textarea
               control={control}
-              name="administered"
-              type="date"
-              label="Administered date"
-              variant="outlined"
-              rules={{ required: 'This field is required' }}
-              slotProps={{ inputLabel: { shrink: true } }}
+              name="note"
+              label="Note"
+              slotProps={{ htmlInput: { maxLength: 2000 } }}
             />
-          ) : (
-            <Typography variant="body2">
-              This dose will be marked as waived, not administered. This cannot
-              be undone.
-            </Typography>
-          )}
-          <Input
-            multiline
-            rows={4}
-            control={control}
-            name="note"
-            variant="outlined"
-            label="Note"
-            slotProps={{ htmlInput: { maxLength: 2000 } }}
-          />
-        </Stack>
+          </Grid>
+        </Grid>
       </DialogContent>
       <DialogActions>
         <Button
           type="button"
           variant="outlined"
           color="secondary"
-          onClick={() => closeModal()}
+          onClick={closeModal}
         >
           Cancel
         </Button>
