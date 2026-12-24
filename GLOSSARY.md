@@ -1,0 +1,41 @@
+# Clinic
+
+The language of a clinic that treats patients, vaccinates them and bills them for both.
+
+## Language
+
+### Care
+
+**Visit**:
+One episode of care for a patient, from arrival until it is closed.
+_Avoid_: Encounter, admission
+
+**Vaccine Course**:
+A patient's planned series of doses of one vaccine. It belongs to the patient, not to a **Visit**.
+_Avoid_: Vaccination series, vaccination schedule
+
+### Billing
+
+**Charge**:
+An amount a patient owes for one service, at the price in force on the day of that service.
+_Avoid_: Fee, cost, billing item
+
+**Invoice**:
+A numbered request for payment that groups one or more **Charges** of a single patient, less an optional **Discount**.
+_Avoid_: Bill, billing, statement
+
+**Discount**:
+An amount taken off a whole **Invoice**, with a reason.
+_Avoid_: Adjustment, waiver
+
+**Waive**:
+To decide, with a reason, that a **Charge** will not be collected. Unlike a **Discount**, it applies to one **Charge** before it is invoiced.
+_Avoid_: Write off, void
+
+**Payment**:
+Money received from a patient towards one **Invoice**, on a given date and by a given method.
+_Avoid_: Paid amount, transaction
+
+**Void**:
+To cancel an **Invoice** or **Payment** with a reason while keeping it on record.
+_Avoid_: Delete, cancel, refund
