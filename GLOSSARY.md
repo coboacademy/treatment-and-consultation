@@ -26,6 +26,10 @@ _Avoid_: Missed, absent
 A patient's planned series of doses of one vaccine. It belongs to the patient, not to a **Visit**.
 _Avoid_: Vaccination series, vaccination schedule
 
+**Waived Dose**:
+A dose of a **Vaccine Course** that staff decided not to give. The course moves on to the next dose, and no **Charge** is made.
+_Avoid_: Skipped dose, missed dose
+
 ### Stock
 
 **Batch**:

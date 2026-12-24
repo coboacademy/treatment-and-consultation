@@ -16,6 +16,7 @@ Route (middleware, binding) → Form Request (`authorize`, `rules`) → controll
 - Named routes and route model binding; no queries in route files.
 - Permission on each route: `->can('update_unit')`; on `Route::resource`, one `->middlewareFor('update', 'can:update_medicine')` per action, as `medicines` does in `routes/web.php`.
 - A nested record must belong to its parent, or the route returns 404: start the method with `abort_unless($consultation->patient_id === $patient->id, 404)`, or use `scopeBindings()` when the parent has the matching relationship. Check ids in the body too: `Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)`. Test: `tests/Feature/PatientRecordOwnershipTest.php`.
+- Autocomplete: `/autocomplete/{model}` serves only the models in `AutocompleteController::PERMISSIONS`. To add one, list its permissions there and use the `Autocompletable` trait on the model.
 - Throttle login, password, export and mail endpoints.
 
 ## Controllers
@@ -79,6 +80,12 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - The app timezone is UTC. For a calendar date such as "today", use `now(config('app.clinic_timezone'))`.
 - A clock time such as an 08:00 dose is clinic time: build it in the clinic timezone, then call `->setTimezone(config('app.timezone'))` before saving, as `MedicationOrder::generateNextDose()` does.
 
+## Visits and medication orders
+- A patient has at most one active visit, enforced by the partial unique index `visits_one_active_per_patient`. Start a visit only with `Patient::startVisit()`, inside a transaction, and handle the index error as `VisitController::store` does.
+- A visit starts as `OPD`; `admit` makes it `IPD`. Only an active visit can be admitted or closed.
+- An order has one pending dose at a time. Recording it as provided, missed or refused creates the next one with `MedicationOrder::generateNextDose()`; when none is left, the order is completed. `PRN` orders do neither.
+- Write a `MedicationAudit::log()` entry for every change to an order or dose.
+
 ## Appointments
 - `app/Services/AppointmentService.php` owns booking and every status change. Statuses are in `App\Enums\AppointmentStatus`, with labels in `APPOINTMENT_STATUS` in `resources/js/config/status-badges.ts`. "Not updated" is calculated (Scheduled with a past date), never stored.
 - A doctor or patient cannot have two Scheduled appointments at the same date and time. The service saves first and then checks, inside one transaction.
@@ -86,8 +93,19 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - `User::doctors()` lists active users who can create consultations, Admins included. Do not look for a role name.
 - `Appointment::summary()` shapes a row for the list and the patient page. It sends vaccine names only to users with `view_vaccination`.
 
+## Vaccine courses
+- New vaccination work uses `VaccineCourse` and `VaccineCourseDose`. `PatientVaccination`, `PatientVaccinePackage` and `VaccinationVisitOutcome` hold old records: do not write to them. `Patient::nextDoseForVaccine()` still reads old vaccinations for alerts.
+- Standard dose dates come from the vaccine's age rules through `VaccinationStatusService::standardDates()`. The server calculates them again on save and rejects dates that no longer match.
+- Doses are handled in order: only `VaccineCourse::nextDose()` can be recorded or waived. Lock the course row first and reject a stale dose id, as `VaccineCourseController::update` does. Administered dates must stay in dose order.
+- Editing a recorded or waived dose needs `correct_vaccination` and saves `corrected_by` and `corrected_at`.
+- Recording a dose creates its charge with `BillingService::chargeDose()`: free at price 0, no amount yet when the vaccine has no price. `BillingService::fillMissingPrices()` fills those in when the price is set.
+- Course and dose status is calculated in `VaccineCourse::summary()`, never stored. Due alerts come from `Patient::vaccineAlerts()`.
+- `Vaccine::deleteIfUnused()` checks every table in `REFERENCING_TABLES`; add a new table with a `vaccine_id` there.
+
 ## Medicine stock
 - `app/Services/StockService.php` owns every stock change. Call it inside the same transaction as the related save; never write `remaining_quantity` or `stock_movements` elsewhere.
+- `StockService::dispense()` takes from the usable batch that expires first and returns `false` when stock is too low, so the caller must roll back. `StockService::returnDispensed()` puts the quantity back in the same batches.
+- Show a medicine with its `label` attribute (name, strength, dosage form); a query with limited columns must select all three.
 - Stock movements are never edited or deleted. Fix a mistake with a new movement.
 - A stock adjustment saves its `StockAdjustmentReason` in `reason` and free text in `note`. Reasons are mirrored in `resources/js/interfaces/medicine-batch.ts`; only `StockAdjustmentReason::forAdding()` can add stock.
 - A medicine with a batch has stock history: it cannot be deleted, change unit or lose its unit. A new `StockMovementType` needs a label in `resources/js/pages/medicines/partials/stock-history.tsx`.

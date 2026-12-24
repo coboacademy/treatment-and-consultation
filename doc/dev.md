@@ -22,6 +22,8 @@ npm run build
 ```
 There is no registration page. `php artisan db:seed` creates the development admin accounts and the starting settings data; see `database/seeders/DatabaseSeeder.php`. Never run it on a live database.
 
+Patient addresses need the gazetteer: put the spreadsheets in `storage/app/gazetteer` and run `php artisan app:import-gazetteer`.
+
 ## Run
 ```bash
 composer dev

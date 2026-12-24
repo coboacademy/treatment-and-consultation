@@ -10,8 +10,8 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 | Folder | Holds |
 |---|---|
 | `hooks/` | shared hooks: `use-debounced-search`, `use-pagination`, `use-date-field`, `use-permissions` |
-| `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/` |
-| `components/common/` | shared app components: `search-bar.tsx`, `no-print.tsx`, `icons/` |
+| `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/`. Its `input`, `select`, `textarea`, `checkbox` and `autocomplete` are unused leftovers: use `components/forms/` |
+| `components/common/` | shared app components: `search-bar.tsx`, `reason-form.tsx`, `no-print.tsx`, `icons/` |
 | `components/appointments/` | appointment form and grid, shared by the appointment list and the patient page |
 | `components/forms/` | React Hook Form fields (see `forms` skill) |
 | `utils/` | `format.ts`, `helpers.ts`, `constants.ts`, `server-errors.ts` |
@@ -19,13 +19,20 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 | `pages/<module>/` | `index.tsx`, `show.tsx`; module-only parts in `partials/` |
 | `types/` | auth/shared Inertia props, `form.ts`, `permission.ts`, `.d.ts` declarations |
 | `interfaces/` | one file per model, re-exported by `index.ts` |
-| `config/` | `app.ts`, `navigation.ts`, `status-badges.ts` |
+| `config/` | `app.ts`, `appointments.ts` (type options), `navigation.ts`, `status-badges.ts` |
 
 - `app.tsx` boots Inertia and assigns layouts; `theme.ts` owns the theme; `resources/css/app.css` owns global/keyframe/print CSS.
 - `Inertia::render('auth/verify-email')` must match the page path exactly.
 - A denied page visit shows `pages/errors/forbidden.tsx`, rendered from `bootstrap/app.php`; pages do not handle 403 themselves.
 - Code used by one module stays in that module's `partials/`; move it to a shared folder when a second module needs it.
 - File and folder names are kebab-case; naming and TSX file order are in `code-style`.
+
+## Patient page
+`resources/js/pages/patients/show.tsx` shows sections (`?section=`), and Visit History shows tabs for the selected visit (`?visit=`, `?tab=`). To add one:
+1. Section: add it to `PATIENT_SECTIONS` in `show.tsx`, and to the `PatientSection` type and `switch` in `partials/patient-section-content.tsx`. Visit tab: add it to the tab list and `switch` in `partials/tabs/visit-history/partials/visit-tabs.tsx`; `requiresIpd` hides it for other visits.
+2. Give it a `permission`. In `PatientController::show`, add its data as an `Inertia::defer` prop only when the user has that permission, and wrap the content in `<Deferred fallback={<TabLoading />}>`.
+3. A paginated tab reads its page through `getTabPage()`, because all tabs share `?page=`. Change the view with `changePatientView()` from `partials/patient-navigation.ts`, which clears `page` and `search`.
+4. Cover the new prop in `tests/Feature/PageDataPermissionTest.php`.
 
 ## Pick the tool
 | Need | Use |

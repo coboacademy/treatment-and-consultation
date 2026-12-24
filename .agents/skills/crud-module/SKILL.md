@@ -32,7 +32,7 @@ Differ only where the module's data requires it, and say so in the report. Where
 ## Steps
 1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.
 2. `Store<Model>Request` and `Update<Model>Request`.
-3. Permissions (`view_`, `create_`, `update_`, `delete_`), then the controller and named routes inside the `auth` group, each with its permission: `index`, `store`, `update`, `destroy`. Forms open in a modal, so no `create` or `edit` route.
+3. Permissions (`view_`, `create_`, `update_`, `delete_`), then the controller and named routes inside the `auth` group, each with its permission: `index`, `store`, `update`, `destroy`. Forms open in a modal, so no `create` or `edit` route. The exception is a form with many line items, which gets its own page: `resources/js/pages/purchases/create.tsx`.
 4. Feature test; run it.
 5. `I<Model>` and `I<Model>FormData` in `resources/js/interfaces/<model>.ts`, exported from `interfaces/index.ts`.
 6. `resources/js/pages/<module>/index.tsx`, then `partials/create-or-edit.tsx`.

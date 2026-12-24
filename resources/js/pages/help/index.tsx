@@ -8,6 +8,7 @@ import {
   MedicalServices as Stethoscope,
   MonitorHeart as Activity,
   Description as FileText,
+  ReceiptLong,
   ChevronRight,
 } from '@mui/icons-material';
 import { Box, Card, Stack, Typography } from '@mui/material';
@@ -31,7 +32,7 @@ const sections: HelpSection[] = [
       'Register new patients with Khmer and English name fields',
       'Upload and view patient attachments (photos, documents)',
       'View complete medical history in a tabbed interface',
-      'Search patients by name, phone, or ID',
+      'Search patients by name or phone number',
     ],
   },
   {
@@ -86,9 +87,9 @@ const sections: HelpSection[] = [
       'Keep a list of the suppliers the clinic buys medicine from',
       'Receive a purchase from a supplier, which adds its medicines to stock',
       'Void a purchase entered by mistake with a reason, as long as none of its stock has been used',
-      'Prescribe medications to patients during a visit',
-      'Track administration status: Pending → Provided → Continued → Stopped',
-      'Provide individual doses per administration',
+      'Write a prescription and dispense medicine during a visit, which takes it out of stock',
+      'Order medication for an inpatient, then hold, resume, stop, or continue the order',
+      'Record each dose as provided, missed, or refused',
     ],
   },
   {
@@ -113,9 +114,8 @@ const sections: HelpSection[] = [
     },
     items: [
       'Create diagnostic requests with multiple tests',
-      'Upload and view attachments (lab reports, images)',
-      'Update request status: Pending → Completed',
-      'Record test results for each requested test',
+      'Update request status: Pending → Requested → Completed, or cancel it',
+      'Upload lab reports and images in the Attachment tab of the visit',
     ],
   },
   {
@@ -124,10 +124,25 @@ const sections: HelpSection[] = [
     description: 'Track patient visits (OPD and IPD).',
     link: { href: route('patients.index'), permission: 'view_patient' },
     items: [
-      'Visits are created automatically when starting a consultation or surveillance',
+      'Start a visit from the patient page, or from an appointment when the patient arrives',
+      'A patient has one active visit at a time',
       'OPD (outpatient) and IPD (inpatient) visit types',
       'Admit patients for IPD and close visits when discharged',
-      'Medication and surveillance tabs only show for IPD visits',
+      'Medication Orders, Medication Administration and Surveillance tabs only show for IPD visits',
+    ],
+  },
+  {
+    icon: ReceiptLong,
+    title: 'Billing',
+    description: 'Invoice patients and record their payments.',
+    link: { href: route('patients.index'), permission: 'view_billing' },
+    items: [
+      'Consultations, dispensed medicine, para clinic requests and vaccine doses add charges to the Billing section of the patient',
+      'Group charges into a numbered invoice, with an optional discount',
+      'Record payments by cash, bank transfer/KHQR, or card',
+      'Waive a charge that will not be collected, with a reason',
+      'Void an invoice or payment made by mistake, with a reason',
+      'Print an invoice',
     ],
   },
 ];
