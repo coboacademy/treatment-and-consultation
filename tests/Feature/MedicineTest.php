@@ -58,6 +58,7 @@ class MedicineTest extends TestCase
             'strength' => '500 mg',
             'unit_id' => $unit->id,
             'unit_price' => 12.5,
+            'low_stock_at' => 20.5,
         ])
             ->assertRedirectToRoute('medicines.index')
             ->assertSessionHas('success', 'Medicine created successfully');
@@ -69,6 +70,7 @@ class MedicineTest extends TestCase
         $this->assertSame('500 mg', $medicine->strength);
         $this->assertSame($unit->id, $medicine->unit_id);
         $this->assertEquals(12.5, $medicine->unit_price);
+        $this->assertSame(20.5, $medicine->low_stock_at);
     }
 
     public function test_medicine_can_be_updated(): void
@@ -87,6 +89,25 @@ class MedicineTest extends TestCase
         $this->assertEquals(0, $medicine->unit_price);
 
         $this->put(route('medicines.update', $medicine), $payload)->assertSessionHasNoErrors();
+    }
+
+    public function test_low_stock_number_is_optional_and_can_be_removed(): void
+    {
+        $medicine = Medicine::factory()->create(['low_stock_at' => 5]);
+        $url = route('medicines.update', $medicine);
+
+        foreach ([-1, 1.005, 1000000, 'many'] as $value) {
+            $this->put($url, $this->payload(['low_stock_at' => $value]))->assertSessionHasErrors('low_stock_at');
+        }
+
+        $this->put($url, $this->payload())->assertSessionHasNoErrors();
+        $this->assertSame(5.0, $medicine->fresh()->low_stock_at);
+
+        $this->put($url, $this->payload(['low_stock_at' => 0]))->assertSessionHasNoErrors();
+        $this->assertSame(0.0, $medicine->fresh()->low_stock_at);
+
+        $this->put($url, $this->payload(['low_stock_at' => '']))->assertSessionHasNoErrors();
+        $this->assertNull($medicine->fresh()->low_stock_at);
     }
 
     public function test_name_strength_and_dosage_form_are_unique_together(): void

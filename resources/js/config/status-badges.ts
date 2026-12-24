@@ -9,6 +9,8 @@ import {
 } from '@mui/material/colors';
 import { darken } from '@mui/material/styles';
 
+import type { StockWarning } from '@/interfaces';
+
 type StatusBadge = {
   label: string;
   sx: { bgcolor: string; color: string };
@@ -65,6 +67,12 @@ export const PAYMENT_STATUS: Record<string, StatusBadge> = {
   Partial: { label: 'Partial', sx: warning },
   Paid: { label: 'Paid', sx: success },
   Void: { label: 'Void', sx: neutral },
+};
+
+export const STOCK_WARNING: Record<StockWarning, StatusBadge> = {
+  low: { label: 'Low', sx: warning },
+  expiring: { label: 'Expiring soon', sx: warning },
+  expired: { label: 'Expired', sx: error },
 };
 
 export const VACCINATION_STATUS = {

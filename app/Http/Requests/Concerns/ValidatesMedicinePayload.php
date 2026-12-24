@@ -24,6 +24,7 @@ trait ValidatesMedicinePayload
             'dosage_form' => ['required', 'string', 'max:255'],
             'unit_id' => ['required', 'integer', 'exists:units,id'],
             'unit_price' => ['required', 'numeric', 'min:0'],
+            'low_stock_at' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999'],
         ];
     }
 

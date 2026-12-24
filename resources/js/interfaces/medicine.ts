@@ -30,6 +30,8 @@ export const DOSAGE_FORMS: IOption<DosageForm>[] = [
   { value: 'other', label: 'Other' },
 ];
 
+export type StockWarning = 'low' | 'expiring' | 'expired';
+
 export interface IMedicine {
   id: number;
   name: string;
@@ -38,9 +40,11 @@ export interface IMedicine {
   strength: string | null;
   unit_id: number | null;
   unit_price: number | null;
+  low_stock_at: number | null;
   has_stock_history?: boolean;
   stock_quantity?: number;
   expired_quantity?: number;
+  stock_warnings?: StockWarning[];
   unit: IUnit | null;
   created_at: string;
   updated_at: string;
@@ -60,4 +64,5 @@ export interface IMedicineFormData {
   strength: string | null;
   unit_id: number | null;
   unit_price: number | null;
+  low_stock_at: number | null;
 }

@@ -1,6 +1,13 @@
 import { Head, router } from '@inertiajs/react';
 import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
-import { Box, Button, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  MenuItem,
+  TextField,
+  Typography,
+} from '@mui/material';
 import {
   DataGrid,
   GridActionsCellItem,
@@ -10,10 +17,11 @@ import {
 
 import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
+import { STOCK_WARNING } from '@/config/status-badges';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IMedicine, IPagination, IUnit } from '@/interfaces';
+import type { IMedicine, IPagination, IUnit, StockWarning } from '@/interfaces';
 import { formatCreatedDateTime, getStockLabel } from '@/utils/format';
 import MedicineForm from './partials/create-or-edit';
 
@@ -21,6 +29,7 @@ type Props = {
   medicines: IPagination<IMedicine>;
   units: Pick<IUnit, 'id' | 'name'>[];
   search: string | null;
+  warning: StockWarning | null;
 };
 
 const renderOptionalText = ({
@@ -32,40 +41,83 @@ const renderOptionalText = ({
     </Typography>
   );
 
+const UNIT_COLUMN: GridColDef<IMedicine> = {
+  field: 'unit',
+  headerName: 'Unit',
+  flex: 1,
+  minWidth: 100,
+  valueGetter: (_value, row) => row.unit?.name ?? null,
+  renderCell: renderOptionalText,
+};
+
 const STOCK_COLUMNS: GridColDef<IMedicine>[] = [
   {
     field: 'stock_quantity',
     headerName: 'Stock',
     flex: 1,
-    minWidth: 120,
+    minWidth: 105,
     valueGetter: (_value, row) => getStockLabel(row),
   },
   {
     field: 'expired_quantity',
     headerName: 'Expired',
     flex: 1,
-    minWidth: 120,
+    minWidth: 90,
     valueGetter: (_value, { expired_quantity, unit }) =>
       expired_quantity
         ? getStockLabel({ stock_quantity: expired_quantity, unit })
         : null,
     renderCell: renderOptionalText,
   },
+  {
+    field: 'stock_warnings',
+    headerName: 'Warnings',
+    flex: 1,
+    minWidth: 236,
+    renderCell: ({ row }) => (
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, height: '100%' }}
+      >
+        {row.stock_warnings?.map((warning) => (
+          <Chip
+            key={warning}
+            size="small"
+            label={STOCK_WARNING[warning].label}
+            sx={STOCK_WARNING[warning].sx}
+          />
+        ))}
+      </Box>
+    ),
+  },
 ];
 
-const MedicineList = ({ medicines, units, search }: Props) => {
+const MedicineList = ({ medicines, units, search, warning }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('medicines.index');
+  const filters = warning ? { warning } : undefined;
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
     route: indexUrl,
     searchProp: search,
+    extraParams: filters,
   });
 
   const handlePaginationModelChange = usePagination({
     route: indexUrl,
     search,
+    extraParams: filters,
   });
+
+  const handleWarningChange = (value: string) => {
+    router.get(
+      indexUrl,
+      {
+        ...(searchTerm && { search: searchTerm }),
+        ...(value && { warning: value }),
+      },
+      { preserveState: true, replace: true },
+    );
+  };
 
   const openMedicineForm = (medicine?: IMedicine) => {
     openModal({
@@ -96,28 +148,21 @@ const MedicineList = ({ medicines, units, search }: Props) => {
       field: 'strength',
       headerName: 'Strength',
       flex: 1,
-      minWidth: 120,
+      minWidth: 85,
       renderCell: renderOptionalText,
     },
     {
       field: 'dosage_form',
       headerName: 'Dosage Form',
       flex: 1,
-      minWidth: 120,
+      minWidth: 115,
     },
-    {
-      field: 'unit',
-      headerName: 'Unit',
-      flex: 1,
-      minWidth: 100,
-      valueGetter: (_value, row) => row.unit?.name ?? null,
-      renderCell: renderOptionalText,
-    },
+    ...(can('view_stock') ? [] : [UNIT_COLUMN]),
     {
       field: 'unit_price',
       headerName: 'Unit Price',
       flex: 1,
-      minWidth: 120,
+      minWidth: 95,
       valueGetter: (_value, row) =>
         row.unit_price != null ? `$${Number(row.unit_price).toFixed(2)}` : null,
       renderCell: renderOptionalText,
@@ -127,14 +172,14 @@ const MedicineList = ({ medicines, units, search }: Props) => {
       field: 'created_at',
       headerName: 'Created',
       flex: 1,
-      minWidth: 180,
+      minWidth: 146,
       valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
-      width: 150,
+      width: 110,
       getActions: ({ row }) =>
         [
           can('view_stock') && (
@@ -192,6 +237,25 @@ const MedicineList = ({ medicines, units, search }: Props) => {
               gap: 2,
             }}
           >
+            {can('view_stock') && (
+              <TextField
+                select
+                value={warning ?? ''}
+                onChange={(e) => handleWarningChange(e.target.value)}
+                slotProps={{
+                  select: { displayEmpty: true },
+                  htmlInput: { 'aria-label': 'Filter by stock warning' },
+                }}
+                sx={{ width: 160 }}
+              >
+                <MenuItem value="">All stock</MenuItem>
+                {Object.entries(STOCK_WARNING).map(([value, { label }]) => (
+                  <MenuItem key={value} value={value}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             <SearchBar
               sx={{ width: 350 }}
               value={searchTerm}

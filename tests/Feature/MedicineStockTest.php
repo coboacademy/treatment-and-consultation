@@ -124,6 +124,7 @@ class MedicineStockTest extends TestCase
             ->has('medicines.data', 1)
             ->missing('medicines.data.0.stock_quantity')
             ->missing('medicines.data.0.expired_quantity')
+            ->missing('medicines.data.0.stock_warnings')
             ->missing('medicines.data.0.batches'));
 
         auth()->logout();
@@ -157,6 +158,99 @@ class MedicineStockTest extends TestCase
         $this->get(route('medicines.index'))->assertInertia(fn (Assert $page) => $page
             ->where('medicines.data.0.stock_quantity', 0.3)
             ->where('medicines.data.0.expired_quantity', 4));
+    }
+
+    public static function stockWarnings(): array
+    {
+        return [
+            'no low number' => [null, [], []],
+            'above the low number' => [5, [[5.01, null]], []],
+            'at the low number' => [0.3, [[0.1, null], [0.2, '2028-01-01']], ['low']],
+            'nothing left' => [0, [], ['low']],
+            'only expired stock' => [5, [[100, '2026-12-23']], ['low', 'expired']],
+            'expires today' => [null, [[1, '2026-12-24']], ['expiring']],
+            'expires in 90 days' => [null, [[1, '2027-03-24']], ['expiring']],
+            'expires in 91 days' => [null, [[1, '2027-03-25']], []],
+            'empty batches' => [null, [[0, '2026-12-23'], [0, '2027-01-01']], []],
+            'unknown expiry' => [null, [[1, null]], []],
+            'every warning' => [10, [[1, '2026-12-23'], [1, '2027-01-01']], ['low', 'expiring', 'expired']],
+        ];
+    }
+
+    /**
+     * @param  list<array{float|int, ?string}>  $batches
+     * @param  list<string>  $expected
+     */
+    #[DataProvider('stockWarnings')]
+    public function test_stock_warnings_match_their_filters(?float $lowStockAt, array $batches, array $expected): void
+    {
+        $medicine = Medicine::factory()->create(['low_stock_at' => $lowStockAt]);
+
+        foreach ($batches as [$quantity, $expiryDate]) {
+            $this->batch($medicine, $quantity, $expiryDate);
+        }
+
+        $this->get(route('medicines.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('medicines.data.0.stock_warnings', $expected));
+
+        foreach (['low', 'expiring', 'expired'] as $warning) {
+            $this->get(route('medicines.index', ['warning' => $warning]))->assertInertia(fn (Assert $page) => $page
+                ->where('warning', $warning)
+                ->has('medicines.data', in_array($warning, $expected, true) ? 1 : 0));
+        }
+    }
+
+    public function test_stock_warnings_follow_the_clinic_day(): void
+    {
+        $medicine = Medicine::factory()->create();
+        $this->batch($medicine, 1, '2026-12-24');
+        $this->batch(Medicine::factory()->create(), 1, '2027-03-25');
+        $expiring = route('medicines.index', ['warning' => 'expiring']);
+        $expired = route('medicines.index', ['warning' => 'expired']);
+
+        $this->travelTo('2026-12-24 16:59:59');
+        $this->get($expiring)->assertInertia(fn (Assert $page) => $page
+            ->where('medicines.data', fn ($medicines) => $medicines->pluck('id')->all() === [$medicine->id]));
+        $this->get($expired)->assertInertia(fn (Assert $page) => $page->has('medicines.data', 0));
+
+        $this->travelTo('2026-12-24 17:00:00');
+        $this->get($expiring)->assertInertia(fn (Assert $page) => $page
+            ->has('medicines.data', 1)
+            ->where('medicines.data', fn ($medicines) => $medicines->pluck('id')->all() !== [$medicine->id]));
+        $this->get($expired)->assertInertia(fn (Assert $page) => $page
+            ->where('medicines.data', fn ($medicines) => $medicines->pluck('id')->all() === [$medicine->id]));
+    }
+
+    public function test_warning_filter_works_with_search_and_pagination(): void
+    {
+        $low = Medicine::factory()->count(21)->sequence(fn ($sequence) => ['name' => "Alpha {$sequence->index}"])
+            ->create(['low_stock_at' => 1]);
+        Medicine::factory()->create(['name' => 'Beta', 'low_stock_at' => 1]);
+        Medicine::factory()->withStock()->create(['name' => 'Alpha stocked', 'low_stock_at' => 1]);
+        $filters = ['search' => 'Alpha', 'warning' => 'low'];
+
+        $this->get(route('medicines.index', [...$filters, 'page' => 2]))->assertInertia(fn (Assert $page) => $page
+            ->where('medicines.total', 21)
+            ->has('medicines.data', 1)
+            ->where('medicines.data.0.id', $low->first()->id)
+            ->where('medicines.prev_page_url', route('medicines.index', [...$filters, 'page' => 1])));
+
+        $this->get(route('medicines.index', ['warning' => 'unknown']))->assertInertia(fn (Assert $page) => $page
+            ->where('warning', null)
+            ->where('medicines.total', 23));
+    }
+
+    public function test_warning_filter_does_nothing_without_stock_access(): void
+    {
+        Medicine::factory()->withStock()->create(['low_stock_at' => 1]);
+        $viewer = User::factory()->create()->givePermissionTo('view_medicine');
+
+        $this->actingAs($viewer)->get(route('medicines.index', ['warning' => 'low']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('warning', null)
+                ->has('medicines.data', 1)
+                ->missing('medicines.data.0.stock_warnings')
+                ->missing('medicines.data.0.has_expiring_stock'));
     }
 
     public function test_dispensing_uses_the_batch_that_expires_first(): void

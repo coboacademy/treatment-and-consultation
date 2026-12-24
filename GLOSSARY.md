@@ -28,6 +28,10 @@ _Avoid_: Initial stock, starting balance
 A correction that adds to or removes from the quantity of one **Batch**, with a reason. It never changes what a patient owes; an amount taken off an **Invoice** is a **Discount**.
 _Avoid_: Write-off, stock edit
 
+**Stock Warning**:
+A sign that a medicine is low, expiring soon or expired. Low means the quantity without expired stock is at or below the medicine's own "low stock at" number. Expiring soon means a **Batch** with stock left expires within 90 days; expired means such a **Batch** is past its expiry date.
+_Avoid_: Alert, notification
+
 **Supplier**:
 A company or person the clinic buys medicine from.
 _Avoid_: Vendor, provider

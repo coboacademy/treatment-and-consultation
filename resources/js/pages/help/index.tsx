@@ -79,6 +79,7 @@ const sections: HelpSection[] = [
       'Maintain a medicine catalog with name, strength, dosage form, unit and price',
       'Enter opening stock and see the batches of a medicine with their expiry dates',
       'Adjust a batch with a reason, such as a count correction or damaged, expired or lost medicine',
+      'See which medicines are low, expiring within 90 days or expired, and filter the list by each',
       'See every change to the stock of a medicine in its stock history',
       'Keep a list of the suppliers the clinic buys medicine from',
       'Receive a purchase from a supplier, which adds its medicines to stock',

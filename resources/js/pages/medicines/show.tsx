@@ -32,8 +32,14 @@ const TABS: { key: StockTab; label: string }[] = [
 const MedicineShow = ({ medicine, batches, movements }: Props) => {
   const { openModal } = useModal();
   const { can } = usePermissions();
-  const { label, unit, unit_price, stock_quantity, expired_quantity } =
-    medicine;
+  const {
+    label,
+    unit,
+    unit_price,
+    low_stock_at,
+    stock_quantity,
+    expired_quantity,
+  } = medicine;
 
   const activeTab: StockTab = movements ? 'history' : 'batches';
 
@@ -111,6 +117,12 @@ const MedicineShow = ({ medicine, batches, movements }: Props) => {
           <dd>{getStockLabel({ stock_quantity, unit })}</dd>
           <dt>Expired</dt>
           <dd>{getStockLabel({ stock_quantity: expired_quantity, unit })}</dd>
+          <dt>Low stock at</dt>
+          <dd>
+            {low_stock_at === null
+              ? '—'
+              : getStockLabel({ stock_quantity: low_stock_at, unit })}
+          </dd>
           <dt>Unit price</dt>
           <dd>{unit_price === null ? '—' : formatPrice(unit_price)}</dd>
         </Box>

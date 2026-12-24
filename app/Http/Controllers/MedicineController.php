@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Permission;
+use App\Enums\StockWarning;
 use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Requests\UpdateMedicineRequest;
 use App\Models\Medicine;
@@ -25,18 +26,23 @@ class MedicineController extends Controller
     public function index(Request $request): Response
     {
         $search = $request->query('search');
+        $canViewStock = $request->user()->can(Permission::ViewStock);
+        $warning = $canViewStock ? $request->enum('warning', StockWarning::class) : null;
 
         return Inertia::render('medicines/index', [
             'medicines' => Medicine::with('unit')
                 ->withExists('batches as has_stock_history')
-                ->when($request->user()->can(Permission::ViewStock), fn ($query) => $query->withStock())
+                ->when($canViewStock, fn ($query) => $query->withStockWarnings())
+                ->when($warning, fn ($query) => $query->whereStockWarning($warning))
                 ->latest()
+                ->latest('id')
                 ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
                 ->paginate(20)
                 ->withQueryString()
-                ->through(fn (Medicine $medicine) => $medicine->append('label')),
+                ->through(fn (Medicine $medicine) => $medicine->append($canViewStock ? ['label', 'stock_warnings'] : 'label')),
             'units' => Unit::orderBy('name')->get(['id', 'name']),
             'search' => $search,
+            'warning' => $warning,
         ]);
     }
 

@@ -35,6 +35,7 @@ const getDefaultMedicineValues = (medicine?: IMedicine): IMedicineFormData => ({
   dosage_form: medicine?.dosage_form ?? 'tablet',
   unit_id: medicine?.unit_id ?? null,
   unit_price: medicine?.unit_price ?? null,
+  low_stock_at: medicine?.low_stock_at ?? null,
 });
 
 const MedicineForm = ({ medicine, units }: Props) => {
@@ -136,6 +137,14 @@ const MedicineForm = ({ medicine, units }: Props) => {
                   ),
                 },
               }}
+            />
+          </Grid>
+          <Grid size={{ md: 6 }}>
+            <NumberInput
+              control={control}
+              name="low_stock_at"
+              label="Low Stock At"
+              helperText="Leave empty for no low stock warning"
             />
           </Grid>
         </Grid>

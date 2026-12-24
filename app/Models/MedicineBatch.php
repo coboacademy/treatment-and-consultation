@@ -14,6 +14,8 @@ class MedicineBatch extends Model
 {
     use HasFactory;
 
+    public const EXPIRING_DAYS = 90;
+
     protected function casts(): array
     {
         return [
@@ -47,6 +49,18 @@ class MedicineBatch extends Model
         $query->whereDate('expiry_date', '<', self::today());
     }
 
+    public function scopeExpiring(Builder $query): void
+    {
+        $query
+            ->whereDate('expiry_date', '>=', self::today())
+            ->whereDate('expiry_date', '<=', self::today(self::EXPIRING_DAYS));
+    }
+
+    public function scopeInStock(Builder $query): void
+    {
+        $query->where('remaining_quantity', '>', 0);
+    }
+
     public function scopeFirstToExpire(Builder $query): void
     {
         $query->orderByRaw('expiry_date is not null')->orderBy('expiry_date')->orderBy('id');
@@ -57,8 +71,8 @@ class MedicineBatch extends Model
         return $this->expiry_date !== null && $this->expiry_date->toDateString() < self::today();
     }
 
-    private static function today(): string
+    private static function today(int $daysAhead = 0): string
     {
-        return now(config('app.clinic_timezone'))->toDateString();
+        return now(config('app.clinic_timezone'))->addDays($daysAhead)->toDateString();
     }
 }
