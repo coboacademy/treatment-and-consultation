@@ -8,19 +8,21 @@ use App\Http\Requests\UpdateParaClinicStatusRequest;
 use App\Models\DiagnosticTest;
 use App\Models\ParaClinicRequest;
 use App\Models\ParaClinicRequestTest;
+use App\Models\User;
 use App\Services\BillingService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ParaClinicRequestController extends Controller
 {
     public function __construct(private readonly BillingService $billing) {}
 
-    public function show(ParaClinicRequest $paraClinicRequest): JsonResponse
+    public function show(Request $request, ParaClinicRequest $paraClinicRequest): JsonResponse
     {
-        $paraClinicRequest->load(['tests.diagnosticTest', 'createdBy', 'updatedBy']);
+        $paraClinicRequest->load(['tests.diagnosticTest', 'createdBy', 'updatedBy', 'charge.invoice']);
 
         return response()->json([
             'id' => $paraClinicRequest->id,
@@ -43,6 +45,7 @@ class ParaClinicRequestController extends Controller
                 'test_category' => $test->test_category,
                 'price' => (float) $test->price,
             ]),
+            'invoice_lock' => $paraClinicRequest->invoiceLock($request->user()),
             'created_by' => $paraClinicRequest->createdBy?->name,
             'created_at' => Carbon::parse($paraClinicRequest->created_at)->format('d-m-Y H:i'),
             'updated_at' => Carbon::parse($paraClinicRequest->updated_at)->format('d-m-Y H:i'),
@@ -77,13 +80,13 @@ class ParaClinicRequestController extends Controller
 
         $diagnosticTestIds = $request->validated('tests');
 
-        DB::transaction(function () use ($paraClinicRequest, $data, $diagnosticTestIds) {
+        DB::transaction(function () use ($request, $paraClinicRequest, $data, $diagnosticTestIds) {
             $previousFee = (float) $paraClinicRequest->fee;
             $paraClinicRequest->update($data);
 
-            $this->syncTests($paraClinicRequest, $diagnosticTestIds);
-
-            $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
+            if ($diagnosticTestIds !== null) {
+                $this->changeTests($paraClinicRequest, $diagnosticTestIds, $request->user());
+            }
 
             $this->billing->syncCharge($paraClinicRequest, $previousFee);
         });
@@ -91,10 +94,10 @@ class ParaClinicRequestController extends Controller
         return back()->with('success', 'Para clinic request updated successfully');
     }
 
-    public function destroy(ParaClinicRequest $paraClinicRequest): RedirectResponse
+    public function destroy(Request $request, ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
-        DB::transaction(function () use ($paraClinicRequest) {
-            $this->billing->removeCharge($paraClinicRequest);
+        DB::transaction(function () use ($request, $paraClinicRequest) {
+            $this->billing->removeCharge($paraClinicRequest, $request->user());
             $paraClinicRequest->delete();
         });
 
@@ -112,6 +115,31 @@ class ParaClinicRequestController extends Controller
         $paraClinicRequest->update(['status' => $status]);
 
         return back()->with('success', 'Para clinic request status updated successfully');
+    }
+
+    /** @param  array<int, int|string>  $diagnosticTestIds */
+    private function changeTests(ParaClinicRequest $paraClinicRequest, array $diagnosticTestIds, User $user): void
+    {
+        if ($this->hasOtherTests($paraClinicRequest, $diagnosticTestIds)) {
+            $this->billing->ensureNotInvoiced($paraClinicRequest, $user, 'tests');
+        }
+
+        if ($this->billing->isInvoiced($paraClinicRequest)) {
+            return;
+        }
+
+        $this->syncTests($paraClinicRequest, $diagnosticTestIds);
+
+        $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
+    }
+
+    /** @param  array<int, int|string>  $diagnosticTestIds */
+    private function hasOtherTests(ParaClinicRequest $paraClinicRequest, array $diagnosticTestIds): bool
+    {
+        $currentIds = $paraClinicRequest->tests()->whereNotNull('diagnostic_test_id')->pluck('diagnostic_test_id');
+
+        return $currentIds->diff($diagnosticTestIds)->isNotEmpty()
+            || collect($diagnosticTestIds)->diff($currentIds)->isNotEmpty();
     }
 
     /** @param  array<int, int|string>  $diagnosticTestIds */

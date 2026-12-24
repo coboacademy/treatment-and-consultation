@@ -35,7 +35,7 @@ class UpdateParaClinicRequest extends FormRequest
             ],
             'payment_status' => ['nullable', 'in:unpaid,partial,paid'],
             'payment_date' => ['nullable', 'date'],
-            'tests' => ['required', 'array', 'min:1'],
+            'tests' => ['sometimes', 'required', 'array', 'min:1'],
             'tests.*' => ['required', 'integer', 'exists:diagnostic_tests,id'],
         ];
     }

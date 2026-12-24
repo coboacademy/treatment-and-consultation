@@ -1,3 +1,9 @@
+export interface IBillingDecision {
+  by: string;
+  at: string;
+  reason: string;
+}
+
 export interface ICharge {
   id: number;
   visit_id: number | null;
@@ -9,6 +15,10 @@ export interface ICharge {
   description: string;
   amount: number | null;
   date: string;
+}
+
+export interface IWaivedCharge extends ICharge {
+  waived: IBillingDecision;
 }
 
 export interface IInvoiceLine {
@@ -26,19 +36,21 @@ export interface IPayment {
   method: PaymentMethod;
   date: string;
   received_by: string;
+  voided: IBillingDecision | null;
 }
 
 export interface IInvoice {
   id: number;
   number: string;
   date: string;
-  status: 'Unpaid' | 'Partial' | 'Paid';
+  status: 'Unpaid' | 'Partial' | 'Paid' | 'Void';
   subtotal: number;
   discount: number;
   discount_reason: string | null;
   total: number;
   balance: number;
   created_by: string;
+  voided: IBillingDecision | null;
   lines: IInvoiceLine[];
   payments: IPayment[];
 }
@@ -48,6 +60,7 @@ export interface IPatientBilling {
   not_invoiced_total: number;
   unpaid_balance: number;
   charges: ICharge[];
+  waived_charges: IWaivedCharge[];
   invoices: IInvoice[];
 }
 
@@ -55,6 +68,10 @@ export interface IInvoiceFormData {
   charge_ids: number[];
   discount: number | null;
   discount_reason: string;
+}
+
+export interface IBillingReasonFormData {
+  reason: string;
 }
 
 export interface IPaymentFormData {

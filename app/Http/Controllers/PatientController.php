@@ -236,7 +236,7 @@ class PatientController extends Controller
     private function getConsultations(Request $request, Patient $patient, ?Visit $visit): LengthAwarePaginator
     {
         return $patient->consultations()
-            ->with('createdBy')
+            ->with(['createdBy', 'charge.invoice'])
             ->when($visit, fn ($query) => $query->where('visit_id', $visit->id))
             ->latest()
             ->paginate(10, page: $this->getTabPage($request, 'consultation'))
@@ -247,6 +247,7 @@ class PatientController extends Controller
                 'chief_complaint' => $consultation->chief_complaint,
                 'diagnosis' => $consultation->diagnosis,
                 'fee' => $consultation->fee ? (float) $consultation->fee : null,
+                'invoice_lock' => $consultation->invoiceLock($request->user()),
                 'created_by' => $consultation->createdBy?->name,
                 'created_at' => $consultation->created_at,
             ]);
@@ -289,7 +290,7 @@ class PatientController extends Controller
     private function getParaClinicRequests(Request $request, Patient $patient, ?Visit $visit): LengthAwarePaginator
     {
         return $patient->paraClinicRequests()
-            ->with(['tests'])
+            ->with(['tests', 'charge.invoice'])
             ->when($visit, fn ($query) => $query->where('visit_id', $visit->id))
             ->latest()
             ->paginate(10, page: $this->getTabPage($request, 'para-clinic'))
@@ -305,6 +306,7 @@ class PatientController extends Controller
                 'status' => $paraClinicRequest->status,
                 'payment_status' => $paraClinicRequest->payment_status,
                 'fee' => (float) $paraClinicRequest->fee,
+                'invoice_lock' => $paraClinicRequest->invoiceLock($request->user()),
             ]);
     }
 
@@ -400,6 +402,7 @@ class PatientController extends Controller
                 'unit',
                 'visit',
                 'dispensedBy',
+                'charge.invoice',
             ])
             ->when($visit, fn ($query) => $query->where('visit_id', $visit->id))
             ->latest('dispensed_at')
@@ -419,6 +422,7 @@ class PatientController extends Controller
                     'created_at' => $dispensing->visit->created_at?->toISOString(),
                 ] : null,
                 'notes' => $dispensing->notes,
+                'invoice_lock' => $dispensing->invoiceLock($request->user()),
                 'dispensed_by' => $dispensing->dispensedBy?->name,
                 'dispensed_at' => $dispensing->dispensed_at?->toISOString(),
             ]);

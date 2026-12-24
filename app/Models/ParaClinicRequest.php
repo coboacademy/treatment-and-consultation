@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Billable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 ])]
 class ParaClinicRequest extends Model
 {
-    use SoftDeletes;
+    use Billable, SoftDeletes;
 
     public const STATUS_TRANSITIONS = [
         'pending' => ['requested', 'cancelled'],

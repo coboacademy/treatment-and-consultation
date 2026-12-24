@@ -49,6 +49,7 @@ enum Permission: string
 
     case ViewBilling = 'view_billing';
     case UpdateBilling = 'update_billing';
+    case VoidBilling = 'void_billing';
 
     case ViewMedicationOrder = 'view_medication_order';
     case CreateMedicationOrder = 'create_medication_order';
@@ -120,7 +121,7 @@ enum Permission: string
             'Dispensing' => [self::ViewDispensing, self::CreateDispensing, self::DeleteDispensing],
             'Para clinic requests' => [self::ViewParaClinicRequest, self::CreateParaClinicRequest, self::UpdateParaClinicRequest, self::DeleteParaClinicRequest],
             'Attachments' => [self::ViewAttachment, self::CreateAttachment, self::DeleteAttachment],
-            'Billing' => [self::ViewBilling, self::UpdateBilling],
+            'Billing' => [self::ViewBilling, self::UpdateBilling, self::VoidBilling],
             'Medication orders' => [self::ViewMedicationOrder, self::CreateMedicationOrder, self::UpdateMedicationOrder, self::AdministerMedication],
             'Surveillance' => [self::ViewSurveillance, self::CreateSurveillance, self::UpdateSurveillance, self::DeleteSurveillance],
             'Vaccinations' => [self::ViewVaccination, self::CreateVaccination, self::UpdateVaccination, self::CorrectVaccination],

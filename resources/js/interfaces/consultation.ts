@@ -31,6 +31,7 @@ export interface IConsultation {
   diagnosis: string | null;
   note: string | null;
   fee: number | null;
+  invoice_lock: string | null;
   created_by: string | null;
   created_at: string;
 }

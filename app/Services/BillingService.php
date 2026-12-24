@@ -16,6 +16,7 @@ use App\Models\VaccineCourse;
 use App\Models\VaccineCourseDose;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -50,9 +51,25 @@ class BillingService
         ])->save();
     }
 
-    public function removeCharge(Consultation|MedicineDispensing|ParaClinicRequest $source): void
+    public function removeCharge(Consultation|MedicineDispensing|ParaClinicRequest $source, User $user): void
     {
-        $this->chargeFor($source)->whereNull('invoice_id')->delete();
+        $this->ensureNotInvoiced($source, $user, 'invoice');
+        $this->chargeFor($source)->delete();
+    }
+
+    public function ensureNotInvoiced(Consultation|MedicineDispensing|ParaClinicRequest $source, User $user, string $field): void
+    {
+        $this->chargeFor($source)->update(['updated_at' => now()]);
+        $lock = $source->load('charge.invoice')->invoiceLock($user);
+
+        if ($lock) {
+            throw ValidationException::withMessages([$field => $lock]);
+        }
+    }
+
+    public function isInvoiced(Consultation|MedicineDispensing|ParaClinicRequest $source): bool
+    {
+        return $this->chargeFor($source)->whereNotNull('invoice_id')->exists();
     }
 
     public function chargeDose(VaccineCourse $course, VaccineCourseDose $dose): void
@@ -112,6 +129,7 @@ class BillingService
             $charges = $patient->charges()
                 ->whereKey($chargeIds)
                 ->whereNull('invoice_id')
+                ->whereNull('waived_at')
                 ->orderBy('date')
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -164,7 +182,14 @@ class BillingService
     {
         return DB::transaction(function () use ($invoice, $receiver, $details) {
             $this->lockInvoice($invoice);
-            $balance = $this->balance($invoice->load('payments'));
+
+            if ($invoice->voided_at) {
+                throw ValidationException::withMessages([
+                    'amount' => 'This invoice is void and takes no payments.',
+                ]);
+            }
+
+            $balance = $this->balance($invoice);
 
             if ((float) $details['amount'] > $balance) {
                 throw ValidationException::withMessages([
@@ -176,20 +201,83 @@ class BillingService
         });
     }
 
+    public function voidInvoice(Invoice $invoice, User $user, string $reason): void
+    {
+        DB::transaction(function () use ($invoice, $user, $reason) {
+            $this->lockInvoice($invoice);
+
+            if ($invoice->voided_at) {
+                throw ValidationException::withMessages(['reason' => 'This invoice is already void.']);
+            }
+
+            if ($this->activePayments($invoice)->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'reason' => 'Void the payments of this invoice first.',
+                ]);
+            }
+
+            $invoice->forceFill($this->voidDetails($user, $reason))->save();
+            Charge::where('invoice_id', $invoice->id)->update(['invoice_id' => null]);
+        });
+    }
+
+    public function voidPayment(Invoice $invoice, Payment $payment, User $user, string $reason): void
+    {
+        DB::transaction(function () use ($invoice, $payment, $user, $reason) {
+            $this->lockInvoice($invoice);
+
+            $isVoided = $invoice->payments()
+                ->whereKey($payment->id)
+                ->whereNull('voided_at')
+                ->update($this->voidDetails($user, $reason));
+
+            if (! $isVoided) {
+                throw ValidationException::withMessages(['reason' => 'This payment is already void.']);
+            }
+        });
+    }
+
+    public function waiveCharge(Charge $charge, User $user, string $reason): void
+    {
+        $isWaived = Charge::whereKey($charge->id)
+            ->whereNull('invoice_id')
+            ->whereNull('waived_at')
+            ->update(['waived_by' => $user->id, 'waived_at' => now(), 'waive_reason' => $reason]);
+
+        if (! $isWaived) {
+            throw ValidationException::withMessages([
+                'reason' => 'This charge is already invoiced or waived.',
+            ]);
+        }
+    }
+
+    public function restoreCharge(Charge $charge): void
+    {
+        Charge::whereKey($charge->id)
+            ->update(['waived_by' => null, 'waived_at' => null, 'waive_reason' => null]);
+    }
+
     /**
      * @return array{
      *     today: string,
      *     not_invoiced_total: float,
      *     unpaid_balance: float,
      *     charges: list<array<string, mixed>>,
+     *     waived_charges: list<array<string, mixed>>,
      *     invoices: list<array<string, mixed>>
      * }
      */
     public function patientSummary(Patient $patient): array
     {
-        $charges = $patient->charges()->whereNull('invoice_id')->latest('date')->latest('id')->get();
+        [$waivedCharges, $charges] = $patient->charges()
+            ->with('waivedBy')
+            ->whereNull('invoice_id')
+            ->latest('date')
+            ->latest('id')
+            ->get()
+            ->partition(fn (Charge $charge) => $charge->waived_at !== null);
         $invoices = $patient->invoices()
-            ->with(['createdBy', 'lines', 'payments.receivedBy'])
+            ->with(['createdBy', 'voidedBy', 'lines', 'payments.receivedBy', 'payments.voidedBy'])
             ->latest('id')
             ->get();
 
@@ -198,15 +286,37 @@ class BillingService
             'unpaid_balance' => round($invoices->sum(fn (Invoice $invoice) => $this->balance($invoice)), 2),
             'invoices' => $invoices->map(fn (Invoice $invoice) => $this->invoiceDetails($invoice))->all(),
             'not_invoiced_total' => round((float) $charges->sum('amount'), 2),
-            'charges' => $charges->map(fn (Charge $charge) => [
-                'id' => $charge->id,
-                'visit_id' => $charge->visit_id,
-                'source' => $charge->source_type,
-                'description' => $charge->description,
-                'amount' => $charge->amount === null ? null : (float) $charge->amount,
-                'date' => $charge->date->toDateString(),
-            ])->all(),
+            'charges' => $charges->map(fn (Charge $charge) => $this->chargeSummary($charge))->values()->all(),
+            'waived_charges' => $waivedCharges->map(fn (Charge $charge) => [
+                ...$this->chargeSummary($charge),
+                'waived' => $this->decision($charge->waivedBy, $charge->waived_at, $charge->waive_reason),
+            ])->values()->all(),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function chargeSummary(Charge $charge): array
+    {
+        return [
+            'id' => $charge->id,
+            'visit_id' => $charge->visit_id,
+            'source' => $charge->source_type,
+            'description' => $charge->description,
+            'amount' => $charge->amount === null ? null : (float) $charge->amount,
+            'date' => $charge->date->toDateString(),
+        ];
+    }
+
+    /** @return array{by: string, at: string, reason: string}|null */
+    private function decision(?User $user, ?CarbonInterface $date, ?string $reason): ?array
+    {
+        return $date ? ['by' => $user->name, 'at' => $date->toISOString(), 'reason' => $reason] : null;
+    }
+
+    /** @return array{voided_by: int, voided_at: CarbonInterface, void_reason: string} */
+    private function voidDetails(User $user, string $reason): array
+    {
+        return ['voided_by' => $user->id, 'voided_at' => now(), 'void_reason' => $reason];
     }
 
     private function nextInvoiceNumber(int $year): string
@@ -222,18 +332,30 @@ class BillingService
     private function lockInvoice(Invoice $invoice): void
     {
         Invoice::whereKey($invoice->id)->update(['updated_at' => now()]);
+        $invoice->refresh();
+    }
+
+    /** @return Collection<int, Payment> */
+    private function activePayments(Invoice $invoice): Collection
+    {
+        return $invoice->payments->whereNull('voided_at');
     }
 
     private function balance(Invoice $invoice): float
     {
-        return round((float) $invoice->total - (float) $invoice->payments->sum('amount'), 2);
+        if ($invoice->voided_at) {
+            return 0;
+        }
+
+        return round((float) $invoice->total - (float) $this->activePayments($invoice)->sum('amount'), 2);
     }
 
     private function status(Invoice $invoice): string
     {
         return match (true) {
+            $invoice->voided_at !== null => 'Void',
             $this->balance($invoice) <= 0 => 'Paid',
-            $invoice->payments->isNotEmpty() => 'Partial',
+            $this->activePayments($invoice)->isNotEmpty() => 'Partial',
             default => 'Unpaid',
         };
     }
@@ -252,6 +374,7 @@ class BillingService
             'total' => (float) $invoice->total,
             'balance' => $this->balance($invoice),
             'created_by' => $invoice->createdBy->name,
+            'voided' => $this->decision($invoice->voidedBy, $invoice->voided_at, $invoice->void_reason),
             'lines' => $invoice->lines->map(fn (InvoiceLine $line) => [
                 'id' => $line->id,
                 'description' => $line->description,
@@ -264,6 +387,7 @@ class BillingService
                 'method' => $payment->method->value,
                 'date' => $payment->date->toDateString(),
                 'received_by' => $payment->receivedBy->name,
+                'voided' => $this->decision($payment->voidedBy, $payment->voided_at, $payment->void_reason),
             ])->all(),
         ];
     }

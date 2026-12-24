@@ -9,11 +9,13 @@ import {
 import type { ElementType } from 'react';
 
 import { useModal } from '@/components/ui/modal';
+import { useToast } from '@/components/ui/toast';
 import type { IConsultation, IPagination } from '@/interfaces';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime, formatPrice } from '@/utils/format';
 
+import { renderInvoiceLock } from '../../render-invoice-lock';
 import { renderOptionalText } from '../../render-optional-text';
 
 type Props = {
@@ -24,6 +26,7 @@ type Props = {
 const ConsultationTab = ({ patientId, visitId }: Props) => {
   const { openAlert } = useModal();
   const { can } = usePermissions();
+  const { toast } = useToast();
   const { consultations } = usePage<{
     consultations: IPagination<IConsultation>;
   }>().props;
@@ -45,6 +48,10 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
       onConfirm: () =>
         router.delete(
           route('patients.consultations.destroy', [patientId, consultation.id]),
+          {
+            preserveScroll: true,
+            onError: ({ invoice }) => toast(invoice, { variant: 'error' }),
+          },
         ),
     });
   };
@@ -151,15 +158,18 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
               showInMenu={false}
             />
           ),
-          can('delete_consultation') && (
-            <GridActionsCellItem
-              key="delete"
-              icon={<Delete sx={{ color: 'error.main' }} />}
-              label={`Delete consultation from ${formatCreatedDateTime(row.created_at)}`}
-              onClick={() => handleDelete(row)}
-              showInMenu={false}
-            />
-          ),
+          can('delete_consultation') &&
+            (row.invoice_lock ? (
+              renderInvoiceLock(row.invoice_lock, toast)
+            ) : (
+              <GridActionsCellItem
+                key="delete"
+                icon={<Delete sx={{ color: 'error.main' }} />}
+                label={`Delete consultation from ${formatCreatedDateTime(row.created_at)}`}
+                onClick={() => handleDelete(row)}
+                showInMenu={false}
+              />
+            )),
         ].filter((action) => action !== false),
     },
   ];

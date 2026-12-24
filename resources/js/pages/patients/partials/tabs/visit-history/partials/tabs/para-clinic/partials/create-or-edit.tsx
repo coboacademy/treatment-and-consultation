@@ -28,6 +28,7 @@ import { setServerErrors } from '@/utils/server-errors';
 
 import DiagnosisField from './diagnosis-field';
 import { fetchParaClinicRequest } from './fetch-para-clinic-request';
+import InvoicedTests from './invoiced-tests';
 
 type Props = {
   requestId?: number;
@@ -64,10 +65,7 @@ const ParaClinicForm = ({
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>(
     requestId ? 'loading' : 'ready',
   );
-  const [owner, setOwner] = useState({
-    patient_id: patientId,
-    visit_id: visitId ?? null,
-  });
+  const [request, setRequest] = useState<IParaClinicRequest | null>(null);
   const [diagnosticTests, setDiagnosticTests] = useState<
     IDiagnosticTestAutocomplete[]
   >([]);
@@ -98,16 +96,13 @@ const ParaClinicForm = ({
     const { signal } = controller;
 
     fetchParaClinicRequest(requestId, signal)
-      .then((request) => {
+      .then((loadedRequest) => {
         if (signal.aborted) {
           return;
         }
 
-        setOwner({
-          patient_id: request.patient_id ?? patientId,
-          visit_id: request.visit_id,
-        });
-        reset(getDefaultParaClinicValues(request));
+        setRequest(loadedRequest);
+        reset(getDefaultParaClinicValues(loadedRequest));
         setLoadState('ready');
       })
       .catch(() => {
@@ -117,15 +112,22 @@ const ParaClinicForm = ({
       });
 
     return () => controller.abort();
-  }, [requestId, patientId, reset, loadState]);
+  }, [requestId, reset, loadState]);
 
+  const invoiceLock = request?.invoice_lock;
   const selectedTestIds = useWatch({ control, name: 'diagnostic_test_ids' });
   const totalFee = diagnosticTests
     .filter(({ value }) => selectedTestIds.includes(value))
     .reduce((sum, { price }) => sum + price, 0);
 
   const onSubmit = handleSubmit((data) => {
-    const payload = { ...owner, ...data, tests: data.diagnostic_test_ids };
+    const { diagnostic_test_ids, ...details } = data;
+    const payload = {
+      ...details,
+      patient_id: request?.patient_id ?? patientId,
+      visit_id: request ? request.visit_id : (visitId ?? null),
+      ...(invoiceLock ? {} : { tests: diagnostic_test_ids }),
+    };
     const visitOptions = {
       onStart: () => setIsProcessing(true),
       onSuccess: () => {
@@ -205,34 +207,42 @@ const ParaClinicForm = ({
             name="notes"
             placeholder="Enter any additional notes"
           />
-          <MultiAutocomplete
-            control={control}
-            name="diagnostic_test_ids"
-            label="Diagnostic Tests"
-            options={diagnosticTests}
-            rules={{ required: 'Please select at least one test' }}
-            renderOption={({ key, ...optionProps }, test, { selected }) => {
-              const SelectionIcon = selected ? CheckBox : CheckBoxOutlineBlank;
+          {request && invoiceLock ? (
+            <InvoicedTests request={request} message={invoiceLock} />
+          ) : (
+            <>
+              <MultiAutocomplete
+                control={control}
+                name="diagnostic_test_ids"
+                label="Diagnostic Tests"
+                options={diagnosticTests}
+                rules={{ required: 'Please select at least one test' }}
+                renderOption={({ key, ...optionProps }, test, { selected }) => {
+                  const SelectionIcon = selected
+                    ? CheckBox
+                    : CheckBoxOutlineBlank;
 
-              return (
-                <li key={key} {...optionProps}>
-                  <SelectionIcon
-                    fontSize="small"
-                    sx={{
-                      mr: 1,
-                      p: 1,
-                      boxSizing: 'content-box',
-                    }}
-                  />
-                  {getTestLabel(test)}
-                </li>
-              );
-            }}
-            getOptionLabel={getTestLabel}
-          />
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            Total: {formatPrice(totalFee)}
-          </Typography>
+                  return (
+                    <li key={key} {...optionProps}>
+                      <SelectionIcon
+                        fontSize="small"
+                        sx={{
+                          mr: 1,
+                          p: 1,
+                          boxSizing: 'content-box',
+                        }}
+                      />
+                      {getTestLabel(test)}
+                    </li>
+                  );
+                }}
+                getOptionLabel={getTestLabel}
+              />
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Total: {formatPrice(totalFee)}
+              </Typography>
+            </>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>

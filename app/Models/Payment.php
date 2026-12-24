@@ -22,6 +22,7 @@ class Payment extends Model
             'amount' => 'decimal:2',
             'method' => PaymentMethod::class,
             'date' => 'date:Y-m-d',
+            'voided_at' => 'datetime',
         ];
     }
 
@@ -29,5 +30,11 @@ class Payment extends Model
     public function receivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function voidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'voided_by');
     }
 }

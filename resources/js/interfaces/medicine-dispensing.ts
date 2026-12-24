@@ -5,6 +5,7 @@ export interface IMedicineDispensing {
   unit: string | null;
   visit: { id: number; type: string; created_at: string } | null;
   notes: string | null;
+  invoice_lock: string | null;
   dispensed_by: string | null;
   dispensed_at: string;
 }

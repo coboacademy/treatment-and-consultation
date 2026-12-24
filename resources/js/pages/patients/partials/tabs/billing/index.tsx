@@ -19,35 +19,53 @@ import { usePermissions } from '@/hooks/use-permissions';
 import type { ICharge, IPatientBilling } from '@/interfaces';
 import { formatDate, formatPrice } from '@/utils/format';
 
+import { CHARGE_SOURCES } from './partials/billing-options';
 import InvoiceDetails from './partials/invoice-details';
 import InvoiceForm from './partials/invoice-form';
 import InvoiceTable from './partials/invoice-table';
+import ReasonForm from './partials/reason-form';
+import WaivedChargeTable from './partials/waived-charge-table';
 
 type Props = {
   patientId: number;
 };
 
-const CHARGE_SOURCES: Record<ICharge['source'], string> = {
-  consultation: 'Consultation',
-  medicine_dispensing: 'Dispensing',
-  para_clinic_request: 'Para clinic',
-  vaccine_course_dose: 'Vaccination',
-};
-
 const PatientBillingTab = ({ patientId }: Props) => {
-  const { charges, invoices, not_invoiced_total, today, unpaid_balance } =
-    usePage<{ patientBilling: IPatientBilling }>().props.patientBilling;
+  const {
+    charges,
+    invoices,
+    not_invoiced_total,
+    today,
+    unpaid_balance,
+    waived_charges,
+  } = usePage<{ patientBilling: IPatientBilling }>().props.patientBilling;
   const { can } = usePermissions();
   const { openModal } = useModal();
   const [openInvoiceId, setOpenInvoiceId] = useState<number | null>(null);
   const openInvoice = invoices.find(({ id }) => id === openInvoiceId);
   const canUpdateBilling = can('update_billing');
+  const canVoidBilling = can('void_billing');
   const canViewVisits = can('view_visit');
 
   const openInvoiceForm = () => {
     openModal({
       title: 'New Invoice',
       content: <InvoiceForm patientId={patientId} charges={charges} />,
+      config: { preventClickAway: true, maxWidth: 'sm' },
+    });
+  };
+
+  const openWaiveForm = (charge: ICharge) => {
+    openModal({
+      title: `Waive ${charge.description}`,
+      content: (
+        <ReasonForm
+          method="post"
+          url={route('patients.charges.waiver.store', [patientId, charge.id])}
+          description="This charge will not be collected and cannot be invoiced. You can bring it back later."
+          submitLabel="Waive charge"
+        />
+      ),
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
@@ -59,6 +77,7 @@ const PatientBillingTab = ({ patientId }: Props) => {
         invoice={openInvoice}
         today={today}
         canUpdateBilling={canUpdateBilling}
+        canVoidBilling={canVoidBilling}
         onBack={() => setOpenInvoiceId(null)}
       />
     );
@@ -134,6 +153,7 @@ const PatientBillingTab = ({ patientId }: Props) => {
                 <TableCell>Description</TableCell>
                 <TableCell align="right">Amount</TableCell>
                 {canViewVisits && <TableCell>Visit</TableCell>}
+                {canVoidBilling && <TableCell>Action</TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -173,11 +193,40 @@ const PatientBillingTab = ({ patientId }: Props) => {
                       )}
                     </TableCell>
                   )}
+                  {canVoidBilling && (
+                    <TableCell>
+                      <Button
+                        size="small"
+                        aria-label={`Waive ${charge.description}`}
+                        onClick={() => openWaiveForm(charge)}
+                      >
+                        Waive
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
+      )}
+
+      {waived_charges.length > 0 && (
+        <>
+          <Typography
+            id="waived-heading"
+            variant="h6"
+            component="h2"
+            sx={{ mt: 2 }}
+          >
+            Waived Charges
+          </Typography>
+          <WaivedChargeTable
+            patientId={patientId}
+            charges={waived_charges}
+            canVoid={canVoidBilling}
+          />
+        </>
       )}
 
       <Stack

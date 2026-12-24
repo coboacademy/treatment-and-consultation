@@ -1,6 +1,20 @@
-import type { IOption, PaymentMethod } from '@/interfaces';
+import type { ICharge, IOption, PaymentMethod } from '@/interfaces';
 
-export const BILLING_RELOAD_PROPS = ['patientBilling', 'errors', 'flash'];
+export const BILLING_RELOAD_PROPS = [
+  'patientBilling',
+  'consultations',
+  'paraClinicRequests',
+  'dispensings',
+  'errors',
+  'flash',
+];
+
+export const CHARGE_SOURCES: Record<ICharge['source'], string> = {
+  consultation: 'Consultation',
+  medicine_dispensing: 'Dispensing',
+  para_clinic_request: 'Para clinic',
+  vaccine_course_dose: 'Vaccination',
+};
 
 export const PAYMENT_METHODS: Record<PaymentMethod, string> = {
   cash: 'Cash',

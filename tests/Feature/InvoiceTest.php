@@ -150,7 +150,7 @@ class InvoiceTest extends TestCase
         $this->assertSame('INV-2026-00001', Invoice::sole()->number);
     }
 
-    public function test_changing_or_deleting_a_service_leaves_its_invoiced_charge_alone(): void
+    public function test_changing_a_service_leaves_its_invoiced_charge_alone(): void
     {
         $visit = $this->patient->visits()->create(['type' => 'OPD', 'status' => 'active']);
         $consultation = $this->patient->consultations()->create([
@@ -162,7 +162,6 @@ class InvoiceTest extends TestCase
 
         $consultation->update(['fee' => 50]);
         $billing->syncCharge($consultation, 20);
-        $billing->removeCharge($consultation);
 
         $this->assertSame('20.00', Charge::sole()->amount);
     }

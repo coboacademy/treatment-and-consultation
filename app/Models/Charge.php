@@ -23,6 +23,7 @@ class Charge extends Model
         return [
             'amount' => 'decimal:2',
             'date' => 'date:Y-m-d',
+            'waived_at' => 'datetime',
         ];
     }
 
@@ -36,6 +37,18 @@ class Charge extends Model
     public function visit(): BelongsTo
     {
         return $this->belongsTo(Visit::class);
+    }
+
+    /** @return BelongsTo<Invoice, $this> */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function waivedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'waived_by');
     }
 
     /** @return MorphTo<Model, $this> */

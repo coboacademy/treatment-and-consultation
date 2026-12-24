@@ -7,6 +7,7 @@ use App\Models\MedicineDispensing;
 use App\Models\Patient;
 use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MedicineDispensingController extends Controller
@@ -36,12 +37,12 @@ class MedicineDispensingController extends Controller
         return back()->with('success', 'Medicine dispensed successfully');
     }
 
-    public function destroy(Patient $patient, MedicineDispensing $medicineDispensing): RedirectResponse
+    public function destroy(Request $request, Patient $patient, MedicineDispensing $medicineDispensing): RedirectResponse
     {
         abort_if($medicineDispensing->patient_id !== $patient->id, 404);
 
-        DB::transaction(function () use ($medicineDispensing) {
-            $this->billing->removeCharge($medicineDispensing);
+        DB::transaction(function () use ($request, $medicineDispensing) {
+            $this->billing->removeCharge($medicineDispensing, $request->user());
             $medicineDispensing->delete();
         });
 

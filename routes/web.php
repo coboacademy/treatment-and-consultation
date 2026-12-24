@@ -3,12 +3,14 @@
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AutocompleteController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ChargeWaiverController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosticTestController;
 use App\Http\Controllers\GazetteerController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoiceVoidController;
 use App\Http\Controllers\MedicalHistoryController;
 use App\Http\Controllers\MedicationAdministrationController;
 use App\Http\Controllers\MedicationOrderController;
@@ -20,6 +22,7 @@ use App\Http\Controllers\ParaClinicRequestController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentVoidController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
@@ -140,6 +143,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('patients/{patient}/invoices', [InvoiceController::class, 'store'])->name('patients.invoices.store')->can('update_billing');
     Route::post('patients/{patient}/invoices/{invoice}/payments', [PaymentController::class, 'store'])->name('patients.invoices.payments.store')->can('update_billing');
+    Route::patch('patients/{patient}/invoices/{invoice}/void', InvoiceVoidController::class)->name('patients.invoices.void')->can('void_billing');
+    Route::patch('patients/{patient}/invoices/{invoice}/payments/{payment}/void', PaymentVoidController::class)->name('patients.invoices.payments.void')->can('void_billing');
+    Route::post('patients/{patient}/charges/{charge}/waiver', [ChargeWaiverController::class, 'store'])->name('patients.charges.waiver.store')->can('void_billing');
+    Route::delete('patients/{patient}/charges/{charge}/waiver', [ChargeWaiverController::class, 'destroy'])->name('patients.charges.waiver.destroy')->can('void_billing');
 
     Route::post('patients/{patient}/visits', [VisitController::class, 'store'])->name('patients.visits.store')->can('create_visit');
 

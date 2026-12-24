@@ -24,9 +24,10 @@ import ConsultationSection from './consultation-section';
 
 type Props = {
   control: Control<IConsultationFormData>;
+  invoiceLock?: string | null;
 };
 
-const ConsultationForm = ({ control }: Props) => {
+const ConsultationForm = ({ control, invoiceLock }: Props) => {
   return (
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 2 }}>
@@ -162,10 +163,12 @@ const ConsultationForm = ({ control }: Props) => {
         />
       </Grid>
 
-      <Grid size={{ xs: 12, md: 2 }}>
+      <Grid size={{ xs: 12, md: invoiceLock ? 6 : 2 }}>
         <NumberInput
           control={control}
           name="fee"
+          disabled={!!invoiceLock}
+          helperText={invoiceLock}
           label="Fee ($)"
           placeholder="0.00"
           slotProps={{ htmlInput: { min: 0, step: '0.01' } }}

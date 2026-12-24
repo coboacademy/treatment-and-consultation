@@ -24,6 +24,7 @@ class Invoice extends Model
             'date' => 'date:Y-m-d',
             'discount' => 'decimal:2',
             'total' => 'decimal:2',
+            'voided_at' => 'datetime',
         ];
     }
 
@@ -37,6 +38,12 @@ class Invoice extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function voidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'voided_by');
     }
 
     /** @return HasMany<InvoiceLine, $this> */

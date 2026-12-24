@@ -8,6 +8,7 @@ import {
 } from '@mui/x-data-grid';
 
 import { useModal } from '@/components/ui/modal';
+import { useToast } from '@/components/ui/toast';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type {
@@ -17,6 +18,7 @@ import type {
 } from '@/interfaces';
 import { formatCreatedDateTime, formatDate } from '@/utils/format';
 
+import { renderInvoiceLock } from '../../render-invoice-lock';
 import MedicineDispensingForm from './partials/medicine-dispensing-form';
 
 type Props = {
@@ -37,6 +39,7 @@ const renderOptionalText = (value: string | null) =>
 const DispensingTab = ({ patientId, visitId }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
+  const { toast } = useToast();
   const { dispensings, medicines } = usePage<{
     dispensings: IPagination<IMedicineDispensing>;
     medicines: IMedicineOption[];
@@ -74,6 +77,10 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       onConfirm: () =>
         router.delete(
           route('patients.dispensings.destroy', [patientId, dispensing.id]),
+          {
+            preserveScroll: true,
+            onError: ({ invoice }) => toast(invoice, { variant: 'error' }),
+          },
         ),
     });
   };
@@ -141,13 +148,17 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       getActions: ({ row }) =>
         can('delete_dispensing')
           ? [
-            <GridActionsCellItem
-              key="delete"
-              icon={<Delete sx={{ color: 'error.main' }} />}
-              label={`Delete dispensing of ${row.medicine?.name ?? 'medicine'}`}
-              onClick={() => handleDelete(row)}
-              showInMenu={false}
-            />,
+            row.invoice_lock ? (
+              renderInvoiceLock(row.invoice_lock, toast)
+            ) : (
+              <GridActionsCellItem
+                key="delete"
+                icon={<Delete sx={{ color: 'error.main' }} />}
+                label={`Delete dispensing of ${row.medicine?.name ?? 'medicine'}`}
+                onClick={() => handleDelete(row)}
+                showInMenu={false}
+              />
+            ),
           ]
           : [],
     },

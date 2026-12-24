@@ -64,6 +64,7 @@ export const PAYMENT_STATUS: Record<string, StatusBadge> = {
   Unpaid: { label: 'Unpaid', sx: error },
   Partial: { label: 'Partial', sx: warning },
   Paid: { label: 'Paid', sx: success },
+  Void: { label: 'Void', sx: neutral },
 };
 
 export const VACCINATION_STATUS = {

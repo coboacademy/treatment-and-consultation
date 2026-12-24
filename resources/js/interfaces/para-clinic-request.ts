@@ -28,6 +28,7 @@ export interface IParaClinicRequest {
   payment_status: string;
   payment_date: string | null;
   tests: IParaClinicRequestTest[];
+  invoice_lock: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;

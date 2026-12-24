@@ -6,6 +6,7 @@ use App\Http\Requests\StoreConsultationRequest;
 use App\Http\Requests\UpdateConsultationRequest;
 use App\Models\Consultation;
 use App\Models\Patient;
+use App\Models\User;
 use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,10 +18,10 @@ class ConsultationController extends Controller
 {
     public function __construct(private readonly BillingService $billing) {}
 
-    public function index(Patient $patient): Response
+    public function index(Request $request, Patient $patient): Response
     {
         $consultations = $patient->consultations()
-            ->with('createdBy')
+            ->with(['createdBy', 'charge.invoice'])
             ->latest()
             ->paginate(10)
             ->withQueryString()
@@ -32,6 +33,7 @@ class ConsultationController extends Controller
                 'fee' => $consultation->fee ? (float) $consultation->fee : null,
                 'created_by' => $consultation->createdBy?->name,
                 'created_at' => $consultation->created_at,
+                'invoice_lock' => $consultation->invoiceLock($request->user()),
             ]);
 
         return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/index', [
@@ -76,23 +78,23 @@ class ConsultationController extends Controller
         ])->with('success', 'Consultation created successfully');
     }
 
-    public function show(Patient $patient, Consultation $consultation): Response
+    public function show(Request $request, Patient $patient, Consultation $consultation): Response
     {
         abort_unless($consultation->patient_id === $patient->id, 404);
 
         return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/show', [
             'patient' => $patient,
-            'consultation' => $this->getConsultationData($consultation),
+            'consultation' => $this->getConsultationData($consultation, $request->user()),
         ]);
     }
 
-    public function edit(Patient $patient, Consultation $consultation): Response
+    public function edit(Request $request, Patient $patient, Consultation $consultation): Response
     {
         abort_unless($consultation->patient_id === $patient->id, 404);
 
         return Inertia::render('patients/partials/tabs/visit-history/partials/tabs/consultation/edit', [
             'patient' => $patient,
-            'consultation' => $this->getConsultationData($consultation),
+            'consultation' => $this->getConsultationData($consultation, $request->user()),
         ]);
     }
 
@@ -102,7 +104,13 @@ class ConsultationController extends Controller
 
         DB::transaction(function () use ($request, $consultation) {
             $previousFee = (float) $consultation->fee;
-            $consultation->update($request->validated());
+            $consultation->fill($request->validated());
+
+            if ($consultation->isDirty('fee')) {
+                $this->billing->ensureNotInvoiced($consultation, $request->user(), 'fee');
+            }
+
+            $consultation->save();
 
             $this->billing->syncCharge($consultation, $previousFee);
         });
@@ -114,12 +122,12 @@ class ConsultationController extends Controller
         ])->with('success', 'Consultation updated successfully');
     }
 
-    public function destroy(Patient $patient, Consultation $consultation): RedirectResponse
+    public function destroy(Request $request, Patient $patient, Consultation $consultation): RedirectResponse
     {
         abort_unless($consultation->patient_id === $patient->id, 404);
 
-        DB::transaction(function () use ($consultation) {
-            $this->billing->removeCharge($consultation);
+        DB::transaction(function () use ($request, $consultation) {
+            $this->billing->removeCharge($consultation, $request->user());
             $consultation->delete();
         });
 
@@ -127,9 +135,9 @@ class ConsultationController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function getConsultationData(Consultation $consultation): array
+    private function getConsultationData(Consultation $consultation, User $user): array
     {
-        $consultation->load('createdBy');
+        $consultation->load(['createdBy', 'charge.invoice']);
 
         return [
             'id' => $consultation->id,
@@ -166,6 +174,7 @@ class ConsultationController extends Controller
             'fee' => $consultation->fee ? (float) $consultation->fee : null,
             'created_by' => $consultation->createdBy?->name,
             'created_at' => $consultation->created_at,
+            'invoice_lock' => $consultation->invoiceLock($user),
         ];
     }
 }

@@ -162,7 +162,10 @@ const ConsultationPage = ({
                 {errors.root.message}
               </Alert>
             )}
-            <ConsultationForm control={control} />
+            <ConsultationForm
+              control={control}
+              invoiceLock={consultation?.invoice_lock}
+            />
             <Stack
               direction="row"
               sx={{ justifyContent: 'flex-end', gap: 1, mt: 3 }}

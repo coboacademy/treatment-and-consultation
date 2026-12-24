@@ -32,6 +32,7 @@ export type Permission =
   | 'delete_attachment'
   | 'view_billing'
   | 'update_billing'
+  | 'void_billing'
   | 'view_medication_order'
   | 'create_medication_order'
   | 'update_medication_order'

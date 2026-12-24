@@ -15,6 +15,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IParaClinicRequest } from '@/interfaces';
 import { formatPrice } from '@/utils/format';
 
+import { renderInvoiceLock } from '../../render-invoice-lock';
 import { renderOptionalText } from '../../render-optional-text';
 import ParaClinicForm from './partials/create-or-edit';
 import { getRequestDetails, getStatusConfirmation } from './partials/status';
@@ -77,7 +78,10 @@ const ParaClinicTab = ({ patientId, selectedVisitId }: Props) => {
       variant: 'danger',
       confirmLabel: 'Delete request',
       onConfirm: () =>
-        router.delete(route('para-clinic-requests.destroy', request.id)),
+        router.delete(route('para-clinic-requests.destroy', request.id), {
+          preserveScroll: true,
+          onError: ({ invoice }) => toast(invoice, { variant: 'error' }),
+        }),
     });
   };
 
@@ -187,15 +191,18 @@ const ParaClinicTab = ({ patientId, selectedVisitId }: Props) => {
               showInMenu={false}
             />
           ),
-          can('delete_para_clinic_request') && (
-            <GridActionsCellItem
-              key="delete"
-              icon={<Delete sx={{ color: 'error.main' }} />}
-              label={`Delete ${row.request_number}`}
-              onClick={() => handleDelete(row)}
-              showInMenu={false}
-            />
-          ),
+          can('delete_para_clinic_request') &&
+            (row.invoice_lock ? (
+              renderInvoiceLock(row.invoice_lock, toast)
+            ) : (
+              <GridActionsCellItem
+                key="delete"
+                icon={<Delete sx={{ color: 'error.main' }} />}
+                label={`Delete ${row.request_number}`}
+                onClick={() => handleDelete(row)}
+                showInMenu={false}
+              />
+            )),
         ].filter((action) => action !== false),
     },
   ];
