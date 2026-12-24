@@ -447,8 +447,12 @@ const theme = createTheme({
         root: {
           ...formControl,
           minHeight: 38,
-          padding: '0 12px',
+          padding: '0 4px 0 12px',
           'label + &': { marginTop: 0 },
+          '& .MuiPickersInputBase-sectionsContainer': { padding: 0 },
+          '& .MuiInputAdornment-positionEnd .MuiIconButton-root': {
+            padding: 4,
+          },
           'label[data-shrink=false] + & .MuiPickersInputBase-sectionsContainer':
             { opacity: 0.5 },
         },
