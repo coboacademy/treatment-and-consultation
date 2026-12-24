@@ -1,7 +1,7 @@
 # Agent Guide: Laravel + Inertia React + MUI Clinic App
 
 ## Stack
-Clinic management app. Laravel 13 / PHP 8.4, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, maatwebsite/excel, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `doc/dev.md`.
+Clinic management app. Laravel 13 / PHP 8.5, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, openspout/openspout, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `doc/dev.md`.
 
 ## Precedence
 User request > explicit rules in this file (especially Never) > matched skill > nearest sibling files.

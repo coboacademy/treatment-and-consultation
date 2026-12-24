@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Imports\GazetteerImport;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Maatwebsite\Excel\Facades\Excel;
+use Throwable;
 
 class ImportGazetteer extends Command
 {
@@ -13,7 +13,7 @@ class ImportGazetteer extends Command
 
     protected $description = 'Import gazetteer spreadsheets from storage/app/gazetteer';
 
-    public function handle(): int
+    public function handle(GazetteerImport $import): int
     {
         $path = storage_path('app/gazetteer');
 
@@ -23,17 +23,26 @@ class ImportGazetteer extends Command
             return self::FAILURE;
         }
 
-        $files = File::files($path);
+        $failed = false;
 
-        foreach ($files as $file) {
+        foreach (File::files($path) as $file) {
+            if (strtolower($file->getExtension()) !== 'xlsx') {
+                continue;
+            }
+
             try {
                 $this->info('Importing: '.$file->getFilename());
 
-                Excel::import(new GazetteerImport, $file->getPathname());
-            } catch (\Throwable $throwable) {
+                $import->import($file->getPathname());
+            } catch (Throwable $throwable) {
+                $failed = true;
                 $this->error('Failed: '.$file->getFilename());
                 $this->error($throwable->getMessage());
             }
+        }
+
+        if ($failed) {
+            return self::FAILURE;
         }
 
         $this->info('All gazetteer files imported successfully.');

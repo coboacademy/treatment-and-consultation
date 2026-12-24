@@ -3,23 +3,46 @@
 namespace App\Imports;
 
 use App\Models\Gazetteer;
-use Maatwebsite\Excel\Concerns\ToModel;
+use Illuminate\Support\Facades\DB;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Reader\XLSX\Reader;
+use UnexpectedValueException;
 
-class GazetteerImport implements ToModel
+class GazetteerImport
 {
-    /**
-     * @param  array<int, mixed>  $row
-     */
-    public function model(array $row): ?Gazetteer
+    public function import(string $path): void
     {
-        return Gazetteer::firstOrCreate(
+        $reader = new Reader;
+        $reader->open($path);
+
+        try {
+            DB::transaction(function () use ($reader): void {
+                foreach ($reader->getSheetIterator() as $sheet) {
+                    foreach ($sheet->getRowIterator() as $number => $row) {
+                        $this->importRow($row, $number);
+                    }
+                }
+            });
+        } finally {
+            $reader->close();
+        }
+    }
+
+    private function importRow(Row $row, int $number): void
+    {
+        $values = $row->toArray();
+
+        if (blank($values[0] ?? null) || ! ctype_digit((string) ($values[1] ?? ''))
+            || blank($values[2] ?? null) || blank($values[3] ?? null)) {
+            throw new UnexpectedValueException("Invalid gazetteer data on row {$number}.");
+        }
+
+        Gazetteer::firstOrCreate(
+            ['code' => $values[1]],
             [
-                'code' => $row[1],
-            ],
-            [
-                'type' => $row[0],
-                'name_in_khmer' => $row[2],
-                'name_in_latin' => $row[3],
+                'type' => $values[0],
+                'name_in_khmer' => $values[2],
+                'name_in_latin' => $values[3],
             ],
         );
     }

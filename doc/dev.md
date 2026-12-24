@@ -3,7 +3,7 @@
 Clinic management app built with Laravel 13, Inertia 3, React 19, TypeScript, MUI 9 and React Hook Form.
 
 ## Requirements
-PHP 8.4+, Composer, Node.js with npm, `sqlite3`.
+PHP 8.5 (8.4 also supported) with XML, ZIP, mbstring and SQLite extensions, Composer, Node.js with npm, `sqlite3`.
 
 ## Setup
 ```bash
@@ -22,7 +22,7 @@ npm run build
 ```
 There is no registration page. `php artisan db:seed` creates the development admin accounts and the starting settings data; see `database/seeders/DatabaseSeeder.php`. Never run it on a live database.
 
-Patient addresses need the gazetteer: put the spreadsheets in `storage/app/gazetteer` and run `php artisan app:import-gazetteer`.
+Patient addresses need the gazetteer: put the headerless `.xlsx` files (type, code, Khmer name, Latin name) in `storage/app/gazetteer` and run `php artisan app:import-gazetteer`.
 
 ## Run
 ```bash
