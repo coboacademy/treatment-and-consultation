@@ -2,28 +2,32 @@ import type { ChipProps } from '@mui/material';
 import type { AlertDetail, AlertProps } from '@/components/ui/modal/alert';
 import type { IParaClinicRequest } from '@/interfaces';
 
-export type StatusColor = ChipProps['color'];
-
-export const STATUS_OPTIONS: Record<string, string> = {
+const STATUS_LABELS: Record<string, string> = {
   pending: 'Pending',
   requested: 'Requested',
   completed: 'Completed',
   cancelled: 'Cancelled',
 };
 
-export const STATUS_COLORS: Record<string, StatusColor> = {
+const STATUS_COLORS: Record<string, ChipProps['color']> = {
   pending: 'warning',
   requested: 'info',
   completed: 'success',
   cancelled: 'error',
 };
 
-export const STATUS_TRANSITIONS: Record<string, string[]> = {
+const STATUS_TRANSITIONS: Record<string, string[]> = {
   pending: ['requested', 'cancelled'],
   requested: ['completed', 'cancelled'],
   completed: [],
   cancelled: [],
 };
+
+export const getStatusLabel = (status: string) =>
+  STATUS_LABELS[status] ?? status;
+
+export const getStatusColor = (status: string) =>
+  STATUS_COLORS[status] ?? 'default';
 
 export const getStatusTransitions = (status: string): string[] =>
   STATUS_TRANSITIONS[status] ?? [];

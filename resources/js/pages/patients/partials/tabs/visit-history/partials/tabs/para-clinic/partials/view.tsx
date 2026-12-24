@@ -1,63 +1,63 @@
-import { useEffect, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { CancelOutlined, CheckCircleOutlined } from '@mui/icons-material';
 import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   DialogContent,
   Stack,
-  CircularProgress,
   Typography,
 } from '@mui/material';
-import { CheckCircleOutlined, CancelOutlined } from '@mui/icons-material';
-import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
-import { useToast } from '@/components/ui/toast';
 import { useModal } from '@/components/ui/modal';
-import { type IParaClinicRequest } from '@/interfaces';
+import { useToast } from '@/components/ui/toast';
+import type { IParaClinicRequest } from '@/interfaces';
+import { formatPrice } from '@/utils/format';
+
+import { fetchParaClinicRequest } from './fetch-para-clinic-request';
 import {
-  STATUS_COLORS,
-  STATUS_OPTIONS,
   getPrimaryNextStatus,
+  getStatusColor,
   getStatusConfirmation,
+  getStatusLabel,
   getStatusTransitions,
-} from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
+} from './status';
 
 type Props = {
   requestId: number;
   canUpdate: boolean;
 };
+
 const ParaClinicView = ({ requestId, canUpdate }: Props) => {
   const [data, setData] = useState<IParaClinicRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const { toast } = useToast();
   const { openAlert } = useModal();
+
   useEffect(() => {
     const controller = new AbortController();
-    setIsLoading(true);
-    fetch(route('para-clinic-requests.show', requestId), {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error('Failed to load');
-        }
+    const { signal } = controller;
 
-        return res.json();
-      })
+    fetchParaClinicRequest(requestId, signal)
       .then(setData)
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
+      .catch(() => {
+        if (!signal.aborted) {
           toast('Failed to load the request details.', { variant: 'error' });
         }
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        if (!signal.aborted) {
+          setIsLoading(false);
+        }
+      });
 
     return () => controller.abort();
   }, [requestId, toast]);
+
   const applyStatus = (status: string) => {
-    setIsUpdating(true);
     router.patch(
       route('para-clinic-requests.update-status', requestId),
       { status },
@@ -65,6 +65,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
         preserveScroll: true,
         preserveState: true,
         only: ['paraClinicRequests'],
+        onStart: () => setIsUpdating(true),
         onSuccess: () => {
           setData((current) => (current ? { ...current, status } : current));
         },
@@ -75,6 +76,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
       },
     );
   };
+
   const changeStatus = (status: string) => {
     if (!data) {
       return;
@@ -110,7 +112,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
 
   const tests = data.tests ?? [];
   const totalFee =
-    tests.reduce((sum, t) => sum + (t.price ?? 0), 0) || (data.fee ?? 0);
+    tests.reduce((sum, { price }) => sum + (price ?? 0), 0) || (data.fee ?? 0);
   const nextStatus = canUpdate ? getPrimaryNextStatus(data.status) : null;
   const canCancel =
     canUpdate && getStatusTransitions(data.status).includes('cancelled');
@@ -128,12 +130,8 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
         >
           <Chip
             size="small"
-            label={
-              STATUS_OPTIONS[data.status]
-                ? STATUS_OPTIONS[data.status]
-                : data.status
-            }
-            color={STATUS_COLORS[data.status] ?? 'default'}
+            label={getStatusLabel(data.status)}
+            color={getStatusColor(data.status)}
             sx={{ fontWeight: 500 }}
           />
           {(nextStatus || canCancel) && (
@@ -146,7 +144,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
                   startIcon={<CheckCircleOutlined sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus(nextStatus)}
                 >
-                  {`Mark as ${STATUS_OPTIONS[nextStatus] ?? nextStatus}`}
+                  Mark as {getStatusLabel(nextStatus)}
                 </Button>
               )}
               {canCancel && (
@@ -158,7 +156,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
                   startIcon={<CancelOutlined sx={{ fontSize: 16 }} />}
                   onClick={() => changeStatus('cancelled')}
                 >
-                  Cancelled
+                  Cancel request
                 </Button>
               )}
             </Stack>
@@ -192,7 +190,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
                 {tests.map((test) => (
                   <li key={test.id}>
                     <Typography variant="body1" color="text.primary">
-                      {test.test_name} ${test.price?.toFixed(2) ?? '0.00'}
+                      {test.test_name} {formatPrice(test.price ?? 0)}
                     </Typography>
                   </li>
                 ))}
@@ -207,7 +205,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
           variant="subtitle1"
           sx={{ pt: 1, borderTop: 1, borderColor: 'divider', fontWeight: 600 }}
         >
-          {`Total: $${totalFee.toFixed(2)}`}
+          Total: {formatPrice(totalFee)}
         </Typography>
       </Stack>
     </DialogContent>

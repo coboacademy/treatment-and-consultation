@@ -1,126 +1,43 @@
 import { router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import { Delete, Add, Visibility, Edit } from '@mui/icons-material';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
-  type GridColDef,
-  type GridRenderCellParams,
   GridActionsCellItem,
+  type GridColDef,
 } from '@mui/x-data-grid';
-import {
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Menu,
-  MenuItem,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { useState } from 'react';
 
 import { useModal } from '@/components/ui/modal';
-import { type IParaClinicRequest } from '@/interfaces';
+import { useToast } from '@/components/ui/toast';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import ParaClinicForm from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/create-or-edit';
-import ParaClinicView from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/view';
-import {
-  STATUS_COLORS,
-  STATUS_OPTIONS,
-  getRequestDetails,
-  getStatusConfirmation,
-  getStatusTransitions,
-} from '@/pages/patients/partials/tabs/visit-history/partials/tabs/para-clinic/partials/status';
-import { useToast } from '@/components/ui/toast';
+import type { IPagination, IParaClinicRequest } from '@/interfaces';
+import { formatPrice } from '@/utils/format';
 
-const StatusCell = ({
-  request,
-  isUpdating,
-  canUpdate,
-  onChange,
-}: {
-  request: IParaClinicRequest;
-  isUpdating: boolean;
-  canUpdate: boolean;
-  onChange: (request: IParaClinicRequest, status: string) => void;
-}) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const transitions = canUpdate ? getStatusTransitions(request.status) : [];
-  const label = STATUS_OPTIONS[request.status]
-    ? STATUS_OPTIONS[request.status]
-    : request.status;
+import { renderOptionalText } from '../../render-optional-text';
+import ParaClinicForm from './partials/create-or-edit';
+import { getRequestDetails, getStatusConfirmation } from './partials/status';
+import StatusCell from './partials/status-cell';
+import ParaClinicView from './partials/view';
 
-  return (
-    <>
-      <Tooltip title={transitions.length > 0 ? 'Change status' : ''}>
-        <span>
-          <Chip
-            size="small"
-            label={label}
-            color={STATUS_COLORS[request.status] ?? 'default'}
-            onClick={
-              transitions.length > 0
-                ? (event) => setAnchorEl(event.currentTarget)
-                : undefined
-            }
-            disabled={isUpdating}
-            sx={{ cursor: transitions.length > 0 ? 'pointer' : 'default' }}
-          />
-        </span>
-      </Tooltip>
-      {isUpdating && <CircularProgress size={14} sx={{ ml: 1 }} />}
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-      >
-        {transitions.map((status) => (
-          <MenuItem
-            key={status}
-            onClick={() => {
-              setAnchorEl(null);
-              onChange(request, status);
-            }}
-            sx={{
-              color: status === 'cancelled' ? 'error.main' : 'text.primary',
-            }}
-          >
-            {STATUS_OPTIONS[status] ?? status}
-          </MenuItem>
-        ))}
-      </Menu>
-    </>
-  );
-};
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
-const ParaClinicByPatientTab = ({
-  patientId,
-  selectedVisitId,
-}: {
+type Props = {
   patientId: number;
   selectedVisitId: number;
-}) => {
+};
+
+const ParaClinicTab = ({ patientId, selectedVisitId }: Props) => {
   const { openAlert, openModal } = useModal();
   const { can } = usePermissions();
   const { toast } = useToast();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const { paraClinicRequests, consultationDiagnoses } = usePage<{
-    paraClinicRequests: PaginatedData<IParaClinicRequest>;
+    paraClinicRequests: IPagination<IParaClinicRequest>;
     consultationDiagnoses: string[];
   }>().props;
   const { data: rows, total, current_page, per_page } = paraClinicRequests;
+
   const applyStatus = (request: IParaClinicRequest, status: string) => {
-    setUpdatingId(request.id);
     router.patch(
       route('para-clinic-requests.update-status', request.id),
       { status },
@@ -128,6 +45,7 @@ const ParaClinicByPatientTab = ({
         preserveScroll: true,
         preserveState: true,
         only: ['paraClinicRequests'],
+        onStart: () => setUpdatingId(request.id),
         onError: () => {
           toast('Failed to update status.', { variant: 'error' });
         },
@@ -135,6 +53,7 @@ const ParaClinicByPatientTab = ({
       },
     );
   };
+
   const handleStatusChange = (request: IParaClinicRequest, status: string) => {
     const confirmation = getStatusConfirmation(request, status);
 
@@ -149,6 +68,7 @@ const ParaClinicByPatientTab = ({
 
     applyStatus(request, status);
   };
+
   const handleDelete = (request: IParaClinicRequest) => {
     openAlert({
       message: `Delete request ${request.request_number}?`,
@@ -160,6 +80,7 @@ const ParaClinicByPatientTab = ({
         router.delete(route('para-clinic-requests.destroy', request.id)),
     });
   };
+
   const handleView = (request: IParaClinicRequest) => {
     openModal({
       title: request.request_number,
@@ -171,12 +92,15 @@ const ParaClinicByPatientTab = ({
       ),
     });
   };
-  const handleEdit = (request: IParaClinicRequest) => {
+
+  const openRequestForm = (request?: IParaClinicRequest) => {
     openModal({
-      title: `Edit ${request.request_number}`,
+      title: request
+        ? `Edit ${request.request_number}`
+        : 'New Para Clinic Request',
       content: (
         <ParaClinicForm
-          requestId={request.id}
+          requestId={request?.id}
           patientId={patientId}
           visitId={selectedVisitId}
           consultationDiagnoses={consultationDiagnoses}
@@ -185,24 +109,13 @@ const ParaClinicByPatientTab = ({
       config: { preventClickAway: true, scroll: 'body' },
     });
   };
-  const openRequestForm = () => {
-    openModal({
-      title: 'New Para Clinic Request',
-      content: (
-        <ParaClinicForm
-          patientId={patientId}
-          visitId={selectedVisitId}
-          consultationDiagnoses={consultationDiagnoses}
-        />
-      ),
-      config: { preventClickAway: true, scroll: 'body' },
-    });
-  };
+
   const handlePaginationModelChange = usePagination({
     route: route('patients.show', patientId),
     extraParams: { section: 'visit-history', tab: 'para-clinic', visit: selectedVisitId },
     only: ['paraClinicRequests'],
   });
+
   const columns: GridColDef<IParaClinicRequest>[] = [
     {
       field: 'request_number',
@@ -233,10 +146,10 @@ const ParaClinicByPatientTab = ({
       headerName: 'Status',
       flex: 1,
       minWidth: 140,
-      renderCell: (params: GridRenderCellParams<IParaClinicRequest>) => (
+      renderCell: ({ row }) => (
         <StatusCell
-          request={params.row}
-          isUpdating={updatingId === params.row.id}
+          request={row}
+          isUpdating={updatingId === row.id}
           canUpdate={can('update_para_clinic_request')}
           onChange={handleStatusChange}
         />
@@ -247,46 +160,39 @@ const ParaClinicByPatientTab = ({
       headerName: 'Fee',
       flex: 1,
       minWidth: 130,
-      valueGetter: (_: never, row: IParaClinicRequest) =>
-        row.fee != null ? `$${row.fee.toFixed(2)}` : null,
-      renderCell: (params: GridRenderCellParams<IParaClinicRequest>) =>
-        params.value ?? (
-          <Box sx={{}}>
-            <Typography component="span" color="text.disabled">
-              &mdash;
-            </Typography>
-          </Box>
-        ),
+      valueGetter: (_value, row) =>
+        row.fee === null ? null : formatPrice(row.fee),
+      renderCell: ({ value }) => renderOptionalText(value),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) =>
+      getActions: ({ row }) =>
         [
           <GridActionsCellItem
-            key={`view-${params.id}`}
+            key="view"
             icon={<Visibility sx={{ color: 'text.secondary' }} />}
-            label="View request"
-            onClick={() => handleView(params.row)}
+            label={`View ${row.request_number}`}
+            onClick={() => handleView(row)}
             showInMenu={false}
           />,
           can('update_para_clinic_request') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
+              key="edit"
               icon={<Edit sx={{ color: 'info.main' }} />}
-              label="Edit request"
-              onClick={() => handleEdit(params.row)}
+              label={`Edit ${row.request_number}`}
+              onClick={() => openRequestForm(row)}
               showInMenu={false}
             />
           ),
           can('delete_para_clinic_request') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
+              key="delete"
               icon={<Delete sx={{ color: 'error.main' }} />}
-              label="Delete request"
-              onClick={() => handleDelete(params.row)}
+              label={`Delete ${row.request_number}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
@@ -309,7 +215,7 @@ const ParaClinicByPatientTab = ({
         </Typography>
         {can('create_para_clinic_request') && (
           <Button
-            onClick={openRequestForm}
+            onClick={() => openRequestForm()}
             variant="contained"
             startIcon={<Add sx={{ fontSize: 16 }} />}
           >
@@ -333,4 +239,4 @@ const ParaClinicByPatientTab = ({
   );
 };
 
-export default ParaClinicByPatientTab;
+export default ParaClinicTab;

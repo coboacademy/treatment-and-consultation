@@ -6,10 +6,6 @@ export interface IParaClinicRequestTest {
   price: number | null;
 }
 
-export interface IParaClinicRequestTestFormData {
-  diagnostic_test_id: number | null;
-}
-
 export interface IParaClinicRequest {
   id: number;
   request_number: string;
@@ -38,14 +34,9 @@ export interface IParaClinicRequest {
 }
 
 export interface IParaClinicRequestFormData {
-  patient_id: number | null;
-  visit_id: number | null;
   request_date: string;
   clinical_reason: string | null;
   provisional_diagnosis: string | null;
   notes: string | null;
-  fee: number | null;
-  payment_status: string;
-  payment_date: string | null;
-  tests: IParaClinicRequestTestFormData[];
+  diagnostic_test_ids: number[];
 }

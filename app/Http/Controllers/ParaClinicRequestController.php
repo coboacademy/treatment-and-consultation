@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreParaClinicRequest;
 use App\Http\Requests\UpdateParaClinicRequest;
+use App\Http\Requests\UpdateParaClinicStatusRequest;
 use App\Models\DiagnosticTest;
 use App\Models\ParaClinicRequest;
+use App\Models\ParaClinicRequestTest;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class ParaClinicRequestController extends Controller
 {
@@ -38,12 +40,12 @@ class ParaClinicRequestController extends Controller
             'fee' => (float) $paraClinicRequest->fee,
             'payment_status' => $paraClinicRequest->payment_status,
             'payment_date' => $paraClinicRequest->payment_date,
-            'tests' => $paraClinicRequest->tests->map(fn ($t) => [
-                'id' => $t->id,
-                'diagnostic_test_id' => $t->diagnostic_test_id,
-                'test_name' => $t->test_name,
-                'test_category' => $t->test_category,
-                'price' => (float) $t->price,
+            'tests' => $paraClinicRequest->tests->map(fn (ParaClinicRequestTest $test) => [
+                'id' => $test->id,
+                'diagnostic_test_id' => $test->diagnostic_test_id,
+                'test_name' => $test->test_name,
+                'test_category' => $test->test_category,
+                'price' => (float) $test->price,
             ]),
             'created_by' => $paraClinicRequest->createdBy?->name,
             'created_at' => Carbon::parse($paraClinicRequest->created_at)->format('d-m-Y H:i'),
@@ -51,65 +53,53 @@ class ParaClinicRequestController extends Controller
         ]);
     }
 
-    public function store(StoreParaClinicRequest $request)
+    public function store(StoreParaClinicRequest $request): RedirectResponse
     {
         $data = $request->safe()->except(['tests']);
 
-        $data['request_date'] = Carbon::createFromFormat(
-            'd-m-Y H:i',
-            $data['request_date']
-        )->format('Y-m-d H:i');
+        $data['request_date'] = Carbon::createFromFormat('d-m-Y H:i', $data['request_date'])->format('Y-m-d H:i');
 
-        $diagnosticTestIds = $request->input('tests', []);
+        $diagnosticTestIds = $request->validated('tests');
 
-        DB::transaction(function () use (&$data, $diagnosticTestIds) {
+        DB::transaction(function () use ($data, $diagnosticTestIds) {
             $paraClinicRequest = ParaClinicRequest::create($data);
 
             $this->syncTests($paraClinicRequest, $diagnosticTestIds);
 
-            $data['fee'] = $paraClinicRequest->tests()->sum('price');
-            $paraClinicRequest->update(['fee' => $data['fee']]);
+            $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
         });
 
-        return back()->with('success', 'Paraclinic request created.');
+        return back()->with('success', 'Para clinic request created successfully');
     }
 
-    public function update(UpdateParaClinicRequest $request, ParaClinicRequest $paraClinicRequest)
+    public function update(UpdateParaClinicRequest $request, ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
         $data = $request->safe()->except(['tests']);
         $data['request_date'] = Carbon::createFromFormat('d-m-Y H:i', $data['request_date'])->format('Y-m-d H:i');
 
-        $diagnosticTestIds = $request->input('tests', []);
+        $diagnosticTestIds = $request->validated('tests');
 
         DB::transaction(function () use ($paraClinicRequest, $data, $diagnosticTestIds) {
             $paraClinicRequest->update($data);
 
             $this->syncTests($paraClinicRequest, $diagnosticTestIds);
 
-            $fee = $paraClinicRequest->tests()->sum('price');
-            $paraClinicRequest->update(['fee' => $fee]);
+            $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
         });
 
-        return back()->with('success', 'Paraclinic request updated.');
+        return back()->with('success', 'Para clinic request updated successfully');
     }
 
-    public function destroy(ParaClinicRequest $paraClinicRequest)
+    public function destroy(ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
         $paraClinicRequest->delete();
 
-        return back()->with('success', 'Paraclinic request deleted.');
+        return back()->with('success', 'Para clinic request deleted successfully');
     }
 
-    public function updateStatus(ParaClinicRequest $paraClinicRequest)
+    public function updateStatus(UpdateParaClinicStatusRequest $request, ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
-        $data = request()->validate([
-            'status' => [
-                'required',
-                Rule::in(array_keys(self::STATUS_TRANSITIONS)),
-            ],
-        ]);
-
-        $status = $data['status'];
+        $status = $request->validated('status');
         $allowed = self::STATUS_TRANSITIONS[$paraClinicRequest->status] ?? [];
 
         if (! in_array($status, $allowed, true)) {
@@ -118,9 +108,10 @@ class ParaClinicRequestController extends Controller
 
         $paraClinicRequest->update(['status' => $status]);
 
-        return back()->with('success', 'Status updated.');
+        return back()->with('success', 'Para clinic request status updated successfully');
     }
 
+    /** @param  array<int, int|string>  $diagnosticTestIds */
     private function syncTests(ParaClinicRequest $paraClinicRequest, array $diagnosticTestIds): void
     {
         $paraClinicRequest->tests()->delete();
