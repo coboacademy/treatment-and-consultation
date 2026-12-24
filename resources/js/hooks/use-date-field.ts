@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useController, type FieldValues } from 'react-hook-form';
 import type { FieldProps } from '@/types/form';
@@ -20,6 +21,7 @@ export const useDateField = <T extends FieldValues>({
   valueFormat = format,
 }: Options<T>) => {
   const validate = rules?.validate;
+  const [pickedDate, setPickedDate] = useState<Dayjs | null>(null);
   const {
     field,
     fieldState: { error },
@@ -36,13 +38,25 @@ export const useDateField = <T extends FieldValues>({
     },
   });
 
+  const getValue = () => {
+    if (!field.value) {
+      return null;
+    }
+
+    return pickedDate?.format(valueFormat) === field.value
+      ? pickedDate
+      : parseDate(field.value, valueFormat);
+  };
+
   return {
     field: {
       name: field.name,
       inputRef: field.ref,
-      value: field.value ? parseDate(field.value, valueFormat) : null,
-      onChange: (value: Dayjs | null) =>
-        field.onChange(value ? value.format(valueFormat) : ''),
+      value: getValue(),
+      onChange: (value: Dayjs | null) => {
+        setPickedDate(value);
+        field.onChange(value ? value.format(valueFormat) : '');
+      },
     },
     isFormDisabled: field.disabled,
     textFieldProps: {
