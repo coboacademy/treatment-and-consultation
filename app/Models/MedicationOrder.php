@@ -113,7 +113,7 @@ class MedicationOrder extends Model
 
         $nextNo = $actionedCount + 1;
 
-        $now = now();
+        $now = now(config('app.clinic_timezone'));
         $times = $this->doseTimes();
         $dailyCount = $this->dailyDoseCount();
 
@@ -121,7 +121,7 @@ class MedicationOrder extends Model
             $date = $now->copy()->addDays($dayOffset)->startOfDay();
 
             foreach ($times as $time) {
-                $scheduledAt = $date->copy()->setTimeFromTimeString($time);
+                $scheduledAt = $date->copy()->setTimeFromTimeString($time)->setTimezone(config('app.timezone'));
 
                 if ($scheduledAt->lte($now)) {
                     continue;

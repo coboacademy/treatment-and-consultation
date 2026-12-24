@@ -77,6 +77,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - A billable model uses the `Billable` trait and has an alias in the morph map in `AppServiceProvider`. Block price changes and deletes with `ensureNotInvoiced()`, and send `invoice_lock` to the page. Vaccine doses are the exception: `chargeDose()` and `moveDoseCharge()` handle them without the trait.
 - Invoices and payments are voided with a reason, never edited or deleted. Status and balance are calculated, not stored.
 - The app timezone is UTC. For a calendar date such as "today", use `now(config('app.clinic_timezone'))`.
+- A clock time such as an 08:00 dose is clinic time: build it in the clinic timezone, then call `->setTimezone(config('app.timezone'))` before saving, as `MedicationOrder::generateNextDose()` does.
 
 ## Medicine stock
 - `app/Services/StockService.php` owns every stock change. Call it inside the same transaction as the related save; never write `remaining_quantity` or `stock_movements` elsewhere.
