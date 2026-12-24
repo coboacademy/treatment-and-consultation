@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Close } from '@mui/icons-material';
+import { Close, Save } from '@mui/icons-material';
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Grid,
   IconButton,
-  Stack,
   ToggleButton,
   ToggleButtonGroup,
+  Typography,
 } from '@mui/material';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -102,7 +104,7 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
     <Dialog
       open
       fullWidth
-      maxWidth="sm"
+      maxWidth="md"
       onClose={isProcessing ? undefined : onClose}
       aria-labelledby="course-dialog-title"
     >
@@ -112,6 +114,7 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          pr: 1,
         }}
       >
         Add Vaccine
@@ -119,89 +122,115 @@ const CourseDialog = ({ patientId, vaccines, onClose }: Props) => {
           disabled={isProcessing}
           onClick={onClose}
           aria-label="Close"
-          size="small"
         >
-          <Close fontSize="small" />
+          <Close sx={{ fontSize: 18 }} />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers>
-        <Stack
-          id="course-form"
-          component="form"
-          noValidate
-          onSubmit={onSubmit}
-          sx={{ gap: 3 }}
-        >
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        noValidate
+        sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+      >
+        <DialogContent dividers>
           {errors.root?.message && (
-            <Alert severity="error">{errors.root.message}</Alert>
-          )}
-          <ToggleButtonGroup
-            exclusive
-            fullWidth
-            size="small"
-            value={scheduleType}
-            aria-label="Schedule type"
-            onChange={(_, value: ScheduleType | null) =>
-              handleScheduleTypeChange(value)
-            }
-            sx={{
-              '& .MuiToggleButton-root': { textTransform: 'none' },
-              '& .Mui-selected, & .Mui-selected:hover': {
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-              },
-            }}
-          >
-            <ToggleButton value="standard">Standard</ToggleButton>
-            <ToggleButton value="custom">Custom</ToggleButton>
-          </ToggleButtonGroup>
-          <Select
-            control={control}
-            name="vaccine_id"
-            variant="outlined"
-            label="Vaccine name"
-            rules={{ required: 'This field is required' }}
-            options={vaccines.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            }))}
-          />
-          {vaccines.length === 0 && (
-            <Alert severity="info">
-              Add a vaccine in Vaccines before creating a schedule.
+            <Alert severity="error" sx={{ mb: 3 }}>
+              {errors.root.message}
             </Alert>
           )}
-          <Input
-            control={control}
-            name="route"
+          <Typography variant="h6" component="h3" sx={{ mb: 3 }}>
+            Vaccine Information
+          </Typography>
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Select
+                control={control}
+                name="vaccine_id"
+                label="Vaccine Name"
+                rules={{ required: 'This field is required' }}
+                options={vaccines.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                }))}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Input
+                control={control}
+                name="route"
+                label="Route of Administration"
+                slotProps={{ htmlInput: { maxLength: 50 } }}
+              />
+            </Grid>
+            {vaccines.length === 0 && (
+              <Grid size={12}>
+                <Alert severity="info">
+                  Add a vaccine in Vaccines before creating a schedule.
+                </Alert>
+              </Grid>
+            )}
+          </Grid>
+          <Typography variant="h6" component="h3" sx={{ my: 3 }}>
+            Schedule
+          </Typography>
+          <Grid container spacing={3}>
+            <Grid size={12}>
+              <ToggleButtonGroup
+                exclusive
+                fullWidth
+                size="small"
+                value={scheduleType}
+                aria-label="Schedule type"
+                onChange={(_, value: ScheduleType | null) =>
+                  handleScheduleTypeChange(value)
+                }
+                sx={{
+                  '& .MuiToggleButton-root': { textTransform: 'none' },
+                  '& .MuiToggleButton-root.Mui-selected, & .MuiToggleButton-root.Mui-selected:hover': {
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                  },
+                }}
+              >
+                <ToggleButton value="standard">Standard</ToggleButton>
+                <ToggleButton value="custom">Custom</ToggleButton>
+              </ToggleButtonGroup>
+            </Grid>
+            {isStandard ? (
+              <Grid size={12}>
+                {selected ? (
+                  <StandardSchedule dates={selected.dates} />
+                ) : (
+                  <Typography variant="body2" color="text.secondary">
+                    Select a vaccine to see its scheduled dates.
+                  </Typography>
+                )}
+              </Grid>
+            ) : (
+              <CustomSchedule control={control} />
+            )}
+          </Grid>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            type="button"
             variant="outlined"
-            label="Route of administration"
-            slotProps={{ htmlInput: { maxLength: 50 } }}
-          />
-          {isStandard && selected && (
-            <StandardSchedule dates={selected.dates} />
-          )}
-          {!isStandard && <CustomSchedule control={control} />}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button
-          variant="outlined"
-          color="secondary"
-          disabled={isProcessing}
-          onClick={onClose}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          form="course-form"
-          variant="contained"
-          disabled={isProcessing || !canSubmit}
-        >
-          Add Vaccine
-        </Button>
-      </DialogActions>
+            color="secondary"
+            disabled={isProcessing}
+            onClick={onClose}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isProcessing || !canSubmit}
+            startIcon={<Save sx={{ fontSize: 16 }} />}
+          >
+            Create
+          </Button>
+        </DialogActions>
+      </Box>
     </Dialog>
   );
 };

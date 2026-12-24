@@ -1,8 +1,8 @@
-import { Add, RemoveCircleOutlined } from '@mui/icons-material';
-import { Button, IconButton, Stack } from '@mui/material';
+import { Add, Delete } from '@mui/icons-material';
+import { Button, Grid, IconButton, Stack } from '@mui/material';
 import { useFieldArray, type Control } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
+import DateInput from '@/components/forms/date';
 
 import type { CourseFormData } from '../types';
 
@@ -18,38 +18,39 @@ const CustomSchedule = ({ control }: Props) => {
   return (
     <>
       {fields.map((field, index) => (
-        <Stack
-          key={field.id}
-          direction="row"
-          sx={{ alignItems: 'center', gap: 1 }}
-        >
-          <Input
-            control={control}
-            name={`dates.${index}.date`}
-            type="date"
-            variant="outlined"
-            label={`Dose ${index + 1} scheduled date`}
-            rules={{ required: 'This field is required' }}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          {fields.length > 1 && (
-            <IconButton
-              onClick={() => remove(index)}
-              aria-label={`Remove dose ${index + 1}`}
-            >
-              <RemoveCircleOutlined />
-            </IconButton>
-          )}
-        </Stack>
+        <Grid key={field.id} size={{ xs: 12, md: 6 }}>
+          <Stack direction="row" sx={{ alignItems: 'flex-start', gap: 1 }}>
+            <DateInput
+              control={control}
+              name={`dates.${index}.date`}
+              format="YYYY-MM-DD"
+              label={`Dose ${index + 1} Scheduled Date`}
+              rules={{ required: 'This field is required' }}
+            />
+            {fields.length > 1 && (
+              <IconButton
+                color="error"
+                onClick={() => remove(index)}
+                aria-label={`Remove dose ${index + 1}`}
+                sx={{ mt: 3 }}
+              >
+                <Delete fontSize="small" />
+              </IconButton>
+            )}
+          </Stack>
+        </Grid>
       ))}
-      <Button
-        sx={{ alignSelf: 'flex-start' }}
-        disabled={fields.length >= MAX_DOSES}
-        startIcon={<Add sx={{ fontSize: 16 }} />}
-        onClick={() => append({ date: '' })}
-      >
-        Add dose
-      </Button>
+      <Grid size={12}>
+        <Button
+          type="button"
+          variant="outlined"
+          disabled={fields.length >= MAX_DOSES}
+          startIcon={<Add sx={{ fontSize: 16 }} />}
+          onClick={() => append({ date: '' })}
+        >
+          Add Dose
+        </Button>
+      </Grid>
     </>
   );
 };

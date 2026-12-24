@@ -21,7 +21,7 @@ const StandardSchedule = ({ dates }: Props) => {
       sx={{
         border: 1,
         borderColor: 'divider',
-        borderRadius: 2,
+        borderRadius: 1,
         overflow: 'hidden',
       }}
     >
