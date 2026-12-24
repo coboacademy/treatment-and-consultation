@@ -73,7 +73,6 @@ class RoleSeeder extends Seeder
                 Permission::ViewPrescription,
                 Permission::ViewDispensing, Permission::CreateDispensing, Permission::DeleteDispensing,
                 Permission::ViewMedicine, Permission::CreateMedicine, Permission::UpdateMedicine, Permission::DeleteMedicine,
-                Permission::ViewVaccineLot, Permission::CreateVaccineLot, Permission::UpdateVaccineLot, Permission::DeleteVaccineLot,
             ],
         ];
     }

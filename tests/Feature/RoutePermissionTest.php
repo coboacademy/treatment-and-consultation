@@ -90,7 +90,7 @@ class RoutePermissionTest extends TestCase
             'Doctor' => [],
             'Nurse' => [],
             'Receptionist' => ['appointments.index'],
-            'Pharmacist' => ['medicines.index', 'vaccination.inventory.index'],
+            'Pharmacist' => ['medicines.index'],
         ];
 
         return collect($pages)
@@ -104,8 +104,8 @@ class RoutePermissionTest extends TestCase
         $user = User::factory()->create()->assignRole($role);
         $pages = [
             'dashboard', 'patients.index', 'appointments.index', 'medicines.index', 'vaccines.index',
-            'vaccination.inventory.index', 'settings.categories.index', 'settings.units.index',
-            'routes.index', 'medicine-instructions.index', 'diagnostic-tests.index', 'settings.vaccine-packages.index',
+            'settings.categories.index', 'settings.units.index',
+            'routes.index', 'medicine-instructions.index', 'diagnostic-tests.index',
             'settings.roles.index', 'settings.users.index',
         ];
 
@@ -132,7 +132,6 @@ class RoutePermissionTest extends TestCase
             'record vaccination' => ['post', 'patients.vaccine-courses.store', ['Nurse']],
             'create appointment' => ['post', 'appointments.store', ['Receptionist']],
             'create medicine' => ['post', 'medicines.store', ['Pharmacist']],
-            'receive vaccine stock' => ['post', 'vaccination.inventory.store', ['Pharmacist']],
             'change settings' => ['post', 'settings.units.store', []],
             'create user' => ['post', 'settings.users.store', []],
             'create role' => ['post', 'settings.roles.store', []],

@@ -24,11 +24,9 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserStatusController;
-use App\Http\Controllers\VaccinationLotController;
 use App\Http\Controllers\VaccineController;
 use App\Http\Controllers\VaccineCourseController;
 use App\Http\Controllers\VaccineCourseDoseController;
-use App\Http\Controllers\VaccinePackageController;
 use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
@@ -106,20 +104,6 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('store', 'can:create_vaccine')
         ->middlewareFor('update', 'can:update_vaccine')
         ->middlewareFor('destroy', 'can:delete_vaccine');
-
-    Route::prefix('vaccination')->group(function () {
-        Route::get('inventory', [VaccinationLotController::class, 'index'])->name('vaccination.inventory.index')->can('view_vaccine_lot');
-        Route::post('inventory', [VaccinationLotController::class, 'store'])->name('vaccination.inventory.store')->can('create_vaccine_lot');
-        Route::put('inventory/{lot}', [VaccinationLotController::class, 'update'])->name('vaccination.inventory.update')->can('update_vaccine_lot');
-        Route::delete('inventory/{lot}', [VaccinationLotController::class, 'destroy'])->name('vaccination.inventory.destroy')->can('delete_vaccine_lot');
-    });
-
-    Route::prefix('settings/vaccine-packages')->group(function () {
-        Route::get('/', [VaccinePackageController::class, 'index'])->name('settings.vaccine-packages.index')->can('view_vaccine_package');
-        Route::post('/', [VaccinePackageController::class, 'store'])->name('settings.vaccine-packages.store')->can('create_vaccine_package');
-        Route::put('{package}', [VaccinePackageController::class, 'update'])->name('settings.vaccine-packages.update')->can('update_vaccine_package');
-        Route::delete('{package}', [VaccinePackageController::class, 'destroy'])->name('settings.vaccine-packages.destroy')->can('delete_vaccine_package');
-    });
 
     Route::resource('patients', PatientController::class)
         ->only(['index', 'store', 'update', 'destroy'])

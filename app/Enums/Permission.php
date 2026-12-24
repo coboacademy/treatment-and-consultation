@@ -80,16 +80,6 @@ enum Permission: string
     case UpdateVaccine = 'update_vaccine';
     case DeleteVaccine = 'delete_vaccine';
 
-    case ViewVaccineLot = 'view_vaccine_lot';
-    case CreateVaccineLot = 'create_vaccine_lot';
-    case UpdateVaccineLot = 'update_vaccine_lot';
-    case DeleteVaccineLot = 'delete_vaccine_lot';
-
-    case ViewVaccinePackage = 'view_vaccine_package';
-    case CreateVaccinePackage = 'create_vaccine_package';
-    case UpdateVaccinePackage = 'update_vaccine_package';
-    case DeleteVaccinePackage = 'delete_vaccine_package';
-
     case ViewCategory = 'view_category';
     case CreateCategory = 'create_category';
     case UpdateCategory = 'update_category';
@@ -137,8 +127,6 @@ enum Permission: string
             'Appointments' => [self::ViewAppointment, self::CreateAppointment, self::UpdateAppointment, self::DeleteAppointment],
             'Medicines' => [self::ViewMedicine, self::CreateMedicine, self::UpdateMedicine, self::DeleteMedicine],
             'Vaccines' => [self::ViewVaccine, self::CreateVaccine, self::UpdateVaccine, self::DeleteVaccine],
-            'Vaccine inventory' => [self::ViewVaccineLot, self::CreateVaccineLot, self::UpdateVaccineLot, self::DeleteVaccineLot],
-            'Vaccine packages' => [self::ViewVaccinePackage, self::CreateVaccinePackage, self::UpdateVaccinePackage, self::DeleteVaccinePackage],
             'Categories' => [self::ViewCategory, self::CreateCategory, self::UpdateCategory, self::DeleteCategory],
             'Units' => [self::ViewUnit, self::CreateUnit, self::UpdateUnit, self::DeleteUnit],
             'Medication routes' => [self::ViewMedicationRoute, self::CreateMedicationRoute, self::UpdateMedicationRoute, self::DeleteMedicationRoute],

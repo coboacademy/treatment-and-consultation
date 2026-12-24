@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -104,5 +105,23 @@ class RoleManagementTest extends TestCase
         $this->assertSame(['view_patient'], Role::findByName('Doctor')->permissions->pluck('name')->all());
         $this->assertDatabaseMissing('roles', ['name' => 'Pharmacist']);
         $this->assertDatabaseCount('permissions', count(Permission::assignable()));
+    }
+
+    public function test_removed_vaccine_permissions_leave_existing_roles_otherwise_unchanged(): void
+    {
+        $migration = require database_path('migrations/2026_12_24_000003_remove_unused_vaccine_permissions.php');
+        $migration->down();
+
+        $pharmacist = Role::findByName('Pharmacist');
+        $kept = $pharmacist->permissions->pluck('name')->all();
+        $pharmacist->givePermissionTo('view_vaccine_lot', 'delete_vaccine_package', 'delete_vaccination');
+        $this->assertCount(count($kept) + 3, $pharmacist->fresh()->permissions);
+
+        $migration->up();
+
+        $this->assertEqualsCanonicalizing($kept, $pharmacist->fresh()->permissions->pluck('name')->all());
+        $this->assertDatabaseMissing('permissions', ['name' => 'view_vaccine_lot']);
+        $this->assertDatabaseCount('role_has_permissions', DB::table('role_has_permissions')
+            ->whereIn('permission_id', DB::table('permissions')->select('id'))->count());
     }
 }

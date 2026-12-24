@@ -31,11 +31,6 @@ class PatientVaccinePackage extends Model
         return $this->belongsTo(Patient::class);
     }
 
-    public function package(): BelongsTo
-    {
-        return $this->belongsTo(VaccinePackage::class, 'vaccine_package_id');
-    }
-
     public function purchaseVisit(): BelongsTo
     {
         return $this->belongsTo(Visit::class, 'purchase_visit_id');

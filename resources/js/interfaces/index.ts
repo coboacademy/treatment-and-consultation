@@ -23,7 +23,6 @@ export * from './sidebar';
 export * from './surveillance';
 export * from './unit';
 export * from './user-account';
-export * from './vaccination';
 export * from './vaccine';
 export * from './visit';
 export * from './visit-billing';

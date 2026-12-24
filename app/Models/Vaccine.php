@@ -22,16 +22,6 @@ class Vaccine extends Model
         return $this->hasMany(VaccineAgeRule::class);
     }
 
-    public function lots(): HasMany
-    {
-        return $this->hasMany(VaccineLot::class);
-    }
-
-    public function packageItems(): HasMany
-    {
-        return $this->hasMany(VaccinePackageItem::class);
-    }
-
     /**
      * @param  list<array<string, mixed>>  $ageRules
      */
