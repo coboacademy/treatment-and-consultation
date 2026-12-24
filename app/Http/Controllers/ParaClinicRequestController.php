@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateParaClinicStatusRequest;
 use App\Models\DiagnosticTest;
 use App\Models\ParaClinicRequest;
 use App\Models\ParaClinicRequestTest;
+use App\Services\BillingService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 class ParaClinicRequestController extends Controller
 {
+    public function __construct(private readonly BillingService $billing) {}
+
     public function show(ParaClinicRequest $paraClinicRequest): JsonResponse
     {
         $paraClinicRequest->load(['tests.diagnosticTest', 'createdBy', 'updatedBy']);
@@ -60,6 +63,8 @@ class ParaClinicRequestController extends Controller
             $this->syncTests($paraClinicRequest, $diagnosticTestIds);
 
             $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
+
+            $this->billing->syncCharge($paraClinicRequest);
         });
 
         return back()->with('success', 'Para clinic request created successfully');
@@ -73,11 +78,14 @@ class ParaClinicRequestController extends Controller
         $diagnosticTestIds = $request->validated('tests');
 
         DB::transaction(function () use ($paraClinicRequest, $data, $diagnosticTestIds) {
+            $previousFee = (float) $paraClinicRequest->fee;
             $paraClinicRequest->update($data);
 
             $this->syncTests($paraClinicRequest, $diagnosticTestIds);
 
             $paraClinicRequest->update(['fee' => $paraClinicRequest->tests()->sum('price')]);
+
+            $this->billing->syncCharge($paraClinicRequest, $previousFee);
         });
 
         return back()->with('success', 'Para clinic request updated successfully');
@@ -85,7 +93,10 @@ class ParaClinicRequestController extends Controller
 
     public function destroy(ParaClinicRequest $paraClinicRequest): RedirectResponse
     {
-        $paraClinicRequest->delete();
+        DB::transaction(function () use ($paraClinicRequest) {
+            $this->billing->removeCharge($paraClinicRequest);
+            $paraClinicRequest->delete();
+        });
 
         return back()->with('success', 'Para clinic request deleted successfully');
     }
@@ -106,9 +117,15 @@ class ParaClinicRequestController extends Controller
     /** @param  array<int, int|string>  $diagnosticTestIds */
     private function syncTests(ParaClinicRequest $paraClinicRequest, array $diagnosticTestIds): void
     {
-        $paraClinicRequest->tests()->delete();
+        $paraClinicRequest->tests()
+            ->where(fn ($query) => $query
+                ->whereNull('diagnostic_test_id')
+                ->orWhereNotIn('diagnostic_test_id', $diagnosticTestIds))
+            ->delete();
 
-        $diagnosticTests = DiagnosticTest::whereIn('id', $diagnosticTestIds)->get();
+        $diagnosticTests = DiagnosticTest::whereIn('id', $diagnosticTestIds)
+            ->whereNotIn('id', $paraClinicRequest->tests()->pluck('diagnostic_test_id'))
+            ->get();
 
         foreach ($diagnosticTests as $diagnosticTest) {
             $paraClinicRequest->tests()->create([

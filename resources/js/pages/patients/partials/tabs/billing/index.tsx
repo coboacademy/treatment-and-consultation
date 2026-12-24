@@ -1,0 +1,139 @@
+import { Link, usePage } from '@inertiajs/react';
+import { ReceiptLong } from '@mui/icons-material';
+import {
+  Button,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
+
+import { usePermissions } from '@/hooks/use-permissions';
+import type { ICharge, IPatientBilling } from '@/interfaces';
+import { formatDate, formatPrice } from '@/utils/format';
+
+type Props = {
+  patientId: number;
+};
+
+const CHARGE_SOURCES: Record<ICharge['source'], string> = {
+  consultation: 'Consultation',
+  medicine_dispensing: 'Dispensing',
+  para_clinic_request: 'Para clinic',
+};
+
+const PatientBillingTab = ({ patientId }: Props) => {
+  const { charges, not_invoiced_total } = usePage<{
+    patientBilling: IPatientBilling;
+  }>().props.patientBilling;
+  const { can } = usePermissions();
+  const canViewVisits = can('view_visit');
+
+  return (
+    <Stack sx={{ p: 2, gap: 2 }}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography id="not-invoiced-heading" variant="h6" component="h2">
+          Not Invoiced
+        </Typography>
+        <Typography variant="subtitle1" component="p">
+          {`Total: ${formatPrice(not_invoiced_total)}`}
+        </Typography>
+      </Stack>
+
+      {charges.length === 0 ? (
+        <Stack
+          sx={{
+            alignItems: 'center',
+            textAlign: 'center',
+            py: 8,
+            px: 2,
+            gap: 1,
+            color: 'text.secondary',
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 1,
+          }}
+        >
+          <ReceiptLong color="primary" fontSize="large" />
+          <Typography variant="body2">No charges to invoice</Typography>
+          <Typography variant="caption">
+            Charges appear here after a consultation with a fee, a dispensed
+            medicine or a para clinic request.
+          </Typography>
+        </Stack>
+      ) : (
+        <TableContainer
+          sx={{ border: 1, borderColor: 'divider', borderRadius: 1 }}
+        >
+          <Table
+            aria-labelledby="not-invoiced-heading"
+            sx={{
+              minWidth: 640,
+              '& tbody tr:last-child td': { borderBottom: 0 },
+            }}
+          >
+            <TableHead sx={{ bgcolor: 'grey.100' }}>
+              <TableRow>
+                <TableCell>Date</TableCell>
+                <TableCell>Source</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell align="right">Amount</TableCell>
+                {canViewVisits && <TableCell>Visit</TableCell>}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {charges.map((charge) => (
+                <TableRow key={charge.id} hover>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {formatDate(charge.date)}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {CHARGE_SOURCES[charge.source]}
+                  </TableCell>
+                  <TableCell sx={{ width: '50%', overflowWrap: 'anywhere' }}>
+                    {charge.description}
+                  </TableCell>
+                  <TableCell align="right">
+                    {formatPrice(charge.amount)}
+                  </TableCell>
+                  {canViewVisits && (
+                    <TableCell>
+                      {charge.visit_id && (
+                        <Button
+                          component={Link as React.ElementType}
+                          href={route('patients.show', {
+                            patient: patientId,
+                            visit: charge.visit_id,
+                            section: 'visit-history',
+                          })}
+                          size="small"
+                          aria-label={`View visit for ${charge.description}`}
+                        >
+                          View visit
+                        </Button>
+                      )}
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </Stack>
+  );
+};
+
+export default PatientBillingTab;

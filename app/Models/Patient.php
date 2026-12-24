@@ -82,6 +82,12 @@ class Patient extends Model
         return $this->hasMany(ParaClinicRequest::class);
     }
 
+    /** @return HasMany<Charge, $this> */
+    public function charges(): HasMany
+    {
+        return $this->hasMany(Charge::class);
+    }
+
     public function visits(): HasMany
     {
         return $this->hasMany(Visit::class);

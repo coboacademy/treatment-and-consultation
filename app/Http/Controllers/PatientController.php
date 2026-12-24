@@ -24,6 +24,7 @@ use App\Models\Unit;
 use App\Models\Vaccine;
 use App\Models\VaccineCourse;
 use App\Models\Visit;
+use App\Services\BillingService;
 use App\Services\PatientMedicalHistory;
 use App\Services\Vaccination\VaccinationStatusService;
 use Carbon\Carbon;
@@ -136,6 +137,7 @@ class PatientController extends Controller
             ] : []),
             ...($user->can(Permission::ViewBilling) ? [
                 'billing' => Inertia::defer(fn () => $selectedVisit?->billingSummary()),
+                'patientBilling' => Inertia::defer(fn () => app(BillingService::class)->patientSummary($patient), 'billing'),
             ] : []),
         ]);
     }

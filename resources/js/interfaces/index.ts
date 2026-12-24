@@ -16,6 +16,7 @@ export * from './pagination';
 export * from './para-clinic-request';
 export * from './patient';
 export * from './patient-attachment';
+export * from './patient-billing';
 export * from './patient-vaccination';
 export * from './prescription';
 export * from './role';

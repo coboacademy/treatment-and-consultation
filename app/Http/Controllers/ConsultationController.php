@@ -6,13 +6,17 @@ use App\Http\Requests\StoreConsultationRequest;
 use App\Http\Requests\UpdateConsultationRequest;
 use App\Models\Consultation;
 use App\Models\Patient;
+use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ConsultationController extends Controller
 {
+    public function __construct(private readonly BillingService $billing) {}
+
     public function index(Patient $patient): Response
     {
         $consultations = $patient->consultations()
@@ -56,10 +60,14 @@ class ConsultationController extends Controller
             ->where('status', 'active')
             ->firstOrFail();
 
-        $patient->consultations()->create(array_merge(
-            $request->validated(),
-            ['visit_id' => $visit->id, 'created_by' => auth()->id()]
-        ));
+        DB::transaction(function () use ($request, $patient, $visit) {
+            $consultation = $patient->consultations()->create(array_merge(
+                $request->validated(),
+                ['visit_id' => $visit->id, 'created_by' => auth()->id()]
+            ));
+
+            $this->billing->syncCharge($consultation);
+        });
 
         return redirect()->route('patients.show', [
             'patient' => $patient,
@@ -92,7 +100,12 @@ class ConsultationController extends Controller
     {
         abort_unless($consultation->patient_id === $patient->id, 404);
 
-        $consultation->update($request->validated());
+        DB::transaction(function () use ($request, $consultation) {
+            $previousFee = (float) $consultation->fee;
+            $consultation->update($request->validated());
+
+            $this->billing->syncCharge($consultation, $previousFee);
+        });
 
         return redirect()->route('patients.show', [
             'patient' => $patient,
@@ -105,7 +118,10 @@ class ConsultationController extends Controller
     {
         abort_unless($consultation->patient_id === $patient->id, 404);
 
-        $consultation->delete();
+        DB::transaction(function () use ($consultation) {
+            $this->billing->removeCharge($consultation);
+            $consultation->delete();
+        });
 
         return back()->with('success', 'Consultation deleted successfully');
     }

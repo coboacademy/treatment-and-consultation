@@ -96,7 +96,14 @@ class MedicineTest extends TestCase
         $this->put(route('medicines.update', $medicine), [
             'name' => 'Paracetamol updated',
             'dosage_form' => 'capsule',
+            'unit_price' => 0,
         ])->assertSessionHasNoErrors();
+        $this->assertEquals(0, $medicine->fresh()->unit_price);
+
+        $this->put(route('medicines.update', $medicine), [
+            'name' => 'Paracetamol updated',
+            'dosage_form' => 'capsule',
+        ])->assertSessionHasErrors('unit_price');
 
         $this->put(route('medicines.update', $medicine), [
             'name' => 'Ibuprofen',
@@ -130,6 +137,9 @@ class MedicineTest extends TestCase
             'unit_id',
             'unit_price',
         ]);
+
+        $this->post(route('medicines.store'), ['name' => 'Paracetamol', 'dosage_form' => 'tablet'])
+            ->assertSessionHasErrors('unit_price');
 
         $this->assertSame(0, Medicine::count());
     }

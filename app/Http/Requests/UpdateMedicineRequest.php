@@ -16,7 +16,7 @@ class UpdateMedicineRequest extends FormRequest
             'strength' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'unit_id' => ['nullable', 'exists:units,id'],
-            'unit_price' => ['nullable', 'numeric', 'min:0'],
+            'unit_price' => ['required', 'numeric', 'min:0'],
         ];
     }
 }

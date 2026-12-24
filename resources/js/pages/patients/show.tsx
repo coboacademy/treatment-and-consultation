@@ -40,6 +40,11 @@ const PATIENT_SECTIONS: PatientSectionDefinition[] = [
     label: 'Vaccination',
     permission: 'view_vaccination',
   },
+  {
+    key: 'billing',
+    label: 'Billing',
+    permission: 'view_billing',
+  },
 ];
 
 const getRequestedSection = (url: string) => {

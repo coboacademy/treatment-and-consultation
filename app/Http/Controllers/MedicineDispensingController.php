@@ -5,18 +5,21 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMedicineDispensingRequest;
 use App\Models\MedicineDispensing;
 use App\Models\Patient;
+use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class MedicineDispensingController extends Controller
 {
+    public function __construct(private readonly BillingService $billing) {}
+
     public function store(StoreMedicineDispensingRequest $request, Patient $patient): RedirectResponse
     {
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $patient) {
             foreach ($validated['items'] as $item) {
-                $patient->medicineDispensings()->create([
+                $dispensing = $patient->medicineDispensings()->create([
                     'visit_id' => $validated['visit_id'] ?? null,
                     'medicine_id' => $item['medicine_id'],
                     'unit_id' => $item['unit_id'] ?? null,
@@ -25,6 +28,8 @@ class MedicineDispensingController extends Controller
                     'dispensed_at' => now(),
                     'dispensed_by' => auth()->id(),
                 ]);
+
+                $this->billing->syncCharge($dispensing);
             }
         });
 
@@ -35,7 +40,10 @@ class MedicineDispensingController extends Controller
     {
         abort_if($medicineDispensing->patient_id !== $patient->id, 404);
 
-        $medicineDispensing->delete();
+        DB::transaction(function () use ($medicineDispensing) {
+            $this->billing->removeCharge($medicineDispensing);
+            $medicineDispensing->delete();
+        });
 
         return back()->with('success', 'Dispensing record deleted successfully');
     }

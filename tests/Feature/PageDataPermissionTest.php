@@ -52,10 +52,10 @@ class PageDataPermissionTest extends TestCase
         ];
 
         return [
-            'Admin' => ['Admin', [...$doctor, 'dispensings', 'billing']],
+            'Admin' => ['Admin', [...$doctor, 'dispensings', 'billing', 'patientBilling']],
             'Doctor' => ['Doctor', $doctor],
             'Nurse' => ['Nurse', ['activeVisits', 'surveillance', 'medicationOrders', ...$lookups, ...$vaccination]],
-            'Receptionist' => ['Receptionist', ['activeVisits', 'billing']],
+            'Receptionist' => ['Receptionist', ['activeVisits', 'billing', 'patientBilling']],
             'Pharmacist' => ['Pharmacist', ['activeVisits', 'prescription', 'dispensings', ...$lookups]],
         ];
     }
