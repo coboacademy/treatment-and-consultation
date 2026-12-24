@@ -1,35 +1,51 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { Lock, Login as LoginIcon, Mail } from '@mui/icons-material';
 import {
   Alert,
   Box,
   Button,
-  Checkbox,
-  FormControlLabel,
   InputAdornment,
   Link as MuiLink,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
-import { Login as LogIn, Lock, Mail } from '@mui/icons-material';
+import { useForm, type Path } from 'react-hook-form';
 
-export default function Login({
-  status,
-  canResetPassword,
-}: {
+import Checkbox from '@/components/forms/checkbox';
+import Input from '@/components/forms/input';
+
+type Props = {
   status?: string;
   canResetPassword: boolean;
-}) {
-  const { data, setData, post, processing, errors, reset } = useForm({
-    email: '',
-    password: '',
-    remember: false,
+};
+
+type LoginFormData = {
+  email: string;
+  password: string;
+  remember: boolean;
+};
+
+const Login = ({ status, canResetPassword }: Props) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { control, handleSubmit, setError, setValue } = useForm<LoginFormData>({
+    defaultValues: { email: '', password: '', remember: false },
   });
 
-  const submit = (e: React.SubmitEvent) => {
-    e.preventDefault();
-    post(route('login'), { onFinish: () => reset('password') });
-  };
+  const onSubmit = handleSubmit((data) => {
+    router.post(route('login'), data, {
+      onStart: () => setIsProcessing(true),
+      onError: (errors) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<LoginFormData>, { type: 'server', message });
+        });
+      },
+      onFinish: () => {
+        setIsProcessing(false);
+        setValue('password', '');
+      },
+    });
+  });
 
   return (
     <>
@@ -50,22 +66,17 @@ export default function Login({
           <Typography variant="h5">Welcome</Typography>
         </Stack>
         {status && <Alert severity="info">{status}</Alert>}
-        <Box component="form" onSubmit={submit}>
+        <Box component="form" onSubmit={onSubmit} noValidate>
           <Stack spacing={2.5}>
-            <TextField
-              id="email"
-              type="email"
+            <Input
+              control={control}
               name="email"
+              type="email"
               label="Email"
-              value={data.email}
-              size="small"
-              variant="standard"
               autoComplete="username"
               autoFocus
               placeholder="you@clinic.com"
-              fullWidth
-              error={Boolean(errors.email)}
-              helperText={errors.email}
+              rules={{ required: 'This field is required' }}
               slotProps={{
                 input: {
                   startAdornment: (
@@ -75,21 +86,15 @@ export default function Login({
                   ),
                 },
               }}
-              onChange={(e) => setData('email', e.target.value)}
             />
-            <TextField
-              id="password"
-              type="password"
+            <Input
+              control={control}
               name="password"
+              type="password"
               label="Password"
-              size="small"
-              variant="standard"
-              value={data.password}
               autoComplete="current-password"
               placeholder="••••••••"
-              fullWidth
-              error={Boolean(errors.password)}
-              helperText={errors.password}
+              rules={{ required: 'This field is required' }}
               slotProps={{
                 input: {
                   startAdornment: (
@@ -99,22 +104,12 @@ export default function Login({
                   ),
                 },
               }}
-              onChange={(e) => setData('password', e.target.value)}
             />
             <Stack
               direction="row"
               sx={{ alignItems: 'center', justifyContent: 'space-between' }}
             >
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    name="remember"
-                    checked={data.remember}
-                    onChange={(e) => setData('remember', e.target.checked)}
-                  />
-                }
-                label="Remember me"
-              />
+              <Checkbox control={control} name="remember" label="Remember me" />
               {canResetPassword && (
                 <MuiLink
                   component={Link as React.ElementType}
@@ -130,14 +125,16 @@ export default function Login({
               type="submit"
               variant="contained"
               fullWidth
-              disabled={processing}
-              startIcon={<LogIn sx={{ fontSize: 18 }} />}
+              disabled={isProcessing}
+              startIcon={<LoginIcon sx={{ fontSize: 18 }} />}
             >
-              {processing ? 'Signing in...' : 'Sign in'}
+              {isProcessing ? 'Signing in...' : 'Sign in'}
             </Button>
           </Stack>
         </Box>
       </Stack>
     </>
   );
-}
+};
+
+export default Login;

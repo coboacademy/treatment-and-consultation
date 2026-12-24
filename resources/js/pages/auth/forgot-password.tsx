@@ -1,49 +1,61 @@
-import { Head, useForm } from '@inertiajs/react';
-import {
-  Alert,
-  Box,
-  Button,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { useState } from 'react';
+import { Head, router } from '@inertiajs/react';
+import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
 
-export default function ForgotPassword({ status }: { status?: string }) {
-  const { data, setData, post, processing, errors } = useForm({ email: '' });
+import Input from '@/components/forms/input';
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    post(route('password.email'));
-  };
+type Props = {
+  status?: string;
+};
+
+type ForgotPasswordFormData = {
+  email: string;
+};
+
+const ForgotPassword = ({ status }: Props) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { control, handleSubmit, setError } = useForm<ForgotPasswordFormData>({
+    defaultValues: { email: '' },
+  });
+
+  const onSubmit = handleSubmit((data) => {
+    router.post(route('password.email'), data, {
+      onStart: () => setIsProcessing(true),
+      onError: (errors) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<ForgotPasswordFormData>, { type: 'server', message });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    });
+  });
 
   return (
     <>
       <Head title="Forgot Password" />
       <Stack spacing={3}>
-        <Typography color="text.secondary" variant="body2">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Forgot your password? No problem. Just let us know your email address
           and we will email you a password reset link that will allow you to
           choose a new one.
         </Typography>
         {status && <Alert severity="success">{status}</Alert>}
-        <Box component="form" onSubmit={submit}>
+        <Box component="form" onSubmit={onSubmit} noValidate>
           <Stack spacing={2}>
-            <TextField
-              id="email"
-              type="email"
+            <Input
+              control={control}
               name="email"
+              type="email"
               label="Email"
-              value={data.email}
+              autoComplete="username"
               autoFocus
-              fullWidth
-              error={Boolean(errors.email)}
-              helperText={errors.email}
-              onChange={(e) => setData('email', e.target.value)}
+              rules={{ required: 'This field is required' }}
             />
             <Button
               type="submit"
               variant="contained"
-              disabled={processing}
+              disabled={isProcessing}
               sx={{ alignSelf: 'flex-end' }}
             >
               Email Password Reset Link
@@ -53,4 +65,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
       </Stack>
     </>
   );
-}
+};
+
+export default ForgotPassword;

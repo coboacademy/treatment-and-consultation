@@ -1,6 +1,9 @@
-import type { SubmitEvent } from 'react';
-import { Link, useForm, usePage } from '@inertiajs/react';
-import { Alert, Button, TextField } from '@mui/material';
+import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Alert, Button } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
+
+import Input from '@/components/forms/input';
 
 import ProfileSection from './profile-section';
 
@@ -9,52 +12,55 @@ type Props = {
   status?: string;
 };
 
+type ProfileFormData = {
+  name: string;
+  email: string;
+};
+
 const UpdateProfileInformationForm = ({ mustVerifyEmail, status }: Props) => {
   const { user } = usePage().props.auth;
-  const { data, setData, patch, errors, processing } = useForm({
-    name: user?.name ?? '',
-    email: user?.email ?? '',
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { control, handleSubmit, setError } = useForm<ProfileFormData>({
+    defaultValues: { name: user?.name ?? '', email: user?.email ?? '' },
   });
   const isEmailUnverified = mustVerifyEmail && user?.email_verified_at === null;
   const isVerificationLinkSent = status === 'verification-link-sent';
 
-  const handleSubmit = (event: SubmitEvent) => {
-    event.preventDefault();
-    patch(route('profile.update'), { preserveScroll: true });
-  };
+  const onSubmit = handleSubmit((data) => {
+    router.patch(route('profile.update'), data, {
+      preserveScroll: true,
+      onStart: () => setIsProcessing(true),
+      onError: (errors) => {
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<ProfileFormData>, { type: 'server', message });
+        });
+      },
+      onFinish: () => setIsProcessing(false),
+    });
+  });
 
   return (
     <ProfileSection
       title="Profile Information"
       description="Your name and the email address you use to log in."
       submitLabel="Save"
-      isProcessing={processing}
-      onSubmit={handleSubmit}
+      isProcessing={isProcessing}
+      onSubmit={onSubmit}
     >
-      <TextField
-        id="name"
+      <Input
+        control={control}
+        name="name"
         label="Name"
-        variant="standard"
-        value={data.name}
-        onChange={(event) => setData('name', event.target.value)}
-        required
         autoComplete="name"
-        fullWidth
-        error={Boolean(errors.name)}
-        helperText={errors.name}
+        rules={{ required: 'This field is required' }}
       />
-      <TextField
-        id="email"
+      <Input
+        control={control}
+        name="email"
         type="email"
         label="Email"
-        variant="standard"
-        value={data.email}
-        onChange={(event) => setData('email', event.target.value)}
-        required
         autoComplete="username"
-        fullWidth
-        error={Boolean(errors.email)}
-        helperText={errors.email}
+        rules={{ required: 'This field is required' }}
       />
       {isEmailUnverified && !isVerificationLinkSent && (
         <Alert

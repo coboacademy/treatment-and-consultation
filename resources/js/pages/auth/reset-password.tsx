@@ -1,73 +1,86 @@
-import { Head, useForm } from '@inertiajs/react';
-import { Box, Button, Stack, TextField } from '@mui/material';
+import { useState } from 'react';
+import { Head, router } from '@inertiajs/react';
+import { Alert, Box, Button, Stack } from '@mui/material';
+import { useForm, type Path } from 'react-hook-form';
 
-export default function ResetPassword({
-  token,
-  email,
-}: {
+import Input from '@/components/forms/input';
+import PasswordInput from '@/components/forms/password';
+
+type Props = {
   token: string;
   email: string;
-}) {
-  const { data, setData, post, processing, errors, reset } = useForm({
-    token,
-    email,
-    password: '',
-    password_confirmation: '',
+};
+
+type ResetPasswordFormData = {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+};
+
+const ResetPassword = ({ token, email }: Props) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    setError,
+    setValue,
+    formState: { errors },
+  } = useForm<ResetPasswordFormData>({
+    defaultValues: { token, email, password: '', password_confirmation: '' },
   });
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    post(route('password.store'), {
-      onFinish: () => reset('password', 'password_confirmation'),
+  const onSubmit = handleSubmit((data) => {
+    router.post(route('password.store'), data, {
+      onStart: () => setIsProcessing(true),
+      onError: (messages) => {
+        Object.entries(messages).forEach(([field, message]) => {
+          setError(field as Path<ResetPasswordFormData>, { type: 'server', message });
+        });
+      },
+      onFinish: () => {
+        setIsProcessing(false);
+        setValue('password', '');
+        setValue('password_confirmation', '');
+      },
     });
-  };
+  });
 
   return (
     <>
       <Head title="Reset Password" />
-      <Box component="form" onSubmit={submit}>
+      <Box component="form" onSubmit={onSubmit} noValidate>
         <Stack spacing={2}>
-          <TextField
-            id="email"
-            type="email"
+          {errors.token?.message && (
+            <Alert severity="error">{errors.token.message}</Alert>
+          )}
+          <Input
+            control={control}
             name="email"
+            type="email"
             label="Email"
-            value={data.email}
             autoComplete="username"
-            fullWidth
-            error={Boolean(errors.email)}
-            helperText={errors.email}
-            onChange={(e) => setData('email', e.target.value)}
+            rules={{ required: 'This field is required' }}
           />
-          <TextField
-            id="password"
-            type="password"
+          <PasswordInput
+            control={control}
             name="password"
             label="Password"
-            value={data.password}
             autoComplete="new-password"
             autoFocus
-            fullWidth
-            error={Boolean(errors.password)}
-            helperText={errors.password}
-            onChange={(e) => setData('password', e.target.value)}
+            rules={{ required: 'This field is required' }}
           />
-          <TextField
-            id="password_confirmation"
-            type="password"
+          <PasswordInput
+            control={control}
             name="password_confirmation"
             label="Confirm Password"
-            value={data.password_confirmation}
             autoComplete="new-password"
-            fullWidth
-            error={Boolean(errors.password_confirmation)}
-            helperText={errors.password_confirmation}
-            onChange={(e) => setData('password_confirmation', e.target.value)}
+            rules={{ required: 'This field is required' }}
           />
           <Button
             type="submit"
             variant="contained"
-            disabled={processing}
+            disabled={isProcessing}
             sx={{ alignSelf: 'flex-end' }}
           >
             Reset Password
@@ -76,4 +89,6 @@ export default function ResetPassword({
       </Box>
     </>
   );
-}
+};
+
+export default ResetPassword;

@@ -1,14 +1,11 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 
-export default function VerifyEmail({ status }: { status?: string }) {
-  const { post, processing } = useForm({});
+type Props = {
+  status?: string;
+};
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    post(route('verification.send'));
-  };
-
+const VerifyEmail = ({ status }: Props) => {
   return (
     <>
       <Head title="Email Verification" />
@@ -24,26 +21,30 @@ export default function VerifyEmail({ status }: { status?: string }) {
             provided during registration.
           </Alert>
         )}
-        <Box component="form" onSubmit={submit}>
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
-          >
-            <Button type="submit" variant="contained" disabled={processing}>
-              Resend Verification Email
-            </Button>
-            <Link
-              href={route('logout')}
-              method="post"
-              as="button"
-              style={{ border: 0, background: 'none', cursor: 'pointer' }}
+        <Form action={route('verification.send')} method="post">
+          {({ processing }) => (
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ alignItems: 'center', justifyContent: 'space-between' }}
             >
-              Log Out
-            </Link>
-          </Stack>
-        </Box>
+              <Button type="submit" variant="contained" disabled={processing}>
+                Resend Verification Email
+              </Button>
+              <Link
+                href={route('logout')}
+                method="post"
+                as="button"
+                style={{ border: 0, background: 'none', cursor: 'pointer' }}
+              >
+                Log Out
+              </Link>
+            </Stack>
+          )}
+        </Form>
       </Stack>
     </>
   );
-}
+};
+
+export default VerifyEmail;

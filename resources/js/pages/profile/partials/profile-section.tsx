@@ -30,7 +30,7 @@ const ProfileSection = ({
         </Typography>
       </Grid>
       <Grid size={{ xs: 12, md: 8 }}>
-        <Box component="form" onSubmit={onSubmit}>
+        <Box component="form" onSubmit={onSubmit} noValidate>
           <Stack spacing={2.5}>
             {children}
             <Button
