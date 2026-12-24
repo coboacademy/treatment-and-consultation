@@ -1,60 +1,63 @@
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
-import Input from '@/components/forms/input';
+import { router } from '@inertiajs/react';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
+import { useForm, useWatch } from 'react-hook-form';
+
+import NumberInput from '@/components/forms/number';
 import Select from '@/components/forms/select';
-import { IVaccinePackage } from '@/interfaces';
+import { useModal } from '@/components/ui/modal';
+import type {
+  IPatientVaccinePackageFormData,
+  IVaccinePackage,
+} from '@/interfaces';
+import { formatPrice } from '@/utils/format';
+import { setServerErrors } from '@/utils/server-errors';
 
 type Props = {
   patientId: number;
   visitId: number | null;
   packages: IVaccinePackage[];
-  onClose: () => void;
 };
 
-type PackagePurchaseFormValues = {
-  vaccine_package_id: number | null;
-  amount_paid: number | null;
-};
+const getDefaultPackagePurchaseValues = (
+  packages: IVaccinePackage[],
+): IPatientVaccinePackageFormData => ({
+  vaccine_package_id: packages[0]?.id ?? null,
+  amount_paid: packages[0]?.price ?? 0,
+});
 
-const PackagePurchaseForm = ({
-  patientId,
-  visitId,
-  packages,
-  onClose,
-}: Props) => {
-  const { toast } = useToast();
+const PackagePurchaseForm = ({ patientId, visitId, packages }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit, watch } = useForm<PackagePurchaseFormValues>({
-    defaultValues: {
-      vaccine_package_id: packages[0]?.id ?? null,
-      amount_paid: packages[0]?.price ?? 0,
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IPatientVaccinePackageFormData>({
+    defaultValues: getDefaultPackagePurchaseValues(packages),
   });
-
-  const selectedPackage = packages.find(
-    (item) => item.id === watch('vaccine_package_id'),
+  const selectedPackageId = useWatch({ control, name: 'vaccine_package_id' });
+  const hasSelectedPackage = packages.some(
+    (item) => item.id === selectedPackageId,
   );
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
     router.post(
-      `/vaccination/patients/${patientId}/packages`,
+      route('vaccination.packages.store', patientId),
+      { ...data, purchase_visit_id: visitId },
       {
-        vaccine_package_id: data.vaccine_package_id,
-        purchase_visit_id: visitId,
-        amount_paid: data.amount_paid,
-      },
-      {
-        onSuccess: () => onClose(),
-        onError: (errors) => {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: Object.values(errors)[0] as string,
-          });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -63,39 +66,48 @@ const PackagePurchaseForm = ({
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Grid container spacing={2}>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Grid container spacing={3}>
           <Grid size={{ md: 12 }}>
             <Select
               control={control}
               name="vaccine_package_id"
-              label={'Package'}
+              label="Package"
               options={packages.map((item) => ({
                 value: item.id,
-                label: `${item.name} — $${Number(item.price).toFixed(2)}`,
+                label: `${item.name} — ${formatPrice(item.price)}`,
               }))}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input
+            <NumberInput
               control={control}
               name="amount_paid"
-              label={'Amount paid'}
-              type="number"
+              label="Amount paid"
             />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
         <Button
           type="submit"
+          disabled={isProcessing || !hasSelectedPackage}
           variant="contained"
-          disabled={isProcessing || !selectedPackage}
         >
-          {'Purchase package'}
+          Purchase package
         </Button>
       </DialogActions>
     </Box>

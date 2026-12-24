@@ -1,4 +1,8 @@
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   DialogActions,
@@ -6,85 +10,58 @@ import {
   Grid,
   Typography,
 } from '@mui/material';
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
+
 import Checkbox from '@/components/forms/checkbox';
 import Select from '@/components/forms/select';
 import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { IVaccinationScreeningFormData } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+import { getLabelOptions, SCREENING_OUTCOME_LABELS } from './status-labels';
 
 type Props = {
   patientId: number;
   visitId: number | null;
-  vaccineId: number | null;
-  onClose: () => void;
+  vaccineId: number;
 };
 
-type ScreeningFormValues = {
-  fever: boolean;
-  allergy: boolean;
-  immunocompromised: boolean;
-  pregnancy: boolean;
-  previousReaction: boolean;
-  consent_given: boolean;
-  eligible: boolean;
-  outcome: 'eligible' | 'deferred' | 'referred';
-  reason: string;
-};
+const getDefaultScreeningValues = (): IVaccinationScreeningFormData => ({
+  responses: {
+    fever: false,
+    allergy: false,
+    immunocompromised: false,
+    pregnancy: false,
+    previous_reaction: false,
+  },
+  consent_given: true,
+  eligible: true,
+  outcome: 'eligible',
+  reason: '',
+});
 
-const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
-  const { toast } = useToast();
+const ScreeningForm = ({ patientId, visitId, vaccineId }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<ScreeningFormValues>({
-    defaultValues: {
-      fever: false,
-      allergy: false,
-      immunocompromised: false,
-      pregnancy: false,
-      previousReaction: false,
-      consent_given: true,
-      eligible: true,
-      outcome: 'eligible',
-      reason: '',
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IVaccinationScreeningFormData>({
+    defaultValues: getDefaultScreeningValues(),
   });
 
   const onSubmit = handleSubmit((data) => {
-    if (!vaccineId) {
-      toast('Unable to save vaccination', {
-        variant: 'error',
-        description: 'Select a vaccine first.',
-      });
-      return;
-    }
-
-    setIsProcessing(true);
     router.post(
-      `/vaccination/patients/${patientId}/screening`,
+      route('vaccination.screenings.store', patientId),
+      { ...data, vaccine_id: vaccineId, visit_id: visitId },
       {
-        vaccine_id: vaccineId,
-        visit_id: visitId,
-        responses: {
-          fever: data.fever,
-          allergy: data.allergy,
-          immunocompromised: data.immunocompromised,
-          pregnancy: data.pregnancy,
-          previous_reaction: data.previousReaction,
-        },
-        consent_given: data.consent_given,
-        eligible: data.eligible,
-        outcome: data.outcome,
-        reason: data.reason,
-      },
-      {
-        onSuccess: () => onClose(),
-        onError: (errors) => {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: Object.values(errors)[0] as string,
-          });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -93,68 +70,87 @@ const ScreeningForm = ({ patientId, visitId, vaccineId, onClose }: Props) => {
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
         <Typography variant="subtitle2" sx={{ mb: 2 }}>
-          {'Pre-vaccination screening'}
+          Pre-vaccination screening
         </Typography>
         <Grid container spacing={1} sx={{ mb: 3 }}>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="fever" label={'Fever'} />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="allergy" label={'Allergy'} />
+            <Checkbox control={control} name="responses.fever" label="Fever" />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Checkbox
               control={control}
-              name="immunocompromised"
-              label={'Immunocompromised'}
+              name="responses.allergy"
+              label="Allergy"
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="pregnancy" label={'Pregnancy'} />
+            <Checkbox
+              control={control}
+              name="responses.immunocompromised"
+              label="Immunocompromised"
+            />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Checkbox
               control={control}
-              name="previousReaction"
-              label={'Previous vaccine reaction'}
+              name="responses.pregnancy"
+              label="Pregnancy"
+            />
+          </Grid>
+          <Grid size={{ md: 6 }}>
+            <Checkbox
+              control={control}
+              name="responses.previous_reaction"
+              label="Previous vaccine reaction"
             />
           </Grid>
         </Grid>
-        <Grid container spacing={2}>
+        <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="eligible" label={'Eligible'} />
+            <Checkbox control={control} name="eligible" label="Eligible" />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Checkbox
               control={control}
               name="consent_given"
-              label={'Consent given'}
+              label="Consent given"
             />
           </Grid>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="outcome"
-              label={'Screening outcome'}
-              options={[
-                { value: 'eligible', label: 'Eligible' },
-                { value: 'deferred', label: 'Deferred' },
-                { value: 'referred', label: 'Referred' },
-              ]}
+              label="Screening outcome"
+              options={getLabelOptions(SCREENING_OUTCOME_LABELS)}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="reason" label={'Reason'} />
+            <Textarea control={control} name="reason" label="Reason" />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing}>
-          {'Save'}
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          Save
         </Button>
       </DialogActions>
     </Box>

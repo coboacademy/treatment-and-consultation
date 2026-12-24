@@ -1,50 +1,62 @@
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
+
 import Input from '@/components/forms/input';
+import NumberInput from '@/components/forms/number';
 import Select from '@/components/forms/select';
 import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
+import type { IVaccinationOutcomeFormData } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+import { getLabelOptions, OUTCOME_LABELS } from './status-labels';
 
 type Props = {
   patientId: number;
   visitId: number;
-  onClose: () => void;
 };
 
-type OutcomeFormValues = {
-  outcome: 'no_dose' | 'deferred' | 'referred' | 'completed';
-  fee: number | null;
-  reason: string;
-  notes: string;
-};
+const getDefaultOutcomeValues = (): IVaccinationOutcomeFormData => ({
+  outcome: 'no_dose',
+  fee: 0,
+  reason: '',
+  notes: '',
+});
 
-const OutcomeForm = ({ patientId, visitId, onClose }: Props) => {
-  const { toast } = useToast();
+const OutcomeForm = ({ patientId, visitId }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<OutcomeFormValues>({
-    defaultValues: {
-      outcome: 'no_dose',
-      fee: 0,
-      reason: '',
-      notes: '',
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IVaccinationOutcomeFormData>({
+    defaultValues: getDefaultOutcomeValues(),
   });
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
     router.post(
-      `/vaccination/visits/${visitId}/patients/${patientId}/outcome`,
-      data,
+      route('vaccination.outcome.store', {
+        visit: visitId,
+        patient: patientId,
+      }),
+      { ...data },
       {
-        onSuccess: () => onClose(),
-        onError: (errors) => {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: Object.values(errors)[0] as string,
-          });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -53,43 +65,48 @@ const OutcomeForm = ({ patientId, visitId, onClose }: Props) => {
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Grid container spacing={2}>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="outcome"
-              label={'Outcome'}
-              options={[
-                { value: 'no_dose', label: 'No dose given' },
-                { value: 'deferred', label: 'Deferred' },
-                { value: 'referred', label: 'Referred' },
-                { value: 'completed', label: 'Completed' },
-              ]}
+              label="Outcome"
+              options={getLabelOptions(OUTCOME_LABELS)}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="fee"
-              label={'Outcome fee'}
-              type="number"
-            />
+            <NumberInput control={control} name="fee" label="Outcome fee" />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="reason" label={'Reason'} />
+            <Input control={control} name="reason" label="Reason" />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={'Notes'} />
+            <Textarea control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing}>
-          {'Save'}
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          Save
         </Button>
       </DialogActions>
     </Box>

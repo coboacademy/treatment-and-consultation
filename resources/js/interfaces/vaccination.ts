@@ -79,8 +79,6 @@ export interface IVaccinationScreening {
 }
 
 export interface IVaccinationScreeningFormData {
-  vaccine_id: number | null;
-  visit_id: number | null;
   responses: Record<string, string | boolean>;
   consent_given: boolean;
   eligible: boolean;
@@ -112,7 +110,7 @@ export interface IVaccinePackageFormData {
   price: number | null;
   validity_days: number | null;
   is_active: boolean;
-  items: IVaccinePackageItem[];
+  items: Pick<IVaccinePackageItem, 'vaccine_id' | 'doses'>[];
 }
 
 export interface IPatientVaccinePackageItem {
@@ -176,10 +174,27 @@ export interface IVaccinationAdverseEvent {
   created_at: string;
 }
 
+export interface IVaccinationOutcomeFormData {
+  outcome: IVaccinationOutcome['outcome'];
+  fee: number | null;
+  reason: string;
+  notes: string;
+}
+
+export interface IVaccinationAdverseEventFormData {
+  patient_vaccination_id: number | null;
+  reaction: string;
+  severity: IVaccinationAdverseEvent['severity'];
+  action_taken: string;
+  reported: boolean;
+}
+
+export interface IPatientVaccinePackageFormData {
+  vaccine_package_id: number | null;
+  amount_paid: number | null;
+}
+
 export interface IAdministerVaccinationFormData {
-  vaccine_id: number | null;
-  series_id: number | null;
-  screening_id: number | null;
   vaccine_lot_id: number | null;
   dose_number: number | null;
   administered_date: string;
@@ -189,8 +204,6 @@ export interface IAdministerVaccinationFormData {
 }
 
 export interface IExternalVaccinationFormData {
-  vaccine_id: number | null;
-  visit_id: number | null;
   dose_number: number | null;
   administered_date: string;
   source_facility: string;

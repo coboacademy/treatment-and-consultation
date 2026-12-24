@@ -14,8 +14,8 @@ use App\Http\Requests\UpdateVaccinationSeriesRequest;
 use App\Models\Patient;
 use App\Models\PatientVaccination;
 use App\Models\PatientVaccinePackage as PatientVaccinePackageModel;
-use App\Models\VaccinationSeries;
 use App\Models\VaccinationScreening;
+use App\Models\VaccinationSeries;
 use App\Models\Vaccine;
 use App\Models\VaccinePackage;
 use App\Models\Visit;
@@ -24,9 +24,11 @@ use App\Services\Vaccination\VaccinationWorkflowService;
 use App\Services\Vaccination\VaccineInventoryService;
 use App\Services\Vaccination\VaccinePackageService;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class VaccinationController extends Controller
 {
@@ -37,9 +39,9 @@ class VaccinationController extends Controller
         private readonly VaccinePackageService $packageService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
-        $search = trim((string) $request->query('search'));
+        $search = $request->query('search');
 
         return Inertia::render('vaccination/index', [
             'search' => $search,
@@ -62,7 +64,7 @@ class VaccinationController extends Controller
                 ->map(fn ($visit) => [
                     'id' => $visit->id,
                     'type' => $visit->type,
-                    'visit_date' => $visit->visit_date,
+                    'visit_date' => $visit->created_at,
                     'patient' => $visit->patient ? [
                         'id' => $visit->patient->id,
                         'khmer_first_name' => $visit->patient->khmer_first_name,
@@ -75,7 +77,7 @@ class VaccinationController extends Controller
         ]);
     }
 
-    public function workflow(Request $request, Patient $patient)
+    public function workflow(Request $request, Patient $patient): Response
     {
         $selectedVisitId = $request->query('visit');
 
@@ -148,7 +150,7 @@ class VaccinationController extends Controller
         ]);
     }
 
-    public function startVisit(Patient $patient)
+    public function startVisit(Patient $patient): RedirectResponse
     {
         if ($patient->visits()->where('status', 'active')->exists()) {
             $visit = $patient->visits()->where('status', 'active')->latest()->first();
@@ -176,21 +178,21 @@ class VaccinationController extends Controller
         return redirect()->route('vaccination.workflow', [
             'patient' => $patient,
             'visit' => $visit->id,
-        ])->with('success', 'Visit started.');
+        ])->with('success', 'Visit started successfully');
     }
 
-    public function startSeries(StoreVaccinationSeriesRequest $request, Patient $patient)
+    public function startSeries(StoreVaccinationSeriesRequest $request, Patient $patient): RedirectResponse
     {
-        $vaccine = Vaccine::findOrFail($request->vaccine_id);
+        $vaccine = Vaccine::findOrFail($request->validated('vaccine_id'));
         $series = $this->workflowService->startSeries($patient, $vaccine, auth()->id());
 
-        return back()->with('success', 'Vaccination series started.')
+        return back()->with('success', 'Vaccination series started successfully')
             ->with('series_id', $series->id);
     }
 
-    public function storeExternalDose(StoreExternalVaccinationRequest $request, Patient $patient)
+    public function storeExternalDose(StoreExternalVaccinationRequest $request, Patient $patient): RedirectResponse
     {
-        $vaccine = Vaccine::findOrFail($request->vaccine_id);
+        $vaccine = Vaccine::findOrFail($request->validated('vaccine_id'));
 
         $this->workflowService->recordExternalDose(
             $patient,
@@ -199,13 +201,14 @@ class VaccinationController extends Controller
             auth()->id(),
         );
 
-        return back()->with('success', 'External dose recorded.');
+        return back()->with('success', 'External dose recorded successfully');
     }
 
-    public function storeScreening(StoreVaccinationScreeningRequest $request, Patient $patient)
+    public function storeScreening(StoreVaccinationScreeningRequest $request, Patient $patient): RedirectResponse
     {
-        $vaccine = Vaccine::findOrFail($request->vaccine_id);
-        $visit = $request->visit_id ? Visit::find($request->visit_id) : null;
+        $vaccine = Vaccine::findOrFail($request->validated('vaccine_id'));
+        $visitId = $request->validated('visit_id');
+        $visit = $visitId ? Visit::find($visitId) : null;
 
         $screening = $this->workflowService->screen(
             $patient,
@@ -216,21 +219,21 @@ class VaccinationController extends Controller
         );
 
         return back()
-            ->with('success', 'Screening saved.')
+            ->with('success', 'Screening saved successfully')
             ->with('screening_id', $screening->id);
     }
 
-    public function storeDose(AdministerVaccinationRequest $request, Visit $visit, Patient $patient)
+    public function storeDose(AdministerVaccinationRequest $request, Visit $visit, Patient $patient): RedirectResponse
     {
-        $vaccine = Vaccine::findOrFail($request->vaccine_id);
+        $vaccine = Vaccine::findOrFail($request->validated('vaccine_id'));
         $series = VaccinationSeries::query()
             ->where('patient_id', $patient->id)
             ->where('vaccine_id', $vaccine->id)
-            ->findOrFail($request->series_id);
+            ->findOrFail($request->validated('series_id'));
         $screening = VaccinationScreening::query()
             ->where('patient_id', $patient->id)
             ->where('vaccine_id', $vaccine->id)
-            ->findOrFail($request->screening_id);
+            ->findOrFail($request->validated('screening_id'));
 
         $result = $this->workflowService->administer(
             $visit,
@@ -239,12 +242,12 @@ class VaccinationController extends Controller
             $series,
             $screening,
             $request->validated(),
-            (bool) $request->boolean('use_package'),
+            $request->safe()->boolean('use_package'),
             auth()->id(),
         );
 
         return back()
-            ->with('success', 'Vaccination dose administered.')
+            ->with('success', 'Vaccination dose administered successfully')
             ->with('workflow_result', [
                 'status' => $result['status'],
                 'covered_by_package' => $result['covered_by_package'],
@@ -252,19 +255,20 @@ class VaccinationController extends Controller
             ]);
     }
 
-    public function storeOutcome(StoreVaccinationOutcomeRequest $request, Visit $visit, Patient $patient)
+    public function storeOutcome(StoreVaccinationOutcomeRequest $request, Visit $visit, Patient $patient): RedirectResponse
     {
         $this->workflowService->recordOutcome($visit, $patient, $request->validated(), auth()->id());
 
-        return back()->with('success', 'Visit outcome saved.');
+        return back()->with('success', 'Visit outcome saved successfully');
     }
 
-    public function storeAdverseEvent(StoreVaccinationAdverseEventRequest $request, Visit $visit, Patient $patient)
+    public function storeAdverseEvent(StoreVaccinationAdverseEventRequest $request, Visit $visit, Patient $patient): RedirectResponse
     {
-        $vaccination = $request->patient_vaccination_id
+        $vaccinationId = $request->validated('patient_vaccination_id');
+        $vaccination = $vaccinationId
             ? PatientVaccination::query()
                 ->where('patient_id', $patient->id)
-                ->find($request->patient_vaccination_id)
+                ->find($vaccinationId)
             : null;
 
         $this->workflowService->recordAdverseEvent(
@@ -275,34 +279,35 @@ class VaccinationController extends Controller
             auth()->id(),
         );
 
-        return back()->with('success', 'Adverse event saved.');
+        return back()->with('success', 'Adverse event saved successfully');
     }
 
-    public function updateSeries(UpdateVaccinationSeriesRequest $request, VaccinationSeries $series)
+    public function updateSeries(UpdateVaccinationSeriesRequest $request, VaccinationSeries $series): RedirectResponse
     {
         $this->workflowService->updateSeriesStatus(
             $series,
-            $request->status,
-            $request->protocol_note,
+            $request->validated('status'),
+            $request->validated('protocol_note'),
         );
 
-        return back()->with('success', 'Vaccination series updated.');
+        return back()->with('success', 'Vaccination series updated successfully');
     }
 
-    public function purchasePackage(StorePatientVaccinePackageRequest $request, Patient $patient)
+    public function purchasePackage(StorePatientVaccinePackageRequest $request, Patient $patient): RedirectResponse
     {
+        $amountPaid = $request->validated('amount_paid');
         $package = VaccinePackage::query()
             ->where('is_active', true)
             ->with('items')
-            ->findOrFail($request->vaccine_package_id);
+            ->findOrFail($request->validated('vaccine_package_id'));
 
         $this->packageService->purchase(
             $patient,
             $package,
-            $request->purchase_visit_id,
-            $request->amount_paid !== null ? (float) $request->amount_paid : null,
+            $request->validated('purchase_visit_id'),
+            $amountPaid !== null ? (float) $amountPaid : null,
         );
 
-        return back()->with('success', 'Vaccine package purchased.');
+        return back()->with('success', 'Vaccine package purchased successfully');
     }
 }

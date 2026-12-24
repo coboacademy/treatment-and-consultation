@@ -1,63 +1,82 @@
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
+
 import Checkbox from '@/components/forms/checkbox';
 import Select from '@/components/forms/select';
 import Textarea from '@/components/forms/textarea';
-import { IPatientVaccination } from '@/interfaces';
+import { useModal } from '@/components/ui/modal';
+import type {
+  IPatientVaccination,
+  IVaccinationAdverseEventFormData,
+} from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
+
+import { getLabelOptions, SEVERITY_LABELS } from './status-labels';
+
 type Props = {
   patientId: number;
   visitId: number;
   vaccinations: IPatientVaccination[];
-  onClose: () => void;
 };
-type AdverseEventFormValues = {
-  patient_vaccination_id: number | null;
-  reaction: string;
-  severity: 'mild' | 'moderate' | 'severe';
-  action_taken: string;
-  reported: boolean;
-};
-const AdverseEventForm = ({
-  patientId,
-  visitId,
-  vaccinations,
-  onClose,
-}: Props) => {
-  const { toast } = useToast();
+
+const getDefaultAdverseEventValues = (
+  vaccinations: IPatientVaccination[],
+): IVaccinationAdverseEventFormData => ({
+  patient_vaccination_id: vaccinations[0]?.id ?? null,
+  reaction: '',
+  severity: 'mild',
+  action_taken: '',
+  reported: false,
+});
+
+const AdverseEventForm = ({ patientId, visitId, vaccinations }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<AdverseEventFormValues>({
-    defaultValues: {
-      patient_vaccination_id: vaccinations[0]?.id ?? null,
-      reaction: '',
-      severity: 'mild',
-      action_taken: '',
-      reported: false,
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IVaccinationAdverseEventFormData>({
+    defaultValues: getDefaultAdverseEventValues(vaccinations),
   });
+
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
     router.post(
-      `/vaccination/visits/${visitId}/patients/${patientId}/adverse-events`,
-      data,
+      route('vaccination.adverse-events.store', {
+        visit: visitId,
+        patient: patientId,
+      }),
+      { ...data },
       {
-        onSuccess: () => onClose(),
-        onError: (errors) => {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: Object.values(errors)[0] as string,
-          });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
   });
+
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Grid container spacing={2}>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Grid container spacing={3}>
           <Grid size={{ md: 12 }}>
             <Select
               control={control}
@@ -65,7 +84,7 @@ const AdverseEventForm = ({
               label="Dose Record"
               options={vaccinations.map((vaccination) => ({
                 value: vaccination.id,
-                label: `${vaccination.vaccine?.name ?? ''} — ${'Dose {{dose_number}}'.replace('{{dose_number}}', String(vaccination.dose_number))}`,
+                label: `${vaccination.vaccine?.name ?? ''} — Dose ${vaccination.dose_number}`,
               }))}
               clearable
             />
@@ -74,23 +93,19 @@ const AdverseEventForm = ({
             <Select
               control={control}
               name="severity"
-              label={'Severity'}
-              options={[
-                { value: 'mild', label: 'Mild' },
-                { value: 'moderate', label: 'Moderate' },
-                { value: 'severe', label: 'Severe' },
-              ]}
+              label="Severity"
+              options={getLabelOptions(SEVERITY_LABELS)}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Checkbox control={control} name="reported" label={'Reported'} />
+            <Checkbox control={control} name="reported" label="Reported" />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Textarea
               control={control}
               name="reaction"
-              label={'Reaction'}
+              label="Reaction"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -98,20 +113,31 @@ const AdverseEventForm = ({
             <Textarea
               control={control}
               name="action_taken"
-              label={'Action taken'}
+              label="Action taken"
             />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing}>
-          {'Save'}
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          Save
         </Button>
       </DialogActions>
     </Box>
   );
 };
+
 export default AdverseEventForm;

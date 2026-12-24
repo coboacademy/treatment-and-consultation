@@ -1,191 +1,235 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit } from '@mui/icons-material';
+import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import {
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  Add as Plus,
-  Delete as Trash,
-  Edit as Pencil,
-} from '@mui/icons-material';
-import DataTable, { Column } from '@/components/ui/table/data-table';
+  DataGrid,
+  GridActionsCellItem,
+  type GridColDef,
+} from '@mui/x-data-grid';
+
 import SearchBar from '@/components/common/search-bar';
 import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import { IVaccineLot } from '@/interfaces';
+import type { IPagination, IVaccine, IVaccineLot } from '@/interfaces';
+import { formatDate, formatPrice } from '@/utils/format';
+
 import VaccineLotForm from './partials/vaccine-lot-form';
 
 type Props = {
-  search: string;
-  lots: IVaccineLot[];
-  vaccines: { id: number; name: string }[];
+  lots: IPagination<IVaccineLot>;
+  search: string | null;
+  vaccines: Pick<IVaccine, 'id' | 'name'>[];
 };
 
-const daysUntil = (date: string | null) => {
-  if (!date) return null;
-  const diff = new Date(date).getTime() - Date.now();
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
+
+const getExpiryColor = (expiryDate: string) => {
+  const daysLeft = Math.ceil(
+    (new Date(expiryDate).getTime() - Date.now()) / MILLISECONDS_PER_DAY,
+  );
+
+  if (daysLeft < 0) return 'error';
+
+  return daysLeft <= 30 ? 'warning' : 'default';
 };
 
-const InventoryIndex = () => {
-  const { openModal, openAlert, closeModal } = useModal();
+const VaccineInventory = ({ lots, search, vaccines }: Props) => {
+  const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
-  const { lots, vaccines, search } = usePage<Props>().props;
+  const indexUrl = route('vaccination.inventory.index');
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/vaccination/inventory',
+    route: indexUrl,
     searchProp: search,
   });
 
-  const openCreate = () => {
+  const handlePaginationModelChange = usePagination({
+    route: indexUrl,
+    search,
+  });
+
+  const openVaccineLotForm = (lot?: IVaccineLot) => {
     openModal({
-      title: 'New Lot',
-      content: <VaccineLotForm vaccines={vaccines} onClose={closeModal} />,
-      config: { maxWidth: '3xl' },
+      title: lot ? `Edit lot ${lot.lot_number}` : 'New Vaccine Lot',
+      content: <VaccineLotForm lot={lot} vaccines={vaccines} />,
+      config: { preventClickAway: true, maxWidth: '3xl' },
     });
   };
 
-  const openEdit = (lot: IVaccineLot) => {
-    openModal({
-      title: 'Edit Lot',
-      content: (
-        <VaccineLotForm lot={lot} vaccines={vaccines} onClose={closeModal} />
-      ),
-      config: { maxWidth: '3xl' },
-    });
-  };
-
-  const openDelete = (lot: IVaccineLot) => {
+  const handleDelete = (lot: IVaccineLot) => {
     openAlert({
-      message: 'Delete vaccine lot?',
+      message: `Delete lot ${lot.lot_number}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/vaccination/inventory/${lot.id}`),
+      confirmLabel: 'Delete vaccine lot',
+      onConfirm: () =>
+        router.delete(route('vaccination.inventory.destroy', lot.id)),
     });
   };
 
-  const columns: Column<IVaccineLot>[] = [
+  const columns: GridColDef<IVaccineLot>[] = [
     {
-      header: 'Vaccine',
-      cell: (lot) => lot.vaccine?.name ?? '—',
+      field: 'vaccine',
+      headerName: 'Vaccine',
+      flex: 1,
+      minWidth: 180,
+      valueGetter: (_value, row) => row.vaccine?.name,
     },
     {
-      header: 'Lot number',
-      cell: (lot) => (
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Typography variant="body2">{lot.lot_number}</Typography>
-          {!lot.is_active && <Chip size="small" label={'Inactive'} />}
+      field: 'lot_number',
+      headerName: 'Lot Number',
+      flex: 1,
+      minWidth: 180,
+      renderCell: ({ row }) => (
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: 'center', height: '100%' }}
+        >
+          <span>{row.lot_number}</span>
+          {!row.is_active && <Chip size="small" label="Inactive" />}
         </Stack>
       ),
     },
     {
-      header: 'Expiry date',
-      cell: (lot) => {
-        const days = daysUntil(lot.expiry_date);
-        const expired = days !== null && days < 0;
-        const soon = days !== null && days >= 0 && days <= 30;
-
-        return (
-          <Chip
-            size="small"
-            color={expired ? 'error' : soon ? 'warning' : 'default'}
-            label={lot.expiry_date ?? '—'}
-          />
-        );
-      },
+      field: 'expiry_date',
+      headerName: 'Expiry Date',
+      flex: 1,
+      minWidth: 130,
+      renderCell: ({ row }) => (
+        <Chip
+          size="small"
+          color={getExpiryColor(row.expiry_date)}
+          label={formatDate(row.expiry_date)}
+        />
+      ),
     },
     {
-      header: 'Received',
-      cell: (lot) => lot.received_quantity,
+      field: 'received_quantity',
+      headerName: 'Received',
+      flex: 1,
+      minWidth: 100,
     },
     {
-      header: 'Used',
-      cell: (lot) => lot.used_quantity,
+      field: 'used_quantity',
+      headerName: 'Used',
+      flex: 1,
+      minWidth: 90,
     },
     {
-      header: 'Remaining',
-      cell: (lot) => (
+      field: 'remaining_quantity',
+      headerName: 'Remaining',
+      flex: 1,
+      minWidth: 110,
+      renderCell: ({ row }) => (
         <Typography
+          component="span"
           variant="body2"
           sx={{
             fontWeight: 600,
-            color: lot.remaining_quantity > 0 ? 'success.main' : 'error.main',
+            color: row.remaining_quantity > 0 ? 'success.main' : 'error.main',
           }}
         >
-          {lot.remaining_quantity}
+          {row.remaining_quantity}
         </Typography>
       ),
     },
     {
-      header: 'Unit cost',
-      cell: (lot) =>
-        lot.unit_cost !== null ? `$${Number(lot.unit_cost).toFixed(2)}` : '—',
+      field: 'unit_cost',
+      headerName: 'Unit Cost',
+      flex: 1,
+      minWidth: 100,
+      valueGetter: (_value, row) =>
+        row.unit_cost !== null ? formatPrice(row.unit_cost) : null,
     },
     {
-      header: 'Actions',
-      cell: (lot) => (
-        <Stack direction="row" spacing={0.5}>
-          {can('update_vaccine_lot') && (
-            <Tooltip title={'Edit'}>
-              <IconButton size="small" onClick={() => openEdit(lot)}>
-                <Pencil fontSize="small" color="info" />
-              </IconButton>
-            </Tooltip>
-          )}
-          {can('delete_vaccine_lot') && (
-            <Tooltip title={'Delete'}>
-              <IconButton size="small" onClick={() => openDelete(lot)}>
-                <Trash fontSize="small" color="error" />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Stack>
-      ),
+      field: 'actions',
+      type: 'actions',
+      headerName: 'Actions',
+      width: 150,
+      getActions: ({ row }) =>
+        [
+          can('update_vaccine_lot') && (
+            <GridActionsCellItem
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit lot ${row.lot_number}`}
+              onClick={() => openVaccineLotForm(row)}
+              showInMenu={false}
+            />
+          ),
+          can('delete_vaccine_lot') && (
+            <GridActionsCellItem
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete lot ${row.lot_number}`}
+              onClick={() => handleDelete(row)}
+              showInMenu={false}
+            />
+          ),
+        ].filter((action) => action !== false),
     },
   ];
 
   return (
     <>
-      <Head title={'Vaccine Inventory'} />
-      <Box sx={{ p: 3 }}>
-        <Stack
-          direction="row"
-          sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}
+      <Head title="Vaccine Inventory" />
+      <Box
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
         >
-          <Typography variant="h6">{'Vaccine Inventory'}</Typography>
-          <Stack direction="row" spacing={2}>
+          <Typography variant="h5">Vaccine Inventory</Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+            }}
+          >
             <SearchBar
-              sx={{ width: 320 }}
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder={'Search lot or vaccine'}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search lots or vaccines"
             />
             {can('create_vaccine_lot') && (
               <Button
+                onClick={() => openVaccineLotForm()}
                 variant="contained"
-                startIcon={<Plus fontSize="small" />}
-                onClick={openCreate}
+                startIcon={<Add sx={{ fontSize: 16 }} />}
               >
-                {'New Lot'}
+                New Vaccine Lot
               </Button>
             )}
-          </Stack>
-        </Stack>
-        <DataTable
-          data={lots}
-          keyExtractor={(lot) => lot.id}
-          columns={columns}
-          emptyMessage={'No vaccine lots found.'}
-        />
+          </Box>
+        </Box>
+
+        <Box sx={{ flex: 1, mt: 3, minHeight: 0 }}>
+          <DataGrid
+            rows={lots.data}
+            columns={columns}
+            rowCount={lots.total}
+            paginationMode="server"
+            paginationModel={{
+              page: lots.current_page - 1,
+              pageSize: lots.per_page,
+            }}
+            onPaginationModelChange={handlePaginationModelChange}
+            pageSizeOptions={[lots.per_page]}
+            disableRowSelectionOnClick
+            sx={{ height: '100%' }}
+          />
+        </Box>
       </Box>
     </>
   );
 };
 
-export default InventoryIndex;
+export default VaccineInventory;

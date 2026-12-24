@@ -1,4 +1,5 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import { Add, ArrowForward, Vaccines } from '@mui/icons-material';
 import {
   Box,
   Button,
@@ -13,58 +14,54 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { Add as Plus, ArrowForward, Vaccines } from '@mui/icons-material';
+
 import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePermissions } from '@/hooks/use-permissions';
-import { formatDob, formatPhoneNumber } from '@/utils/format';
+import type { IPatient } from '@/interfaces';
+import { formatDate, formatDob, formatPhoneNumber } from '@/utils/format';
+import { getKhmerName } from '@/utils/helpers';
 
-type PatientRow = {
-  id: number;
-  khmer_first_name: string;
-  khmer_last_name: string;
-  first_name: string | null;
-  last_name: string | null;
-  phone_number: string | null;
-  date_of_birth: string | null;
-  gender: string | null;
-};
+type VisitPatient = Pick<
+  IPatient,
+  | 'id'
+  | 'khmer_first_name'
+  | 'khmer_last_name'
+  | 'first_name'
+  | 'last_name'
+  | 'phone_number'
+>;
 
 type ActiveVisit = {
   id: number;
   type: string;
-  visit_date: string | null;
-  patient: PatientRow | null;
+  visit_date: string;
+  patient: VisitPatient | null;
 };
 
 type Props = {
-  search: string;
-  patients: PatientRow[];
+  search: string | null;
+  patients: (VisitPatient & Pick<IPatient, 'date_of_birth' | 'gender'>)[];
   activeVisits: ActiveVisit[];
 };
 
-const VaccinationIndex = () => {
-  const { patients, activeVisits, search } = usePage<Props>().props;
+const VaccinationIndex = ({ search, patients, activeVisits }: Props) => {
   const { can } = usePermissions();
   const { searchTerm, setSearchTerm } = useDebouncedSearch({
-    route: '/vaccination',
+    route: route('vaccination.index'),
     searchProp: search,
   });
 
   const openWorkflow = (patientId: number, visitId?: number) => {
     router.get(
-      `/vaccination/patients/${patientId}`,
+      route('vaccination.workflow', patientId),
       visitId ? { visit: visitId } : {},
     );
   };
 
-  const startVisit = (patientId: number) => {
-    router.post(`/vaccination/patients/${patientId}/visit`);
-  };
-
   return (
     <>
-      <Head title={'Vaccination'} />
+      <Head title="Vaccination" />
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
         <Stack
           direction="row"
@@ -72,19 +69,18 @@ const VaccinationIndex = () => {
         >
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
             <Vaccines color="primary" />
-            <Typography variant="h6">{'Vaccination'}</Typography>
+            <Typography variant="h5">Vaccination</Typography>
           </Stack>
           <SearchBar
-            sx={{ width: 360 }}
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder={'Search patient by name or phone'}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search patient by name or phone"
           />
         </Stack>
 
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-            {'Active visits'}
+            Active visits
           </Typography>
           <TableContainer
             component={Paper}
@@ -94,11 +90,11 @@ const VaccinationIndex = () => {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>{'Patient'}</TableCell>
-                  <TableCell>{'Phone'}</TableCell>
-                  <TableCell>{'Visit date'}</TableCell>
-                  <TableCell>{'Visit type'}</TableCell>
-                  <TableCell align="right">{'Actions'}</TableCell>
+                  <TableCell>Patient</TableCell>
+                  <TableCell>Phone</TableCell>
+                  <TableCell>Visit date</TableCell>
+                  <TableCell>Visit type</TableCell>
+                  <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -109,21 +105,19 @@ const VaccinationIndex = () => {
                       align="center"
                       sx={{ py: 4, color: 'text.secondary' }}
                     >
-                      {'No active visits'}
+                      No active visits
                     </TableCell>
                   </TableRow>
                 ) : (
                   activeVisits.map((visit) => (
                     <TableRow key={visit.id} hover>
                       <TableCell>
-                        {visit.patient
-                          ? `${visit.patient.khmer_first_name} ${visit.patient.khmer_last_name}`
-                          : '—'}
+                        {visit.patient ? getKhmerName(visit.patient) : '—'}
                       </TableCell>
                       <TableCell>
                         {formatPhoneNumber(visit.patient?.phone_number) || '—'}
                       </TableCell>
-                      <TableCell>{visit.visit_date ?? '—'}</TableCell>
+                      <TableCell>{formatDate(visit.visit_date)}</TableCell>
                       <TableCell>
                         <Chip size="small" label={visit.type} />
                       </TableCell>
@@ -136,7 +130,7 @@ const VaccinationIndex = () => {
                             openWorkflow(visit.patient.id, visit.id)
                           }
                         >
-                          {'Open workflow'}
+                          Open workflow
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -159,10 +153,10 @@ const VaccinationIndex = () => {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>{'Patient'}</TableCell>
-                  <TableCell>{'Phone'}</TableCell>
-                  <TableCell>{'Date of birth'}</TableCell>
-                  <TableCell align="right">{'Actions'}</TableCell>
+                  <TableCell>Patient</TableCell>
+                  <TableCell>Phone</TableCell>
+                  <TableCell>Date of birth</TableCell>
+                  <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -173,7 +167,7 @@ const VaccinationIndex = () => {
                       align="center"
                       sx={{ py: 4, color: 'text.secondary' }}
                     >
-                      {'No results found'}
+                      No results found
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -181,7 +175,7 @@ const VaccinationIndex = () => {
                     <TableRow key={patient.id} hover>
                       <TableCell>
                         <Typography variant="body2">
-                          {patient.khmer_first_name} {patient.khmer_last_name}
+                          {getKhmerName(patient)}
                         </Typography>
                         {(patient.first_name || patient.last_name) && (
                           <Typography variant="caption" color="text.secondary">
@@ -206,10 +200,14 @@ const VaccinationIndex = () => {
                           {can('create_visit') && (
                             <Button
                               size="small"
-                              startIcon={<Plus fontSize="small" />}
-                              onClick={() => startVisit(patient.id)}
+                              startIcon={<Add fontSize="small" />}
+                              onClick={() =>
+                                router.post(
+                                  route('vaccination.visit', patient.id),
+                                )
+                              }
                             >
-                              {'Start visit'}
+                              Start visit
                             </Button>
                           )}
                           <Button
@@ -217,7 +215,7 @@ const VaccinationIndex = () => {
                             endIcon={<ArrowForward fontSize="small" />}
                             onClick={() => openWorkflow(patient.id)}
                           >
-                            {'Open workflow'}
+                            Open workflow
                           </Button>
                         </Stack>
                       </TableCell>

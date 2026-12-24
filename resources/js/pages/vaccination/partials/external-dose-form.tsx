@@ -1,75 +1,64 @@
-import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
-import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  DialogActions,
+  DialogContent,
+  Grid,
+} from '@mui/material';
 import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
-import { useToast } from '@/components/ui/toast';
+
 import DateInput from '@/components/forms/date';
 import Input from '@/components/forms/input';
+import NumberInput from '@/components/forms/number';
 import Textarea from '@/components/forms/textarea';
-import { IVaccinationWorkflowVaccine, IVaccinationStatus } from '@/interfaces';
+import { useModal } from '@/components/ui/modal';
+import type {
+  IExternalVaccinationFormData,
+  IVaccinationWorkflowVaccine,
+} from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
 
 type Props = {
   patientId: number;
   visitId: number | null;
-  vaccine: IVaccinationWorkflowVaccine | null;
-  status: IVaccinationStatus | null;
-  onClose: () => void;
+  vaccine: IVaccinationWorkflowVaccine;
 };
 
-type ExternalDoseFormValues = {
-  dose_number: number | null;
-  administered_date: string;
-  source_facility: string;
-  notes: string;
-};
+const getDefaultExternalDoseValues = (
+  vaccine: IVaccinationWorkflowVaccine,
+): IExternalVaccinationFormData => ({
+  dose_number: vaccine.status.next_dose_number ?? 1,
+  administered_date: dayjs().format('YYYY-MM-DD'),
+  source_facility: '',
+  notes: '',
+});
 
-const ExternalDoseForm = ({
-  patientId,
-  visitId,
-  vaccine,
-  status,
-  onClose,
-}: Props) => {
-  const { toast } = useToast();
+const ExternalDoseForm = ({ patientId, visitId, vaccine }: Props) => {
+  const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<ExternalDoseFormValues>({
-    defaultValues: {
-      dose_number: status?.next_dose_number ?? 1,
-      administered_date: dayjs().format('YYYY-MM-DD'),
-      source_facility: '',
-      notes: '',
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IExternalVaccinationFormData>({
+    defaultValues: getDefaultExternalDoseValues(vaccine),
   });
 
   const onSubmit = handleSubmit((data) => {
-    if (!vaccine) {
-      toast('Unable to save vaccination', {
-        variant: 'error',
-        description: 'Select a vaccine first.',
-      });
-      return;
-    }
-
-    setIsProcessing(true);
     router.post(
-      `/vaccination/patients/${patientId}/external-dose`,
+      route('vaccination.external-doses.store', patientId),
+      { ...data, vaccine_id: vaccine.id, visit_id: visitId },
       {
-        vaccine_id: vaccine.id,
-        visit_id: visitId,
-        dose_number: data.dose_number,
-        administered_date: data.administered_date,
-        source_facility: data.source_facility,
-        notes: data.notes,
-      },
-      {
-        onSuccess: () => onClose(),
-        onError: (errors) => {
-          toast('Unable to save vaccination', {
-            variant: 'error',
-            description: Object.values(errors)[0] as string,
-          });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -78,13 +67,17 @@ const ExternalDoseForm = ({
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Grid container spacing={2}>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
+        <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
-            <Input
+            <NumberInput
               control={control}
               name="dose_number"
-              label={'Dose number'}
-              type="number"
+              label="Dose number"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -92,7 +85,7 @@ const ExternalDoseForm = ({
             <DateInput
               control={control}
               name="administered_date"
-              label={'Date administered'}
+              label="Date administered"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
@@ -100,20 +93,30 @@ const ExternalDoseForm = ({
             <Input
               control={control}
               name="source_facility"
-              label={'Source facility'}
+              label="Source facility"
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label={'Notes'} />
+            <Textarea control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" variant="outlined" color="secondary" onClick={onClose}>
-          {'Cancel'}
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
+          Cancel
         </Button>
-        <Button type="submit" variant="contained" disabled={isProcessing}>
-          {'Save'}
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
+          Save
         </Button>
       </DialogActions>
     </Box>

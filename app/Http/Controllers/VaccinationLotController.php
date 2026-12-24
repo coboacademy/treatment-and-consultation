@@ -6,17 +6,18 @@ use App\Http\Requests\StoreVaccineLotRequest;
 use App\Http\Requests\UpdateVaccineLotRequest;
 use App\Models\Vaccine;
 use App\Models\VaccineLot;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class VaccinationLotController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
-        $search = trim((string) $request->query('search'));
+        $search = $request->query('search');
 
         return Inertia::render('vaccination/inventory', [
-            'search' => $search,
             'lots' => VaccineLot::query()
                 ->with('vaccine')
                 ->when($search, fn ($query) => $query
@@ -24,8 +25,9 @@ class VaccinationLotController extends Controller
                     ->orWhereHas('vaccine', fn ($vaccineQuery) => $vaccineQuery->where('name', 'like', "%{$search}%")))
                 ->orderBy('expiry_date')
                 ->latest('id')
-                ->get()
-                ->map(fn ($lot) => [
+                ->paginate(20)
+                ->withQueryString()
+                ->through(fn (VaccineLot $lot) => [
                     'id' => $lot->id,
                     'vaccine' => $lot->vaccine ? ['id' => $lot->vaccine->id, 'name' => $lot->vaccine->name] : null,
                     'lot_number' => $lot->lot_number,
@@ -38,34 +40,32 @@ class VaccinationLotController extends Controller
                     'is_active' => $lot->is_active,
                     'notes' => $lot->notes,
                 ]),
+            'search' => $search,
             'vaccines' => Vaccine::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function store(StoreVaccineLotRequest $request)
+    public function store(StoreVaccineLotRequest $request): RedirectResponse
     {
-        VaccineLot::create(array_merge($request->validated(), [
+        VaccineLot::create([
+            ...$request->validated(),
             'used_quantity' => 0,
             'created_by' => auth()->id(),
-        ]));
+        ]);
 
-        return back()->with('success', 'Vaccine lot created.');
+        return redirect()->route('vaccination.inventory.index')
+            ->with('success', 'Vaccine lot created successfully');
     }
 
-    public function update(UpdateVaccineLotRequest $request, VaccineLot $lot)
+    public function update(UpdateVaccineLotRequest $request, VaccineLot $lot): RedirectResponse
     {
-        if ((int) $request->received_quantity < $lot->used_quantity) {
-            return back()->withErrors([
-                'received_quantity' => 'Received quantity cannot be less than the quantity already used.',
-            ]);
-        }
-
         $lot->update($request->validated());
 
-        return back()->with('success', 'Vaccine lot updated.');
+        return redirect()->route('vaccination.inventory.index')
+            ->with('success', 'Vaccine lot updated successfully');
     }
 
-    public function destroy(VaccineLot $lot)
+    public function destroy(VaccineLot $lot): RedirectResponse
     {
         if ($lot->used_quantity > 0) {
             return back()->with('error', 'This lot has already been used and cannot be deleted.');
@@ -73,6 +73,7 @@ class VaccinationLotController extends Controller
 
         $lot->delete();
 
-        return back()->with('success', 'Vaccine lot deleted.');
+        return redirect()->route('vaccination.inventory.index')
+            ->with('success', 'Vaccine lot deleted successfully');
     }
 }

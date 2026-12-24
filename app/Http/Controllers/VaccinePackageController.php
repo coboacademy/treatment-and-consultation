@@ -6,70 +6,60 @@ use App\Http\Requests\StoreVaccinePackageRequest;
 use App\Http\Requests\UpdateVaccinePackageRequest;
 use App\Models\Vaccine;
 use App\Models\VaccinePackage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class VaccinePackageController extends Controller
 {
-    public function index()
+    public function index(Request $request): Response
     {
+        $search = $request->query('search');
+
         return Inertia::render('settings/vaccine-packages/index', [
-            'packages' => VaccinePackage::query()
-                ->with(['items.vaccine'])
-                ->latest()
-                ->get(),
+            'packages' => VaccinePackage::latest()
+                ->latest('id')
+                ->with('items.vaccine')
+                ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
+                ->paginate(20)
+                ->withQueryString(),
+            'search' => $search,
             'vaccines' => Vaccine::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function store(StoreVaccinePackageRequest $request)
+    public function store(StoreVaccinePackageRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request) {
             $package = VaccinePackage::create([
-                'name' => $request->name,
-                'description' => $request->description,
-                'price' => $request->price,
-                'validity_days' => $request->validity_days,
-                'is_active' => $request->boolean('is_active', true),
+                ...$request->safe()->except('items'),
+                'is_active' => $request->safe()->boolean('is_active', true),
                 'created_by' => auth()->id(),
             ]);
-
-            foreach ($request->items as $item) {
-                $package->items()->create([
-                    'vaccine_id' => $item['vaccine_id'],
-                    'doses' => $item['doses'],
-                ]);
-            }
+            $package->syncItems($request->validated('items'));
         });
 
-        return back()->with('success', 'Vaccine package created.');
+        return redirect()->route('settings.vaccine-packages.index')
+            ->with('success', 'Vaccine package created successfully');
     }
 
-    public function update(UpdateVaccinePackageRequest $request, VaccinePackage $package)
+    public function update(UpdateVaccinePackageRequest $request, VaccinePackage $package): RedirectResponse
     {
         DB::transaction(function () use ($request, $package) {
             $package->update([
-                'name' => $request->name,
-                'description' => $request->description,
-                'price' => $request->price,
-                'validity_days' => $request->validity_days,
-                'is_active' => $request->boolean('is_active', true),
+                ...$request->safe()->except('items'),
+                'is_active' => $request->safe()->boolean('is_active', true),
             ]);
-
-            $package->items()->delete();
-
-            foreach ($request->items as $item) {
-                $package->items()->create([
-                    'vaccine_id' => $item['vaccine_id'],
-                    'doses' => $item['doses'],
-                ]);
-            }
+            $package->syncItems($request->validated('items'));
         });
 
-        return back()->with('success', 'Vaccine package updated.');
+        return redirect()->route('settings.vaccine-packages.index')
+            ->with('success', 'Vaccine package updated successfully');
     }
 
-    public function destroy(VaccinePackage $package)
+    public function destroy(VaccinePackage $package): RedirectResponse
     {
         if ($package->patientPackages()->exists()) {
             return back()->with('error', 'This package has patient subscriptions and cannot be deleted.');
@@ -77,6 +67,7 @@ class VaccinePackageController extends Controller
 
         $package->delete();
 
-        return back()->with('success', 'Vaccine package deleted.');
+        return redirect()->route('settings.vaccine-packages.index')
+            ->with('success', 'Vaccine package deleted successfully');
     }
 }

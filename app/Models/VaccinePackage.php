@@ -40,4 +40,13 @@ class VaccinePackage extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    /**
+     * @param  list<array{vaccine_id: int, doses: int}>  $items
+     */
+    public function syncItems(array $items): void
+    {
+        $this->items()->delete();
+        $this->items()->createMany($items);
+    }
 }

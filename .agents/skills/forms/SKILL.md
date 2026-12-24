@@ -18,15 +18,15 @@ description: Build forms with React Hook Form and MUI in this Inertia app - shar
 Do not add wrapper packages such as `react-hook-form-mui`.
 
 ## Shared fields
-Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Do not repeat `useController` + `TextField` in pages.
+Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `password`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Do not repeat `useController` + `TextField` in pages.
 
 ## Take from the patient form
 - Fixed options as a module constant: `BLOOD_GROUPS`.
 - `getDefault<Model>Values(model?)` above the component, returning the full `I<Model>FormData` for both create and edit.
 - An optional model prop decides create or edit.
 - `DialogContent dividers` with `Typography variant="h6"` section titles and `Grid container spacing={3}`, then `DialogActions` with Cancel (`outlined`, `secondary`) and Save/Create (`contained`, `Save` icon).
-- Server errors for a field that is not visible go to `root` and show in an `Alert` at the top of the form.
-- Options loaded from a URL come from one small hook that takes the endpoint: `useGazetteerOptions`. Build new endpoints with `route()`; the hardcoded `/gazetteers/` URLs there are older code.
+- Server errors for a field that is not visible go to `root` and show in an `Alert` at the top of the form. When the server validates keys the form does not show (such as `visit_id`), call `setServerErrors(errors, data, setError)` from `resources/js/utils/server-errors.ts` in `onError`; keep hidden ids out of the form values and add them to the payload. Example: `resources/js/pages/vaccination/partials/administer-dose-form.tsx`.
+- Options loaded from a URL come from one small hook that takes the endpoint: `useGazetteerOptions`. Build its endpoints with `route()`.
 - A parent field that changes clears its dependent fields in `onChange`, and dependents are `disabled` until the parent has a value.
 
 ## Submit
