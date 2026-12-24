@@ -15,7 +15,6 @@ import { useForm, type Path } from 'react-hook-form';
 import Autocomplete from '@/components/forms/autocomplete';
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
-import Select from '@/components/forms/select';
 import { useModal } from '@/components/ui/modal';
 import {
   DOSAGE_FORMS,
