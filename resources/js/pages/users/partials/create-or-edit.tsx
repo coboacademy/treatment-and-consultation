@@ -49,9 +49,11 @@ const UserForm = ({ user, roles }: Props) => {
     };
 
     if (user) {
+      const emailChanges = data.email === user.email ? {} : { email: data.email };
+
       router.put(
         route('settings.users.update', user.id),
-        { role_id: data.role_id },
+        { role_id: data.role_id, ...emailChanges },
         visitOptions,
       );
 
@@ -66,28 +68,30 @@ const UserForm = ({ user, roles }: Props) => {
       <DialogContent dividers>
         <Grid container spacing={3}>
           {!user && (
+            <Grid size={12}>
+              <Input
+                control={control}
+                name="name"
+                label="Name"
+                placeholder="Enter name"
+                autoComplete="off"
+                rules={{ required: 'This field is required' }}
+              />
+            </Grid>
+          )}
+          <Grid size={12}>
+            <Input
+              control={control}
+              name="email"
+              type="email"
+              label="Email"
+              placeholder="Enter email"
+              autoComplete="off"
+              rules={{ required: 'This field is required' }}
+            />
+          </Grid>
+          {!user && (
             <>
-              <Grid size={12}>
-                <Input
-                  control={control}
-                  name="name"
-                  label="Name"
-                  placeholder="Enter name"
-                  autoComplete="off"
-                  rules={{ required: 'This field is required' }}
-                />
-              </Grid>
-              <Grid size={12}>
-                <Input
-                  control={control}
-                  name="email"
-                  slotProps={{ htmlInput: { type: 'email' } }}
-                  label="Email"
-                  placeholder="Enter email"
-                  autoComplete="off"
-                  rules={{ required: 'This field is required' }}
-                />
-              </Grid>
               <Grid size={12}>
                 <Input
                   control={control}

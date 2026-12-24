@@ -26,8 +26,8 @@ const UpdateProfileInformationForm = ({ mustVerifyEmail, status }: Props) => {
   const isEmailUnverified = mustVerifyEmail && user?.email_verified_at === null;
   const isVerificationLinkSent = status === 'verification-link-sent';
 
-  const onSubmit = handleSubmit((data) => {
-    router.patch(route('profile.update'), data, {
+  const onSubmit = handleSubmit(({ name }) => {
+    router.patch(route('profile.update'), { name }, {
       preserveScroll: true,
       onStart: () => setIsProcessing(true),
       onError: (errors) => {
@@ -59,8 +59,8 @@ const UpdateProfileInformationForm = ({ mustVerifyEmail, status }: Props) => {
         name="email"
         type="email"
         label="Email"
-        autoComplete="username"
-        rules={{ required: 'This field is required' }}
+        slotProps={{ htmlInput: { readOnly: true } }}
+        helperText="Contact an administrator to change your email address."
       />
       {isEmailUnverified && !isVerificationLinkSent && (
         <Alert

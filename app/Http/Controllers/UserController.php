@@ -21,6 +21,7 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'users' => User::query()
+                ->whereKeyNot($request->user()->getKey())
                 ->with('roles:id,name')
                 ->when($search, fn ($query) => $query->where(fn ($query) => $query
                     ->where('name', 'like', "%{$search}%")
@@ -56,12 +57,19 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $role = Role::query()->findOrFail($request->validated('role_id'));
+        $email = $request->validated('email');
 
-        DB::transaction(function () use ($user, $role) {
+        DB::transaction(function () use ($user, $role, $email) {
             if (! $role->isAdmin() && $user->isLastActiveAdmin()) {
                 throw ValidationException::withMessages([
                     'role_id' => 'This is the last active Admin. Give another user the Admin role first.',
                 ]);
+            }
+
+            if ($email !== null && $email !== $user->email) {
+                $user->email = $email;
+                $user->email_verified_at = null;
+                $user->save();
             }
 
             $user->syncRoles($role);

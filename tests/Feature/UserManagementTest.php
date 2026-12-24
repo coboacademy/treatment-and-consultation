@@ -28,6 +28,24 @@ class UserManagementTest extends TestCase
         return Role::findByName($name)->id;
     }
 
+    public function test_list_excludes_the_signed_in_user(): void
+    {
+        $otherAdmin = User::factory()->admin()->create(['name' => 'Other Admin']);
+
+        $this->actingAs($this->admin)->get(route('settings.users.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('users.total', 1)
+                ->has('users.data', 1)
+                ->where('users.data.0.id', $otherAdmin->id));
+
+        foreach ([$this->admin->name, $this->admin->email] as $search) {
+            $this->get(route('settings.users.index', ['search' => $search]))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('users.total', 0)
+                    ->has('users.data', 0));
+        }
+    }
+
     public function test_list_is_filtered_by_name_or_email(): void
     {
         User::factory()->create(['name' => 'Sok Dara', 'email' => 'dara@clinic.test'])->assignRole('Nurse');
@@ -96,6 +114,59 @@ class UserManagementTest extends TestCase
             ->assertSessionHas('success', 'User updated successfully');
 
         $this->assertSame(['Doctor'], $user->fresh()->getRoleNames()->all());
+    }
+
+    public function test_admin_can_change_a_users_email(): void
+    {
+        $user = User::factory()->create()->assignRole('Nurse');
+
+        $this->actingAs($this->admin)->put(route('settings.users.update', $user), [
+            'role_id' => $this->roleId('Nurse'),
+            'email' => 'new@clinic.test',
+        ])->assertSessionHas('success', 'User updated successfully');
+
+        $updatedUser = $user->fresh();
+
+        $this->assertSame('new@clinic.test', $updatedUser->email);
+        $this->assertNull($updatedUser->email_verified_at);
+
+        $this->post(route('logout'));
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->post(route('login'), ['email' => $updatedUser->email, 'password' => 'password'])
+            ->assertSessionHasNoErrors();
+        $this->assertAuthenticatedAs($updatedUser);
+    }
+
+    public function test_admin_cannot_use_another_users_email(): void
+    {
+        $user = User::factory()->create()->assignRole('Nurse');
+
+        $this->actingAs($this->admin)->put(route('settings.users.update', $user), [
+            'role_id' => $this->roleId('Doctor'),
+            'email' => $this->admin->email,
+        ])->assertSessionHasErrors('email');
+
+        $updatedUser = $user->fresh();
+
+        $this->assertSame($user->email, $updatedUser->email);
+        $this->assertSame(['Nurse'], $updatedUser->getRoleNames()->all());
+    }
+
+    public function test_non_admin_cannot_change_a_users_email(): void
+    {
+        $actor = User::factory()->create()->assignRole('Nurse');
+        $user = User::factory()->create()->assignRole('Nurse');
+
+        $this->actingAs($actor)->put(route('settings.users.update', $user), [
+            'role_id' => $this->roleId('Doctor'),
+            'email' => 'new@clinic.test',
+        ])->assertForbidden();
+
+        $updatedUser = $user->fresh();
+
+        $this->assertSame($user->email, $updatedUser->email);
+        $this->assertSame(['Nurse'], $updatedUser->getRoleNames()->all());
     }
 
     public function test_last_active_admin_keeps_the_role_and_the_account(): void

@@ -29,7 +29,6 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
-                'email' => 'test@example.com',
             ]);
 
         $response
@@ -37,14 +36,14 @@ class ProfileTest extends TestCase
             ->assertSessionHas('success', 'Profile updated successfully')
             ->assertRedirect('/profile');
 
-        $user->refresh();
+        $updatedUser = $user->fresh();
 
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertSame('Test User', $updatedUser->name);
+        $this->assertSame($user->email, $updatedUser->email);
+        $this->assertEquals($user->email_verified_at, $updatedUser->email_verified_at);
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+    public function test_email_cannot_be_changed_through_the_profile(): void
     {
         $user = User::factory()->create();
 
@@ -52,14 +51,17 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->patch('/profile', [
                 'name' => 'Test User',
-                'email' => $user->email,
+                'email' => 'new@clinic.test',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect('/profile');
 
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $updatedUser = $user->fresh();
+
+        $this->assertSame($user->email, $updatedUser->email);
+        $this->assertEquals($user->email_verified_at, $updatedUser->email_verified_at);
     }
 
     public function test_user_can_delete_their_account(): void
