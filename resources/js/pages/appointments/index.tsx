@@ -1,290 +1,190 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import {
-  Visibility as Eye,
-  Edit as Pencil,
-  Add as Plus,
-} from '@mui/icons-material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Head, router } from '@inertiajs/react';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
+import { Box, Button, Chip, MenuItem, TextField, Typography } from '@mui/material';
 import {
   DataGrid,
   GridActionsCellItem,
   type GridColDef,
-  type GridPaginationModel,
-  type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { useModal } from '@/components/ui/modal';
-import { usePermissions } from '@/hooks/use-permissions';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+
 import SearchBar from '@/components/common/search-bar';
+import { useModal } from '@/components/ui/modal';
+import { APPOINTMENT_STATUS } from '@/config/status-badges';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
+import type { IAppointment, IPagination } from '@/interfaces';
 import { formatDate } from '@/utils/format';
+import { getKhmerName } from '@/utils/helpers';
+
+import { APPOINTMENT_TYPES } from './partials/appointment-types';
 import AppointmentForm from './partials/create-or-edit';
-import { IAppointment } from '@/interfaces';
-
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
-
-type ChipColor =
-  | 'default'
-  | 'primary'
-  | 'secondary'
-  | 'error'
-  | 'info'
-  | 'success'
-  | 'warning';
-
-const STATUS_COLORS: Record<string, ChipColor> = {
-  scheduled: 'info',
-  completed: 'success',
-  cancelled: 'default',
-  no_show: 'error',
-};
-
-const TYPE_COLORS: Record<string, ChipColor> = {
-  consultation: 'primary',
-  vaccination: 'warning',
-  follow_up: 'secondary',
-  checkup: 'success',
-  other: 'default',
-};
 
 type Props = {
-  appointments: PaginatedData<IAppointment>;
+  appointments: IPagination<IAppointment>;
   search: string | null;
-  dateFilter: string | null;
-  statusFilter: string | null;
+  date: string | null;
+  status: string | null;
 };
 
-const Appointment = () => {
+type Filters = {
+  date?: string;
+  status?: string;
+};
+
+const getAppointmentName = ({ patient }: IAppointment) =>
+  patient ? `appointment for ${getKhmerName(patient)}` : 'appointment';
+
+const AppointmentList = ({ appointments, search, date, status }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
-  const {
-    appointments,
-    search: searchProp,
-    dateFilter,
-    statusFilter,
-  } = usePage<Props>().props;
-  const [searchTerm, setSearchTerm] = useState(searchProp ?? '');
-  const [date, setDate] = useState(dateFilter ?? '');
-  const [status, setStatus] = useState(statusFilter ?? '');
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
-    page: Math.max(appointments.current_page - 1, 0),
-    pageSize: appointments.per_page,
+  const indexUrl = route('appointments.index');
+  const filters: Filters = {
+    ...(date && { date }),
+    ...(status && { status }),
+  };
+  const { searchTerm, setSearchTerm } = useDebouncedSearch({
+    route: indexUrl,
+    searchProp: search,
+    extraParams: filters,
   });
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (
-        (searchTerm || '') === (searchProp || '') &&
-        (date || '') === (dateFilter || '') &&
-        (status || '') === (statusFilter || '')
-      ) {
-        return;
-      }
+  const handlePaginationModelChange = usePagination({
+    route: indexUrl,
+    search,
+    extraParams: filters,
+  });
 
-      setPaginationModel((prev) => ({ ...prev, page: 0 }));
+  const applyFilters = (changes: Filters) => {
+    const params = { search: searchTerm, ...filters, ...changes };
 
-      const params: Record<string, string | number> = { page: 1 };
-      if (searchTerm) params.search = searchTerm;
-      if (date) params.date = date;
-      if (status) params.status = status;
+    router.get(
+      indexUrl,
+      Object.fromEntries(Object.entries(params).filter(([, value]) => value)),
+      { preserveState: true, replace: true },
+    );
+  };
 
-      router.get('/appointments', params, {
-        preserveState: true,
-        replace: true,
-      });
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  }, [searchTerm, date, status, searchProp, dateFilter, statusFilter]);
-
-  const handlePaginationModelChange = useCallback(
-    (model: GridPaginationModel) => {
-      setPaginationModel(model);
-
-      const params: Record<string, string | number> = {
-        page: model.page + 1,
-      };
-      if (searchTerm) params.search = searchTerm;
-      if (date) params.date = date;
-      if (status) params.status = status;
-
-      router.get('/appointments', params, {
-        preserveState: true,
-        replace: true,
-      });
-    },
-    [searchTerm, date, status],
-  );
-
-  const handleCreate = () =>
+  const openAppointmentForm = (appointment?: IAppointment) => {
     openModal({
-      title: 'New Appointment',
-      content: <AppointmentForm />,
-      config: { preventClickAway: true, maxWidth: '4xl' },
-    });
-
-  const handleEdit = (appointment: IAppointment) =>
-    openModal({
-      title: 'Edit Appointment',
+      title: appointment
+        ? `Edit ${getAppointmentName(appointment)}`
+        : 'New Appointment',
       content: <AppointmentForm appointment={appointment} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
+  };
 
-  const handleView = (appointment: IAppointment) =>
+  const openAppointmentDetail = (appointment: IAppointment) => {
     openModal({
-      title: 'View Appointment',
+      title: `View ${getAppointmentName(appointment)}`,
       content: <AppointmentForm appointment={appointment} readOnly />,
-      config: { preventClickAway: true, maxWidth: '4xl' },
+      config: { maxWidth: '4xl' },
     });
+  };
 
-  const handleDelete = (appointment: IAppointment) =>
+  const handleDelete = (appointment: IAppointment) => {
     openAlert({
-      message: 'Delete this appointment?',
+      message: `Delete ${getAppointmentName(appointment)}?`,
       description: 'This action cannot be undone.',
       variant: 'danger',
-      confirmLabel: 'Delete',
-      onConfirm: () => router.delete(`/appointments/${appointment.id}`),
+      confirmLabel: 'Delete appointment',
+      onConfirm: () =>
+        router.delete(route('appointments.destroy', appointment.id)),
     });
+  };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<IAppointment>[] = [
     {
       field: 'patient',
-      headerName: 'អ្នកជំងឺ',
-      flex: 1.1,
-      minWidth: 190,
-      valueGetter: (_value, row: IAppointment) =>
-        row.patient
-          ? `${row.patient.khmer_last_name} ${row.patient.khmer_first_name}`
-          : null,
-      renderCell: (params: GridRenderCellParams<IAppointment>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      headerName: 'Patient',
+      flex: 1,
+      minWidth: 180,
+      valueGetter: (_value, row) =>
+        row.patient ? getKhmerName(row.patient) : null,
     },
     {
       field: 'appointment_date',
-      headerName: 'កាលបរិច្ឆេទ',
-      flex: 0.8,
-      minWidth: 130,
-      valueGetter: (_value, row: IAppointment) =>
-        formatDate(row.appointment_date),
+      headerName: 'Date',
+      flex: 1,
+      minWidth: 120,
+      valueGetter: (_value, row) => formatDate(row.appointment_date),
     },
     {
       field: 'appointment_time',
-      headerName: 'ម៉ោង',
-      flex: 0.6,
-      minWidth: 100,
-      renderCell: (params: GridRenderCellParams<IAppointment>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      headerName: 'Time',
+      flex: 1,
+      minWidth: 90,
     },
     {
       field: 'type',
-      headerName: 'ប្រភេទ',
-      flex: 0.9,
-      minWidth: 140,
-      renderCell: (params: GridRenderCellParams<IAppointment>) => (
-        <Chip
-          size="small"
-          label={(params.value as string)?.replace('_', ' ')}
-          color={TYPE_COLORS[params.value as string] ?? 'default'}
-          sx={{ textTransform: 'capitalize' }}
-        />
-      ),
+      headerName: 'Type',
+      flex: 1,
+      minWidth: 130,
+      valueGetter: (_value, row) =>
+        APPOINTMENT_TYPES.find(({ value }) => value === row.type)?.label ??
+        row.type,
     },
     {
       field: 'status',
-      headerName: 'ស្ថានភាព',
-      flex: 0.8,
-      minWidth: 130,
-      renderCell: (params: GridRenderCellParams<IAppointment>) => (
-        <Chip
-          size="small"
-          label={(params.value as string)?.replace('_', ' ')}
-          color={STATUS_COLORS[params.value as string] ?? 'default'}
-          sx={{ textTransform: 'capitalize' }}
-        />
-      ),
+      headerName: 'Status',
+      flex: 1,
+      minWidth: 120,
+      renderCell: ({ row }) => {
+        const badge = APPOINTMENT_STATUS[row.status];
+
+        return (
+          <Chip size="small" label={badge?.label ?? row.status} sx={badge?.sx} />
+        );
+      },
     },
     {
       field: 'notes',
-      headerName: 'កំណត់ចំណាំ',
-      flex: 1.5,
-      minWidth: 220,
-      renderCell: (params: GridRenderCellParams<IAppointment>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      headerName: 'Notes',
+      flex: 1,
+      minWidth: 200,
     },
     {
       field: 'has_vaccine_alerts',
-      headerName: 'វ៉ាក់សាំង',
-      flex: 0.7,
-      minWidth: 120,
-      sortable: false,
-      renderCell: (params: GridRenderCellParams<IAppointment>) =>
-        params.value ? (
-          <Chip size="small" color="error" label="⚠ ជិតដល់" />
-        ) : (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
+      headerName: 'Vaccine',
+      flex: 1,
+      minWidth: 110,
+      renderCell: ({ row }) =>
+        row.has_vaccine_alerts && (
+          <Chip size="small" color="error" label="Due soon" />
         ),
     },
     {
       field: 'actions',
       type: 'actions',
-      headerName: 'សកម្មភាព',
-      width: 120,
-      getActions: (params) =>
+      headerName: 'Actions',
+      width: 150,
+      getActions: ({ row }) =>
         [
           <GridActionsCellItem
-            key={`view-${params.id}`}
-            icon={<Eye sx={{ fontSize: 16, color: '#64748b' }} />}
-            label="View appointment"
-            onClick={() => handleView(params.row as IAppointment)}
+            key={`view-${row.id}`}
+            icon={<Visibility sx={{ color: 'text.secondary' }} />}
+            label={`View ${getAppointmentName(row)}`}
+            onClick={() => openAppointmentDetail(row)}
             showInMenu={false}
           />,
           can('update_appointment') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
-              icon={<Pencil sx={{ fontSize: 16, color: '#2563eb' }} />}
-              label="Edit appointment"
-              onClick={() => handleEdit(params.row as IAppointment)}
+              key={`edit-${row.id}`}
+              icon={<Edit sx={{ color: 'info.main' }} />}
+              label={`Edit ${getAppointmentName(row)}`}
+              onClick={() => openAppointmentForm(row)}
               showInMenu={false}
             />
           ),
           can('delete_appointment') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
-              icon={<DeleteIcon sx={{ fontSize: 16, color: '#dc2626' }} />}
-              label="Delete appointment"
-              onClick={() => handleDelete(params.row as IAppointment)}
+              key={`delete-${row.id}`}
+              icon={<Delete sx={{ color: 'error.main' }} />}
+              label={`Delete ${getAppointmentName(row)}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
@@ -292,124 +192,95 @@ const Appointment = () => {
     },
   ];
 
-  const pageSizeOptions = [
-    ...new Set([appointments.per_page, 10, 20, 25]),
-  ].sort((a, b) => a - b);
-
   return (
     <>
-      <Head title="កាលវិភាគ" />
+      <Head title="Appointment List" />
       <Box
-        sx={{ p: 4, height: '100%', display: 'flex', flexDirection: 'column' }}
+        sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}
       >
-        <Paper
-          variant="outlined"
+        <Box
           sx={{
-            mb: 3,
-            p: 3,
             display: 'flex',
-            alignItems: { xs: 'flex-start', md: 'center' },
-            justifyContent: 'space-between',
-            gap: 2,
-            flexDirection: { xs: 'column', md: 'row' },
-          }}
-        >
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-              Appointment
-            </Typography>
-            <Typography variant="body1" color="textSecondary">
-              manage appointment
-            </Typography>
-          </Box>
-          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-            <Chip
-              label={`${appointments.total} total`}
-              variant="outlined"
-              color="primary"
-            />
-            <Chip
-              label={status ? status.replace('_', ' ') : 'All statuses'}
-              variant="outlined"
-              color={status ? (STATUS_COLORS[status] ?? 'default') : 'default'}
-              sx={{ textTransform: 'capitalize' }}
-            />
-          </Stack>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          sx={{
-            mb: 3,
-            p: 2.5,
-            display: 'flex',
-            flexDirection: { xs: 'column', xl: 'row' },
-            alignItems: { xs: 'stretch', xl: 'center' },
+            flexWrap: 'wrap',
+            alignItems: 'center',
             justifyContent: 'space-between',
             gap: 2,
           }}
         >
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            spacing={1.5}
-            sx={{ flex: 1, minWidth: 0 }}
+          <Typography variant="h5">Appointment List</Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 2,
+            }}
           >
+            <DatePicker
+              defaultValue={date ? dayjs(date) : null}
+              format="DD/MM/YYYY"
+              onAccept={(value) =>
+                applyFilters({
+                  date: value?.isValid() ? value.format('YYYY-MM-DD') : '',
+                })
+              }
+              slotProps={{
+                field: { clearable: true },
+                textField: {
+                  size: 'small',
+                  slotProps: { htmlInput: { 'aria-label': 'Filter by date' } },
+                  sx: { width: 180 },
+                },
+              }}
+            />
+            <TextField
+              select
+              value={status ?? ''}
+              onChange={(e) => applyFilters({ status: e.target.value })}
+              slotProps={{
+                select: { displayEmpty: true },
+                htmlInput: { 'aria-label': 'Filter by status' },
+              }}
+              sx={{ width: 150 }}
+            >
+              <MenuItem value="">All statuses</MenuItem>
+              {Object.entries(APPOINTMENT_STATUS).map(([value, { label }]) => (
+                <MenuItem key={value} value={value}>
+                  {label}
+                </MenuItem>
+              ))}
+            </TextField>
             <SearchBar
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search patient name"
-              fullWidth
+              placeholder="Search appointments"
             />
-            <TextField
-              size="small"
-              fullWidth
-              type="date"
-              label="Appointment date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { 'aria-label': 'Filter by date' },
-              }}
-            />
-            <Select
-              size="small"
-              fullWidth
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              displayEmpty
-              slotProps={{ input: { 'aria-label': 'Filter by status' } }}
-            >
-              <MenuItem value="">All status</MenuItem>
-              <MenuItem value="scheduled">Scheduled</MenuItem>
-              <MenuItem value="completed">Completed</MenuItem>
-              <MenuItem value="cancelled">Cancelled</MenuItem>
-              <MenuItem value="no_show">No Show</MenuItem>
-            </Select>
-          </Stack>
-          {can('create_appointment') && (
-            <Button
-              onClick={handleCreate}
-              variant="contained"
-              size="large"
-              startIcon={<Plus sx={{ fontSize: 16 }} />}
-              sx={{ minWidth: { xs: '100%', md: 180 } }}
-            >
-              New Appointment
-            </Button>
-          )}
-        </Paper>
+            {can('create_appointment') && (
+              <Button
+                onClick={() => openAppointmentForm()}
+                variant="contained"
+                startIcon={<Add sx={{ fontSize: 16 }} />}
+              >
+                New Appointment
+              </Button>
+            )}
+          </Box>
+        </Box>
 
-        <Box sx={{ flex: 1, minHeight: 0 }}>
+        <Box sx={{ flex: 1, mt: 3, minHeight: 0 }}>
           <DataGrid
             rows={appointments.data}
             columns={columns}
             rowCount={appointments.total}
             paginationMode="server"
-            paginationModel={paginationModel}
+            paginationModel={{
+              page: appointments.current_page - 1,
+              pageSize: appointments.per_page,
+            }}
             onPaginationModelChange={handlePaginationModelChange}
-            pageSizeOptions={pageSizeOptions}
+            pageSizeOptions={[appointments.per_page]}
             disableRowSelectionOnClick
+            sx={{ height: '100%' }}
           />
         </Box>
       </Box>
@@ -417,4 +288,4 @@ const Appointment = () => {
   );
 };
 
-export default Appointment;
+export default AppointmentList;

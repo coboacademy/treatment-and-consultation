@@ -22,12 +22,3 @@ export interface IAppointmentFormData {
   type: string;
   notes: string;
 }
-
-export interface IAppointmentAlert {
-  vaccine_name: string;
-  dose_number: number;
-  doses_completed: number;
-  total_doses: number;
-  due_date: string;
-  is_overdue: boolean;
-}

@@ -1,226 +1,107 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { useController, useForm } from 'react-hook-form';
-import dayjs, { Dayjs } from 'dayjs';
+import { Save } from '@mui/icons-material';
 import {
   Box,
   Button,
   DialogActions,
   DialogContent,
   Stack,
-  Typography,
 } from '@mui/material';
-import { Save } from '@mui/icons-material';
-import { useToast } from '@/components/ui/toast';
-import { useModal } from '@/components/ui/modal';
-import { IAppointment, IAppointmentFormData, IOption } from '@/interfaces';
-import ServerAutocomplete from '@/components/forms/server-autocomplete';
+import { useForm, type Path } from 'react-hook-form';
+
 import Select from '@/components/forms/select';
+import ServerAutocomplete from '@/components/forms/server-autocomplete';
 import Textarea from '@/components/forms/textarea';
-import { DateCalendar, StaticTimePicker } from '@mui/x-date-pickers';
+import { useModal } from '@/components/ui/modal';
+import type { IAppointment, IAppointmentFormData } from '@/interfaces';
+import { getKhmerName } from '@/utils/helpers';
+
+import AppointmentDateTime from './appointment-date-time';
+import { APPOINTMENT_TYPES } from './appointment-types';
 
 type Props = {
   appointment?: IAppointment;
   readOnly?: boolean;
 };
 
-const APPOINTMENT_TYPES: IOption<string>[] = [
-  { value: 'consultation', label: 'Consultation' },
-  { value: 'vaccination', label: 'Vaccination' },
-  { value: 'follow_up', label: 'Follow Up' },
-  { value: 'checkup', label: 'Checkup' },
-  { value: 'other', label: 'Other' },
-];
+const getDefaultAppointmentValues = (
+  appointment?: IAppointment,
+): IAppointmentFormData => ({
+  patient_id: appointment?.patient?.id ?? null,
+  appointment_date: appointment?.appointment_date ?? '',
+  appointment_time: appointment?.appointment_time ?? '',
+  type: appointment?.type ?? 'consultation',
+  notes: appointment?.notes ?? '',
+});
 
 const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { toast } = useToast();
-
-  const { control, handleSubmit, watch } = useForm<IAppointmentFormData>({
-    defaultValues: appointment
-      ? {
-        patient_id: appointment.patient?.id ?? null,
-        appointment_date: appointment.appointment_date,
-        appointment_time: appointment.appointment_time ?? '',
-        type: appointment.type,
-        notes: appointment.notes ?? '',
-      }
-      : {
-        patient_id: null,
-        appointment_date: '',
-        appointment_time: '',
-        type: 'consultation',
-        notes: '',
-      },
+  const patient = appointment?.patient;
+  const { control, handleSubmit, setError } = useForm<IAppointmentFormData>({
+    defaultValues: getDefaultAppointmentValues(appointment),
   });
-
-  const { field: dateField, fieldState: dateFieldState } = useController({
-    control,
-    name: 'appointment_date',
-    rules: readOnly ? undefined : { required: 'Please select a date' },
-  });
-
-  const { field: timeField, fieldState: timeFieldState } = useController({
-    control,
-    name: 'appointment_time',
-    rules: readOnly ? undefined : { required: 'Please select a time' },
-  });
-
-  const selectedDate = watch('appointment_date');
-  const selectedTime = watch('appointment_time');
 
   const onSubmit = handleSubmit((data) => {
-    setIsProcessing(true);
-    const options = {
-      onSuccess: () => {
-        closeModal();
-      },
+    const visitOptions = {
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
       onError: (errors: Record<string, string>) => {
-        if (errors.patient_id) {
-          toast('Unable to create appointment', {
-            variant: 'error',
-            description: 'Please select a patient.',
+        Object.entries(errors).forEach(([field, message]) => {
+          setError(field as Path<IAppointmentFormData>, {
+            type: 'server',
+            message,
           });
-        }
+        });
       },
       onFinish: () => setIsProcessing(false),
     };
 
     if (appointment) {
       router.put(
-        `/appointments/${appointment.id}`,
-        { ...data, status: appointment.status } as Record<string, any>,
-        options,
+        route('appointments.update', appointment.id),
+        { ...data, status: appointment.status },
+        visitOptions,
       );
+
       return;
     }
 
-    router.post('/appointments', data as Record<string, any>, options);
+    router.post(route('appointments.store'), { ...data }, visitOptions);
   });
 
-  const formatDateTime = () => {
-    if (!selectedDate) return 'No date selected';
-    const dateStr = dayjs(selectedDate).format('dddd, MMMM D, YYYY');
-    if (!selectedTime) return dateStr;
-    const timeStr = dayjs(`2000-01-01T${selectedTime}`).format('hh:mm A');
-    return `${dateStr} at ${timeStr}`;
-  };
-
   return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent sx={{ borderTop: 1, borderColor: 'divider' }}>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
+      <DialogContent dividers>
         <Stack spacing={3}>
           <ServerAutocomplete
             control={control}
             name="patient_id"
             label="Patient"
             model="patient"
-            rules={{
-              required: readOnly ? undefined : 'Please select a patient',
-            }}
-            disabled={readOnly}
+            initialOption={
+              patient
+                ? { value: patient.id, label: getKhmerName(patient) }
+                : undefined
+            }
+            rules={{ required: 'Please select a patient' }}
+            disabled={!!appointment}
           />
-
           <Select
             control={control}
             name="type"
             label="Appointment Type"
-            rules={{
-              required: readOnly ? undefined : 'This field is required',
-            }}
             options={APPOINTMENT_TYPES}
+            rules={{ required: 'This field is required' }}
             disabled={readOnly}
           />
-
-          <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
-            <Box>
-              <Box
-                sx={{
-                  borderRadius: 1,
-                  boxShadow: dateFieldState.error
-                    ? 'inset 0 0 0 2px var(--mui-palette-error-main)'
-                    : 'none',
-                }}
-              >
-                <DateCalendar
-                  value={dateField.value ? dayjs(dateField.value) : null}
-                  onChange={(date: Dayjs | null) => {
-                    dateField.onChange(date ? date.format('YYYY-MM-DD') : '');
-                  }}
-                  readOnly={readOnly}
-                  sx={{ mx: 0 }}
-                />
-              </Box>
-              {dateFieldState.error && (
-                <Typography color="error" variant="caption">
-                  {dateFieldState.error.message}
-                </Typography>
-              )}
-            </Box>
-            <Box>
-              <Box
-                sx={{
-                  borderRadius: 1,
-                  boxShadow: timeFieldState.error
-                    ? 'inset 0 0 0 2px var(--mui-palette-error-main)'
-                    : 'none',
-                }}
-              >
-                <StaticTimePicker
-                  value={
-                    timeField.value
-                      ? dayjs(`2000-01-01T${timeField.value}`)
-                      : null
-                  }
-                  onChange={(time: Dayjs | null) => {
-                    timeField.onChange(time ? time.format('HH:mm') : '');
-                  }}
-                  readOnly={readOnly}
-                  orientation="landscape"
-                  sx={{
-                    '& .MuiClockNumber-root.Mui-selected': {
-                      backgroundColor: 'primary.main',
-                      color: 'primary.contrastText',
-                    },
-                    '& .MuiClockNumber-root.Mui-selected:hover': {
-                      backgroundColor: 'primary.dark',
-                    },
-                    '& .MuiButtonBase-root.Mui-selected': {
-                      color: 'primary.main',
-                    },
-                    '& .MuiPickersToolbarText-root': {
-                      color: '#BFC9D1',
-                    },
-                    '& .MuiPickersToolbarText-root[data-selected="true"]': {
-                      color: 'primary.main',
-                    },
-                  }}
-                  slotProps={{
-                    actionBar: {
-                      actions: [],
-                    },
-                    layout: {
-                      sx: {
-                        width: 'auto',
-                        maxWidth: 'fit-content',
-                      },
-                    },
-                  }}
-                />
-              </Box>
-              {timeFieldState.error && (
-                <Typography color="error" variant="caption">
-                  {timeFieldState.error.message}
-                </Typography>
-              )}
-            </Box>
-          </Stack>
-
-          <Typography variant="body2" color="text.secondary">
-            {formatDateTime()}
-          </Typography>
-
+          <AppointmentDateTime control={control} readOnly={readOnly} />
           <Textarea
             control={control}
             name="notes"
@@ -230,7 +111,12 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={() => closeModal()} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={closeModal}
+          variant="outlined"
+          color="secondary"
+        >
           {readOnly ? 'Close' : 'Cancel'}
         </Button>
         {!readOnly && (
@@ -240,7 +126,7 @@ const AppointmentForm = ({ appointment, readOnly = false }: Props) => {
             variant="contained"
             startIcon={<Save sx={{ fontSize: 16 }} />}
           >
-            Save
+            {appointment ? 'Save' : 'Create'}
           </Button>
         )}
       </DialogActions>

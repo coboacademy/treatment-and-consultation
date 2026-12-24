@@ -53,6 +53,13 @@ export const VISIT_STATUS = {
   },
 } satisfies Record<string, StatusBadge>;
 
+export const APPOINTMENT_STATUS: Record<string, StatusBadge> = {
+  scheduled: { label: 'Scheduled', sx: info },
+  completed: { label: 'Completed', sx: success },
+  cancelled: { label: 'Cancelled', sx: neutral },
+  no_show: { label: 'No Show', sx: error },
+};
+
 export const PAYMENT_STATUS: Record<string, StatusBadge> = {
   Unpaid: { label: 'Unpaid', sx: error },
   Partial: { label: 'Partial', sx: warning },

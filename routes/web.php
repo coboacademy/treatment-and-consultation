@@ -44,15 +44,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/help', HelpController::class)->name('help');
 
     Route::resource('appointments', AppointmentController::class)
-        ->only(['index', 'store', 'edit', 'update', 'destroy'])
+        ->only(['index', 'store', 'update', 'destroy'])
         ->middlewareFor('index', 'can:view_appointment')
         ->middlewareFor('store', 'can:create_appointment')
-        ->middlewareFor(['edit', 'update'], 'can:update_appointment')
+        ->middlewareFor('update', 'can:update_appointment')
         ->middlewareFor('destroy', 'can:delete_appointment');
-    Route::get('appointments/create', [AppointmentController::class, 'create'])->name('appointments.create')->can('create_appointment');
-
-    Route::get('appointments/patients/search', [AppointmentController::class, 'searchPatients'])->name('api.appointments.patients.search')->can('view_patient');
-    Route::get('appointments/patients/{patient}/vaccine-alerts', [AppointmentController::class, 'patientVaccineAlerts'])->name('api.appointments.patients.vaccine-alerts')->can('view_vaccination');
 
     Route::get('settings/categories', [CategoryController::class, 'index'])->name('settings.categories.index')->can('view_category');
     Route::post('settings/categories', [CategoryController::class, 'store'])->name('settings.categories.store')->can('create_category');
