@@ -44,6 +44,7 @@ export type Permission =
   | 'create_vaccination'
   | 'update_vaccination'
   | 'delete_vaccination'
+  | 'correct_vaccination'
   | 'view_appointment'
   | 'create_appointment'
   | 'update_appointment'

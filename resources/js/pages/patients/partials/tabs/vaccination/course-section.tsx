@@ -20,6 +20,7 @@ type Props = {
   course: VaccineCourse;
   position: number;
   canUpdate: boolean;
+  canCorrect: boolean;
   onDoseAction: (action: DoseAction, dose: CourseDose) => void;
   onClose: (dose: CourseDose) => void;
   onShowCard: () => void;
@@ -61,6 +62,7 @@ const CourseSection = ({
   course,
   position,
   canUpdate,
+  canCorrect,
   onDoseAction,
   onClose,
   onShowCard,
@@ -168,6 +170,14 @@ const CourseSection = ({
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   {dose.administered ?? '–'}
+                  {dose.corrected_at && (
+                    <Typography
+                      variant="caption"
+                      sx={{ display: 'block', color: 'text.secondary' }}
+                    >
+                      {`Edited by ${dose.corrected_by ?? '—'}, ${dose.corrected_at}`}
+                    </Typography>
+                  )}
                 </TableCell>
                 <TableCell>{renderStatus(dose.status)}</TableCell>
                 <TableCell
@@ -181,7 +191,19 @@ const CourseSection = ({
                   {dose.note}
                 </TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>
-                  {dose.status === 'administered' && 'Recorded'}
+                  {dose.status === 'administered' &&
+                    (canCorrect ? (
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        aria-label={`Edit dose ${dose.number} of ${course.name}`}
+                        onClick={() => onDoseAction('edit', dose)}
+                      >
+                        Edit
+                      </Button>
+                    ) : (
+                      'Recorded'
+                    ))}
                   {canUpdate && dose.status === 'scheduled' && (
                     <Stack direction="row" sx={{ gap: 1 }}>
                       <Button

@@ -42,6 +42,8 @@ class VaccineCourse extends Model
                 'administered' => $dose->administered,
                 'note' => $dose->note,
                 'staff' => $dose->recorder?->name,
+                'corrected_by' => $dose->corrector?->name,
+                'corrected_at' => $dose->corrected_at?->setTimezone(config('app.clinic_timezone'))->format('Y-m-d H:i'),
                 'status' => match (true) {
                     $dose->administered !== null => 'administered',
                     $dose->waived_at !== null => 'waived',

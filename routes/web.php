@@ -29,6 +29,7 @@ use App\Http\Controllers\VaccinationController;
 use App\Http\Controllers\VaccinationLotController;
 use App\Http\Controllers\VaccineController;
 use App\Http\Controllers\VaccineCourseController;
+use App\Http\Controllers\VaccineCourseDoseController;
 use App\Http\Controllers\VaccinePackageController;
 use App\Http\Controllers\VisitBillingController;
 use App\Http\Controllers\VisitController;
@@ -170,6 +171,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('patients/{patient}/vaccine-courses', [VaccineCourseController::class, 'store'])->name('patients.vaccine-courses.store')->can('create_vaccination');
     Route::patch('patients/{patient}/vaccine-courses/{course}', [VaccineCourseController::class, 'update'])->name('patients.vaccine-courses.update')->can('update_vaccination');
+    Route::patch('patients/{patient}/vaccine-courses/{course}/doses/{dose}', [VaccineCourseDoseController::class, 'update'])->name('patients.vaccine-courses.doses.update')->can('correct_vaccination');
 
     Route::post('patients/{patient}/visits', [VisitController::class, 'store'])->name('patients.visits.store')->can('create_visit');
 

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\UpdateVaccineCourseDoseRequest;
+use App\Models\Patient;
+use App\Models\VaccineCourse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class VaccineCourseDoseController extends Controller
+{
+    public function update(UpdateVaccineCourseDoseRequest $request, Patient $patient, int $course, int $dose): RedirectResponse
+    {
+        $data = $request->validated();
+
+        DB::transaction(function () use ($patient, $course, $dose, $data, $request) {
+            $course = VaccineCourse::where('patient_id', $patient->id)->lockForUpdate()->findOrFail($course);
+            $dose = $course->doses()->findOrFail($dose);
+
+            if (! $dose->administered) {
+                throw ValidationException::withMessages(['dose' => 'Only an administered dose can be edited.']);
+            }
+
+            $previous = $course->doses->where('number', '<', $dose->number)->max('administered');
+            $next = $course->doses->where('number', '>', $dose->number)->whereNotNull('administered')->min('administered');
+
+            if (($previous && $data['administered'] < $previous) || ($next && $data['administered'] > $next)) {
+                throw ValidationException::withMessages(['administered' => 'Enter the dose dates in chronological order.']);
+            }
+
+            $dose->administered = $data['administered'];
+            $dose->note = $data['note'] ?? null;
+
+            if ($dose->isDirty()) {
+                $dose->corrected_by = $request->user()->id;
+                $dose->corrected_at = now();
+                $dose->save();
+            }
+        });
+
+        return back()->with('success', 'Administered dose updated.');
+    }
+}

@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Patient;
+use App\Models\User;
+use App\Models\VaccineCourse;
+use App\Models\VaccineCourseDose;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class VaccineCourseDoseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    private User $nurse;
+
+    private VaccineCourse $course;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2026-12-24 05:00:00');
+        $this->admin = User::factory()->admin()->create();
+        $this->nurse = User::factory()->create()->assignRole('Nurse');
+        $this->course = VaccineCourse::create([
+            'patient_id' => Patient::factory()->create(['date_of_birth' => '2020-01-01'])->id,
+            'name' => 'Penta',
+            'schedule_type' => 'custom',
+            'created_by' => $this->nurse->id,
+        ]);
+
+        foreach (['2026-10-01', '2026-11-01', '2026-12-01', null] as $index => $administered) {
+            $this->course->doses()->make(['number' => $index + 1, 'scheduled' => '2026-10-01'])
+                ->forceFill([
+                    'administered' => $administered,
+                    'recorded_by' => $administered ? $this->nurse->id : null,
+                ])->save();
+        }
+    }
+
+    private function dose(int $number): VaccineCourseDose
+    {
+        return $this->course->doses()->where('number', $number)->sole();
+    }
+
+    private function edit(int $number, array $data, ?int $patientId = null): TestResponse
+    {
+        return $this->patch(route('patients.vaccine-courses.doses.update', [
+            $patientId ?? $this->course->patient_id,
+            $this->course->id,
+            $this->dose($number)->id,
+        ]), $data);
+    }
+
+    public function test_admin_edits_a_dose_and_the_nurse_stays_as_recorder(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->edit(2, ['administered' => '2026-11-05', 'note' => 'Wrong date'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Administered dose updated.');
+
+        $dose = $this->course->fresh()->summary()['doses'][1];
+
+        $this->assertSame('2026-11-05', $dose['administered']);
+        $this->assertSame('Wrong date', $dose['note']);
+        $this->assertSame('administered', $dose['status']);
+        $this->assertSame($this->nurse->name, $dose['staff']);
+        $this->assertSame($this->admin->name, $dose['corrected_by']);
+        $this->assertSame('2026-12-24 12:00', $dose['corrected_at']);
+    }
+
+    public function test_admin_can_edit_a_dose_in_a_closed_schedule(): void
+    {
+        $this->course->forceFill(['closed_at' => now()])->save();
+
+        $this->actingAs($this->admin);
+        $this->edit(3, ['administered' => '2026-12-02'])->assertSessionHasNoErrors();
+
+        $this->assertSame('2026-12-02', $this->dose(3)->administered);
+    }
+
+    public function test_saving_without_changes_does_not_log_an_edit(): void
+    {
+        $this->actingAs($this->admin);
+        $this->edit(2, ['administered' => '2026-11-01', 'note' => ''])->assertSessionHasNoErrors();
+
+        $this->assertNull($this->dose(2)->corrected_by);
+    }
+
+    public static function invalidDates(): array
+    {
+        return [
+            'missing' => [null],
+            'future' => ['2026-12-25'],
+            'before birth' => ['2019-12-31'],
+            'before previous dose' => ['2026-09-30'],
+            'after next dose' => ['2026-12-02'],
+        ];
+    }
+
+    #[DataProvider('invalidDates')]
+    public function test_date_is_validated(?string $date): void
+    {
+        $this->actingAs($this->admin);
+        $this->edit(2, ['administered' => $date])->assertSessionHasErrors('administered');
+
+        $this->assertSame('2026-11-01', $this->dose(2)->administered);
+    }
+
+    public function test_a_dose_that_was_not_administered_cannot_be_edited(): void
+    {
+        $this->actingAs($this->admin);
+        $this->edit(4, ['administered' => '2026-12-10'])->assertSessionHasErrors('dose');
+
+        $this->assertNull($this->dose(4)->administered);
+    }
+
+    public function test_dose_must_belong_to_the_patient(): void
+    {
+        $this->actingAs($this->admin);
+        $other = Patient::factory()->create(['date_of_birth' => '2020-01-01']);
+
+        $this->edit(2, ['administered' => '2026-11-05'], $other->id)->assertNotFound();
+    }
+
+    public function test_nurse_and_guest_cannot_edit_a_recorded_dose(): void
+    {
+        $this->edit(2, ['administered' => '2026-11-05'])->assertRedirect(route('login'));
+
+        $this->actingAs($this->nurse);
+        $this->edit(2, ['administered' => '2026-11-05'])->assertForbidden();
+
+        $this->assertSame('2026-11-01', $this->dose(2)->administered);
+    }
+}

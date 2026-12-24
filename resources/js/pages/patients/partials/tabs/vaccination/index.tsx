@@ -29,6 +29,12 @@ type PageProps = {
   vaccineOptions: VaccineOption[];
 };
 
+const DOSE_DIALOG_TITLES: Record<DoseAction, string> = {
+  record: 'Administered Dose',
+  edit: 'Edit Administered Dose',
+  waive: 'Waive this dose?',
+};
+
 const VaccinationTab = ({ patient }: Props) => {
   const { vaccineCourses, vaccineOptions } = usePage<PageProps>().props;
   const { can } = usePermissions();
@@ -43,7 +49,7 @@ const VaccinationTab = ({ patient }: Props) => {
     dose: CourseDose,
   ) => {
     openModal({
-      title: action === 'record' ? 'Administered Dose' : 'Waive this dose?',
+      title: DOSE_DIALOG_TITLES[action],
       content: (
         <DoseDialog
           patientId={patient.id}
@@ -129,6 +135,7 @@ const VaccinationTab = ({ patient }: Props) => {
           course={course}
           position={index + 1}
           canUpdate={can('update_vaccination')}
+          canCorrect={can('correct_vaccination')}
           onDoseAction={(action, dose) =>
             openDoseDialog(course, action, dose)
           }

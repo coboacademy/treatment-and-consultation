@@ -32,36 +32,54 @@ type Props = {
   action: DoseAction;
 };
 
-const getDefaultDoseValues = (): DoseFormData => ({
-  administered: '',
-  note: '',
+const getDefaultDoseValues = (
+  dose: CourseDose,
+): DoseFormData => ({
+  administered: dose.administered ?? '',
+  note: dose.note ?? '',
 });
 
 const DoseDialog = ({ patientId, course, dose, action }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
-  const isRecord = action === 'record';
+  const isWaive = action === 'waive';
   const {
     control,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<DoseFormData>({ defaultValues: getDefaultDoseValues() });
+  } = useForm<DoseFormData>({ defaultValues: getDefaultDoseValues(dose) });
 
   const onSubmit = handleSubmit((data) => {
+    const visitOptions = {
+      preserveScroll: true,
+      preserveState: true,
+      only: COURSE_RELOAD_PROPS,
+      onStart: () => setIsProcessing(true),
+      onSuccess: () => closeModal(),
+      onError: (serverErrors: Record<string, string>) =>
+        setServerErrors(serverErrors, data, setError),
+      onFinish: () => setIsProcessing(false),
+    };
+
+    if (action === 'edit') {
+      router.patch(
+        route('patients.vaccine-courses.doses.update', [
+          patientId,
+          course.id,
+          dose.id,
+        ]),
+        { ...data },
+        visitOptions,
+      );
+
+      return;
+    }
+
     router.patch(
       route('patients.vaccine-courses.update', [patientId, course.id]),
       { action, dose: dose.id, ...data },
-      {
-        preserveScroll: true,
-        preserveState: true,
-        only: COURSE_RELOAD_PROPS,
-        onStart: () => setIsProcessing(true),
-        onSuccess: () => closeModal(),
-        onError: (serverErrors: Record<string, string>) =>
-          setServerErrors(serverErrors, data, setError),
-        onFinish: () => setIsProcessing(false),
-      },
+      visitOptions,
     );
   });
 
@@ -86,22 +104,26 @@ const DoseDialog = ({ patientId, course, dose, action }: Props) => {
           {`${course.name} · Dose ${dose.number}`}
         </Typography>
         <Grid container spacing={3}>
-          <Grid size={12}>
-            {isRecord ? (
-              <DateInput
-                control={control}
-                name="administered"
-                format="YYYY-MM-DD"
-                label="Administered Date"
-                rules={{ required: 'This field is required' }}
-              />
-            ) : (
+          {isWaive ? (
+            <Grid size={12}>
               <Typography variant="body2">
                 This dose will be marked as waived, not administered. This
                 cannot be undone.
               </Typography>
-            )}
-          </Grid>
+            </Grid>
+          ) : (
+            <>
+              <Grid size={12}>
+                <DateInput
+                  control={control}
+                  name="administered"
+                  format="YYYY-MM-DD"
+                  label="Administered Date"
+                  rules={{ required: 'This field is required' }}
+                />
+              </Grid>
+            </>
+          )}
           <Grid size={12}>
             <Textarea
               control={control}
@@ -125,9 +147,9 @@ const DoseDialog = ({ patientId, course, dose, action }: Props) => {
           type="submit"
           disabled={isProcessing}
           variant="contained"
-          startIcon={isRecord ? <Save sx={{ fontSize: 16 }} /> : undefined}
+          startIcon={isWaive ? undefined : <Save sx={{ fontSize: 16 }} />}
         >
-          {isRecord ? 'Save' : 'Waive'}
+          {isWaive ? 'Waive' : 'Save'}
         </Button>
       </DialogActions>
     </Box>

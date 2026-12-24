@@ -437,7 +437,7 @@ class PatientController extends Controller
     private function getVaccineCourses(Patient $patient): Collection
     {
         return VaccineCourse::where('patient_id', $patient->id)
-            ->with('doses.recorder:id,name')
+            ->with(['doses.recorder:id,name', 'doses.corrector:id,name'])
             ->latest('id')
             ->get()
             ->map(fn (VaccineCourse $course) => $course->summary());

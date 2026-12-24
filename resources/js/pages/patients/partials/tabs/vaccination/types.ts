@@ -14,6 +14,8 @@ export type CourseDose = {
   status: 'administered' | 'scheduled' | 'upcoming' | 'waived' | 'closed';
   note: string | null;
   staff: string | null;
+  corrected_by: string | null;
+  corrected_at: string | null;
 };
 
 export type VaccineCourse = {
@@ -25,7 +27,7 @@ export type VaccineCourse = {
   doses: CourseDose[];
 };
 
-export type DoseAction = 'record' | 'waive';
+export type DoseAction = 'record' | 'waive' | 'edit';
 
 export type CourseFormData = {
   vaccine_id: number | null;
