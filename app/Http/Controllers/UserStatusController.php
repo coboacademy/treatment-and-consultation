@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateUserStatusRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class UserStatusController extends Controller
 {
-    public function __invoke(Request $request, User $user): RedirectResponse
+    public function __invoke(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
-        $isActive = $request->validate([
-            'is_active' => ['required', 'boolean'],
-        ])['is_active'];
+        $isActive = $request->validated('is_active');
 
         $isChanged = DB::transaction(function () use ($user, $isActive) {
             if (! $isActive && $user->isLastActiveAdmin()) {
