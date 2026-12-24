@@ -1,31 +1,33 @@
+import { Close, Print } from '@mui/icons-material';
 import {
   Box,
   Button,
   Table,
+  TableBody,
+  TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TableCell,
-  TableBody,
-  Typography,
 } from '@mui/material';
-import { Print as Printer, Close as X } from '@mui/icons-material';
-import { IPatient, IPrescription } from '@/interfaces';
-import PatientField from '@/pages/patients/partials/tabs/visit-history/partials/tabs/prescription/partials/patient-field';
+
 import NoPrint from '@/components/common/no-print';
-import { calculateAge } from '@/utils/helpers';
+import type { IOption, IPatient, IPrescription } from '@/interfaces';
 import { formatDob, formatPhoneNumber } from '@/utils/format';
+import { calculateAge, getKhmerName } from '@/utils/helpers';
+
+import PatientField from './patient-field';
+import PrescriptionHeading from './prescription-heading';
+import PrescriptionUsage from './prescription-usage';
+
 type Props = {
   onClose: () => void;
   patient: IPatient;
   prescription: IPrescription;
   diagnoses: string[];
-  instructionOptions: {
-    label: string;
-    value: number;
-  }[];
+  instructionOptions: IOption<number>[];
 };
-const Print = ({
+
+const PrescriptionPrint = ({
   onClose,
   patient,
   prescription,
@@ -47,17 +49,16 @@ const Print = ({
         >
           <Button
             variant="contained"
-            color="secondary"
-            startIcon={<Printer sx={{ fontSize: 16 }} />}
+            startIcon={<Print sx={{ fontSize: 16 }} />}
             onClick={() => window.print()}
           >
             Print Again
           </Button>
           <Button
             onClick={onClose}
-            startIcon={<X sx={{ fontSize: 16 }} />}
-            variant="contained"
-            color="error"
+            startIcon={<Close sx={{ fontSize: 16 }} />}
+            variant="outlined"
+            color="secondary"
           >
             Close
           </Button>
@@ -77,35 +78,13 @@ const Print = ({
               objectFit: 'contain',
             }}
           />
-          <Typography
-            sx={{
-              fontFamily: 'Moul',
-              color: 'info.main',
-              textAlign: 'center',
-              letterSpacing: 1,
-              fontSize: '1.2rem',
-            }}
-          >
-            ព្រះរាជាណាចក្រកម្ពុជា
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: 'Moul',
-              color: 'info.main',
-              textAlign: 'center',
-              letterSpacing: 1,
-              mt: 0.5,
-              fontSize: '1rem',
-            }}
-          >
-            ជាតិ សាសនា ព្រះមហាក្សត្រ
-          </Typography>
+          <PrescriptionHeading titleSize="1.2rem" />
         </Box>
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField
             label="Khmer Name"
-            value={`${patient.khmer_first_name} ${patient.khmer_last_name}`}
+            value={getKhmerName(patient)}
           />
           <PatientField
             label="Full Name"
@@ -125,13 +104,11 @@ const Print = ({
           />
           <PatientField
             label="Blood Group"
-            value={patient.blood_group ?? ''}
+            value={patient.blood_group}
           />
           <PatientField
             label="Date"
-            value={formatDob(
-              prescription?.created_at ?? new Date().toISOString(),
-            )}
+            value={formatDob(prescription.created_at)}
           />
           <PatientField label="Diagnosis" value={diagnoses.join(', ')} />
         </div>
@@ -169,37 +146,18 @@ const Print = ({
                   <TableCell>{item.medicine?.name}</TableCell>
                   <TableCell>{item.quantity}</TableCell>
                   <TableCell>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                      <Box component="span">
-                        {instructionOptions.find(
-                          (option) =>
-                            option.value === item.medicine_instruction_id,
-                        )?.label}
-                      </Box>
-                      {item.morning && (
-                        <Box component="span">
-                          {`Morning ${item.morning} ${item.unit?.name}`}
-                        </Box>
-                      )}
-                      {item.afternoon && (
-                        <Box component="span">
-                          {`Afternoon ${item.afternoon} ${item.unit?.name}`}
-                        </Box>
-                      )}
-                      {item.evening && (
-                        <Box component="span">
-                          {`Evening ${item.evening} ${item.unit?.name}`}
-                        </Box>
-                      )}
-                      {item.night && (
-                        <Box component="span">
-                          {`Night ${item.night} ${item.unit?.name}`}
-                        </Box>
-                      )}
-                      {item.notes && <Box component="span">{item.notes}</Box>}
-                    </Box>
+                    <PrescriptionUsage
+                      doses={item}
+                      unitName={item.unit?.name}
+                      instruction={
+                        instructionOptions.find(
+                          ({ value }) => value === item.medicine_instruction_id,
+                        )?.label
+                      }
+                      notes={item.notes}
+                    />
                   </TableCell>
-                  <TableCell align="center">12</TableCell>
+                  <TableCell align="center">{item.number_of_day}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -213,4 +171,5 @@ const Print = ({
     </Box>
   );
 };
-export default Print;
+
+export default PrescriptionPrint;

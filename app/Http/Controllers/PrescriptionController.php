@@ -8,10 +8,11 @@ use App\Models\Medicine;
 use App\Models\Patient;
 use App\Models\Prescription;
 use App\Models\Visit;
+use Illuminate\Http\RedirectResponse;
 
 class PrescriptionController extends Controller
 {
-    public function store(StorePrescriptionRequest $request)
+    public function store(StorePrescriptionRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         $items = $validated['items'];
@@ -25,6 +26,7 @@ class PrescriptionController extends Controller
         foreach ($items as &$item) {
             if (empty($item['unit_id']) && isset($item['medicine_id'])) {
                 $medicine = Medicine::find($item['medicine_id']);
+
                 if ($medicine && $medicine->unit_id) {
                     $item['unit_id'] = $medicine->unit_id;
                 }
@@ -37,10 +39,10 @@ class PrescriptionController extends Controller
 
         $prescription->items()->createMany($items);
 
-        return back()->with('success', 'Prescription saved.');
+        return back()->with('success', 'Prescription created successfully');
     }
 
-    public function update(UpdatePrescriptionRequest $request, Patient $patient, Prescription $prescription)
+    public function update(UpdatePrescriptionRequest $request, Patient $patient, Prescription $prescription): RedirectResponse
     {
         $validated = $request->validated();
         $items = $validated['items'];
@@ -55,6 +57,7 @@ class PrescriptionController extends Controller
         foreach ($items as &$item) {
             if (empty($item['unit_id']) && isset($item['medicine_id'])) {
                 $medicine = Medicine::find($item['medicine_id']);
+
                 if ($medicine && $medicine->unit_id) {
                     $item['unit_id'] = $medicine->unit_id;
                 }
@@ -67,7 +70,7 @@ class PrescriptionController extends Controller
         $prescription->items()->delete();
         $prescription->items()->createMany($items);
 
-        return back()->with('success', 'Prescription updated.');
+        return back()->with('success', 'Prescription updated successfully');
     }
 
     private function normalizeDoseSlots(array $item): array

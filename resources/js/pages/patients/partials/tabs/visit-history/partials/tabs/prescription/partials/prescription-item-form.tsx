@@ -1,38 +1,36 @@
 import { Save } from '@mui/icons-material';
-import { useForm, useWatch } from 'react-hook-form';
 import {
   Box,
+  Button,
   DialogActions,
   DialogContent,
   Grid,
-  Button,
   Typography,
 } from '@mui/material';
+import { useForm, useWatch } from 'react-hook-form';
 
-import { type IPrescriptionItemFormData, type IOption } from '@/interfaces';
-import Input from '@/components/forms/input';
-import Select from '@/components/forms/select';
 import Autocomplete from '@/components/forms/autocomplete';
+import Input from '@/components/forms/input';
+import NumberInput from '@/components/forms/number';
+import Select from '@/components/forms/select';
 import { useModal } from '@/components/ui/modal';
+import type {
+  IMedicationRoute,
+  IMedicineOption,
+  IOption,
+  IPrescriptionItemFormData,
+} from '@/interfaces';
+
+import { DOSE_SLOTS } from './dose-slots';
 
 type Props = {
-  onSave: (data: IPrescriptionItemFormData) => void;
-  onClose: () => void;
-  medicines: {
-    id: number;
-    name: string;
-    unit?: {
-      id: number;
-      name: string;
-    } | null;
-  }[];
-  routes: {
-    id: number;
-    name: string;
-  }[];
+  item?: IPrescriptionItemFormData;
+  medicines: IMedicineOption[];
+  routes: Pick<IMedicationRoute, 'id' | 'name'>[];
   instructions: IOption<number>[];
-  defaultValues?: IPrescriptionItemFormData;
+  onSave: (item: IPrescriptionItemFormData) => void;
 };
+
 type PrescriptionItemFormValues = Omit<
   IPrescriptionItemFormData,
   'medicine' | 'unit' | 'instruction'
@@ -40,6 +38,7 @@ type PrescriptionItemFormValues = Omit<
   medicine: number | '';
   instruction: number | null;
 };
+
 const toNullableNumber = (value: unknown): number | null => {
   if (value === null || value === undefined || value === '') {
     return null;
@@ -49,39 +48,39 @@ const toNullableNumber = (value: unknown): number | null => {
 
   return Number.isFinite(number) ? number : null;
 };
+
+const getDefaultPrescriptionItemValues = (
+  item?: IPrescriptionItemFormData,
+): PrescriptionItemFormValues => ({
+  route_id: null,
+  notes: null,
+  quantity: null,
+  morning: null,
+  afternoon: null,
+  evening: null,
+  night: null,
+  numberOfDay: null,
+  ...item,
+  medicine: item?.medicine?.id ?? '',
+  instruction: item?.instruction?.value ?? null,
+});
+
 const PrescriptionItemForm = ({
-  onSave,
+  item,
   medicines,
   routes,
   instructions,
-  defaultValues,
+  onSave,
 }: Props) => {
   const { closeModal } = useModal();
   const { control, handleSubmit, setValue, setError } =
     useForm<PrescriptionItemFormValues>({
-      defaultValues: defaultValues
-        ? {
-          ...defaultValues,
-          medicine: defaultValues.medicine?.id ?? '',
-          instruction: defaultValues.instruction?.value ?? null,
-        }
-        : {
-          medicine: '',
-          route_id: null,
-          notes: null,
-          quantity: null,
-          morning: null,
-          afternoon: null,
-          evening: null,
-          night: null,
-          numberOfDay: null,
-          instruction: null,
-        },
+      defaultValues: getDefaultPrescriptionItemValues(item),
     });
   const medicineId = useWatch({ control, name: 'medicine' });
   const selectedMedicine = medicines.find(({ id }) => id === medicineId);
 
-  const onSubmit = (values: PrescriptionItemFormValues) => {
+  const onSubmit = handleSubmit((values) => {
     const medicine = medicines.find((option) => option.id === values.medicine);
     const instruction =
       instructions.find((opt) => opt.value === values.instruction) ?? null;
@@ -90,9 +89,11 @@ const PrescriptionItemForm = ({
       return;
     }
 
-    const doses = [values.morning, values.afternoon, values.evening, values.night];
+    const hasDose = DOSE_SLOTS.some(
+      ({ name }) => (toNullableNumber(values[name]) ?? 0) > 0,
+    );
 
-    if (!doses.some((dose) => (toNullableNumber(dose) ?? 0) > 0)) {
+    if (!hasDose) {
       setError('morning', { message: 'Enter at least one positive dose.' });
 
       return;
@@ -110,15 +111,10 @@ const PrescriptionItemForm = ({
       night: toNullableNumber(values.night),
       numberOfDay: toNullableNumber(values.numberOfDay),
     });
-  };
+  });
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      sx={{ borderTop: 1, borderColor: 'divider' }}
-    >
+    <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
@@ -126,12 +122,9 @@ const PrescriptionItemForm = ({
               control={control}
               name="medicine"
               label="Medicine"
-              onChange={() => {
-                setValue('morning', null);
-                setValue('afternoon', null);
-                setValue('evening', null);
-                setValue('night', null);
-              }}
+              onChange={() =>
+                DOSE_SLOTS.forEach(({ name }) => setValue(name, null))
+              }
               options={medicines.map((medicine) => ({
                 label: medicine.name,
                 value: medicine.id,
@@ -152,18 +145,16 @@ const PrescriptionItemForm = ({
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input
+            <NumberInput
               control={control}
               name="quantity"
               label="Quantity"
-              type="number"
               rules={{
                 required: 'Quantity is required',
                 min: {
                   value: 1,
                   message: 'Min 1',
                 },
-                valueAsNumber: true,
               }}
             />
           </Grid>
@@ -175,49 +166,16 @@ const PrescriptionItemForm = ({
               {selectedMedicine?.unit?.name || '—'}
             </Typography>
           </Grid>
+          {DOSE_SLOTS.map(({ name, label }) => (
+            <Grid key={name} size={{ md: 6 }}>
+              <NumberInput control={control} name={name} label={label} />
+            </Grid>
+          ))}
           <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="morning"
-              label="Morning"
-              type="number"
-              rules={{ valueAsNumber: true }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="afternoon"
-              label="Afternoon"
-              type="number"
-              rules={{ valueAsNumber: true }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="evening"
-              label="Evening"
-              type="number"
-              rules={{ valueAsNumber: true }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Input
-              control={control}
-              name="night"
-              label="Night"
-              type="number"
-              rules={{ valueAsNumber: true }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Input
+            <NumberInput
               control={control}
               name="numberOfDay"
               label="Number of Days"
-              type="number"
-              rules={{ valueAsNumber: true }}
             />
           </Grid>
           <Grid size={{ md: 6 }}>
@@ -236,7 +194,7 @@ const PrescriptionItemForm = ({
       <DialogActions>
         <Button
           type="button"
-          onClick={closeModal}
+          onClick={() => closeModal()}
           variant="outlined"
           color="secondary"
         >
@@ -247,7 +205,7 @@ const PrescriptionItemForm = ({
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          {defaultValues ? 'Save' : 'Add'}
+          {item ? 'Save' : 'Add'}
         </Button>
       </DialogActions>
     </Box>
