@@ -3,9 +3,9 @@
 namespace App\Services\Vaccination;
 
 use App\Models\Patient;
+use App\Models\PatientVaccination;
 use App\Models\PatientVaccinePackage;
 use App\Models\PatientVaccinePackageItem;
-use App\Models\PatientVaccination;
 use App\Models\Vaccine;
 use App\Models\VaccinePackage;
 use Illuminate\Support\Facades\DB;

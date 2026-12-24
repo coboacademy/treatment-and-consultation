@@ -30,7 +30,7 @@ class ParaClinicRequest extends Model
     use SoftDeletes;
 
     protected $casts = [
-        'fee' => 'float'
+        'fee' => 'float',
     ];
 
     protected static function boot(): void
@@ -41,16 +41,16 @@ class ParaClinicRequest extends Model
 
             if (! $model->request_number) {
                 $model->request_number = DB::transaction(function () {
-                    $prefix = 'PARA-' . now()->startOfDay()->format('Ymd') . '-';
+                    $prefix = 'PARA-'.now()->startOfDay()->format('Ymd').'-';
 
-                    $lastSequence = ParaClinicRequest::where('request_number', 'like', $prefix . '%')
+                    $lastSequence = ParaClinicRequest::where('request_number', 'like', $prefix.'%')
                         ->lockForUpdate()
                         ->pluck('request_number')
                         ->map(fn ($n) => (int) substr($n, -4))
                         ->push(0)
                         ->max() + 1;
 
-                    return $prefix . str_pad($lastSequence, 4, '0', STR_PAD_LEFT);
+                    return $prefix.str_pad($lastSequence, 4, '0', STR_PAD_LEFT);
                 });
             }
         });

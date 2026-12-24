@@ -33,7 +33,7 @@ class GazetteerController extends Controller
                     ->orWhere('type', 'ខណ្ឌ')
                     ->orWhere('type', 'ក្រុង');
             })
-                ->where('code', 'like', $province_code . '%')
+                ->where('code', 'like', $province_code.'%')
                 ->whereRaw('LENGTH(code) = ?', [$provinceLength + 2])
                 ->get(),
         ]);
@@ -48,7 +48,7 @@ class GazetteerController extends Controller
                 $query->where('type', 'ឃុំ')
                     ->orWhere('type', 'សង្កាត់');
             })
-                ->where('code', 'like', $district_code . '%')
+                ->where('code', 'like', $district_code.'%')
                 ->whereRaw('LENGTH(code) = ?', [$districtLength + 2])
                 ->get(),
         ]);
@@ -60,7 +60,7 @@ class GazetteerController extends Controller
 
         return response()->json([
             'data' => Gazetteer::where('type', 'ភូមិ')
-                ->where('code', 'like', $commune_code . '%')
+                ->where('code', 'like', $commune_code.'%')
                 ->whereRaw('LENGTH(code) = ?', [$communeLength + 2])
                 ->get(),
         ]);

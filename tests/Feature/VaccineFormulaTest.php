@@ -15,6 +15,7 @@ class VaccineFormulaTest extends TestCase
     use RefreshDatabase;
 
     private Unit $unit;
+
     private User $user;
 
     protected function setUp(): void

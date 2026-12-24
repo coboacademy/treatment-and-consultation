@@ -27,9 +27,9 @@ class GazetteerHelper
 
         return [
             'province' => Gazetteer::where('code', $parts[0] ?? null)->first(),
-            'district' => Gazetteer::where('code', ($parts[0] ?? '') . ($parts[1] ?? ''))->first(),
-            'commune' => Gazetteer::where('code', ($parts[0] ?? '') . ($parts[1] ?? '') . ($parts[2] ?? ''))->first(),
-            'village' => Gazetteer::where('code', ($parts[0] ?? '') . ($parts[1] ?? '') . ($parts[2] ?? '') . ($parts[3] ?? ''))->first(),
+            'district' => Gazetteer::where('code', ($parts[0] ?? '').($parts[1] ?? ''))->first(),
+            'commune' => Gazetteer::where('code', ($parts[0] ?? '').($parts[1] ?? '').($parts[2] ?? ''))->first(),
+            'village' => Gazetteer::where('code', ($parts[0] ?? '').($parts[1] ?? '').($parts[2] ?? '').($parts[3] ?? ''))->first(),
         ];
     }
 }

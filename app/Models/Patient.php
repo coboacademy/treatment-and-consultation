@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Auth;
 ])]
 class Patient extends Model
 {
-    use SoftDeletes, Autocompletable, HasFactory;
+    use Autocompletable, HasFactory, SoftDeletes;
 
     public array $autocompleteSearchable = [
         'khmer_first_name',
@@ -129,7 +129,7 @@ class Patient extends Model
             ->sortBy(fn (VaccineAgeRule $r) => VaccineAgeRule::toDays($r->min_age, $r->min_age_unit))
             ->first(fn (VaccineAgeRule $r) => $r->coversAgeInDays($ageDays));
 
-        if (!$rule) {
+        if (! $rule) {
             return [
                 'eligible' => false,
                 'doses_completed' => 0,

@@ -18,8 +18,11 @@ class VaccinationWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Unit $unit;
+
     private Patient $patient;
+
     private Vaccine $vaccine;
 
     protected function setUp(): void

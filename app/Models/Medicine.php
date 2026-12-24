@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'dosage_form', 'description', 'strength', 'unit_id', 'category_id', 'unit_price'])]
 class Medicine extends Model
 {
-    use SoftDeletes, HasFactory;
+    use HasFactory, SoftDeletes;
 
     public function category(): BelongsTo
     {

@@ -25,16 +25,16 @@ class PatientFactory extends Factory
 
         return [
             'khmer_first_name' => fake()->randomElement($khmerFirstNames),
-            'khmer_last_name'  => fake()->randomElement($khmerLastNames),
-            'first_name'       => fake()->randomElement($englishFirstNames),
-            'last_name'        => fake()->randomElement($englishLastNames),
-            'date_of_birth'    => fake()->date(),
-            'blood_group'      => fake()->randomElement($bloodGroups),
-            'phone_number'     => fake()->unique()->numerify('0########'),
-            'gender'           => fake()->randomElement(['male', 'female']),
-            'allergy'          => fake()->optional()->randomElement(['Penicillin', 'Peanuts', 'Latex', 'Sulfa', null, null]),
-            'national_id'      => fake()->optional()->numerify('##########'),
-            'created_by'       => User::inRandomOrder()->first()?->id,
+            'khmer_last_name' => fake()->randomElement($khmerLastNames),
+            'first_name' => fake()->randomElement($englishFirstNames),
+            'last_name' => fake()->randomElement($englishLastNames),
+            'date_of_birth' => fake()->date(),
+            'blood_group' => fake()->randomElement($bloodGroups),
+            'phone_number' => fake()->unique()->numerify('0########'),
+            'gender' => fake()->randomElement(['male', 'female']),
+            'allergy' => fake()->optional()->randomElement(['Penicillin', 'Peanuts', 'Latex', 'Sulfa', null, null]),
+            'national_id' => fake()->optional()->numerify('##########'),
+            'created_by' => User::inRandomOrder()->first()?->id,
         ];
     }
 }
