@@ -2,14 +2,16 @@
 
 namespace Tests\Feature;
 
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_home_page_leads_guests_to_login(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->followingRedirects()
+            ->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('auth/login'));
     }
 }
