@@ -12,7 +12,7 @@ import {
 
 import type { IPatient } from '@/interfaces';
 import { calculateAge } from '@/utils/helpers';
-import { formatDate } from '@/utils/format';
+import { formatVaccinationDate } from '@/utils/format';
 
 import type { CourseDose, VaccineCourse } from './types';
 
@@ -63,7 +63,7 @@ const CARD_COLUMNS = [
 
 const getAdministeredDate = (dose: CourseDose) => {
   if (dose.administered) {
-    return formatDate(dose.administered);
+    return formatVaccinationDate(dose.administered);
   }
 
   if (dose.status === 'waived') {
@@ -187,7 +187,7 @@ const CourseCard = ({ patient, course, onClose }: Props) => {
               {course.doses.map((dose) => (
                 <tr key={dose.id}>
                   <td>{dose.number}</td>
-                  <td>{dose.scheduled ? formatDate(dose.scheduled) : '—'}</td>
+                  <td>{dose.scheduled ? formatVaccinationDate(dose.scheduled) : '—'}</td>
                   <td>{getAdministeredDate(dose)}</td>
                   <td>{dose.route || course.route || '—'}</td>
                   <td>{dose.staff}</td>

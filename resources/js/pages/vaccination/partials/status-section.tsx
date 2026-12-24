@@ -4,7 +4,7 @@ import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IVaccinationWorkflowVaccine } from '@/interfaces';
-import { formatDate } from '@/utils/format';
+import { formatVaccinationDate } from '@/utils/format';
 
 import VaccineStatusCard from './vaccine-status-card';
 
@@ -53,7 +53,7 @@ const StatusSection = ({ patientId, vaccine, protocolNote }: Props) => {
       <VaccineStatusCard status={status} />
       {status.status === 'too_early' && status.next_dose_due_date && (
         <Alert severity="info" sx={{ mt: 2 }}>
-          {`Next dose cannot be given before ${formatDate(status.next_dose_due_date)}.`}
+          {`Next dose cannot be given before ${formatVaccinationDate(status.next_dose_due_date)}.`}
         </Alert>
       )}
       {status.status === 'complete' && (

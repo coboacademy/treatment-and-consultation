@@ -23,7 +23,7 @@ const CustomSchedule = ({ control }: Props) => {
             <DateInput
               control={control}
               name={`dates.${index}.date`}
-              format="YYYY-MM-DD"
+              valueFormat="YYYY-MM-DD"
               label={`Dose ${index + 1} Scheduled Date`}
               rules={{ required: 'This field is required' }}
             />

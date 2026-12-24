@@ -16,7 +16,7 @@ import type {
   IVaccinationScreening,
   IVaccinationWorkflowVaccine,
 } from '@/interfaces';
-import { formatDate, formatPrice } from '@/utils/format';
+import { formatVaccinationDate, formatPrice } from '@/utils/format';
 
 import AdministerDoseForm from './administer-dose-form';
 import ExternalDoseForm from './external-dose-form';
@@ -69,7 +69,7 @@ const AdministrationSection = ({
           screeningId={screening.id}
         />
       ),
-      config: { preventClickAway: true, maxWidth: '3xl' },
+      config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
 
@@ -148,7 +148,7 @@ const AdministrationSection = ({
                   sx={{ display: 'flex', gap: 0.5, fontWeight: 500 }}
                 >
                   <span>{`Dose ${dose.dose_number}`}</span>
-                  <span>· {formatDate(dose.administered_date)}</span>
+                  <span>· {formatVaccinationDate(dose.administered_date)}</span>
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   {getDoseSource(dose)}

@@ -11,6 +11,7 @@ type Props<T extends FieldValues = FieldValues> = FieldProps<T> &
     DatePickerProps,
     'name' | 'value' | 'defaultValue' | 'inputRef' | 'slotProps'
   > & {
+    valueFormat?: string;
     slotProps?: Omit<NonNullable<DatePickerProps['slotProps']>, 'textField'>;
   };
 
@@ -19,6 +20,7 @@ const DatePicker = <T extends FieldValues = FieldValues>({
   name,
   rules,
   format = 'DD-MM-YYYY',
+  valueFormat,
   disabled,
   onChange,
   slotProps,
@@ -29,6 +31,7 @@ const DatePicker = <T extends FieldValues = FieldValues>({
     name,
     rules,
     format,
+    valueFormat,
   });
 
   return (

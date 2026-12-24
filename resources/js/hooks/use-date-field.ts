@@ -7,13 +7,17 @@ const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
 const parseDate = (value: string, format: string) =>
   ISO_DATE_PREFIX.test(value) ? dayjs(value) : dayjs(value, format);
 
-type Options<T extends FieldValues> = FieldProps<T> & { format: string };
+type Options<T extends FieldValues> = FieldProps<T> & {
+  format: string;
+  valueFormat?: string;
+};
 
 export const useDateField = <T extends FieldValues>({
   control,
   name,
   rules,
   format,
+  valueFormat = format,
 }: Options<T>) => {
   const validate = rules?.validate;
   const {
@@ -26,7 +30,7 @@ export const useDateField = <T extends FieldValues>({
       ...rules,
       validate: {
         validDate: (value) =>
-          !value || parseDate(value, format).isValid() || 'Enter a valid date',
+          !value || parseDate(value, valueFormat).isValid() || 'Enter a valid date',
         ...(typeof validate === 'function' ? { custom: validate } : validate),
       },
     },
@@ -36,9 +40,9 @@ export const useDateField = <T extends FieldValues>({
     field: {
       name: field.name,
       inputRef: field.ref,
-      value: field.value ? parseDate(field.value, format) : null,
+      value: field.value ? parseDate(field.value, valueFormat) : null,
       onChange: (value: Dayjs | null) =>
-        field.onChange(value ? value.format(format) : ''),
+        field.onChange(value ? value.format(valueFormat) : ''),
     },
     isFormDisabled: field.disabled,
     textFieldProps: {

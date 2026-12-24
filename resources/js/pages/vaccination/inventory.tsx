@@ -13,7 +13,7 @@ import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IVaccine, IVaccineLot } from '@/interfaces';
-import { formatDate, formatPrice } from '@/utils/format';
+import { formatVaccinationDate, formatPrice } from '@/utils/format';
 
 import VaccineLotForm from './partials/vaccine-lot-form';
 
@@ -101,7 +101,7 @@ const VaccineInventory = ({ lots, search, vaccines }: Props) => {
         <Chip
           size="small"
           color={getExpiryColor(row.expiry_date)}
-          label={formatDate(row.expiry_date)}
+          label={formatVaccinationDate(row.expiry_date)}
         />
       ),
     },

@@ -1,7 +1,7 @@
 import { Alert, Paper, Stack, Typography } from '@mui/material';
 
 import type { IVaccinationAdverseEvent } from '@/interfaces';
-import { formatCreatedDateTime } from '@/utils/format';
+import { formatVaccinationDateTime } from '@/utils/format';
 
 type Props = {
   adverseEvents: IVaccinationAdverseEvent[];
@@ -26,7 +26,7 @@ const AdverseEventsSection = ({ adverseEvents }: Props) => {
               </Typography>
               <Typography variant="caption">
                 {event.action_taken ?? '—'} ·{' '}
-                {formatCreatedDateTime(event.created_at)}
+                {formatVaccinationDateTime(event.created_at)}
               </Typography>
             </Alert>
           ))}

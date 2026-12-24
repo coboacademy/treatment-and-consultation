@@ -8,6 +8,14 @@ export const formatDate = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY');
 };
 
+export const formatVaccinationDate = (date: string | Date) => {
+  return dayjs(date).format('DD-MM-YYYY');
+};
+
+export const formatVaccinationDateTime = (date: string | Date) => {
+  return dayjs(date).format('DD-MM-YYYY HH:mm');
+};
+
 export const formatCreatedDateTime = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY HH:mm');
 };

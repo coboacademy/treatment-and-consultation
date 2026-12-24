@@ -25,7 +25,7 @@ import type {
   IVaccinePackage,
   IVisit,
 } from '@/interfaces';
-import { formatDob, formatPhoneNumber } from '@/utils/format';
+import { formatVaccinationDate, formatPhoneNumber } from '@/utils/format';
 import { getKhmerName } from '@/utils/helpers';
 
 import AdministrationSection from './partials/administration-section';
@@ -151,7 +151,7 @@ const VaccinationWorkflow = ({
                 <span>
                   {patient.first_name} {patient.last_name} ·
                 </span>
-                <span>{formatDob(patient.date_of_birth)} ·</span>
+                <span>{formatVaccinationDate(patient.date_of_birth)} ·</span>
                 <span>{formatPhoneNumber(patient.phone_number)}</span>
               </Typography>
             </Box>

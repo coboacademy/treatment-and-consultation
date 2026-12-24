@@ -1,5 +1,7 @@
 import { Alert, Stack, Typography } from '@mui/material';
 
+import { formatVaccinationDate } from '@/utils/format';
+
 type Props = {
   dates: string[];
 };
@@ -44,7 +46,7 @@ const StandardSchedule = ({ dates }: Props) => {
             variant="body2"
             sx={{ fontWeight: 600, color: 'info.dark' }}
           >
-            {date}
+            {formatVaccinationDate(date)}
           </Typography>
         </Stack>
       ))}

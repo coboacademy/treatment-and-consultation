@@ -19,7 +19,7 @@ import SearchBar from '@/components/common/search-bar';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPatient } from '@/interfaces';
-import { formatDate, formatDob, formatPhoneNumber } from '@/utils/format';
+import { formatVaccinationDate, formatPhoneNumber } from '@/utils/format';
 import { getKhmerName } from '@/utils/helpers';
 
 type VisitPatient = Pick<
@@ -117,7 +117,7 @@ const VaccinationIndex = ({ search, patients, activeVisits }: Props) => {
                       <TableCell>
                         {formatPhoneNumber(visit.patient?.phone_number) || '—'}
                       </TableCell>
-                      <TableCell>{formatDate(visit.visit_date)}</TableCell>
+                      <TableCell>{formatVaccinationDate(visit.visit_date)}</TableCell>
                       <TableCell>
                         <Chip size="small" label={visit.type} />
                       </TableCell>
@@ -188,7 +188,7 @@ const VaccinationIndex = ({ search, patients, activeVisits }: Props) => {
                       </TableCell>
                       <TableCell>
                         {patient.date_of_birth
-                          ? formatDob(patient.date_of_birth)
+                          ? formatVaccinationDate(patient.date_of_birth)
                           : '—'}
                       </TableCell>
                       <TableCell align="right">

@@ -1,7 +1,7 @@
 import { Chip, Stack, Typography } from '@mui/material';
 
 import type { IVaccinationStatus } from '@/interfaces';
-import { formatDate } from '@/utils/format';
+import { formatVaccinationDate } from '@/utils/format';
 
 import {
   DOSE_STATUS_LABELS,
@@ -15,7 +15,7 @@ type Props = {
 
 const VaccineStatusCard = ({ status }: Props) => {
   const dueDate = status.next_dose_due_date
-    ? formatDate(status.next_dose_due_date)
+    ? formatVaccinationDate(status.next_dose_due_date)
     : '—';
 
   return (

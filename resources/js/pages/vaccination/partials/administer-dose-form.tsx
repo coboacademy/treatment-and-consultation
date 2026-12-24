@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { Save } from '@mui/icons-material';
 import {
   Alert,
   Box,
@@ -22,7 +23,7 @@ import type {
   IAdministerVaccinationFormData,
   IVaccinationWorkflowVaccine,
 } from '@/interfaces';
-import { formatDate } from '@/utils/format';
+import { formatVaccinationDate } from '@/utils/format';
 import { setServerErrors } from '@/utils/server-errors';
 
 type Props = {
@@ -83,63 +84,68 @@ const AdministerDoseForm = ({
       {
         onStart: () => setIsProcessing(true),
         onSuccess: () => closeModal(),
-        onError: (errors: Record<string, string>) =>
-          setServerErrors(errors, data, setError),
+        onError: (serverErrors: Record<string, string>) =>
+          setServerErrors(serverErrors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
   });
 
   return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
       <DialogContent dividers>
         {errors.root?.message && (
           <Alert severity="error" sx={{ mb: 3 }}>
             {errors.root.message}
           </Alert>
         )}
+        <Typography variant="h6" component="h3" sx={{ mb: 3 }}>
+          Dose Information
+        </Typography>
         <Grid container spacing={3}>
-          <Grid size={{ md: 6 }}>
+          <Grid size={12}>
             <Select
               control={control}
               name="vaccine_lot_id"
-              label="Vaccine lot"
+              label="Vaccine Lot"
               options={vaccine.usable_lots.map((lot) => ({
                 value: lot.id,
                 label: `${lot.lot_number} — ${lot.remaining_quantity} remaining`,
               }))}
+              helperText={`Expiry: ${selectedLot ? formatVaccinationDate(selectedLot.expiry_date) : '—'}`}
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 6 }}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: 'flex', gap: 0.5 }}
-            >
-              <span>Expiry:</span>
-              <span>
-                {selectedLot ? formatDate(selectedLot.expiry_date) : '—'}
-              </span>
-            </Typography>
-          </Grid>
-          <Grid size={{ md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <NumberInput
               control={control}
               name="dose_number"
-              label="Dose number"
+              label="Dose Number"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <DateInput
               control={control}
               name="administered_date"
-              label="Date administered"
+              label="Date Administered"
               rules={{ required: 'This field is required' }}
             />
           </Grid>
-          <Grid size={{ md: 6 }}>
+          <Grid size={12}>
+            <Textarea control={control} name="notes" label="Notes" />
+          </Grid>
+        </Grid>
+        <Typography variant="h6" component="h3" sx={{ my: 3 }}>
+          Payment
+        </Typography>
+        <Grid container spacing={3} sx={{ alignItems: 'center' }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Checkbox
               control={control}
               name="use_package"
@@ -151,16 +157,13 @@ const AdministerDoseForm = ({
               disabled={!coverage}
             />
           </Grid>
-          <Grid size={{ md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <NumberInput
               control={control}
               name="fee"
-              label="Dose fee"
+              label="Dose Fee"
               disabled={usePackage}
             />
-          </Grid>
-          <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>
@@ -173,7 +176,12 @@ const AdministerDoseForm = ({
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={isProcessing} variant="contained">
+        <Button
+          type="submit"
+          disabled={isProcessing}
+          variant="contained"
+          startIcon={<Save sx={{ fontSize: 16 }} />}
+        >
           Administer dose
         </Button>
       </DialogActions>

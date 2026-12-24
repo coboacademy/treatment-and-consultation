@@ -60,6 +60,7 @@ const onSubmit = handleSubmit((data) => {
 
 ## Rules
 - Every field has a default value: `''`, `false`, `null` or `[]`, never `undefined`.
+- `date` shows and submits `DD-MM-YYYY`. When the server expects `Y-m-d`, pass `valueFormat="YYYY-MM-DD"`; do not change the visible `format`.
 - `rules.required` validates and draws the asterisk. Client rules cover required and format only; Laravel validates everything again.
 - Use `isProcessing`, not RHF `isSubmitting`: Inertia visits do not return a promise, so it ends too early.
 - Keep input after a failed submit. Reset only on success or user action.
