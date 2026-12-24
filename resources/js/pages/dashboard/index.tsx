@@ -10,7 +10,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { grey } from '@mui/material/colors';
 import { useState } from 'react';
 
 import { usePermissions } from '@/hooks/use-permissions';
@@ -94,7 +93,7 @@ const Dashboard = (props: DashboardData) => {
       <Head title="Dashboard" />
       <Stack
         spacing={2.5}
-        sx={{ p: { xs: 2, md: 3 }, minHeight: '100%', bgcolor: grey[100] }}
+        sx={{ p: { xs: 2, md: 3 }, minHeight: '100%' }}
       >
         <Stack
           direction="row"
