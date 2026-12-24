@@ -12,6 +12,10 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    private const ALERT_DAYS = 7;
+
+    private const RECENT_VACCINATION_DAYS = 90;
+
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
@@ -29,40 +33,34 @@ class DashboardController extends Controller
      */
     private function vaccinationDueAlerts(): array
     {
-        $today = Carbon::now()->startOfDay();
-        $weekEnd = Carbon::now()->addDays(7)->endOfDay();
+        $today = Carbon::now()->toDateString();
+        $until = Carbon::now()->addDays(self::ALERT_DAYS);
+        $recentDate = Carbon::now()->subDays(self::RECENT_VACCINATION_DAYS)->toDateString();
+        $vaccines = Vaccine::with('ageRules')->get(['id', 'name']);
 
-        $patients = Patient::whereHas('vaccinations', function ($q) use ($today) {
-            $q->where('administered_date', '>=', $today->subDays(90));
-        })->with('vaccinations.vaccine')->get();
-        $vaccines = Vaccine::with('ageRules')->orderBy('name')->get(['id', 'name']);
+        $patients = Patient::query()
+            ->whereHas('vaccinations', fn ($query) => $query->where('administered_date', '>=', $recentDate))
+            ->orWhereHas('vaccineCourses.doses', fn ($query) => $query->where('administered', '>=', $recentDate))
+            ->orWhereHas('vaccineCourses', fn ($query) => $query
+                ->whereNull('closed_at')
+                ->whereHas('doses', fn ($query) => $query
+                    ->whereNull('administered')
+                    ->whereNull('waived_at')
+                    ->where('scheduled', '<=', $until->toDateString())))
+            ->with(['vaccinations', 'vaccineCourses.doses'])
+            ->get();
 
         $dueAlerts = [];
 
         foreach ($patients as $patient) {
-            foreach ($vaccines as $vaccine) {
-                $nextDose = $patient->nextDoseForVaccine($vaccine);
-                if ($nextDose['next_dose_due_date'] === null) {
-                    continue;
-                }
-                $dueDate = Carbon::parse($nextDose['next_dose_due_date']);
-                if ($dueDate->lte($weekEnd)) {
-                    $dueAlerts[] = [
-                        'patient' => [
-                            'id' => $patient->id,
-                            'khmer_first_name' => $patient->khmer_first_name,
-                            'khmer_last_name' => $patient->khmer_last_name,
-                            'first_name' => $patient->first_name,
-                            'last_name' => $patient->last_name,
-                        ],
-                        'vaccine_name' => $vaccine->name,
-                        'dose_number' => $nextDose['next_dose_number'],
-                        'doses_completed' => $nextDose['doses_completed'],
-                        'total_doses' => $nextDose['total_doses'],
-                        'due_date' => $nextDose['next_dose_due_date'],
-                        'is_overdue' => $dueDate->lt($today),
-                    ];
-                }
+            foreach ($patient->vaccineAlerts($vaccines, $until) as $alert) {
+                $dueAlerts[] = [
+                    ...$alert,
+                    'patient' => $patient->only([
+                        'id', 'khmer_first_name', 'khmer_last_name', 'first_name', 'last_name',
+                    ]),
+                    'is_overdue' => $alert['due_date'] < $today,
+                ];
             }
         }
 

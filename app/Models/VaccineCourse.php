@@ -19,6 +19,20 @@ class VaccineCourse extends Model
         return $this->doses->first(fn ($dose) => ! $dose->administered && ! $dose->waived_at);
     }
 
+    /** @return array<string, mixed>|null */
+    public function nextDoseAlert(): ?array
+    {
+        $dose = $this->closed_at ? null : $this->nextDose();
+
+        return $dose ? [
+            'vaccine_name' => $this->name,
+            'dose_number' => $dose->number,
+            'doses_completed' => $this->doses->whereNotNull('administered')->count(),
+            'total_doses' => $this->doses->count(),
+            'due_date' => $dose->scheduled,
+        ] : null;
+    }
+
     public function summary(): array
     {
         $next = $this->nextDose();

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 #[Fillable([
@@ -91,6 +92,11 @@ class Patient extends Model
         return $this->hasMany(PatientVaccination::class);
     }
 
+    public function vaccineCourses(): HasMany
+    {
+        return $this->hasMany(VaccineCourse::class);
+    }
+
     public function vaccinationSeries(): HasMany
     {
         return $this->hasMany(VaccinationSeries::class);
@@ -121,6 +127,40 @@ class Patient extends Model
         return (int) $this->date_of_birth->diffInMonths(now());
     }
 
+    /**
+     * @param  Collection<int, Vaccine>  $vaccines
+     * @return list<array<string, mixed>>
+     */
+    public function vaccineAlerts(Collection $vaccines, Carbon $until): array
+    {
+        $this->loadMissing(['vaccineCourses.doses', 'vaccinations']);
+
+        $courseAlerts = $this->vaccineCourses
+            ->map(fn (VaccineCourse $course) => $course->nextDoseAlert())
+            ->filter();
+
+        $ageBasedAlerts = $vaccines
+            ->whereNotIn('id', $this->vaccineCourses->pluck('vaccine_id'))
+            ->map(function (Vaccine $vaccine) {
+                $nextDose = $this->nextDoseForVaccine($vaccine);
+
+                return [
+                    'vaccine_name' => $vaccine->name,
+                    'dose_number' => $nextDose['next_dose_number'],
+                    'doses_completed' => $nextDose['doses_completed'],
+                    'total_doses' => $nextDose['total_doses'],
+                    'due_date' => $nextDose['next_dose_due_date'],
+                ];
+            });
+
+        return collect([...$courseAlerts, ...$ageBasedAlerts])
+            ->filter(fn (array $alert) => $alert['due_date'] !== null
+                && $alert['due_date'] <= $until->toDateString())
+            ->sortBy('vaccine_name')
+            ->values()
+            ->all();
+    }
+
     public function nextDoseForVaccine(Vaccine $vaccine): array
     {
         $ageDays = (int) $this->date_of_birth->diffInDays(now());
@@ -142,10 +182,9 @@ class Patient extends Model
         $doseRules = array_values($rule->dose_rules ?? []);
         $totalDoses = count($doseRules);
 
-        $vaccinations = $this->vaccinations()
-            ->where('vaccine_id', $vaccine->id)
-            ->orderBy('id')
-            ->get();
+        $vaccinations = $this->relationLoaded('vaccinations')
+            ? $this->vaccinations->where('vaccine_id', $vaccine->id)->sortBy('id')
+            : $this->vaccinations()->where('vaccine_id', $vaccine->id)->orderBy('id')->get();
 
         $dosesCompleted = min((int) $vaccinations->max('dose_number'), $totalDoses);
 

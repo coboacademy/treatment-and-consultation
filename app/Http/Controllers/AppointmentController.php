@@ -83,26 +83,9 @@ class AppointmentController extends Controller
      */
     private function upcomingVaccineAlerts(Patient $patient): array
     {
-        $latestDueDate = Carbon::now()->addDays(self::VACCINE_ALERT_DAYS);
-        $alerts = [];
-
-        foreach (Vaccine::with('ageRules')->orderBy('name')->get(['id', 'name']) as $vaccine) {
-            $nextDose = $patient->nextDoseForVaccine($vaccine);
-            $dueDate = $nextDose['next_dose_due_date'];
-
-            if ($dueDate === null || Carbon::parse($dueDate)->gt($latestDueDate)) {
-                continue;
-            }
-
-            $alerts[] = [
-                'vaccine_name' => $vaccine->name,
-                'dose_number' => $nextDose['next_dose_number'],
-                'doses_completed' => $nextDose['doses_completed'],
-                'total_doses' => $nextDose['total_doses'],
-                'due_date' => $dueDate,
-            ];
-        }
-
-        return $alerts;
+        return $patient->vaccineAlerts(
+            Vaccine::with('ageRules')->get(['id', 'name']),
+            Carbon::now()->addDays(self::VACCINE_ALERT_DAYS),
+        );
     }
 }
