@@ -58,7 +58,7 @@ class AgentDocsTest extends TestCase
     private function docs(): array
     {
         $files = Finder::create()->files()->name('*.md')->ignoreDotFiles(false)
-            ->in([self::ROOT.'/.agents', self::ROOT.'/doc'])
+            ->in([self::ROOT.'/.agents', self::ROOT.'/docs'])
             ->append([self::ROOT.'/AGENTS.md']);
         $docs = [];
 

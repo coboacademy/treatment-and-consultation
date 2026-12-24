@@ -1,7 +1,7 @@
 # Agent Guide: Laravel + Inertia React + MUI Clinic App
 
 ## Stack
-Clinic management app. Laravel 13 / PHP 8.5, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, openspout/openspout, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `doc/dev.md`.
+Clinic management app. Laravel 13 / PHP 8.5, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, openspout/openspout, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `docs/dev.md`; read `docs/developer-guide.md` for the codebase tour, conventions and workflows.
 
 ## Precedence
 User request > explicit rules in this file (especially Never) > matched skill > nearest sibling files.
@@ -39,13 +39,13 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
    - `npm run build` (never at the same time as feature tests: it replaces the asset manifest and they fail with "Unexpected Inertia asset version")
    No static analyzer is configured. Never report a check as passed unless you ran it.
 6. **Review the diff**: matches the patient list/form style, security, authorization, N+1, data integrity, no unrelated formatting or comment churn.
-7. **Sync the skills**: when you rename, move or delete a file or shared helper, or change a pattern a skill describes, run `grep -rn "<old name>" AGENTS.md .agents doc` and update every match in the same change. If the user corrects a convention, update the skill that owns it. When a skill and the current code disagree, check the reference file it names, follow the code, and fix the skill.
+7. **Sync the skills**: when you rename, move or delete a file or shared helper, or change a pattern a skill describes, run `grep -rn "<old name>" AGENTS.md .agents docs` and update every match in the same change. If the user corrects a convention, update the skill that owns it. When a skill and the current code disagree, check the reference file it names, follow the code, and fix the skill.
 8. **Report**: what changed, files, DB changes, skills updated, checks run, remaining risks.
 
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
 
-For appointments, visits, vaccine courses, medicine stock or billing, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
+Human documentation lives in `docs/`: `docs/dev.md` is the setup, run and check reference, `docs/developer-guide.md` is the full onboarding guide and `docs/adr/` holds architecture decisions. For appointments, visits, vaccine courses, medicine stock or billing, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
 
 ## Always / Never
 - Server owns data, validation, authorization and business rules; client checks are UX only.

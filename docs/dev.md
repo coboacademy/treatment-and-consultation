@@ -59,6 +59,7 @@ composer db:restore
 ```
 
 ## Docs
+- New developer guide: `docs/developer-guide.md`
 - Agent rules and skill router: `AGENTS.md`
 - Skills: `.agents/skills/`
 - Clinic terms: `GLOSSARY.md`
