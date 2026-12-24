@@ -26,7 +26,7 @@ class MedicineSettingsTest extends TestCase
         ];
     }
 
-    #[DataProvider('modules')]
+    #[DataProvider('modules', validateArgumentCount: false)]
     public function test_list_is_filtered_by_search(string $model, string $routeName, string $page, string $prop): void
     {
         $this->actingAs(User::factory()->admin()->create());
@@ -65,7 +65,7 @@ class MedicineSettingsTest extends TestCase
         $this->assertModelMissing($record);
     }
 
-    #[DataProvider('modules')]
+    #[DataProvider('modules', validateArgumentCount: false)]
     public function test_name_is_required(string $model, string $routeName): void
     {
         $this->actingAs(User::factory()->admin()->create());
@@ -76,7 +76,7 @@ class MedicineSettingsTest extends TestCase
         $this->assertSame(0, $model::count());
     }
 
-    #[DataProvider('modules')]
+    #[DataProvider('modules', validateArgumentCount: false)]
     public function test_guests_are_redirected_to_login(string $model, string $routeName): void
     {
         $this->get(route("{$routeName}.index"))->assertRedirectToRoute('login');
