@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMedicineDispensingRequest;
 use App\Models\MedicineDispensing;
 use App\Models\Patient;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class MedicineDispensingController extends Controller
 {
-    public function store(StoreMedicineDispensingRequest $request, Patient $patient)
+    public function store(StoreMedicineDispensingRequest $request, Patient $patient): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -27,15 +28,15 @@ class MedicineDispensingController extends Controller
             }
         });
 
-        return back()->with('success', 'Medicine dispensed.');
+        return back()->with('success', 'Medicine dispensed successfully');
     }
 
-    public function destroy(Patient $patient, MedicineDispensing $medicineDispensing)
+    public function destroy(Patient $patient, MedicineDispensing $medicineDispensing): RedirectResponse
     {
         abort_if($medicineDispensing->patient_id !== $patient->id, 404);
 
         $medicineDispensing->delete();
 
-        return back()->with('success', 'Dispensing record deleted.');
+        return back()->with('success', 'Dispensing record deleted successfully');
     }
 }

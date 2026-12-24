@@ -1,61 +1,56 @@
 import { router, usePage } from '@inertiajs/react';
-import { Delete, Add } from '@mui/icons-material';
+import { Add, Delete } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
-  type GridColDef,
-  type GridRenderCellParams,
   GridActionsCellItem,
+  type GridColDef,
 } from '@mui/x-data-grid';
-import { Box, Button, Typography } from '@mui/material';
 
 import { useModal } from '@/components/ui/modal';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
+import type {
+  IMedicineDispensing,
+  IMedicineOption,
+  IPagination,
+} from '@/interfaces';
 import { formatCreatedDateTime, formatDate } from '@/utils/format';
-import { type IMedicineDispensing } from '@/interfaces';
 
 import MedicineDispensingForm from './partials/medicine-dispensing-form';
-
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
-
-type Medicine = {
-  id: number;
-  name: string;
-  unit_id?: number | null;
-  unit?: { id: number; name: string } | null;
-};
 
 type Props = {
   patientId: number;
   visitId: number;
 };
 
+const getQuantityLabel = ({ quantity, unit }: IMedicineDispensing) =>
+  unit ? `${quantity} ${unit}` : String(quantity);
+
+const renderOptionalText = (value: string | null) =>
+  value ?? (
+    <Typography component="span" color="text.disabled">
+      &mdash;
+    </Typography>
+  );
+
 const DispensingTab = ({ patientId, visitId }: Props) => {
-  const { openModal, closeModal, openAlert } = useModal();
+  const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const { dispensings, medicines } = usePage<{
-    dispensings: PaginatedData<IMedicineDispensing>;
-    medicines: Medicine[];
+    dispensings: IPagination<IMedicineDispensing>;
+    medicines: IMedicineOption[];
   }>().props;
   const { data: rows, total, current_page, per_page } = dispensings;
 
-  const handleCreate = () => {
+  const openDispensingForm = () => {
     openModal({
       title: 'Dispense Medicine',
       content: (
         <MedicineDispensingForm
           patientId={patientId}
-          defaultVisitId={visitId}
+          visitId={visitId}
           medicines={medicines}
-          onClose={closeModal}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'xl' },
@@ -66,8 +61,16 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
     openAlert({
       message: 'Delete this dispensing record?',
       description: 'This action cannot be undone.',
+      details: [
+        { label: 'Medicine', value: dispensing.medicine?.name ?? '—' },
+        { label: 'Quantity', value: getQuantityLabel(dispensing) },
+        {
+          label: 'Date',
+          value: formatCreatedDateTime(dispensing.dispensed_at),
+        },
+      ],
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete record',
       onConfirm: () =>
         router.delete(
           route('patients.dispensings.destroy', [patientId, dispensing.id]),
@@ -87,7 +90,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       headerName: 'Date',
       flex: 1,
       minWidth: 160,
-      valueGetter: (_value, row: IMedicineDispensing) =>
+      valueGetter: (_value, row) =>
         formatCreatedDateTime(row.dispensed_at),
     },
     {
@@ -95,7 +98,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       headerName: 'Medicine',
       flex: 1.5,
       minWidth: 180,
-      valueGetter: (_value, row: IMedicineDispensing) =>
+      valueGetter: (_value, row) =>
         row.medicine?.name ?? '—',
     },
     {
@@ -103,15 +106,15 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       headerName: 'Quantity',
       flex: 1,
       minWidth: 110,
-      valueGetter: (_value, row: IMedicineDispensing) =>
-        row.unit ? `${row.quantity} ${row.unit}` : row.quantity,
+      valueGetter: (_value, row) =>
+        getQuantityLabel(row),
     },
     {
       field: 'visit',
       headerName: 'Visit',
       flex: 1,
       minWidth: 160,
-      valueGetter: (_value, row: IMedicineDispensing) =>
+      valueGetter: (_value, row) =>
         row.visit
           ? `${row.visit.type} · ${formatDate(row.visit.created_at)}`
           : '—',
@@ -121,42 +124,32 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
       headerName: 'Dispensed By',
       flex: 1,
       minWidth: 140,
-      renderCell: (params: GridRenderCellParams<IMedicineDispensing>) =>
-        params.value ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: ({ row }) => renderOptionalText(row.dispensed_by),
     },
     {
       field: 'notes',
       headerName: 'Note',
       flex: 1.5,
       minWidth: 180,
-      renderCell: (params: GridRenderCellParams<IMedicineDispensing>) =>
-        params.row.notes ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: ({ row }) => renderOptionalText(row.notes),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 90,
-      getActions: (params) =>
-        [
-          can('delete_dispensing') && (
+      getActions: ({ row }) =>
+        can('delete_dispensing')
+          ? [
             <GridActionsCellItem
-              key={`delete-${params.id}`}
+              key="delete"
               icon={<Delete sx={{ color: 'error.main' }} />}
-              label="Delete dispensing"
-              onClick={() => handleDelete(params.row)}
+              label={`Delete dispensing of ${row.medicine?.name ?? 'medicine'}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
-            />
-          ),
-        ].filter((action) => action !== false),
+            />,
+          ]
+          : [],
     },
   ];
 
@@ -178,7 +171,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
           <Button
             variant="contained"
             startIcon={<Add sx={{ fontSize: 16 }} />}
-            onClick={handleCreate}
+            onClick={openDispensingForm}
           >
             Dispense Medicine
           </Button>

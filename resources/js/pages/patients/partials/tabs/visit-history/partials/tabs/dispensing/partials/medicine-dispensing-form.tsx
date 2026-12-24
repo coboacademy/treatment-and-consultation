@@ -1,92 +1,71 @@
+import { router } from '@inertiajs/react';
 import {
+  Alert,
   Box,
   Button,
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
 } from '@mui/material';
-import { Delete } from '@mui/icons-material';
-import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { useForm } from 'react-hook-form';
 
-import Input from '@/components/forms/input';
-import Textarea from '@/components/forms/textarea';
 import Autocomplete from '@/components/forms/autocomplete';
+import Input from '@/components/forms/input';
+import NumberInput from '@/components/forms/number';
+import Textarea from '@/components/forms/textarea';
+import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
-import { type IMedicineDispensingItem } from '@/interfaces';
+import type { IMedicineDispensingFormData, IMedicineOption } from '@/interfaces';
+import { setServerErrors } from '@/utils/server-errors';
 
-type Medicine = {
-  id: number;
-  name: string;
-  unit_id?: number | null;
-  unit?: {
-    id: number;
-    name: string;
-  } | null;
-};
-type FormData = {
-  visit_id: number | null;
-  notes: string;
-};
-type ItemFormData = {
-  medicine_id: number | null;
-  quantity: number | null;
-};
-type CartItem = IMedicineDispensingItem & {
-  name: string;
-  unit_name: string | null;
-};
+import DispensingCartTable, { type CartItem } from './dispensing-cart-table';
+
 type Props = {
   patientId: number;
-  defaultVisitId?: number | null;
-  medicines: Medicine[];
-  onClose: () => void;
+  visitId: number;
+  medicines: IMedicineOption[];
 };
-const MedicineDispensingForm = ({
-  patientId,
-  defaultVisitId,
-  medicines,
-  onClose,
-}: Props) => {
+
+type DispensingItemFormData = {
+  medicine_id: number | null;
+  unit_name: string;
+  quantity: number | null;
+};
+
+const EMPTY_ITEM: DispensingItemFormData = {
+  medicine_id: null,
+  unit_name: '',
+  quantity: null,
+};
+
+const MedicineDispensingForm = ({ patientId, visitId, medicines }: Props) => {
+  const { closeModal } = useModal();
+  const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const { toast } = useToast();
-  const { control, handleSubmit } = useForm<FormData>({
-    defaultValues: {
-      visit_id: defaultVisitId ?? null,
-      notes: '',
-    },
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<Pick<IMedicineDispensingFormData, 'notes'>>({
+    defaultValues: { notes: '' },
   });
   const {
     control: itemControl,
-    handleSubmit: handleAddItem,
+    handleSubmit: handleItemSubmit,
     reset: resetItemForm,
-    watch: watchItem,
-  } = useForm<ItemFormData>({
-    defaultValues: {
-      medicine_id: null,
-      quantity: null,
-    },
-  });
-  const selectedMedicineId = watchItem('medicine_id');
-  const selectedMedicine = medicines.find(
-    (medicine) => medicine.id === selectedMedicineId,
-  );
-  const handleAdd = handleAddItem((data) => {
-    const medicine = medicines.find((item) => item.id === data.medicine_id);
+    setValue: setItemValue,
+  } = useForm<DispensingItemFormData>({ defaultValues: EMPTY_ITEM });
 
-    if (!medicine || !data.quantity) {
+  const findMedicine = (medicineId?: number | null) =>
+    medicines.find(({ id }) => id === medicineId);
+
+  const handleAdd = handleItemSubmit(({ medicine_id, quantity }) => {
+    const medicine = findMedicine(medicine_id);
+
+    if (!medicine || !quantity) {
       return;
     }
 
@@ -96,7 +75,7 @@ const MedicineDispensingForm = ({
       if (existing) {
         return current.map((item) =>
           item.medicine_id === medicine.id
-            ? { ...item, quantity: item.quantity + data.quantity! }
+            ? { ...item, quantity: item.quantity + quantity }
             : item,
         );
       }
@@ -108,20 +87,20 @@ const MedicineDispensingForm = ({
           name: medicine.name,
           unit_id: medicine.unit_id ?? null,
           unit_name: medicine.unit?.name ?? null,
-          quantity: data.quantity!,
+          quantity,
         },
       ];
     });
-    toast(`${medicine.name} added to cart.`, {
-      variant: 'success',
-    });
-    resetItemForm({ medicine_id: null, quantity: null });
+    toast(`${medicine.name} added to cart.`, { variant: 'success' });
+    resetItemForm(EMPTY_ITEM);
   });
+
   const handleRemove = (medicineId: number) => {
     setCart((current) =>
       current.filter((item) => item.medicine_id !== medicineId),
     );
   };
+
   const onSubmit = handleSubmit((data) => {
     if (cart.length === 0) {
       toast('Add at least one medicine before dispensing.', {
@@ -131,11 +110,10 @@ const MedicineDispensingForm = ({
       return;
     }
 
-    setIsProcessing(true);
     router.post(
       route('patients.dispensings.store', patientId),
       {
-        visit_id: data.visit_id,
+        visit_id: visitId,
         notes: data.notes,
         items: cart.map(({ medicine_id, unit_id, quantity }) => ({
           medicine_id,
@@ -144,13 +122,10 @@ const MedicineDispensingForm = ({
         })),
       },
       {
-        onSuccess: () => onClose(),
-        onError: (errors: Record<string, string>) => {
-          const message =
-            Object.values(errors).join(', ') ||
-            'Unable to save dispensing record.';
-          toast(message, { variant: 'error' });
-        },
+        onStart: () => setIsProcessing(true),
+        onSuccess: () => closeModal(),
+        onError: (errors: Record<string, string>) =>
+          setServerErrors(errors, data, setError),
         onFinish: () => setIsProcessing(false),
       },
     );
@@ -159,6 +134,11 @@ const MedicineDispensingForm = ({
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
+        {errors.root?.message && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {errors.root.message}
+          </Alert>
+        )}
         <Grid container spacing={3}>
           <Grid size={{ md: 4 }}>
             <Autocomplete
@@ -170,25 +150,28 @@ const MedicineDispensingForm = ({
                 label: medicine.name,
                 value: medicine.id,
               }))}
+              onChange={(option) =>
+                setItemValue(
+                  'unit_name',
+                  findMedicine(option?.value)?.unit?.name ?? '',
+                )
+              }
               rules={{ required: 'This field is required' }}
-            />
-          </Grid>
-          <Grid size={{ md: 2 }}>
-            <TextField
-              fullWidth
-              size="small"
-              variant="standard"
-              label="Unit"
-              value={selectedMedicine?.unit?.name ?? ''}
-              slotProps={{ htmlInput: { readOnly: true } }}
             />
           </Grid>
           <Grid size={{ md: 2 }}>
             <Input
               control={itemControl}
+              name="unit_name"
+              label="Unit"
+              slotProps={{ htmlInput: { readOnly: true } }}
+            />
+          </Grid>
+          <Grid size={{ md: 2 }}>
+            <NumberInput
+              control={itemControl}
               name="quantity"
               label="Quantity"
-              type="number"
               placeholder="e.g. 10"
               slotProps={{ htmlInput: { min: 0.01, step: '0.01' } }}
               rules={{
@@ -213,50 +196,7 @@ const MedicineDispensingForm = ({
           </Grid>
         </Grid>
 
-        <TableContainer component={Paper} variant="outlined" sx={{ mt: 3 }}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Medicine</TableCell>
-                <TableCell>Quantity</TableCell>
-                <TableCell>Unit</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {cart.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4}>
-                    <Typography
-                      variant="body2"
-                      sx={{ color: 'text.secondary', py: 1 }}
-                    >
-                      No medicines added yet.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                cart.map((item) => (
-                  <TableRow key={item.medicine_id}>
-                    <TableCell>{item.name}</TableCell>
-                    <TableCell>{item.quantity}</TableCell>
-                    <TableCell>{item.unit_name ?? '—'}</TableCell>
-                    <TableCell align="right">
-                      <IconButton
-                        size="small"
-                        color="error"
-                        aria-label="Remove from cart"
-                        onClick={() => handleRemove(item.medicine_id)}
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <DispensingCartTable items={cart} onRemove={handleRemove} />
 
         <Box sx={{ mt: 2 }}>
           <Textarea
@@ -278,7 +218,7 @@ const MedicineDispensingForm = ({
           type="button"
           variant="outlined"
           color="secondary"
-          onClick={onClose}
+          onClick={() => closeModal()}
         >
           Cancel
         </Button>
