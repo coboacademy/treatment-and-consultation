@@ -7,11 +7,12 @@ import {
 } from '@mui/x-data-grid';
 
 import { usePagination } from '@/hooks/use-pagination';
-import type {
-  IMedicine,
-  IPagination,
-  IStockMovement,
-  StockMovementType,
+import {
+  STOCK_ADJUSTMENT_REASONS,
+  type IMedicine,
+  type IPagination,
+  type IStockMovement,
+  type StockMovementType,
 } from '@/interfaces';
 import {
   formatCreatedDateTime,
@@ -28,6 +29,7 @@ const MOVEMENT_TYPES: Record<StockMovementType, string> = {
   opening: 'Opening stock',
   dispensing: 'Dispensed',
   dispensing_return: 'Dispensing deleted',
+  adjustment: 'Adjustment',
 };
 
 const getQuantityText = (
@@ -37,6 +39,14 @@ const getQuantityText = (
   const label = getStockLabel({ stock_quantity: quantity, unit });
 
   return quantity > 0 ? `+${label}` : label;
+};
+
+const getReasonText = ({ reason, note }: IStockMovement) => {
+  const label = STOCK_ADJUSTMENT_REASONS.find(
+    ({ value }) => value === reason,
+  )?.label;
+
+  return [label, note].filter(Boolean).join(': ');
 };
 
 const renderSource = ({ row }: GridRenderCellParams<IStockMovement>) => {
@@ -123,8 +133,9 @@ const StockHistory = ({ medicine, movements }: Props) => {
     {
       field: 'reason',
       headerName: 'Reason',
-      flex: 1,
-      minWidth: 110,
+      flex: 2,
+      minWidth: 180,
+      valueGetter: (_value, row) => getReasonText(row),
     },
     {
       field: 'source',

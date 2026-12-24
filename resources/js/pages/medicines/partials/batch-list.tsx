@@ -1,8 +1,16 @@
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
+import { Tune } from '@mui/icons-material';
+import {
+  DataGrid,
+  GridActionsCellItem,
+  type GridColDef,
+} from '@mui/x-data-grid';
 
+import { useModal } from '@/components/ui/modal';
 import { usePagination } from '@/hooks/use-pagination';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { IMedicine, IPagination, IMedicineBatch } from '@/interfaces';
 import { getExpiryText, getStockLabel } from '@/utils/format';
+import StockAdjustmentForm from './stock-adjustment';
 
 type Props = {
   medicine: IMedicine;
@@ -10,10 +18,36 @@ type Props = {
 };
 
 const BatchList = ({ medicine, batches }: Props) => {
+  const { openModal } = useModal();
+  const { can } = usePermissions();
   const { id, unit } = medicine;
   const handlePaginationModelChange = usePagination({
     route: route('medicines.show', id),
   });
+
+  const openStockAdjustmentForm = (batch: IMedicineBatch) => {
+    openModal({
+      title: `Adjust stock of ${medicine.label}`,
+      content: <StockAdjustmentForm medicine={medicine} batch={batch} />,
+      config: { preventClickAway: true, maxWidth: '2xl' },
+    });
+  };
+
+  const actionColumn: GridColDef<IMedicineBatch> = {
+    field: 'actions',
+    type: 'actions',
+    headerName: 'Actions',
+    width: 100,
+    getActions: ({ row }) => [
+      <GridActionsCellItem
+        key={`adjust-${row.id}`}
+        icon={<Tune sx={{ color: 'info.main' }} />}
+        label={`Adjust batch ${row.batch_number ?? `expiring ${getExpiryText(row)}`}`}
+        onClick={() => openStockAdjustmentForm(row)}
+        showInMenu={false}
+      />,
+    ],
+  };
 
   const columns: GridColDef<IMedicineBatch>[] = [
     {
@@ -45,6 +79,7 @@ const BatchList = ({ medicine, batches }: Props) => {
       valueGetter: (_value, row) =>
         getStockLabel({ stock_quantity: row.remaining_quantity, unit }),
     },
+    ...(can('adjust_stock') ? [actionColumn] : []),
   ];
 
   return (

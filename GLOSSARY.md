@@ -24,6 +24,10 @@ _Avoid_: Lot, stock item
 Medicine already on the shelf when its stock is first entered, with no supplier.
 _Avoid_: Initial stock, starting balance
 
+**Stock Adjustment**:
+A correction that adds to or removes from the quantity of one **Batch**, with a reason. It never changes what a patient owes; an amount taken off an **Invoice** is a **Discount**.
+_Avoid_: Write-off, stock edit
+
 ### Billing
 
 **Charge**:

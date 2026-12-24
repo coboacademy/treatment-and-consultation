@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\StockAdjustmentReason;
 use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
@@ -65,16 +66,28 @@ class StockService
         }
     }
 
+    public function adjust(MedicineBatch $batch, float $quantity, StockAdjustmentReason $reason, ?string $note, User $user): bool
+    {
+        return DB::transaction(function () use ($batch, $quantity, $reason, $note, $user) {
+            if (! $this->changeRemaining($batch, $quantity)) {
+                return false;
+            }
+
+            $batch->movements()->create([
+                'type' => StockMovementType::Adjustment,
+                'quantity' => $quantity,
+                'reason' => $reason,
+                'note' => $note,
+                'user_id' => $user->getKey(),
+            ]);
+
+            return true;
+        });
+    }
+
     private function move(MedicineBatch $batch, StockMovementType $type, float $quantity, User $user, ?Model $source = null): void
     {
-        $newQuantity = sprintf('round(remaining_quantity + %.2F, 2)', $quantity);
-
-        $isMoved = MedicineBatch::query()
-            ->whereKey($batch->getKey())
-            ->whereRaw("$newQuantity >= 0")
-            ->update(['remaining_quantity' => DB::raw($newQuantity)]) > 0;
-
-        if (! $isMoved) {
+        if (! $this->changeRemaining($batch, $quantity)) {
             throw new RuntimeException("Batch {$batch->getKey()} cannot go below 0.");
         }
 
@@ -85,5 +98,15 @@ class StockService
             'source_id' => $source?->getKey(),
             'user_id' => $user->getKey(),
         ]);
+    }
+
+    private function changeRemaining(MedicineBatch $batch, float $quantity): bool
+    {
+        $newQuantity = sprintf('round(remaining_quantity + %.2F, 2)', $quantity);
+
+        return MedicineBatch::query()
+            ->whereKey($batch->getKey())
+            ->whereRaw("$newQuantity >= 0")
+            ->update(['remaining_quantity' => DB::raw($newQuantity)]) > 0;
     }
 }

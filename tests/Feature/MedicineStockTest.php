@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StockAdjustmentReason;
 use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
@@ -452,6 +453,125 @@ class MedicineStockTest extends TestCase
 
         $this->assertModelExists($used);
         $this->assertModelMissing($unused);
+    }
+
+    public function test_adjustment_changes_one_batch_and_is_recorded(): void
+    {
+        $medicine = Medicine::factory()->create();
+        $batch = $this->batch($medicine, 10.3, '2027-01-01');
+        $other = $this->batch($medicine, 5, '2027-01-01');
+        $url = route('medicines.show', $medicine);
+
+        $this->from($url)->adjust($batch, ['quantity' => 0.2, 'reason' => 'damaged', 'note' => 'Wet box'])
+            ->assertRedirect($url)
+            ->assertSessionHas('success', 'Stock adjusted successfully');
+        $this->adjust($batch, ['direction' => 'add', 'quantity' => 2, 'reason' => 'count_correction'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertRemaining([[$batch, 12.1], [$other, 5]]);
+        $this->get(route('medicines.show', [$medicine, 'tab' => 'history']))->assertInertia(fn (Assert $page) => $page
+            ->has('movements.data', 2)
+            ->where('movements.data.0.type', 'adjustment')
+            ->where('movements.data.0.quantity', 2)
+            ->where('movements.data.0.reason', 'count_correction')
+            ->where('movements.data.0.note', null)
+            ->where('movements.data.1.quantity', -0.2)
+            ->where('movements.data.1.reason', 'damaged')
+            ->where('movements.data.1.note', 'Wet box')
+            ->where('movements.data.1.user', $this->pharmacist->name)
+            ->where('movements.data.1.source', null));
+    }
+
+    public function test_only_some_reasons_can_add_stock(): void
+    {
+        $batch = $this->batch(Medicine::factory()->create(), 10, '2027-01-01');
+
+        foreach (StockAdjustmentReason::cases() as $reason) {
+            $values = ['quantity' => 1, 'reason' => $reason->value, 'note' => 'Note'];
+            $this->adjust($batch, $values)->assertSessionHasNoErrors();
+            $response = $this->adjust($batch, [...$values, 'direction' => 'add']);
+
+            in_array($reason->value, ['count_correction', 'other'], true)
+                ? $response->assertSessionHasNoErrors()
+                : $response->assertSessionHasErrors('reason');
+        }
+
+        $this->assertRemaining([[$batch, 5]]);
+        $this->assertDatabaseCount('stock_movements', 9);
+    }
+
+    public static function invalidAdjustment(): array
+    {
+        return [
+            'no direction' => ['direction', ['direction' => null]],
+            'unknown direction' => ['direction', ['direction' => 'set']],
+            'no quantity' => ['quantity', ['quantity' => null]],
+            'zero quantity' => ['quantity', ['quantity' => 0]],
+            'negative quantity' => ['quantity', ['quantity' => -1]],
+            'too precise quantity' => ['quantity', ['quantity' => 1.005]],
+            'no reason' => ['reason', ['reason' => null]],
+            'unknown reason' => ['reason', ['reason' => 'gift']],
+            'other without a note' => ['note', ['reason' => 'other', 'note' => ' ']],
+            'long note' => ['note', ['note' => str_repeat('a', 256)]],
+        ];
+    }
+
+    /** @param  array<string, mixed>  $values */
+    #[DataProvider('invalidAdjustment')]
+    public function test_adjustment_is_validated(string $field, array $values): void
+    {
+        $batch = $this->batch(Medicine::factory()->create(), 5, '2027-01-01');
+
+        $this->adjust($batch, $values)->assertSessionHasErrors($field);
+
+        $this->assertRemaining([[$batch, 5]]);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_adjustment_cannot_take_a_batch_below_zero(): void
+    {
+        $medicine = Medicine::factory()->create(['unit_id' => Unit::create(['name' => 'tablet'])->id]);
+        $batch = $this->batch($medicine, 5, '2027-01-01');
+        $this->batch($medicine, 100, '2027-01-01');
+
+        $this->adjust($batch, ['quantity' => 5.01])->assertSessionHasErrors([
+            'quantity' => 'You cannot remove more than is left in this batch (5 tablet).',
+        ]);
+
+        $this->assertRemaining([[$batch, 5]]);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_expired_batch_can_be_removed_by_adjustment(): void
+    {
+        $batch = $this->batch(Medicine::factory()->create(), 5, '2026-12-01');
+
+        $this->adjust($batch, ['quantity' => 5, 'reason' => 'expired'])->assertSessionHasNoErrors();
+
+        $this->assertRemaining([[$batch, 0]]);
+    }
+
+    public function test_adjustment_needs_its_permission_and_a_batch_of_the_medicine(): void
+    {
+        $batch = $this->batch(Medicine::factory()->create(), 5, '2027-01-01');
+        $url = route('medicines.batches.adjustments.store', [Medicine::factory()->create(), $batch]);
+        $this->post($url, ['direction' => 'remove', 'quantity' => 1, 'reason' => 'lost'])->assertNotFound();
+
+        $viewer = User::factory()->create()->givePermissionTo('view_medicine', 'update_medicine', 'view_stock');
+        $this->actingAs($viewer)->adjust($batch)->assertForbidden();
+
+        auth()->logout();
+        $this->adjust($batch)->assertRedirectToRoute('login');
+
+        $this->assertRemaining([[$batch, 5]]);
+    }
+
+    /** @param  array<string, mixed>  $values */
+    private function adjust(MedicineBatch $batch, array $values = []): TestResponse
+    {
+        return $this->post(route('medicines.batches.adjustments.store', [$batch->medicine_id, $batch]), [
+            'direction' => 'remove', 'quantity' => 1, 'reason' => 'lost', ...$values,
+        ]);
     }
 
     /** @param  array<string, mixed>  $values */

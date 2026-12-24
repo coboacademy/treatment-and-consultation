@@ -78,6 +78,7 @@ const sections: HelpSection[] = [
     items: [
       'Maintain a medicine catalog with name, strength, dosage form, unit and price',
       'Enter opening stock and see the batches of a medicine with their expiry dates',
+      'Adjust a batch with a reason, such as a count correction or damaged, expired or lost medicine',
       'See every change to the stock of a medicine in its stock history',
       'Prescribe medications to patients during a visit',
       'Track administration status: Pending → Provided → Continued → Stopped',

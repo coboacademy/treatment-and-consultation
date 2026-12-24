@@ -131,6 +131,7 @@ class MedicineController extends Controller
                 'expiry_date' => $movement->batch->expiry_date?->toDateString(),
                 'is_expired' => $movement->batch->isExpired(),
                 'reason' => $movement->reason,
+                'note' => $movement->note,
                 'user' => $movement->user?->name,
                 'created_at' => $movement->created_at,
                 'source' => $this->getMovementSource($movement, $canViewPatient),

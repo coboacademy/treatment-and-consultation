@@ -26,6 +26,7 @@ use App\Http\Controllers\PaymentVoidController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserStatusController;
@@ -98,6 +99,7 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('update', 'can:update_medicine')
         ->middlewareFor('destroy', 'can:delete_medicine');
     Route::post('medicines/{medicine}/opening-stock', MedicineOpeningStockController::class)->name('medicines.opening-stock.store')->can('adjust_stock');
+    Route::post('medicines/{medicine}/batches/{batch}/adjustments', StockAdjustmentController::class)->name('medicines.batches.adjustments.store')->scopeBindings()->can('adjust_stock');
 
     Route::resource('vaccines', VaccineController::class)
         ->only(['index', 'store', 'update', 'destroy'])

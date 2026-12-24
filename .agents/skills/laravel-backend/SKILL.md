@@ -81,6 +81,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 ## Medicine stock
 - `app/Services/StockService.php` owns every stock change. Call it inside the same transaction as the related save; never write `remaining_quantity` or `stock_movements` elsewhere.
 - Stock movements are never edited or deleted. Fix a mistake with a new movement.
+- A stock adjustment saves its `StockAdjustmentReason` in `reason` and free text in `note`. Reasons are mirrored in `resources/js/interfaces/medicine-batch.ts`; only `StockAdjustmentReason::forAdding()` can add stock.
 - A medicine with a batch has stock history: it cannot be deleted, change unit or lose its unit. A new `StockMovementType` needs a label in `resources/js/pages/medicines/partials/stock-history.tsx`.
 - Read totals with `Medicine::withStock()`: `stock_quantity` leaves out expired batches, `expired_quantity` holds them. Send batches and costs only to users with `view_stock`.
 

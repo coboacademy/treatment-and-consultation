@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\StockAdjustmentReason;
 use App\Enums\StockMovementType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-#[Fillable(['medicine_batch_id', 'type', 'quantity', 'reason', 'source_type', 'source_id', 'user_id'])]
+#[Fillable(['medicine_batch_id', 'type', 'quantity', 'reason', 'note', 'source_type', 'source_id', 'user_id'])]
 class StockMovement extends Model
 {
     public const UPDATED_AT = null;
@@ -18,6 +19,7 @@ class StockMovement extends Model
         return [
             'type' => StockMovementType::class,
             'quantity' => 'float',
+            'reason' => StockAdjustmentReason::class,
         ];
     }
 
