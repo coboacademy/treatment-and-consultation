@@ -27,13 +27,15 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 3. **Implement**: reuse existing patterns; touch only related files.
 4. **Verify** (narrowest first):
    - `php artisan test tests/Feature/<Name>Test.php` or `php artisan test --filter=<test_name>`
+   - `php artisan test tests/Unit` (no comments in PHP, CSS or Blade; paths in agent docs exist)
    - `vendor/bin/pint --dirty`
    - `npx tsc --noEmit`
-   - `npm run lint` (auto-fix: `npm run lint:fix`)
+   - `npm run lint` (auto-fix: `npm run lint:fix`; fails on comments)
    - `npm run build`
    No static analyzer is configured. Never report a check as passed unless you ran it.
 5. **Review the diff**: matches the patient list/form style, security, authorization, N+1, data integrity, no unrelated formatting or comment churn.
-6. **Report**: what changed, files, DB changes, checks run, remaining risks.
+6. **Sync the skills**: when you rename, move or delete a file or shared helper, or change a pattern a skill describes, run `grep -rn "<old name>" AGENTS.md .agents doc` and update every match in the same change. If the user corrects a convention, update the skill that owns it. When a skill and the current code disagree, check the reference file it names, follow the code, and fix the skill.
+7. **Report**: what changed, files, DB changes, skills updated, checks run, remaining risks.
 
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
@@ -43,7 +45,8 @@ Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `comp
 - Every write uses a Form Request with `validated()`/`safe()`, authorization, redirect and a feature test.
 - Every signed-in route calls `->can('…')`. Permission cases live in `App\Enums\Permission`, mirrored in `resources/js/types/permission.ts`; UI hides actions with `usePermissions()`; the server filters props per role.
 - Use named routes through `route()`; never hardcode URLs or edit generated files.
-- Never add comments to code. Remove existing comments only in code you change; leave unrelated comments alone. PHPDoc types and tool directives (`@ts-expect-error`, `eslint-disable-next-line`) are allowed.
+- Never add comments to code. Only PHPDoc types and tool directives (`@ts-expect-error`, `eslint-disable-next-line`) are allowed. ESLint and `NoCommentsTest` enforce this.
+- Never commit with `--no-verify`. Commit subjects start with a verb, have no tag and are at most 50 characters: `Add patient search`. Rules: `.agents/skills/committing/SKILL.md`.
 - Use the shared RHF fields in `resources/js/components/forms/*`; never create parallel field components.
 - Use MUI components and theme tokens; use `Button`/`IconButton` directly with no wrappers. Button look lives only in `resources/js/theme.ts`.
 - CRUD modules match the patient baseline. Do not restyle modules the task does not touch.

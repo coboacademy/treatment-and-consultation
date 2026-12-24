@@ -25,19 +25,9 @@ Use `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `
 - `getDefault<Model>Values(model?)` above the component, returning the full `I<Model>FormData` for both create and edit.
 - An optional model prop decides create or edit.
 - `DialogContent dividers` with `Typography variant="h6"` section titles and `Grid container spacing={3}`, then `DialogActions` with Cancel (`outlined`, `secondary`) and Save/Create (`contained`, `Save` icon).
+- Server errors for a field that is not visible go to `root` and show in an `Alert` at the top of the form.
+- Options loaded from a URL come from one small hook that takes the endpoint: `useGazetteerOptions`. Build new endpoints with `route()`; the hardcoded `/gazetteers/` URLs there are older code.
 - A parent field that changes clears its dependent fields in `onChange`, and dependents are `disabled` until the parent has a value.
-
-## Do not copy from the patient form
-These are older parts of that file. Do not change them unless the task is about that form.
-
-| In the patient form | In new code |
-|---|---|
-| Hardcoded `/patients/${id}` | `route('patients.update', patient.id)` |
-| The same options object written for `put` and `post` | one shared `visitOptions` |
-| Save button with `onClick`, no form element | `<Box component="form">` and `type="submit"`, so Enter works |
-| Server errors ignored | `onError` with `setError`, for create and edit |
-| `watch()` | `useWatch` |
-| Four near-identical fetch effects | one small hook that takes the URL |
 
 ## Submit
 From `CategoryForm`; the surrounding component, imports and markup are in that file.

@@ -4,7 +4,7 @@ description: PHPUnit feature tests for Laravel + Inertia - page props, validatio
 ---
 # Testing (PHPUnit)
 
-Feature tests through HTTP by default; unit tests only for pure logic. Pest is not installed: write PHPUnit classes in `tests/Feature/*Test.php`, with `RefreshDatabase` and `test_snake_case` methods. Run one file while working: `php artisan test tests/Feature/MedicineSettingsTest.php`.
+Feature tests through HTTP by default; unit tests only for pure logic and repository checks (`NoCommentsTest`, `AgentDocsTest`). Pest is not installed: write PHPUnit classes in `tests/Feature/*Test.php`, with `RefreshDatabase` and `test_snake_case` methods. Run one file while working: `php artisan test tests/Feature/MedicineSettingsTest.php`.
 
 **Reference:** `tests/Feature/MedicineSettingsTest.php` covers search, writes, validation and guests for several modules through one data provider.
 
@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 public function test_list_is_filtered_by_search(): void
 {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
     Unit::create(['name' => 'Tablet']);
     Unit::create(['name' => 'Bottle']);
 
@@ -44,7 +44,7 @@ public static function invalidNames(): array
 #[DataProvider('invalidNames')]
 public function test_name_is_validated(?string $name): void
 {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->admin()->create())
         ->post(route('settings.units.store'), ['name' => $name])
         ->assertSessionHasErrors('name');
 }
@@ -55,6 +55,7 @@ public function test_name_is_validated(?string $name): void
 
 ## Rules
 - Use the factory when one exists (`User`, `Patient`, `Medicine`); otherwise `Model::create([...])` with the fewest fields, or add a factory when several tests need it. Create only what the assertion needs.
+- `User::factory()->admin()` passes every permission check. A plain `User::factory()` user has no role, so use it to test 403.
 - `Queue::fake()`, `Mail::fake()`, `Storage::fake()`; `Http::preventStrayRequests()` with `Http::fake()`.
 - Freeze time with `$this->travelTo(...)` for date logic.
 - Assert behavior, not internals. Do not mock Eloquent. Never weaken or delete a test to make it pass.

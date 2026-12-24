@@ -12,6 +12,7 @@ composer setup
 Or step by step:
 ```bash
 composer install
+git config core.hooksPath .githooks
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
@@ -37,7 +38,12 @@ npm run lint
 npm run lint:fix
 npm run build
 ```
+`npm run lint` and `tests/Unit/NoCommentsTest.php` fail on code comments. `tests/Unit/AgentDocsTest.php` fails when the agent docs name a path that no longer exists.
+
 No static analyzer is configured. Tests use in-memory SQLite (`phpunit.xml`).
+
+## Commits
+`.githooks/commit-msg` checks every message: start with a verb, no tag, at most 50 characters, no final period. Fix a rejected message; do not use `--no-verify`.
 
 ## Database
 Development uses `database/database.sqlite`.

@@ -11,7 +11,7 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 |---|---|
 | `hooks/` | shared hooks: `use-debounced-search`, `use-pagination`, `use-date-field`, `use-permissions` |
 | `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/` |
-| `components/common/` | shared app components: `search-bar.tsx`, `patient-info.tsx`, `icons/` |
+| `components/common/` | shared app components: `search-bar.tsx`, `no-print.tsx`, `icons/` |
 | `components/forms/` | React Hook Form fields (see `forms` skill) |
 | `utils/` | `format.ts`, `helpers.ts`, `constants.ts` |
 | `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |
@@ -42,11 +42,12 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 ```php
 return Inertia::render('projects/index', [
     'projects' => Project::query()->paginate(20)->through(fn (Project $p) => $p->only('id', 'name')),
-    'stats' => Inertia::defer(fn () => $this->stats()),    // slow: loads after first paint
-    'logs' => Inertia::optional(fn () => $this->logs()),   // only when requested
-    'countries' => Inertia::once(fn () => Country::all(['id', 'name'])), // remembered by client
+    'stats' => Inertia::defer(fn () => $this->stats()),
+    'logs' => Inertia::optional(fn () => $this->logs()),
+    'countries' => Inertia::once(fn () => Country::all(['id', 'name'])),
 ]);
 ```
+- `defer` loads slow props after first paint; `optional` loads only when requested; `once` is remembered by the client.
 - `merge` appends on partial reload; `scroll` pairs with `<InfiniteScroll>`; `always` ignores `only`.
 - Wrap costly props in closures so partial reloads can skip them.
 - Shared props (`HandleInertiaRequests::share`) go to every page: keep them tiny and lazy. Share explicit user fields with `only(...)`.

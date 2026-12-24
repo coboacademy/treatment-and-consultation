@@ -20,7 +20,7 @@ After upgrading:
 php artisan vendor:publish --provider="Inertia\\ServiceProvider" --force
 php artisan view:clear
 ```
-`--force` overwrites `config/inertia.php`: save local changes first.
+`--force` overwrites the published Inertia config: save local changes first.
 
 ## New in v3
 - `@inertiajs/vite` plugin: resolves pages and runs SSR during dev.

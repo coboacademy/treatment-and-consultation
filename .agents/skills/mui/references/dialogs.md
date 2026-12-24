@@ -66,7 +66,7 @@ Keep MUI's default layout: buttons in a row on the right, with the default paddi
 - Do not set `disableSpacing`, `gap`, `px`/`py`, `flexDirection` or button heights in one dialog. If the spacing must change, change it for every dialog in `resources/js/theme.ts`.
 - The only `sx` in the confirmation dialog is the divider: `borderTop: 1, borderColor: 'divider'`. A form with `DialogContent dividers` already has that line, so do not add it again.
 - Order: the safe button first (`outlined`), the main action last (`contained`).
-- Cancel (or `Close`) is `variant="outlined" color="secondary"` in every dialog, not `inherit`: the theme only styles outlined buttons in palette colors.
+- Cancel (or `Close`) is `variant="outlined" color="secondary"` in every dialog, not `inherit`.
 - Form buttons: Cancel has `type="button"`; the main action has `type="submit"` and `disabled={isProcessing}`.
 - Read-only: show one button, `Close`, and leave out the main action.
 

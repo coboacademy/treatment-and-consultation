@@ -27,7 +27,7 @@ Any module you build or are asked to align must match the patient module as a wh
 - **UI/UX**: the same search, pagination, modal, delete alert, empty values and success messages.
 - **Tests**: a feature test covers the module's writes.
 
-Differ only where the module's data requires it, and say so in the report. Where Patient itself breaks a rule in these skills (such as hardcoded URLs), follow the skill. Work on one module at a time; do not restyle modules the task does not touch.
+Differ only where the module's data requires it, and say so in the report. Where Patient itself breaks a rule in these skills (such as the hardcoded `/gazetteers/` URLs in its form), follow the skill. Work on one module at a time; do not restyle modules the task does not touch.
 
 ## Steps
 1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.
@@ -42,7 +42,7 @@ Skip steps the task does not need. For backend rules (authorization, queries, mi
 
 ## List page, top to bottom
 1. `type Props = { patients: IPagination<IPatient>; search: string | null }`, read from the component arguments, not `usePage`.
-2. Module-level helpers for display values: `getKhmerName(patient)`, `renderOptionalText` (shows an em dash for `null`).
+2. Display helpers: a shared one from `resources/js/utils/` when it exists (`getKhmerName`, `formatDob`), otherwise a module-level helper above the component. Missing optional values stay empty in the grid.
 3. `const indexUrl = route('<module>.index')`, passed to both `useDebouncedSearch` and `usePagination`.
 4. One `open<Model>Form(model?)`. The optional argument picks the title and is passed to the form:
 
@@ -73,4 +73,5 @@ const openPatientForm = (patient?: IPatient) => {
 ## Before finishing
 - [ ] Every area in "Consistency with Patient" compared; reads like the patient files: same order, naming and spacing.
 - [ ] No duplicated create/edit code, hardcoded URLs, `as` casts on rows, `{'static text'}` or icon aliases.
+- [ ] Skills and `AGENTS.md` updated if a shared file, helper or pattern changed.
 - [ ] `php artisan test tests/Feature/<Name>Test.php` (or `--filter=`), `vendor/bin/pint --dirty`, `npx tsc --noEmit`, `npm run lint`. Report failures that were there before separately.
