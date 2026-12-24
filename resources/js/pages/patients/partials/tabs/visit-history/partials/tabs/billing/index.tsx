@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { Calculate, CreditCard, ReceiptLong, Save } from '@mui/icons-material';
 import {
+  Alert,
   Button,
   Card,
   Chip,
@@ -8,30 +9,21 @@ import {
   Grid,
   InputAdornment,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
+import NumberInput from '@/components/forms/number';
 import { PAYMENT_STATUS } from '@/config/status-badges';
 import { usePermissions } from '@/hooks/use-permissions';
+import type { IVisitBilling, IVisitBillingFormData } from '@/interfaces';
+import { formatDate, formatPrice } from '@/utils/format';
+import { setServerErrors } from '@/utils/server-errors';
 
 type Props = {
   visitId: number;
 };
-
-interface IBillingData {
-  consultation_fees: number;
-  dispensing_costs: number;
-  paraclinic_costs: number;
-  vaccination_fees: number;
-  vaccine_package_fees: number;
-  vaccination_outcome_fees: number;
-  fee: number;
-  paid_amount: number;
-  payment_status: string;
-  payment_date: string | null;
-}
 
 const CHARGES = [
   ['consultation_fees', 'Consultation Fees'],
@@ -44,12 +36,26 @@ const CHARGES = [
 
 const ROW = { alignItems: 'center', justifyContent: 'space-between', gap: 1 };
 
-const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
+const getDefaultBillingValues = (
+  billing: IVisitBilling | null,
+): IVisitBillingFormData => ({
+  paid_amount: billing?.paid_amount || null,
+});
 
 const BillingTab = ({ visitId }: Props) => {
-  const { billing } = usePage<{ billing: IBillingData | null }>().props;
-  const [paidAmount, setPaidAmount] = useState(billing?.paid_amount ?? 0);
-  const [isSaving, setIsSaving] = useState(false);
+  const { billing } = usePage<{ billing: IVisitBilling | null }>().props;
+  const [isProcessing, setIsProcessing] = useState(false);
+  const {
+    clearErrors,
+    control,
+    handleSubmit,
+    setError,
+    setValue,
+    formState: { errors },
+  } = useForm<IVisitBillingFormData>({
+    defaultValues: getDefaultBillingValues(billing),
+  });
+  const paidAmount = useWatch({ control, name: 'paid_amount' }) ?? 0;
   const { can } = usePermissions();
   const canUpdate = can('update_billing');
 
@@ -73,19 +79,35 @@ const BillingTab = ({ visitId }: Props) => {
     paid_amount: number;
     payment_status?: 'Paid';
   }) => {
-    setIsSaving(true);
     router.patch(route('visits.billing.update', visitId), payment, {
-      onFinish: () => setIsSaving(false),
+      onStart: () => {
+        clearErrors();
+        setIsProcessing(true);
+      },
+      onError: (serverErrors) =>
+        setServerErrors(
+          serverErrors,
+          { paid_amount: payment.paid_amount },
+          setError,
+        ),
+      onFinish: () => setIsProcessing(false),
     });
   };
 
+  const onSubmit = handleSubmit(({ paid_amount }) =>
+    savePayment({ paid_amount: paid_amount ?? 0 }),
+  );
+
   const handleMarkPaid = () => {
-    setPaidAmount(billing.fee);
+    setValue('paid_amount', billing.fee || null);
     savePayment({ paid_amount: billing.fee, payment_status: 'Paid' });
   };
 
   return (
     <Stack spacing={3}>
+      {errors.root?.message && (
+        <Alert severity="error">{errors.root.message}</Alert>
+      )}
       <Stack direction="row" sx={ROW}>
         <div>
           <Typography variant="h6">Billing Summary</Typography>
@@ -103,7 +125,7 @@ const BillingTab = ({ visitId }: Props) => {
               <Typography variant="body2" color="text.secondary">
                 {label}
               </Typography>
-              <Typography>{formatCurrency(billing[field])}</Typography>
+              <Typography>{formatPrice(billing[field])}</Typography>
             </Stack>
           ))}
         </Stack>
@@ -119,7 +141,7 @@ const BillingTab = ({ visitId }: Props) => {
               <Typography variant="body2" color="text.secondary">
                 Fee
               </Typography>
-              <Typography>{formatCurrency(billing.fee)}</Typography>
+              <Typography>{formatPrice(billing.fee)}</Typography>
             </Stack>
           </Card>
         </Grid>
@@ -139,14 +161,12 @@ const BillingTab = ({ visitId }: Props) => {
                 >
                   Paid
                 </Typography>
-                <TextField
+                <NumberInput
+                  control={control}
+                  name="paid_amount"
                   id="paid-amount"
-                  type="number"
-                  value={paidAmount || ''}
+                  variant="outlined"
                   disabled={!canUpdate}
-                  onChange={(event) =>
-                    setPaidAmount(parseFloat(event.target.value) || 0)
-                  }
                   sx={{ width: 120 }}
                   slotProps={{
                     input: {
@@ -164,17 +184,12 @@ const BillingTab = ({ visitId }: Props) => {
                   variant="subtitle1"
                   color={balance > 0 ? 'error.main' : 'success.main'}
                 >
-                  {formatCurrency(balance)}
+                  {formatPrice(balance)}
                 </Typography>
               </Stack>
               {billing.payment_date && (
                 <Typography variant="caption" color="text.secondary">
-                  Last payment:{' '}
-                  {new Date(billing.payment_date).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: '2-digit',
-                    year: 'numeric',
-                  })}
+                  Last payment: {formatDate(billing.payment_date)}
                 </Typography>
               )}
             </Stack>
@@ -186,8 +201,8 @@ const BillingTab = ({ visitId }: Props) => {
           <Button
             variant="contained"
             startIcon={<Save sx={{ fontSize: 16 }} />}
-            onClick={() => savePayment({ paid_amount: paidAmount })}
-            disabled={isSaving}
+            onClick={onSubmit}
+            disabled={isProcessing}
           >
             Save Changes
           </Button>
@@ -195,7 +210,7 @@ const BillingTab = ({ visitId }: Props) => {
             variant="outlined"
             color="success"
             onClick={handleMarkPaid}
-            disabled={isSaving}
+            disabled={isProcessing}
           >
             Mark as Fully Paid
           </Button>

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateVisitBillingRequest;
 use App\Models\Visit;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class VisitBillingController extends Controller
 {
-    public function show(Visit $visit)
+    public function show(Visit $visit): RedirectResponse
     {
         $summary = $visit->billingSummary();
 
@@ -16,12 +17,9 @@ class VisitBillingController extends Controller
         ]));
     }
 
-    public function update(Request $request, Visit $visit)
+    public function update(UpdateVisitBillingRequest $request, Visit $visit): RedirectResponse
     {
-        $validated = $request->validate([
-            'paid_amount' => ['nullable', 'numeric', 'min:0'],
-            'payment_status' => ['nullable', 'string', 'in:Unpaid,Partial,Paid'],
-        ]);
+        $validated = $request->validated();
 
         $summary = $visit->billingSummary();
         $fee = $summary['fee'];
@@ -31,7 +29,6 @@ class VisitBillingController extends Controller
             $validated['payment_status'] = 'Paid';
         } elseif ($paidAmount > 0 && $paidAmount < $fee) {
             $validated['payment_status'] = 'Partial';
-        } elseif ($paidAmount <= 0 && isset($validated['payment_status'])) {
         }
 
         $visit->update([
@@ -41,6 +38,6 @@ class VisitBillingController extends Controller
             'payment_date' => $paidAmount > 0 ? now() : $visit->payment_date,
         ]);
 
-        return back()->with('success', 'Billing updated.');
+        return back()->with('success', 'Billing updated successfully');
     }
 }
