@@ -17,6 +17,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class PatientAttachment extends Model
 {
+    public function opensInBrowser(): bool
+    {
+        return $this->file_type === 'application/pdf'
+            || (str_starts_with($this->file_type, 'image/') && ! str_contains($this->file_type, 'svg'));
+    }
+
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);

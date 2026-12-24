@@ -188,12 +188,12 @@ class PatientController extends Controller
     {
         abort_if(! Storage::exists($attachment->file_path), 404);
 
-        return response()->stream(function () use ($attachment) {
-            echo Storage::get($attachment->file_path);
-        }, 200, [
-            'Content-Type' => $attachment->file_type,
-            'Content-Disposition' => 'inline; filename="'.$attachment->file_name.'"',
-        ]);
+        return Storage::response(
+            $attachment->file_path,
+            $attachment->file_name,
+            ['Content-Type' => $attachment->file_type, 'X-Content-Type-Options' => 'nosniff'],
+            $attachment->opensInBrowser() ? 'inline' : 'attachment',
+        );
     }
 
     private function setAddressParts(Patient $patient): void
