@@ -18,14 +18,12 @@ use App\Http\Controllers\MedicineInstructionController;
 use App\Http\Controllers\ParaClinicRequestController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
-use App\Http\Controllers\PatientVaccinationController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserStatusController;
-use App\Http\Controllers\VaccinationController;
 use App\Http\Controllers\VaccinationLotController;
 use App\Http\Controllers\VaccineController;
 use App\Http\Controllers\VaccineCourseController;
@@ -110,24 +108,10 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('destroy', 'can:delete_vaccine');
 
     Route::prefix('vaccination')->group(function () {
-        Route::get('/', [VaccinationController::class, 'index'])->name('vaccination.index')->can('view_patient')->can('view_vaccination');
         Route::get('inventory', [VaccinationLotController::class, 'index'])->name('vaccination.inventory.index')->can('view_vaccine_lot');
         Route::post('inventory', [VaccinationLotController::class, 'store'])->name('vaccination.inventory.store')->can('create_vaccine_lot');
         Route::put('inventory/{lot}', [VaccinationLotController::class, 'update'])->name('vaccination.inventory.update')->can('update_vaccine_lot');
         Route::delete('inventory/{lot}', [VaccinationLotController::class, 'destroy'])->name('vaccination.inventory.destroy')->can('delete_vaccine_lot');
-
-        Route::get('patients/{patient}', [VaccinationController::class, 'workflow'])->name('vaccination.workflow')->can('view_patient')->can('view_vaccination');
-        Route::post('patients/{patient}/visit', [VaccinationController::class, 'startVisit'])->name('vaccination.visit')->can('create_visit');
-        Route::post('patients/{patient}/series', [VaccinationController::class, 'startSeries'])->name('vaccination.series.store')->can('create_vaccination');
-        Route::post('patients/{patient}/external-dose', [VaccinationController::class, 'storeExternalDose'])->name('vaccination.external-doses.store')->can('create_vaccination');
-        Route::post('patients/{patient}/screening', [VaccinationController::class, 'storeScreening'])->name('vaccination.screenings.store')->can('create_vaccination');
-        Route::post('patients/{patient}/packages', [VaccinationController::class, 'purchasePackage'])->name('vaccination.packages.store')->can('create_vaccination');
-
-        Route::post('visits/{visit}/patients/{patient}/doses', [VaccinationController::class, 'storeDose'])->name('vaccination.doses.store')->can('create_vaccination');
-        Route::post('visits/{visit}/patients/{patient}/outcome', [VaccinationController::class, 'storeOutcome'])->name('vaccination.outcome.store')->can('create_vaccination');
-        Route::post('visits/{visit}/patients/{patient}/adverse-events', [VaccinationController::class, 'storeAdverseEvent'])->name('vaccination.adverse-events.store')->can('create_vaccination');
-
-        Route::patch('series/{series}', [VaccinationController::class, 'updateSeries'])->name('vaccination.series.update')->can('update_vaccination');
     });
 
     Route::prefix('settings/vaccine-packages')->group(function () {
@@ -160,11 +144,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('patients/{patient}/surveillance', [PatientSurveillanceController::class, 'store'])->name('patients.surveillance.store')->can('create_surveillance');
     Route::put('patients/{patient}/surveillance/{surveillance}', [PatientSurveillanceController::class, 'update'])->name('patients.surveillance.update')->can('update_surveillance');
     Route::delete('patients/{patient}/surveillance/{surveillance}', [PatientSurveillanceController::class, 'destroy'])->name('patients.surveillance.destroy')->can('delete_surveillance');
-
-    Route::get('patients/{patient}/vaccinations', [PatientVaccinationController::class, 'index'])->name('patients.vaccinations.index')->can('view_vaccination');
-    Route::post('patients/{patient}/vaccinations', [PatientVaccinationController::class, 'store'])->name('patients.vaccinations.store')->can('create_vaccination');
-    Route::put('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'update'])->name('patients.vaccinations.update')->can('update_vaccination');
-    Route::delete('patients/{patient}/vaccinations/{vaccination}', [PatientVaccinationController::class, 'destroy'])->name('patients.vaccinations.destroy')->can('delete_vaccination');
 
     Route::post('patients/{patient}/medical-history', [MedicalHistoryController::class, 'store'])->name('patients.medical-history.store')->can('create_medical_history');
     Route::put('patients/{patient}/medical-history/{entry}', [MedicalHistoryController::class, 'update'])->whereNumber('entry')->name('patients.medical-history.update')->can('update_medical_history');

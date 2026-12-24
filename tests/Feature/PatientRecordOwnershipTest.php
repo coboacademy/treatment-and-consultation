@@ -10,11 +10,8 @@ use App\Models\Medicine;
 use App\Models\Patient;
 use App\Models\PatientAttachment;
 use App\Models\PatientSurveillance;
-use App\Models\PatientVaccination;
 use App\Models\Prescription;
 use App\Models\User;
-use App\Models\Vaccine;
-use App\Models\VaccinePackage;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -106,40 +103,6 @@ class PatientRecordOwnershipTest extends TestCase
         Storage::assertMissing('patient-attachments/scan.png');
     }
 
-    public function test_vaccination_is_only_reachable_through_its_patient(): void
-    {
-        $vaccine = Vaccine::create(['name' => 'Penta']);
-        $vaccination = $this->owner->vaccinations()->create([
-            'vaccine_id' => $vaccine->id, 'dose_number' => 1, 'administered_date' => '2026-01-01', 'notes' => 'Original',
-        ]);
-        $payload = [
-            'vaccine_id' => $vaccine->id, 'dose_number' => 1, 'administered_date' => '2026-01-01', 'notes' => 'Changed',
-        ];
-
-        $this->put(route('patients.vaccinations.update', [$this->other, $vaccination]), $payload)->assertNotFound();
-        $this->delete(route('patients.vaccinations.destroy', [$this->other, $vaccination]))->assertNotFound();
-        $this->assertSame('Original', PatientVaccination::sole()->notes);
-
-        $this->delete(route('patients.vaccinations.destroy', [$this->owner, $vaccination]))->assertRedirect();
-        $this->assertSame(0, PatientVaccination::count());
-    }
-
-    public function test_vaccination_outcome_and_adverse_event_need_a_visit_of_the_patient(): void
-    {
-        $outcome = ['outcome' => 'deferred'];
-        $event = ['reaction' => 'Rash', 'severity' => 'mild'];
-
-        $this->post(route('vaccination.outcome.store', [$this->otherVisit, $this->owner]), $outcome)->assertNotFound();
-        $this->post(route('vaccination.adverse-events.store', [$this->otherVisit, $this->owner]), $event)->assertNotFound();
-        $this->assertDatabaseCount('vaccination_visit_outcomes', 0);
-        $this->assertDatabaseCount('vaccination_adverse_events', 0);
-
-        $this->post(route('vaccination.outcome.store', [$this->visit, $this->owner]), $outcome)->assertSessionHasNoErrors();
-        $this->post(route('vaccination.adverse-events.store', [$this->visit, $this->owner]), $event)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('vaccination_visit_outcomes', 1);
-        $this->assertDatabaseCount('vaccination_adverse_events', 1);
-    }
-
     /** @return array<string, array{string, string, string}> */
     public static function orderActions(): array
     {
@@ -202,9 +165,6 @@ class PatientRecordOwnershipTest extends TestCase
             'dispensing' => ['patients.dispensings.store', 'visit_id', 'medicine_dispensings'],
             'surveillance' => ['patients.surveillance.store', 'visit_id', 'patient_surveillance'],
             'attachment' => ['patients.attachments.upload', 'visit_id', 'patient_attachments'],
-            'external dose' => ['vaccination.external-doses.store', 'visit_id', 'patient_vaccinations'],
-            'screening' => ['vaccination.screenings.store', 'visit_id', 'vaccination_screenings'],
-            'vaccine package' => ['vaccination.packages.store', 'purchase_visit_id', 'patient_vaccine_packages'],
             'para clinic request' => ['para-clinic-requests.store', 'visit_id', 'para_clinic_requests'],
         ];
     }
@@ -235,18 +195,6 @@ class PatientRecordOwnershipTest extends TestCase
             'patients.attachments.upload' => [
                 'visit_id' => $visit->id, 'file' => UploadedFile::fake()->create('note.txt', 1),
             ],
-            'vaccination.external-doses.store' => [
-                'visit_id' => $visit->id, 'vaccine_id' => $this->createVaccine()->id,
-                'dose_number' => 1, 'administered_date' => '2026-01-01',
-            ],
-            'vaccination.screenings.store' => [
-                'visit_id' => $visit->id, 'vaccine_id' => $this->createVaccine()->id,
-                'consent_given' => true, 'eligible' => true, 'outcome' => 'eligible',
-            ],
-            'vaccination.packages.store' => [
-                'purchase_visit_id' => $visit->id,
-                'vaccine_package_id' => VaccinePackage::create(['name' => 'Basic', 'price' => 10])->id,
-            ],
             'para-clinic-requests.store' => [
                 'patient_id' => $this->owner->id, 'visit_id' => $visit->id, 'request_date' => '01-01-2026 08:00',
                 'tests' => [DiagnosticTest::firstOrCreate(['name' => 'Blood count'], ['price' => 5])->id],
@@ -257,17 +205,6 @@ class PatientRecordOwnershipTest extends TestCase
     private function createVisit(Patient $patient): Visit
     {
         return $patient->visits()->create(['type' => 'OPD', 'status' => 'active']);
-    }
-
-    private function createVaccine(): Vaccine
-    {
-        $vaccine = Vaccine::create(['name' => fake()->unique()->word()]);
-        $vaccine->ageRules()->create([
-            'min_age' => 0, 'min_age_unit' => 'day', 'max_age' => 120, 'max_age_unit' => 'year',
-            'dose_rules' => [['amount' => 1, 'amount_unit_id' => null]],
-        ]);
-
-        return $vaccine;
     }
 
     private function createOrder(string $status): MedicationOrder

@@ -63,7 +63,6 @@ enum Permission: string
     case ViewVaccination = 'view_vaccination';
     case CreateVaccination = 'create_vaccination';
     case UpdateVaccination = 'update_vaccination';
-    case DeleteVaccination = 'delete_vaccination';
     case CorrectVaccination = 'correct_vaccination';
 
     case ViewAppointment = 'view_appointment';
@@ -134,7 +133,7 @@ enum Permission: string
             'Billing' => [self::ViewBilling, self::UpdateBilling],
             'Medication orders' => [self::ViewMedicationOrder, self::CreateMedicationOrder, self::UpdateMedicationOrder, self::AdministerMedication],
             'Surveillance' => [self::ViewSurveillance, self::CreateSurveillance, self::UpdateSurveillance, self::DeleteSurveillance],
-            'Vaccinations' => [self::ViewVaccination, self::CreateVaccination, self::UpdateVaccination, self::DeleteVaccination, self::CorrectVaccination],
+            'Vaccinations' => [self::ViewVaccination, self::CreateVaccination, self::UpdateVaccination, self::CorrectVaccination],
             'Appointments' => [self::ViewAppointment, self::CreateAppointment, self::UpdateAppointment, self::DeleteAppointment],
             'Medicines' => [self::ViewMedicine, self::CreateMedicine, self::UpdateMedicine, self::DeleteMedicine],
             'Vaccines' => [self::ViewVaccine, self::CreateVaccine, self::UpdateVaccine, self::DeleteVaccine],

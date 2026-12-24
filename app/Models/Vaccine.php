@@ -22,19 +22,9 @@ class Vaccine extends Model
         return $this->hasMany(VaccineAgeRule::class);
     }
 
-    public function patientVaccinations(): HasMany
-    {
-        return $this->hasMany(PatientVaccination::class);
-    }
-
     public function lots(): HasMany
     {
         return $this->hasMany(VaccineLot::class);
-    }
-
-    public function vaccinationSeries(): HasMany
-    {
-        return $this->hasMany(VaccinationSeries::class);
     }
 
     public function packageItems(): HasMany

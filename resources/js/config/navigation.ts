@@ -51,12 +51,6 @@ export const sidebarItems: ISidebarOption[] = [
     permission: 'view_vaccine',
   },
   {
-    label: 'Vaccination',
-    icon: Syringe,
-    path: getPath('vaccination.index'),
-    permission: 'view_vaccination',
-  },
-  {
     label: 'Settings',
     icon: Settings,
     children: [

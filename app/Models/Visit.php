@@ -98,11 +98,6 @@ class Visit extends Model
         return $this->hasMany(PatientVaccinePackage::class, 'purchase_visit_id');
     }
 
-    public function vaccinationAdverseEvents(): HasMany
-    {
-        return $this->hasMany(VaccinationAdverseEvent::class);
-    }
-
     public function billingSummary(): array
     {
         $consultationsTotal = $this->consultations()->sum('fee');

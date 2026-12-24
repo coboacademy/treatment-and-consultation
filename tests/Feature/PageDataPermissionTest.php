@@ -141,20 +141,4 @@ class PageDataPermissionTest extends TestCase
         $this->actingAs(User::factory()->create()->assignRole('Nurse'))->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->where('vaccinationDueAlerts', []));
     }
-
-    public function test_vaccination_pages_hide_visits_and_payments_without_permission(): void
-    {
-        $user = User::factory()->create()->givePermissionTo('view_patient', 'view_vaccination');
-
-        $this->actingAs($user)->get(route('vaccination.index'))
-            ->assertInertia(fn (Assert $page) => $page->where('activeVisits', []));
-        $this->actingAs($user)->get(route('vaccination.workflow', $this->patient))
-            ->assertInertia(fn (Assert $page) => $page->where('selectedVisit', null)->where('allVisits', []));
-
-        $this->actingAs(User::factory()->create()->assignRole('Nurse'))
-            ->get(route('vaccination.workflow', $this->patient))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('selectedVisit.id', $this->visit->id)
-                ->missing('selectedVisit.paid_amount'));
-    }
 }

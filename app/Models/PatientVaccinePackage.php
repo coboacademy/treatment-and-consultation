@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'patient_id',
@@ -40,15 +39,5 @@ class PatientVaccinePackage extends Model
     public function purchaseVisit(): BelongsTo
     {
         return $this->belongsTo(Visit::class, 'purchase_visit_id');
-    }
-
-    public function items(): HasMany
-    {
-        return $this->hasMany(PatientVaccinePackageItem::class);
-    }
-
-    public function isExpired(): bool
-    {
-        return $this->expires_at !== null && $this->expires_at->isPast();
     }
 }

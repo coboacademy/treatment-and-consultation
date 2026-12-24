@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\MedicationRoute;
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\Vaccine;
 use App\Models\VaccineCourse;
 use App\Models\VaccineCourseDose;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -211,5 +213,47 @@ class VaccineCourseDoseTest extends TestCase
         $this->edit(2, ['administered' => '2026-11-05'])->assertForbidden();
 
         $this->assertSame('2026-11-01', $this->dose(2)->administered);
+    }
+
+    public function test_administered_date_limit_follows_the_clinic_day(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-23 03:00', 'Asia/Phnom_Penh'));
+        $this->actingAs($this->nurse);
+        $url = route('patients.vaccine-courses.update', [$this->course->patient_id, $this->course->id]);
+        $data = ['action' => 'record', 'dose' => $this->dose(4)->id];
+
+        $this->patch($url, [...$data, 'administered' => '2026-12-24'])->assertSessionHasErrors('administered');
+        $this->assertNull($this->dose(4)->administered);
+
+        $this->patch($url, [...$data, 'administered' => '2026-12-23'])->assertSessionHasNoErrors();
+        $this->assertSame('2026-12-23', $this->dose(4)->administered);
+    }
+
+    public function test_standard_schedule_is_added_from_the_vaccine_rules(): void
+    {
+        $patient = Patient::factory()->create(['date_of_birth' => '2020-01-01']);
+        $vaccine = Vaccine::create(['name' => 'Hepatitis B']);
+        $vaccine->ageRules()->create([
+            'min_age' => 0,
+            'min_age_unit' => 'day',
+            'dose_rules' => [
+                ['amount' => 0.5],
+                ['amount' => 0.5, 'interval_from_previous_dose' => 1, 'interval_from_previous_dose_unit' => 'month'],
+            ],
+        ]);
+        $url = route('patients.vaccine-courses.store', $patient);
+        $data = ['vaccine_id' => $vaccine->id, 'schedule_type' => 'standard'];
+        $this->actingAs($this->nurse);
+
+        $this->post($url, [...$data, 'dates' => ['2026-12-24', '2027-01-01']])->assertSessionHasErrors('dates');
+        $this->assertSame(0, $patient->vaccineCourses()->count());
+
+        $this->post($url, [...$data, 'dates' => ['2026-12-24', '2027-01-23']])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Vaccination schedule added.');
+        $this->assertSame(
+            ['2026-12-24', '2027-01-23'],
+            $patient->vaccineCourses()->sole()->doses()->orderBy('number')->pluck('scheduled')->all(),
+        );
     }
 }

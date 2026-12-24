@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\Vaccine;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -51,6 +53,34 @@ class VisitBillingTest extends TestCase
 
         $this->patch(route('visits.billing.update', $visit), ['paid_amount' => 0]);
         $this->assertSame('Paid', $visit->fresh()->payment_status);
+    }
+
+    public function test_total_still_includes_old_vaccination_and_package_fees(): void
+    {
+        $visit = $this->createPaidVisit(fee: 100);
+        $packageId = DB::table('vaccine_packages')->insertGetId(['name' => 'Child package', 'price' => 50]);
+
+        $visit->vaccinations()->create([
+            'patient_id' => $visit->patient_id, 'vaccine_id' => Vaccine::create(['name' => 'Penta'])->id,
+            'dose_number' => 1, 'administered_date' => '2026-11-01', 'fee' => 5,
+        ]);
+        $visit->vaccinationPackagePurchases()->create([
+            'patient_id' => $visit->patient_id, 'vaccine_package_id' => $packageId,
+            'amount_paid' => 50, 'purchased_at' => now(),
+        ]);
+        $visit->vaccinationOutcome()->create([
+            'patient_id' => $visit->patient_id, 'outcome' => 'deferred', 'fee' => 2,
+        ]);
+
+        $this->patch(route('visits.billing.update', $visit), ['paid_amount' => 157])
+            ->assertSessionHasNoErrors();
+
+        $summary = $visit->fresh()->billingSummary();
+        $this->assertEquals(5, $summary['vaccination_fees']);
+        $this->assertEquals(50, $summary['vaccine_package_fees']);
+        $this->assertEquals(2, $summary['vaccination_outcome_fees']);
+        $this->assertEquals(157, $summary['fee']);
+        $this->assertSame('Paid', $summary['payment_status']);
     }
 
     private function createPaidVisit(int $fee, string $status = 'Paid'): Visit

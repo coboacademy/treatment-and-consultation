@@ -33,11 +33,6 @@ class PatientVaccination extends Model
         ];
     }
 
-    public function series(): BelongsTo
-    {
-        return $this->belongsTo(VaccinationSeries::class, 'series_id');
-    }
-
     public function visit(): BelongsTo
     {
         return $this->belongsTo(Visit::class);
@@ -46,11 +41,6 @@ class PatientVaccination extends Model
     public function lot(): BelongsTo
     {
         return $this->belongsTo(VaccineLot::class, 'vaccine_lot_id');
-    }
-
-    public function screening(): BelongsTo
-    {
-        return $this->belongsTo(VaccinationScreening::class, 'screening_id');
     }
 
     public function patient(): BelongsTo

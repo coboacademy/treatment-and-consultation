@@ -56,7 +56,7 @@ class RoleSeeder extends Seeder
                 Permission::ViewPatient,
                 Permission::ViewVisit,
                 Permission::ViewMedicationOrder, Permission::AdministerMedication,
-                Permission::ViewVaccination, Permission::CreateVaccination, Permission::UpdateVaccination, Permission::DeleteVaccination,
+                Permission::ViewVaccination, Permission::CreateVaccination, Permission::UpdateVaccination,
                 Permission::ViewSurveillance, Permission::CreateSurveillance, Permission::UpdateSurveillance, Permission::DeleteSurveillance,
             ],
             'Receptionist' => [
