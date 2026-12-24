@@ -10,6 +10,7 @@ use App\Models\Supplier;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +22,7 @@ class PurchaseController extends Controller
 
         return Inertia::render('purchases/index', [
             'purchases' => Purchase::query()
-                ->with(['supplier:id,name', 'createdBy:id,name'])
+                ->with(['supplier:id,name', 'createdBy:id,name', 'voidedBy:id,name'])
                 ->withCount('lines')
                 ->when($search, fn ($query) => $query->where(fn ($query) => $query
                     ->where('invoice_number', 'like', "%{$search}%")
@@ -66,7 +67,7 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase): Response
     {
-        $purchase->load(['supplier:id,name', 'createdBy:id,name', 'lines.batch.medicine.unit']);
+        $purchase->load(['supplier:id,name', 'createdBy:id,name', 'voidedBy:id,name', 'lines.batch.medicine.unit']);
 
         return Inertia::render('purchases/show', [
             'purchase' => [
@@ -94,7 +95,7 @@ class PurchaseController extends Controller
         ]);
     }
 
-    /** @return array{id: int, supplier: string, received_date: string, invoice_number: ?string, total: string, created_by: string} */
+    /** @return array{id: int, supplier: string, received_date: string, invoice_number: ?string, total: string, created_by: string, voided: ?array{by: string, at: Carbon, reason: string}} */
     private function getSummary(Purchase $purchase): array
     {
         return [
@@ -104,6 +105,11 @@ class PurchaseController extends Controller
             'invoice_number' => $purchase->invoice_number,
             'total' => $purchase->total,
             'created_by' => $purchase->createdBy->name,
+            'voided' => $purchase->voided_at ? [
+                'by' => $purchase->voidedBy->name,
+                'at' => $purchase->voided_at,
+                'reason' => $purchase->void_reason,
+            ] : null,
         ];
     }
 }

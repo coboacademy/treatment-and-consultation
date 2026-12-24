@@ -19,6 +19,7 @@ export interface IOpeningStockFormData {
 export type StockMovementType =
   | 'opening'
   | 'purchase'
+  | 'purchase_void'
   | 'dispensing'
   | 'dispensing_return'
   | 'adjustment';

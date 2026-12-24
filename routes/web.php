@@ -26,6 +26,7 @@ use App\Http\Controllers\PaymentVoidController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\PurchaseVoidController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
@@ -112,6 +113,7 @@ Route::middleware(['auth'])->group(function () {
         ->only(['index', 'create', 'store', 'show'])
         ->middleware('can:view_stock')
         ->middlewareFor(['create', 'store'], 'can:receive_purchase');
+    Route::patch('purchases/{purchase}/void', PurchaseVoidController::class)->name('purchases.void')->can('void_purchase');
 
     Route::resource('vaccines', VaccineController::class)
         ->only(['index', 'store', 'update', 'destroy'])

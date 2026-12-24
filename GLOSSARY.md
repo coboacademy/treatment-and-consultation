@@ -59,5 +59,5 @@ Money received from a patient towards one **Invoice**, on a given date and by a 
 _Avoid_: Paid amount, transaction
 
 **Void**:
-To cancel an **Invoice** or **Payment** with a reason while keeping it on record.
+To cancel an **Invoice**, **Payment** or **Purchase** with a reason while keeping it on record. Voiding a **Purchase** also removes its **Batches** from stock.
 _Avoid_: Delete, cancel, refund

@@ -14,16 +14,16 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 
+import ReasonForm from '@/components/common/reason-form';
 import { useModal } from '@/components/ui/modal';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { ICharge, IPatient, IPatientBilling } from '@/interfaces';
 import { formatDate, formatPrice } from '@/utils/format';
 
-import { CHARGE_SOURCES } from './partials/billing-options';
+import { BILLING_RELOAD_PROPS, CHARGE_SOURCES } from './partials/billing-options';
 import InvoiceDetails from './partials/invoice-details';
 import InvoiceForm from './partials/invoice-form';
 import InvoiceTable from './partials/invoice-table';
-import ReasonForm from './partials/reason-form';
 import WaivedChargeTable from './partials/waived-charge-table';
 
 type Props = {
@@ -65,6 +65,7 @@ const PatientBillingTab = ({ patient }: Props) => {
           url={route('patients.charges.waiver.store', [patientId, charge.id])}
           description="This charge will not be collected and cannot be invoiced. You can bring it back later."
           submitLabel="Waive charge"
+          only={BILLING_RELOAD_PROPS}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'sm' },

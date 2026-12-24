@@ -1,8 +1,4 @@
-export interface IBillingDecision {
-  by: string;
-  at: string;
-  reason: string;
-}
+import type { IDecision } from './decision';
 
 export interface ICharge {
   id: number;
@@ -21,7 +17,7 @@ export interface ICharge {
 }
 
 export interface IWaivedCharge extends ICharge {
-  waived: IBillingDecision;
+  waived: IDecision;
 }
 
 export interface IInvoiceLine {
@@ -39,7 +35,7 @@ export interface IPayment {
   method: PaymentMethod | null;
   date: string;
   received_by: string | null;
-  voided: IBillingDecision | null;
+  voided: IDecision | null;
 }
 
 export interface IInvoice {
@@ -53,7 +49,7 @@ export interface IInvoice {
   total: number;
   balance: number;
   created_by: string | null;
-  voided: IBillingDecision | null;
+  voided: IDecision | null;
   lines: IInvoiceLine[];
   payments: IPayment[];
 }
@@ -71,10 +67,6 @@ export interface IInvoiceFormData {
   charge_ids: number[];
   discount: number | null;
   discount_reason: string;
-}
-
-export interface IBillingReasonFormData {
-  reason: string;
 }
 
 export interface IPaymentFormData {

@@ -11,9 +11,11 @@ use App\Models\Purchase;
 use App\Models\PurchaseLine;
 use App\Models\StockMovement;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class StockService
@@ -57,6 +59,36 @@ class StockService
             }
 
             return $purchase;
+        });
+    }
+
+    public function voidPurchase(Purchase $purchase, User $user, string $reason): void
+    {
+        DB::transaction(function () use ($purchase, $user, $reason) {
+            $isVoided = Purchase::query()
+                ->whereKey($purchase->getKey())
+                ->whereNull('voided_at')
+                ->update(['voided_by' => $user->getKey(), 'voided_at' => now(), 'void_reason' => $reason]);
+
+            if (! $isVoided) {
+                throw ValidationException::withMessages(['reason' => 'This purchase is already void.']);
+            }
+
+            $batches = MedicineBatch::query()
+                ->whereIn('id', $purchase->lines()->select('medicine_batch_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if ($this->isStockUsed($batches)) {
+                throw ValidationException::withMessages([
+                    'reason' => 'Some stock from this purchase has been dispensed or adjusted, so it cannot be voided. Use a stock adjustment instead.',
+                ]);
+            }
+
+            foreach ($batches as $batch) {
+                $this->move($batch, StockMovementType::PurchaseVoid, -$batch->remaining_quantity, $user, $purchase);
+            }
         });
     }
 
@@ -118,6 +150,18 @@ class StockService
 
             return true;
         });
+    }
+
+    /** @param  Collection<int, MedicineBatch>  $batches */
+    private function isStockUsed(Collection $batches): bool
+    {
+        return StockMovement::query()
+            ->whereIn('medicine_batch_id', $batches->modelKeys())
+            ->where('type', '!=', StockMovementType::Purchase)
+            ->groupBy('medicine_batch_id')
+            ->groupByRaw('type = ?', [StockMovementType::Adjustment->value])
+            ->havingRaw('round(sum(quantity), 2) < 0')
+            ->exists();
     }
 
     private function move(MedicineBatch $batch, StockMovementType $type, float $quantity, User $user, ?Model $source = null): void

@@ -1,5 +1,7 @@
 import dayjs from 'dayjs';
 
+import type { IDecision } from '@/interfaces';
+
 export const formatDob = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY');
 };
@@ -15,6 +17,9 @@ export const formatVaccinationDate = (date: string | Date) => {
 export const formatCreatedDateTime = (date: string | Date) => {
   return dayjs(date).format('DD/MM/YYYY HH:mm');
 };
+
+export const getVoidText = ({ by, at, reason }: IDecision) =>
+  `Voided by ${by} on ${formatCreatedDateTime(at)}. Reason: ${reason}`;
 
 export const formatPrice = (price: number | string) =>
   `$${Number(price).toFixed(2)}`;

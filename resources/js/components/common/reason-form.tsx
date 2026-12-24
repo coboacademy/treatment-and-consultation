@@ -12,19 +12,24 @@ import { useForm } from 'react-hook-form';
 
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
-import type { IBillingReasonFormData } from '@/interfaces';
+import type { IReasonFormData } from '@/interfaces';
 import { setServerErrors } from '@/utils/server-errors';
-
-import { BILLING_RELOAD_PROPS } from './billing-options';
 
 type Props = {
   method: 'patch' | 'post';
   url: string;
   description: string;
   submitLabel: string;
+  only?: string[];
 };
 
-const ReasonForm = ({ method, url, description, submitLabel }: Props) => {
+const ReasonForm = ({
+  method,
+  url,
+  description,
+  submitLabel,
+  only,
+}: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const {
@@ -32,7 +37,7 @@ const ReasonForm = ({ method, url, description, submitLabel }: Props) => {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<IBillingReasonFormData>({ defaultValues: { reason: '' } });
+  } = useForm<IReasonFormData>({ defaultValues: { reason: '' } });
 
   const onSubmit = handleSubmit((data) => {
     router[method](
@@ -41,7 +46,7 @@ const ReasonForm = ({ method, url, description, submitLabel }: Props) => {
       {
         preserveScroll: true,
         preserveState: true,
-        only: BILLING_RELOAD_PROPS,
+        only,
         onStart: () => setIsProcessing(true),
         onSuccess: () => closeModal(),
         onError: (serverErrors) => setServerErrors(serverErrors, data, setError),

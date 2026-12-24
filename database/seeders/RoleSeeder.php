@@ -74,7 +74,7 @@ class RoleSeeder extends Seeder
                 Permission::ViewDispensing, Permission::CreateDispensing, Permission::DeleteDispensing,
                 Permission::ViewMedicine, Permission::CreateMedicine, Permission::UpdateMedicine, Permission::DeleteMedicine,
                 Permission::ViewStock, Permission::AdjustStock,
-                Permission::ReceivePurchase,
+                Permission::ReceivePurchase, Permission::VoidPurchase,
                 Permission::ViewSupplier, Permission::CreateSupplier, Permission::UpdateSupplier, Permission::DeleteSupplier,
             ],
         ];

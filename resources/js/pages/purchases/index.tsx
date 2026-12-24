@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Add, Visibility } from '@mui/icons-material';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Chip, Typography } from '@mui/material';
 import {
   DataGrid,
   GridActionsCellItem,
@@ -8,6 +8,7 @@ import {
 } from '@mui/x-data-grid';
 
 import SearchBar from '@/components/common/search-bar';
+import { PAYMENT_STATUS } from '@/config/status-badges';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -23,7 +24,7 @@ const COLUMNS: GridColDef<IPurchaseListItem>[] = [
   {
     field: 'id',
     headerName: 'No.',
-    width: 80,
+    width: 75,
     valueGetter: (_value, row) => `#${row.id}`,
   },
   {
@@ -37,7 +38,7 @@ const COLUMNS: GridColDef<IPurchaseListItem>[] = [
     field: 'supplier',
     headerName: 'Supplier',
     flex: 2,
-    minWidth: 180,
+    minWidth: 150,
   },
   {
     field: 'invoice_number',
@@ -54,7 +55,7 @@ const COLUMNS: GridColDef<IPurchaseListItem>[] = [
     field: 'total',
     headerName: 'Total',
     flex: 1,
-    minWidth: 120,
+    minWidth: 95,
     valueGetter: (_value, row) => formatPrice(row.total),
   },
   {
@@ -62,6 +63,32 @@ const COLUMNS: GridColDef<IPurchaseListItem>[] = [
     headerName: 'Recorded By',
     flex: 1,
     minWidth: 150,
+  },
+  {
+    field: 'status',
+    headerName: 'Status',
+    flex: 2,
+    minWidth: 155,
+    renderCell: ({ row }) =>
+      row.voided && (
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, height: '100%' }}
+        >
+          <Chip
+            label={PAYMENT_STATUS.Void.label}
+            size="small"
+            sx={PAYMENT_STATUS.Void.sx}
+          />
+          <Typography
+            variant="body2"
+            noWrap
+            title={row.voided.reason}
+            sx={{ minWidth: 0 }}
+          >
+            {row.voided.reason}
+          </Typography>
+        </Box>
+      ),
   },
   {
     field: 'actions',

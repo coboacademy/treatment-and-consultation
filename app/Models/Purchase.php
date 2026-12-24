@@ -15,6 +15,7 @@ class Purchase extends Model
         return [
             'received_date' => 'date:Y-m-d',
             'total' => 'decimal:2',
+            'voided_at' => 'datetime',
         ];
     }
 
@@ -28,6 +29,12 @@ class Purchase extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function voidedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'voided_by');
     }
 
     /** @return HasMany<PurchaseLine, $this> */

@@ -1,3 +1,4 @@
+import type { IDecision } from './decision';
 import type { IMedicine } from './medicine';
 import type { IUnit } from './unit';
 
@@ -8,6 +9,7 @@ export interface IPurchase {
   invoice_number: string | null;
   total: string;
   created_by: string;
+  voided: IDecision | null;
 }
 
 export interface IPurchaseListItem extends IPurchase {

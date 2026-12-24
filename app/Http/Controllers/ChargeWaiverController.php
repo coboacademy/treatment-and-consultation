@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreBillingReasonRequest;
+use App\Http\Requests\StoreReasonRequest;
 use App\Models\Charge;
 use App\Models\Patient;
 use App\Services\BillingService;
@@ -10,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 
 class ChargeWaiverController extends Controller
 {
-    public function store(StoreBillingReasonRequest $request, Patient $patient, Charge $charge, BillingService $billing): RedirectResponse
+    public function store(StoreReasonRequest $request, Patient $patient, Charge $charge, BillingService $billing): RedirectResponse
     {
         abort_unless($charge->patient_id === $patient->id, 404);
 

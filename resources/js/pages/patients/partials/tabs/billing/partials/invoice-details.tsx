@@ -14,20 +14,20 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 
+import ReasonForm from '@/components/common/reason-form';
 import { useModal } from '@/components/ui/modal';
 import { PAYMENT_STATUS } from '@/config/status-badges';
-import type { IBillingDecision, IInvoice, IPatient, IPayment } from '@/interfaces';
+import type { IInvoice, IPatient, IPayment } from '@/interfaces';
 import {
-  formatCreatedDateTime,
   formatDate,
   formatPrice,
+  getVoidText,
 } from '@/utils/format';
 
-import { getPaymentMethod, MOVED_FROM_VISIT } from './billing-options';
+import { BILLING_RELOAD_PROPS, getPaymentMethod, MOVED_FROM_VISIT } from './billing-options';
 import InvoicePrintDialog from './invoice-print-dialog';
 import InvoiceTotals from './invoice-totals';
 import PaymentForm from './payment-form';
-import ReasonForm from './reason-form';
 
 type Props = {
   patient: IPatient;
@@ -51,9 +51,6 @@ const HEADER = {
   gap: 1,
   flexWrap: 'wrap',
 };
-
-const getVoidText = ({ by, at, reason }: IBillingDecision) =>
-  `Voided by ${by} on ${formatCreatedDateTime(at)}. Reason: ${reason}`;
 
 const InvoiceDetails = ({
   patient,
@@ -90,6 +87,7 @@ const InvoiceDetails = ({
           url={route('patients.invoices.void', [patientId, invoice.id])}
           description="The invoice stays on record as void and its charges return to not invoiced. This action cannot be undone."
           submitLabel="Void invoice"
+          only={BILLING_RELOAD_PROPS}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'sm' },
@@ -109,6 +107,7 @@ const InvoiceDetails = ({
           ])}
           description={`The payment from ${formatDate(payment.date)} stays on record as void and its amount returns to the balance of ${invoice.number}. This action cannot be undone.`}
           submitLabel="Void payment"
+          only={BILLING_RELOAD_PROPS}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'sm' },

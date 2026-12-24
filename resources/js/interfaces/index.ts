@@ -2,6 +2,7 @@ export * from './appointment';
 export * from './auth';
 export * from './consultation';
 export * from './consultation-medication';
+export * from './decision';
 export * from './diagnostic-test';
 export * from './gazetteer';
 export * from './medication-administration';

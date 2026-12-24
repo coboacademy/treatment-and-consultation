@@ -56,6 +56,7 @@ export type Permission =
   | 'view_stock'
   | 'adjust_stock'
   | 'receive_purchase'
+  | 'void_purchase'
   | 'view_supplier'
   | 'create_supplier'
   | 'update_supplier'

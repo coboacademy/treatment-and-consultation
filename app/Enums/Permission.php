@@ -80,6 +80,7 @@ enum Permission: string
     case AdjustStock = 'adjust_stock';
 
     case ReceivePurchase = 'receive_purchase';
+    case VoidPurchase = 'void_purchase';
 
     case ViewSupplier = 'view_supplier';
     case CreateSupplier = 'create_supplier';
@@ -133,7 +134,7 @@ enum Permission: string
             'Appointments' => [self::ViewAppointment, self::CreateAppointment, self::UpdateAppointment, self::DeleteAppointment],
             'Medicines' => [self::ViewMedicine, self::CreateMedicine, self::UpdateMedicine, self::DeleteMedicine],
             'Stock' => [self::ViewStock, self::AdjustStock],
-            'Purchases' => [self::ReceivePurchase],
+            'Purchases' => [self::ReceivePurchase, self::VoidPurchase],
             'Suppliers' => [self::ViewSupplier, self::CreateSupplier, self::UpdateSupplier, self::DeleteSupplier],
             'Vaccines' => [self::ViewVaccine, self::CreateVaccine, self::UpdateVaccine, self::DeleteVaccine],
             'Units' => [self::ViewUnit, self::CreateUnit, self::UpdateUnit, self::DeleteUnit],

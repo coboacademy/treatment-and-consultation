@@ -28,6 +28,7 @@ type Props = {
 const MOVEMENT_TYPES: Record<StockMovementType, string> = {
   opening: 'Opening stock',
   purchase: 'Purchase',
+  purchase_void: 'Purchase voided',
   dispensing: 'Dispensed',
   dispensing_return: 'Dispensing deleted',
   adjustment: 'Adjustment',
@@ -57,7 +58,7 @@ const renderSource = ({ row }: GridRenderCellParams<IStockMovement>) => {
 
   const { id, patient } = row.source;
 
-  if (row.type === 'purchase') {
+  if (row.type === 'purchase' || row.type === 'purchase_void') {
     return (
       <Link
         component={InertiaLink as React.ElementType}

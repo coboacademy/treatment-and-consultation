@@ -19,7 +19,9 @@ class StorePurchaseRequest extends FormRequest
             'received_date' => ['required', 'date_format:Y-m-d', "before_or_equal:{$today}"],
             'invoice_number' => [
                 'nullable', 'string', 'max:100',
-                Rule::unique('purchases')->where('supplier_id', $this->integer('supplier_id')),
+                Rule::unique('purchases')
+                    ->where('supplier_id', $this->integer('supplier_id'))
+                    ->whereNull('voided_at'),
             ],
             'notes' => ['nullable', 'string', 'max:1000'],
             'lines' => ['required', 'array', 'list', 'min:1'],

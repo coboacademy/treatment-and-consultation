@@ -5,12 +5,17 @@ namespace Tests\Feature;
 use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
+use App\Models\MedicineDispensing;
+use App\Models\Patient;
 use App\Models\Purchase;
 use App\Models\Role;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Models\Visit;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -22,6 +27,8 @@ use Tests\TestCase;
 class PurchaseTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const STOCK_USED = 'Some stock from this purchase has been dispensed or adjusted, so it cannot be voided. Use a stock adjustment instead.';
 
     private User $pharmacist;
 
@@ -306,20 +313,212 @@ class PurchaseTest extends TestCase
         $this->get(route('purchases.index'))->assertRedirectToRoute('login');
     }
 
-    public function test_existing_pharmacist_gets_the_permission_and_other_roles_do_not_change(): void
+    public static function permissionMigrations(): array
     {
-        $migration = require database_path('migrations/2026_12_24_000024_add_receive_purchase_permission.php');
+        return [
+            'receive' => ['2026_12_24_000024_add_receive_purchase_permission', 'receive_purchase'],
+            'void' => ['2026_12_24_000026_add_void_purchase_permission', 'void_purchase'],
+        ];
+    }
+
+    #[DataProvider('permissionMigrations')]
+    public function test_existing_pharmacist_gets_the_permission_and_other_roles_do_not_change(string $file, string $permission): void
+    {
+        $migration = require database_path("migrations/$file.php");
         $before = $this->permissionsByRole();
 
         $migration->down();
-        $this->assertFalse(Permission::where('name', 'receive_purchase')->exists());
+        $this->assertFalse(Permission::where('name', $permission)->exists());
 
         $migration->up();
 
         $after = $this->permissionsByRole();
         $this->assertSame($before, $after);
-        $this->assertContains('receive_purchase', $after['Pharmacist']);
-        $this->assertNotContains('receive_purchase', $after['Doctor']);
+        $this->assertContains($permission, $after['Pharmacist']);
+        $this->assertNotContains($permission, $after['Doctor']);
+    }
+
+    public function test_voiding_removes_the_stock_of_every_line(): void
+    {
+        $other = Medicine::factory()->create();
+        $kept = MedicineBatch::factory()->for($other)->create(['remaining_quantity' => 4]);
+        $this->receive(['lines' => [
+            $this->line(),
+            $this->line(['medicine_id' => $other->id, 'packs' => 3, 'units_per_pack' => 2.5]),
+        ]]);
+        $purchase = Purchase::sole();
+
+        $this->from(route('purchases.show', $purchase))->void($purchase)
+            ->assertRedirectToRoute('purchases.show', $purchase)
+            ->assertSessionHas('success', "Purchase #{$purchase->id} voided successfully");
+
+        $purchase->refresh();
+        $this->assertSame([$this->pharmacist->id, 'Entered twice'], [$purchase->voided_by, $purchase->void_reason]);
+        $this->assertTrue($purchase->voided_at->equalTo(now()));
+        $this->assertSame('50.00', $purchase->total);
+        $this->assertSame([0.0, 0.0], $purchase->lines->pluck('batch.remaining_quantity')->all());
+        $this->assertSame(4.0, $kept->fresh()->remaining_quantity);
+
+        $movements = StockMovement::where('type', StockMovementType::PurchaseVoid)->orderBy('id')->get();
+        $this->assertSame([-500.0, -7.5], $movements->pluck('quantity')->all());
+        $this->assertSame($purchase->lines->pluck('medicine_batch_id')->all(), $movements->pluck('medicine_batch_id')->all());
+        $this->assertTrue($movements->every(fn (StockMovement $movement) => $movement->source->is($purchase)
+            && $movement->user_id === $this->pharmacist->id));
+
+        $this->get(route('medicines.show', ['medicine' => $other, 'tab' => 'history']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('movements.data.0.type', 'purchase_void')
+                ->where('movements.data.0.source.id', $purchase->id));
+    }
+
+    public static function invalidReasons(): array
+    {
+        return ['missing' => [null], 'spaces' => ['   '], 'too long' => [str_repeat('a', 256)]];
+    }
+
+    #[DataProvider('invalidReasons')]
+    public function test_voiding_needs_a_reason(?string $reason): void
+    {
+        $this->receive();
+
+        $this->void(Purchase::sole(), $reason)->assertSessionHasErrors('reason');
+
+        $this->assertNotVoided();
+    }
+
+    public function test_purchase_with_dispensed_stock_can_be_voided_only_after_the_stock_is_returned(): void
+    {
+        $this->receive(['lines' => [$this->line(), $this->line(['expiry_date' => '2026-12-31'])]]);
+        $visit = Visit::create(['patient_id' => Patient::factory()->create()->id]);
+        $this->post(route('patients.dispensings.store', $visit->patient_id), [
+            'visit_id' => $visit->id, 'items' => [['medicine_id' => $this->medicine->id, 'quantity' => 2]],
+        ])->assertSessionHasNoErrors();
+        $batch = MedicineBatch::where('remaining_quantity', 498)->sole();
+
+        $this->void(Purchase::sole())->assertSessionHasErrors(['reason' => self::STOCK_USED]);
+        $this->adjust($batch, 'add', 2);
+        $this->void(Purchase::sole())->assertSessionHasErrors(['reason' => self::STOCK_USED]);
+        $this->assertNotVoided();
+
+        $this->adjust($batch, 'remove', 2);
+        $this->delete(route('patients.dispensings.destroy', [$visit->patient_id, MedicineDispensing::sole()]))
+            ->assertSessionHas('success');
+        $this->void(Purchase::sole())->assertSessionHasNoErrors();
+
+        $this->assertSame(0.0, (float) MedicineBatch::sum('remaining_quantity'));
+    }
+
+    public function test_purchase_with_stock_adjusted_away_cannot_be_voided(): void
+    {
+        $this->receive();
+        $this->adjust(MedicineBatch::sole(), 'remove', 1);
+
+        $this->void(Purchase::sole())->assertSessionHasErrors(['reason' => self::STOCK_USED]);
+
+        $this->assertNotVoided();
+        $this->assertSame(499.0, MedicineBatch::sole()->remaining_quantity);
+    }
+
+    public function test_voiding_also_removes_stock_added_by_an_adjustment(): void
+    {
+        $this->receive();
+        $this->adjust(MedicineBatch::sole(), 'add', 10);
+
+        $this->void(Purchase::sole())->assertSessionHasNoErrors();
+
+        $this->assertSame(0.0, MedicineBatch::sole()->remaining_quantity);
+        $this->assertSame(0.0, (float) StockMovement::sum('quantity'));
+    }
+
+    public function test_purchase_cannot_be_voided_twice(): void
+    {
+        $this->receive();
+        $purchase = Purchase::sole();
+        $this->void($purchase)->assertSessionHasNoErrors();
+
+        $this->void($purchase, 'Again')->assertSessionHasErrors(['reason' => 'This purchase is already void.']);
+
+        $this->assertSame('Entered twice', $purchase->refresh()->void_reason);
+        $this->assertDatabaseCount('stock_movements', 2);
+    }
+
+    public function test_batch_changed_while_voiding_cannot_go_below_zero(): void
+    {
+        $this->receive();
+        $isTaken = false;
+        MedicineBatch::retrieved(function (MedicineBatch $read) use (&$isTaken) {
+            if (! $isTaken) {
+                $isTaken = true;
+                DB::table('medicine_batches')->where('id', $read->id)->update(['remaining_quantity' => 1]);
+            }
+        });
+
+        $this->void(Purchase::sole())->assertServerError();
+
+        $this->assertNotVoided();
+    }
+
+    public function test_voided_purchase_stays_in_the_list_and_opens_with_its_reason(): void
+    {
+        $this->receive();
+        $this->receive(['invoice_number' => 'INV-2']);
+        $purchase = Purchase::where('invoice_number', 'INV-2')->sole();
+        $this->void($purchase);
+        $voided = ['by' => $this->pharmacist->name, 'at' => now()->toJSON(), 'reason' => 'Entered twice'];
+
+        $this->get(route('purchases.index'))->assertInertia(fn (Assert $page) => $page
+            ->has('purchases.data', 2)
+            ->where('purchases.data.0.voided', $voided)
+            ->where('purchases.data.1.voided', null));
+        $this->get(route('purchases.show', $purchase))->assertInertia(fn (Assert $page) => $page
+            ->where('purchase.voided', $voided)
+            ->where('purchase.lines.0.quantity', 500));
+    }
+
+    public function test_invoice_number_can_be_used_again_after_voiding(): void
+    {
+        $this->receive();
+        $this->void(Purchase::sole());
+
+        $this->receive()->assertSessionHasNoErrors();
+        $this->receive()->assertSessionHasErrors('invoice_number');
+        $this->void(Purchase::whereNull('voided_at')->sole())->assertSessionHasNoErrors();
+        $this->receive()->assertSessionHasNoErrors();
+
+        $this->assertSame(3, Purchase::where('invoice_number', 'INV-1')->count());
+        $this->expectException(UniqueConstraintViolationException::class);
+        Purchase::whereNotNull('voided_at')->first()->forceFill(['voided_at' => null])->save();
+    }
+
+    public function test_voiding_needs_its_permission(): void
+    {
+        $this->receive();
+        $purchase = Purchase::sole();
+
+        $this->actingAs(User::factory()->create()->givePermissionTo('view_stock', 'receive_purchase', 'adjust_stock'));
+        $this->void($purchase)->assertForbidden();
+        auth()->logout();
+        $this->void($purchase)->assertRedirectToRoute('login');
+
+        $this->assertNotVoided();
+    }
+
+    private function void(Purchase $purchase, ?string $reason = 'Entered twice'): TestResponse
+    {
+        return $this->patch(route('purchases.void', $purchase), ['reason' => $reason]);
+    }
+
+    private function adjust(MedicineBatch $batch, string $direction, float $quantity): void
+    {
+        $this->post(route('medicines.batches.adjustments.store', [$batch->medicine_id, $batch]), [
+            'direction' => $direction, 'quantity' => $quantity, 'reason' => 'count_correction',
+        ])->assertSessionHasNoErrors();
+    }
+
+    private function assertNotVoided(): void
+    {
+        $this->assertNull(Purchase::sole()->voided_at);
+        $this->assertFalse(StockMovement::where('type', StockMovementType::PurchaseVoid)->exists());
     }
 
     private function receive(array $changes = []): TestResponse
