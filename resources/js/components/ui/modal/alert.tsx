@@ -8,12 +8,9 @@ import {
   Typography,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  ErrorOutlined as AlertCircle,
-  WarningAmber as AlertTriangle,
-} from '@mui/icons-material';
+import { ErrorOutlined, WarningAmber } from '@mui/icons-material';
 
-export type AlertVariant = 'danger' | 'warning' | 'info';
+export type AlertVariant = 'danger' | 'warning' | 'info' | 'primary';
 
 export interface AlertDetail {
   label: string;
@@ -36,6 +33,7 @@ const severityMap = {
   danger: 'error',
   warning: 'warning',
   info: 'info',
+  primary: 'primary',
 } as const;
 
 type Props = AlertProps & {
@@ -59,7 +57,8 @@ const Alert = ({
   detailsId,
 }: Props) => {
   const severity = severityMap[variant];
-  const Icon = variant === 'info' ? AlertCircle : AlertTriangle;
+  const Icon =
+    variant === 'info' || variant === 'primary' ? ErrorOutlined : WarningAmber;
 
   const handleConfirm = () => {
     onConfirm();

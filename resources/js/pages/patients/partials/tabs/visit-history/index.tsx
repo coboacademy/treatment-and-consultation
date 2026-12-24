@@ -112,7 +112,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
     openAlert({
       message: 'Start a new visit?',
       description: `This will start a new outpatient visit (OPD) for ${getKhmerName(patient)}.`,
-      variant: 'info',
+      variant: 'primary',
       confirmLabel: 'Start visit',
       onConfirm: startNewVisit,
     });

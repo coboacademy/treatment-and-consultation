@@ -21,7 +21,8 @@ Do not confirm every action: people learn to click through, and miss the confirm
 |---|---|---|
 | `danger` | Data or work is lost for good | Delete a record, stop a medication, cancel a request |
 | `warning` | Reversible or limited, but affects care or another person | Hold a medication, deactivate a user, record a missed dose |
-| `info` | Nothing is lost, but it starts something significant | Admit a patient, start a new visit |
+| `info` | Nothing is lost, but it starts something significant | Admit a patient |
+| `primary` | Use the theme’s primary color for a non-destructive confirmation | Start a new visit |
 
 ## Wording
 - **`message`**: a question with the verb and the record: `Delete ${unit.name}?`. Not "Are you sure?", "Delete Unit" or "Delete this unit?" when the record has a name. With no name, use its number, or `Delete this appointment?` plus a details table.
