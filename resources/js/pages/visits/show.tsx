@@ -1,113 +1,33 @@
-import { Box } from '@mui/material';
 import { Head, Link } from '@inertiajs/react';
-import {
-  ArrowBack as ArrowLeft,
-  CalendarMonth as Calendar,
-} from '@mui/icons-material';
+import { ArrowBack, CalendarMonth } from '@mui/icons-material';
+import { Box } from '@mui/material';
 
-interface VisitData {
-  id: number;
-  patient_id: number;
-  type: string;
-  status: string;
-  visit_date: string;
-  created_by?: string;
-  created_at: string;
-  updated_at: string;
-}
+import { formatDate } from '@/utils/format';
+import { getKhmerName } from '@/utils/helpers';
 
-interface PatientData {
-  id: number;
-  khmer_first_name: string;
-  khmer_last_name: string;
-  first_name?: string;
-  last_name?: string;
-  phone_number?: string;
-  gender?: string;
-}
+import ConsultationSection from './partials/consultation-section';
+import MedicationSection from './partials/medication-section';
+import ParaClinicSection from './partials/para-clinic-section';
+import PrescriptionSection from './partials/prescription-section';
+import SurveillanceSection from './partials/surveillance-section';
+import type {
+  VisitConsultation,
+  VisitData,
+  VisitMedicationOrder,
+  VisitParaClinicRequest,
+  VisitPatient,
+  VisitPrescription,
+  VisitSurveillance,
+} from './partials/types';
 
-interface ConsultationRow {
-  id: number;
-  chief_complaint: string;
-  diagnosis?: string;
-  fee?: number;
-  created_by?: string;
-  created_at: string;
-}
-
-interface MedicationRow {
-  id: number;
-  medicine?: string;
-  route: string;
-  dosage: number;
-  unit: string;
-  interval: string;
-  status: string;
-  created_by?: string;
-  created_at: string;
-}
-
-interface PrescriptionRow {
-  id: number;
-  notes?: string;
-  created_by?: string;
-  created_at: string;
-  items: PrescriptionItemRow[];
-}
-
-interface PrescriptionItemRow {
-  id: number;
-  medicine?: string;
-  route: string;
-  unit?: string;
-  morning?: number;
-  afternoon?: number;
-  evening?: number;
-  night?: number;
-  number_of_day?: number;
-  quantity?: number;
-  notes?: string;
-}
-
-interface SurveillanceRow {
-  id: number;
-  systolic: number;
-  diastolic: number;
-  pulse: number;
-  temperature: number;
-  rr: number;
-  spo2: number;
-  o2_supply: string;
-  note: string | null;
-  created_by?: string;
-  created_at: string;
-}
-
-interface ParaclinicRow {
-  id: number;
-  request_number: string;
-  status: string;
-  tests_count: number;
-  created_at: string;
-}
-
-const STATUS_BADGE: Record<
-  string,
-  { label: string; backgroundColor: string; color: string }
-> = {
-  prescribed: {
-    label: 'Prescribed',
-    backgroundColor: '#dbeafe',
-    color: '#1d4ed8',
-  },
-  active: { label: 'Active', backgroundColor: '#dcfce7', color: '#15803d' },
-  provided: { label: 'Provided', backgroundColor: '#dcfce7', color: '#15803d' },
-  continued: {
-    label: 'Continued',
-    backgroundColor: '#fef3c7',
-    color: '#b45309',
-  },
-  stopped: { label: 'Stopped', backgroundColor: '#f3f4f6', color: '#6b7280' },
+type Props = {
+  visit: VisitData;
+  patient: VisitPatient;
+  consultations: VisitConsultation[];
+  medicationOrders: VisitMedicationOrder[];
+  prescriptions: VisitPrescription[];
+  surveillance: VisitSurveillance[];
+  paraclinicRequests: VisitParaClinicRequest[];
 };
 
 const VisitShow = ({
@@ -118,258 +38,51 @@ const VisitShow = ({
   prescriptions,
   surveillance,
   paraclinicRequests,
-}: {
-  visit: VisitData;
-  patient: PatientData;
-  consultations: ConsultationRow[];
-  medicationOrders: MedicationRow[];
-  prescriptions: PrescriptionRow[];
-  surveillance: SurveillanceRow[];
-  paraclinicRequests: ParaclinicRow[];
-}) => {
+}: Props) => {
+  const patientName = getKhmerName(patient);
+  const hasRecords = [
+    consultations,
+    medicationOrders,
+    prescriptions,
+    surveillance,
+    paraclinicRequests,
+  ].some((records) => records.length > 0);
+
   return (
     <>
-      <Head
-        title={`Visit - ${patient.khmer_last_name} ${patient.khmer_first_name}`}
-      />
+      <Head title={`Visit - ${patientName}`} />
 
       <Box>
+        <Link
+          href={route('patients.show', patient.id)}
+          aria-label="Back to patient"
+        >
+          <ArrowBack sx={{ fontSize: 20 }} />
+        </Link>
         <Box>
-          <Link href={`/patients/${patient.id}`}>
-            <ArrowLeft sx={{ fontSize: 20 }} />
-          </Link>
-          <Box>
-            <Box>
-              <Calendar sx={{ fontSize: 20 }} />
-            </Box>
-            <Box>
-              <Box>
-                <Box>
-                  {patient.khmer_last_name} {patient.khmer_first_name}
-                </Box>
-              </Box>
-              <Box>
-                <Box>{visit.type}</Box>
-                <Box>
-                  {new Date(visit.visit_date).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: '2-digit',
-                  })}
-                </Box>
-                <Box>&middot; {visit.status}</Box>
-              </Box>
-            </Box>
-          </Box>
+          <CalendarMonth sx={{ fontSize: 20 }} />
         </Box>
+        <Box>{patientName}</Box>
+        <Box>{visit.type}</Box>
+        <Box>{formatDate(visit.visit_date)}</Box>
+        <Box>&middot; {visit.status}</Box>
       </Box>
 
-      <Box>
-        {consultations.length > 0 && (
-          <Section title="Consultations" count={consultations.length}>
-            {consultations.map((c) => (
-              <Row key={c.id}>
-                <Box>
-                  <Box>{c.chief_complaint}</Box>
-                  {c.diagnosis && <Box>{c.diagnosis}</Box>}
-                </Box>
-                <Box>
-                  {c.fee ? <Box>${c.fee.toFixed(2)}</Box> : null}
-                  <Box>
-                    {new Date(c.created_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: '2-digit',
-                    })}
-                  </Box>
-                  {c.created_by && <Box>by {c.created_by}</Box>}
-                </Box>
-              </Row>
-            ))}
-          </Section>
-        )}
+      <ConsultationSection consultations={consultations} />
+      <MedicationSection medicationOrders={medicationOrders} />
+      <PrescriptionSection prescriptions={prescriptions} />
+      <SurveillanceSection surveillance={surveillance} />
+      <ParaClinicSection requests={paraclinicRequests} />
 
-        {medicationOrders.length > 0 && (
-          <Section title="Medications" count={medicationOrders.length}>
-            {medicationOrders.map((m) => {
-              const badge = STATUS_BADGE[m.status] ?? {
-                label: m.status,
-                backgroundColor: '#f3f4f6',
-                color: '#4b5563',
-              };
-              return (
-                <Row key={m.id}>
-                  <Box>
-                    <Box>{m.medicine ?? '—'}</Box>
-                    <Box>{m.route}</Box>
-                    <Box>
-                      {m.dosage} {m.unit} &middot; {m.interval}
-                    </Box>
-                  </Box>
-                  <Box>
-                    <Box
-                      sx={{
-                        backgroundColor: badge.backgroundColor,
-                        color: badge.color,
-                      }}
-                    >
-                      {badge.label}
-                    </Box>
-                    <Box>
-                      {new Date(m.created_at).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: '2-digit',
-                      })}
-                    </Box>
-                    {m.created_by && <Box>by {m.created_by}</Box>}
-                  </Box>
-                </Row>
-              );
-            })}
-          </Section>
-        )}
-
-        {prescriptions.length > 0 && (
-          <Section title="Prescriptions" count={prescriptions.length}>
-            {prescriptions.map((p) => (
-              <Box key={p.id}>
-                <Box>
-                  <Box>
-                    Prescription #{p.id}
-                    <Box>
-                      {p.items.length} medicine{p.items.length !== 1 ? 's' : ''}
-                    </Box>
-                  </Box>
-                  <Box>
-                    <Box>
-                      {new Date(p.created_at).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: '2-digit',
-                      })}
-                    </Box>
-                    {p.created_by && <Box>by {p.created_by}</Box>}
-                  </Box>
-                </Box>
-                {p.items.map((item) => (
-                  <Row key={item.id}>
-                    <Box>
-                      <Box>{item.medicine ?? '—'}</Box>
-                      <Box>{item.route}</Box>
-                      <Box sx={{ display: 'flex', gap: 0.5 }}>
-                        {[
-                          item.morning,
-                          item.afternoon,
-                          item.evening,
-                          item.night,
-                        ]
-                          .filter((v) => Number(v) > 0)
-                          .join('/')}
-                        <Box component="span">{item.unit}</Box>
-                      </Box>
-                      {item.number_of_day && <Box>{item.number_of_day}d</Box>}
-                      {item.quantity && <Box>Qty: {item.quantity}</Box>}
-                    </Box>
-                    <Box>{item.notes && <Box>{item.notes}</Box>}</Box>
-                  </Row>
-                ))}
-                {p.notes && <Box>Note: {p.notes}</Box>}
-              </Box>
-            ))}
-          </Section>
-        )}
-
-        {surveillance.length > 0 && (
-          <Section title="Vital Signs" count={surveillance.length}>
-            {surveillance.map((s) => (
-              <Row key={s.id}>
-                <Box>
-                  <Box>
-                    {s.systolic}/{s.diastolic}
-                  </Box>
-                  <Box>Pulse {s.pulse}</Box>
-                  <Box>Temp {s.temperature.toFixed(1)}°C</Box>
-                  <Box>RR {s.rr}</Box>
-                  <Box>SpO₂ {s.spo2}%</Box>
-                  <Box>{s.o2_supply}</Box>
-                  {s.note && <Box>{s.note}</Box>}
-                </Box>
-                <Box>
-                  <Box>
-                    {new Date(s.created_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: '2-digit',
-                    })}
-                  </Box>
-                  {s.created_by && <Box>by {s.created_by}</Box>}
-                </Box>
-              </Row>
-            ))}
-          </Section>
-        )}
-
-        {paraclinicRequests.length > 0 && (
-          <Section
-            title="Paraclinic Requests"
-            count={paraclinicRequests.length}
-          >
-            {paraclinicRequests.map((r) => (
-              <Row key={r.id}>
-                <Box>
-                  <Box>{r.request_number}</Box>
-                  <Box>
-                    {r.tests_count} test{r.tests_count !== 1 ? 's' : ''}
-                  </Box>
-                </Box>
-                <Box>
-                  <Box>{r.status}</Box>
-                  <Box>
-                    {new Date(r.created_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: '2-digit',
-                    })}
-                  </Box>
-                </Box>
-              </Row>
-            ))}
-          </Section>
-        )}
-
-        {consultations.length === 0 &&
-          medicationOrders.length === 0 &&
-          prescriptions.length === 0 &&
-          surveillance.length === 0 &&
-          paraclinicRequests.length === 0 && (
-          <Box>
-            <Calendar sx={{ fontSize: 40 }} />
-            <Box>No records</Box>
-            <Box>This visit has no associated records.</Box>
-          </Box>
-        )}
-      </Box>
+      {!hasRecords && (
+        <Box>
+          <CalendarMonth sx={{ fontSize: 40 }} />
+          <Box>No records</Box>
+          <Box>This visit has no associated records.</Box>
+        </Box>
+      )}
     </>
   );
 };
-
-const Section = ({
-  title,
-  count,
-  children,
-}: {
-  title: string;
-  count: number;
-  children: React.ReactNode;
-}) => (
-  <Box>
-    <Box>
-      <Box>
-        {title} <Box>({count})</Box>
-      </Box>
-    </Box>
-    <Box>{children}</Box>
-  </Box>
-);
-
-const Row = ({ children }: { children: React.ReactNode }) => (
-  <Box>{children}</Box>
-);
 
 export default VisitShow;

@@ -26,7 +26,6 @@ class Visit extends Model
     protected function casts(): array
     {
         return [
-            'visit_date' => 'datetime',
             'payment_date' => 'datetime',
             'closed_at' => 'datetime',
         ];
