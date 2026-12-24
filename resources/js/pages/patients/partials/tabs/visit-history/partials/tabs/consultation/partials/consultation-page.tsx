@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { ArrowBack, Edit, Save } from '@mui/icons-material';
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -17,6 +18,8 @@ import type {
   IConsultationFormData,
   IPatient,
 } from '@/interfaces';
+import { getKhmerName } from '@/utils/helpers';
+import { setServerErrors } from '@/utils/server-errors';
 
 import ConsultationDetails from './consultation-details';
 import ConsultationForm from './consultation-form';
@@ -70,8 +73,13 @@ const ConsultationPage = ({
 }: Props) => {
   const { can } = usePermissions();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { control, handleSubmit } = useForm<IConsultationFormData>({
-    values: getDefaultConsultationValues(consultation),
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<IConsultationFormData>({
+    defaultValues: getDefaultConsultationValues(consultation),
   });
   const title = viewOnly
     ? 'Consultation Details'
@@ -90,6 +98,8 @@ const ConsultationPage = ({
     const visitOptions = {
       onStart: () => setIsProcessing(true),
       onSuccess: handleBack,
+      onError: (serverErrors: Record<string, string>) =>
+        setServerErrors(serverErrors, data, setError),
       onFinish: () => setIsProcessing(false),
     };
 
@@ -122,7 +132,7 @@ const ConsultationPage = ({
             {title}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Patient {patient.khmer_last_name} {patient.khmer_first_name}
+            Patient {getKhmerName(patient)}
           </Typography>
         </Box>
         {viewOnly && consultation && can('update_consultation') && (
@@ -147,6 +157,11 @@ const ConsultationPage = ({
           <ConsultationDetails consultation={consultation} />
         ) : (
           <Box component="form" onSubmit={onSubmit} noValidate>
+            {errors.root?.message && (
+              <Alert severity="error" sx={{ mb: 3 }}>
+                {errors.root.message}
+              </Alert>
+            )}
             <ConsultationForm control={control} />
             <Stack
               direction="row"

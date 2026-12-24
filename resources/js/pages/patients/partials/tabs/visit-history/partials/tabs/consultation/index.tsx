@@ -1,31 +1,25 @@
-import { router, usePage, Link as InertiaLink } from '@inertiajs/react';
-import { Delete, Edit, Add, Visibility } from '@mui/icons-material';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
+import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
   type GridColDef,
-  type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import type React from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import type { ElementType } from 'react';
 
 import { useModal } from '@/components/ui/modal';
-import { type IConsultation, type IPagination } from '@/interfaces';
+import type { IConsultation, IPagination } from '@/interfaces';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import { formatCreatedDateTime } from '@/utils/format';
+import { formatCreatedDateTime, formatPrice } from '@/utils/format';
+
+import { renderOptionalText } from '../../render-optional-text';
 
 type Props = {
   patientId: number;
   visitId: number;
 };
-
-const renderOptionalText = ({ value }: GridRenderCellParams<IConsultation>) =>
-  value ?? (
-    <Typography component="span" color="text.disabled">
-      &mdash;
-    </Typography>
-  );
 
 const ConsultationTab = ({ patientId, visitId }: Props) => {
   const { openAlert } = useModal();
@@ -34,30 +28,40 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
     consultations: IPagination<IConsultation>;
   }>().props;
   const { data: rows, total, current_page, per_page } = consultations;
+
   const handleDelete = (consultation: IConsultation) => {
     openAlert({
       message: 'Delete this consultation?',
       description: 'This action cannot be undone.',
+      details: [
+        {
+          label: 'Date',
+          value: formatCreatedDateTime(consultation.created_at),
+        },
+        { label: 'Diagnosis', value: consultation.diagnosis || '—' },
+      ],
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete consultation',
       onConfirm: () =>
         router.delete(
           route('patients.consultations.destroy', [patientId, consultation.id]),
         ),
     });
   };
+
   const handlePaginationModelChange = usePagination({
     route: route('patients.show', patientId),
     extraParams: { section: 'visit-history', tab: 'consultation', visit: visitId },
     only: ['consultations'],
   });
+
   const columns: GridColDef<IConsultation>[] = [
     {
       field: 'created_at',
       headerName: 'Created Date',
       flex: 1,
       minWidth: 150,
-      valueGetter: (_value, row: IConsultation) =>
+      valueGetter: (_value, row) =>
         formatCreatedDateTime(row.created_at),
     },
     {
@@ -65,7 +69,7 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
       headerName: 'Chief Complaint',
       flex: 2,
       minWidth: 220,
-      renderCell: (params: GridRenderCellParams<IConsultation>) => (
+      renderCell: ({ value }) => (
         <Box
           component="span"
           sx={{
@@ -76,7 +80,7 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
             whiteSpace: 'nowrap',
           }}
         >
-          {params.value}
+          {value}
         </Box>
       ),
     },
@@ -85,47 +89,47 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
       headerName: 'Diagnosis',
       flex: 1,
       minWidth: 150,
-      renderCell: renderOptionalText,
+      renderCell: ({ value }) => renderOptionalText(value),
     },
     {
       field: 'weight',
       headerName: 'Weight',
       flex: 1,
       minWidth: 120,
-      renderCell: renderOptionalText,
+      renderCell: ({ value }) => renderOptionalText(value),
     },
     {
       field: 'fee',
       headerName: 'Fee',
       flex: 1,
       minWidth: 110,
-      valueGetter: (_: never, row: IConsultation) =>
-        row.fee != null ? row.fee.toFixed(2) : null,
-      renderCell: renderOptionalText,
+      valueGetter: (_value, row) =>
+        row.fee === null ? null : formatPrice(row.fee),
+      renderCell: ({ value }) => renderOptionalText(value),
     },
     {
       field: 'created_by',
       headerName: 'Created By',
       flex: 1,
       minWidth: 130,
-      renderCell: renderOptionalText,
+      renderCell: ({ value }) => renderOptionalText(value),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) =>
+      getActions: ({ row }) =>
         [
           <GridActionsCellItem
-            key={`view-${params.id}`}
+            key="view"
             icon={<Visibility sx={{ color: 'text.secondary' }} />}
-            label="View consultation"
+            label={`View consultation from ${formatCreatedDateTime(row.created_at)}`}
             onClick={() =>
               router.visit(
                 route('patients.consultations.show', [
                   patientId,
-                  params.row.id,
+                  row.id,
                 ]),
               )
             }
@@ -133,14 +137,14 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
           />,
           can('update_consultation') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
+              key="edit"
               icon={<Edit sx={{ color: 'info.main' }} />}
-              label="Edit consultation"
+              label={`Edit consultation from ${formatCreatedDateTime(row.created_at)}`}
               onClick={() =>
                 router.visit(
                   route('patients.consultations.edit', [
                     patientId,
-                    params.row.id,
+                    row.id,
                   ]),
                 )
               }
@@ -149,10 +153,10 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
           ),
           can('delete_consultation') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
+              key="delete"
               icon={<Delete sx={{ color: 'error.main' }} />}
-              label="Delete consultation"
-              onClick={() => handleDelete(params.row)}
+              label={`Delete consultation from ${formatCreatedDateTime(row.created_at)}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
@@ -173,7 +177,7 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
         <Typography variant="h6">Consultation List</Typography>
         {can('create_consultation') && (
           <Button
-            component={InertiaLink as React.ElementType}
+            component={Link as ElementType}
             href={route('patients.consultations.create', {
               patient: patientId,
               visit: visitId,
