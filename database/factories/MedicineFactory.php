@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Medicine;
+use App\Models\MedicineBatch;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -69,7 +70,14 @@ class MedicineFactory extends Factory
             'strength' => fake()->randomElement($dosages),
             'unit_id' => Unit::inRandomOrder()->value('id'),
             'unit_price' => fake()->randomFloat(2, 1, 500),
-            'stock_quantity' => 1000,
         ];
+    }
+
+    public function withStock(float $quantity = 1000, ?string $expiryDate = null): static
+    {
+        return $this->has(MedicineBatch::factory()->state([
+            'remaining_quantity' => $quantity,
+            'expiry_date' => $expiryDate ?? now()->addYear()->toDateString(),
+        ]), 'batches');
     }
 }

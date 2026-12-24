@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Fillable(['name', 'strength', 'dosage_form', 'unit_id', 'unit_price'])]
@@ -23,13 +24,6 @@ class Medicine extends Model
         'prescription_items',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'stock_quantity' => 'float',
-        ];
-    }
-
     /** @return Attribute<string, never> */
     protected function label(): Attribute
     {
@@ -38,19 +32,34 @@ class Medicine extends Model
         );
     }
 
+    /** @return Attribute<float, never> */
+    protected function stockQuantity(): Attribute
+    {
+        return Attribute::get(fn (mixed $quantity): float => round((float) $quantity, 2));
+    }
+
+    /** @return Attribute<float, never> */
+    protected function expiredQuantity(): Attribute
+    {
+        return Attribute::get(fn (mixed $quantity): float => round((float) $quantity, 2));
+    }
+
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
     }
 
-    public function adjustStock(float $change): bool
+    /** @return HasMany<MedicineBatch, $this> */
+    public function batches(): HasMany
     {
-        $newQuantity = sprintf('round(stock_quantity + %.2F, 2)', $change);
+        return $this->hasMany(MedicineBatch::class);
+    }
 
-        return self::withTrashed()
-            ->whereKey($this->getKey())
-            ->whereRaw("$newQuantity >= 0")
-            ->update(['stock_quantity' => DB::raw($newQuantity)]) > 0;
+    public function scopeWithStock(Builder $query): void
+    {
+        $query
+            ->withSum(['batches as stock_quantity' => fn (Builder $batches) => $batches->usable()], 'remaining_quantity')
+            ->withSum(['batches as expired_quantity' => fn (Builder $batches) => $batches->expired()], 'remaining_quantity');
     }
 
     public function deleteIfUnused(): bool

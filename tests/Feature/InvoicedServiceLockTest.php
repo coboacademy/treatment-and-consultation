@@ -192,7 +192,7 @@ class InvoicedServiceLockTest extends TestCase
 
     private function createDispensing(): MedicineDispensing
     {
-        $medicine = Medicine::factory()->create(['unit_price' => 2]);
+        $medicine = Medicine::factory()->withStock()->create(['unit_price' => 2]);
         $this->post(route('patients.dispensings.store', $this->patient), [
             'visit_id' => $this->visit->id, 'items' => [['medicine_id' => $medicine->id, 'quantity' => 3]],
         ])->assertSessionHasNoErrors();

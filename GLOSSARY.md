@@ -14,6 +14,16 @@ _Avoid_: Encounter, admission
 A patient's planned series of doses of one vaccine. It belongs to the patient, not to a **Visit**.
 _Avoid_: Vaccination series, vaccination schedule
 
+### Stock
+
+**Batch**:
+A quantity of one medicine that shares an expiry date and, when known, a batch number and unit cost.
+_Avoid_: Lot, stock item
+
+**Opening Stock**:
+Medicine already on the shelf when its stock is first entered, with no supplier.
+_Avoid_: Initial stock, starting balance
+
 ### Billing
 
 **Charge**:

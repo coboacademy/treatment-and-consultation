@@ -78,6 +78,11 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - Invoices and payments are voided with a reason, never edited or deleted. Status and balance are calculated, not stored.
 - The app timezone is UTC. For a calendar date such as "today", use `now(config('app.clinic_timezone'))`.
 
+## Medicine stock
+- `app/Services/StockService.php` owns every stock change. Call it inside the same transaction as the related save; never write `remaining_quantity` or `stock_movements` elsewhere.
+- Stock movements are never edited or deleted. Fix a mistake with a new movement.
+- Read totals with `Medicine::withStock()`: `stock_quantity` leaves out expired batches, `expired_quantity` holds them. Send batches and costs only to users with `view_stock`.
+
 ## Spatie Laravel Permission
 - Permission names are snake_case `{action}_{resource}`: `view_patient`, `create_patient`, `update_patient`, `delete_patient`. Never dots, hyphens, spaces or camelCase.
 - Check permissions (`can()` in code, `can:` on the route), not role names. Roles only group permissions.

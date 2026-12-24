@@ -431,7 +431,9 @@ class PatientController extends Controller
         return Medicine::with('unit')
             ->orderBy('name')
             ->orderBy('strength')
-            ->get(['id', 'name', 'strength', 'dosage_form', 'unit_id', 'stock_quantity'])
+            ->select(['id', 'name', 'strength', 'dosage_form', 'unit_id'])
+            ->withStock()
+            ->get()
             ->map(fn (Medicine $medicine) => [
                 'id' => $medicine->id,
                 'name' => $medicine->label,

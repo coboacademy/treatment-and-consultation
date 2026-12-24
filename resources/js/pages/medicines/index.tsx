@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Add, Delete, Edit, Inventory } from '@mui/icons-material';
+import { Add, Delete, Edit, Visibility } from '@mui/icons-material';
 import { Box, Button, Typography } from '@mui/material';
 import {
   DataGrid,
@@ -15,7 +15,6 @@ import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IMedicine, IPagination, IUnit } from '@/interfaces';
 import { formatCreatedDateTime, getStockLabel } from '@/utils/format';
-import StockForm from './partials/adjust-stock';
 import MedicineForm from './partials/create-or-edit';
 
 type Props = {
@@ -32,6 +31,27 @@ const renderOptionalText = ({
       &mdash;
     </Typography>
   );
+
+const STOCK_COLUMNS: GridColDef<IMedicine>[] = [
+  {
+    field: 'stock_quantity',
+    headerName: 'Stock',
+    flex: 1,
+    minWidth: 120,
+    valueGetter: (_value, row) => getStockLabel(row),
+  },
+  {
+    field: 'expired_quantity',
+    headerName: 'Expired',
+    flex: 1,
+    minWidth: 120,
+    valueGetter: (_value, { expired_quantity, unit }) =>
+      expired_quantity
+        ? getStockLabel({ stock_quantity: expired_quantity, unit })
+        : null,
+    renderCell: renderOptionalText,
+  },
+];
 
 const MedicineList = ({ medicines, units, search }: Props) => {
   const { openModal, openAlert } = useModal();
@@ -52,14 +72,6 @@ const MedicineList = ({ medicines, units, search }: Props) => {
       title: medicine ? `Edit ${medicine.label}` : 'New Medicine',
       content: <MedicineForm medicine={medicine} units={units} />,
       config: { preventClickAway: true, maxWidth: '2xl' },
-    });
-  };
-
-  const openStockForm = (medicine: IMedicine) => {
-    openModal({
-      title: `Adjust stock of ${medicine.label}`,
-      content: <StockForm medicine={medicine} />,
-      config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };
 
@@ -110,13 +122,7 @@ const MedicineList = ({ medicines, units, search }: Props) => {
         row.unit_price != null ? `$${Number(row.unit_price).toFixed(2)}` : null,
       renderCell: renderOptionalText,
     },
-    {
-      field: 'stock_quantity',
-      headerName: 'Stock',
-      flex: 1,
-      minWidth: 120,
-      valueGetter: (_value, row) => getStockLabel(row),
-    },
+    ...(can('view_stock') ? STOCK_COLUMNS : []),
     {
       field: 'created_at',
       headerName: 'Created',
@@ -131,12 +137,12 @@ const MedicineList = ({ medicines, units, search }: Props) => {
       width: 150,
       getActions: ({ row }) =>
         [
-          can('update_medicine') && (
+          can('view_stock') && (
             <GridActionsCellItem
-              key={`stock-${row.id}`}
-              icon={<Inventory sx={{ color: 'text.secondary' }} />}
-              label={`Adjust stock of ${row.label}`}
-              onClick={() => openStockForm(row)}
+              key={`view-${row.id}`}
+              icon={<Visibility sx={{ color: 'text.secondary' }} />}
+              label={`View ${row.label}`}
+              onClick={() => router.visit(route('medicines.show', row.id))}
               showInMenu={false}
             />
           ),

@@ -8,6 +8,7 @@ export * from './medication-administration';
 export * from './medication-order';
 export * from './medication-route';
 export * from './medicine';
+export * from './medicine-batch';
 export * from './medicine-dispensing';
 export * from './medicine-instruction';
 export * from './option';

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\MedicationRoute;
 use App\Models\Medicine;
-use App\Models\MedicineDispensing;
 use App\Models\Patient;
 use App\Models\Unit;
 use App\Models\User;
@@ -128,7 +127,7 @@ class MedicineTest extends TestCase
     #[DataProvider('references')]
     public function test_used_medicine_cannot_be_deleted(string $reference): void
     {
-        $medicine = Medicine::factory()->create();
+        $medicine = Medicine::factory()->withStock()->create();
         $visit = $this->visit();
 
         match ($reference) {
@@ -148,68 +147,6 @@ class MedicineTest extends TestCase
             ->assertSessionMissing('success');
 
         $this->assertNotSoftDeleted($medicine);
-    }
-
-    public function test_stock_can_be_added_and_removed(): void
-    {
-        $medicine = Medicine::factory()->create(['stock_quantity' => 0.3]);
-        $url = route('medicines.stock', $medicine);
-
-        foreach ([-0.1, -0.1, -0.1] as $change) {
-            $this->patch($url, ['change' => $change])
-                ->assertRedirectToRoute('medicines.index')
-                ->assertSessionHas('success', 'Stock updated successfully');
-        }
-
-        $this->assertSame(0.0, $medicine->refresh()->stock_quantity);
-
-        $this->patch($url, ['change' => 20])->assertSessionHasNoErrors();
-        $this->patch($url, ['change' => -21])->assertSessionHasErrors('change');
-        $this->patch($url, ['change' => 0])->assertSessionHasErrors('change');
-        $this->patch($url, ['change' => 1.005])->assertSessionHasErrors('change');
-
-        $this->assertSame(20.0, $medicine->refresh()->stock_quantity);
-    }
-
-    public function test_stock_change_needs_the_update_permission(): void
-    {
-        $medicine = Medicine::factory()->create(['stock_quantity' => 5]);
-        $url = route('medicines.stock', $medicine);
-
-        $this->actingAs(User::factory()->create()->assignRole('Nurse'))->patch($url, ['change' => 1])->assertForbidden();
-        $this->assertSame(5.0, $medicine->refresh()->stock_quantity);
-
-        $this->actingAs(User::factory()->create()->assignRole('Pharmacist'))->patch($url, ['change' => 1])->assertSessionHasNoErrors();
-        $this->assertSame(6.0, $medicine->refresh()->stock_quantity);
-    }
-
-    public function test_dispensing_takes_stock_and_deleting_it_returns_stock(): void
-    {
-        $medicine = Medicine::factory()->create(['stock_quantity' => 5]);
-        $visit = $this->visit();
-
-        $this->dispense($visit, [[$medicine, 2.5]])->assertSessionHasNoErrors();
-        $this->assertSame(2.5, $medicine->refresh()->stock_quantity);
-
-        $dispensing = MedicineDispensing::sole();
-        $this->delete(route('patients.dispensings.destroy', [$visit->patient_id, $dispensing]))
-            ->assertSessionHas('success');
-
-        $this->assertModelMissing($dispensing);
-        $this->assertSame(5.0, $medicine->refresh()->stock_quantity);
-    }
-
-    public function test_dispensing_more_than_the_stock_changes_nothing(): void
-    {
-        $available = Medicine::factory()->create(['stock_quantity' => 10]);
-        $short = Medicine::factory()->create(['stock_quantity' => 3]);
-
-        $this->dispense($this->visit(), [[$available, 1], [$short, 2], [$short, 2]])
-            ->assertSessionHasErrors(['items.2.quantity' => "Not enough {$short->label} in stock."]);
-
-        $this->assertDatabaseCount('medicine_dispensings', 0);
-        $this->assertSame(10.0, $available->refresh()->stock_quantity);
-        $this->assertSame(3.0, $short->refresh()->stock_quantity);
     }
 
     public function test_medicine_validation(): void

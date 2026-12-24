@@ -59,7 +59,7 @@ class ChargeTest extends TestCase
     {
         $this->createConsultation(null);
         $this->createConsultation(0);
-        $this->dispense(Medicine::factory()->create(['unit_price' => 0]), 2);
+        $this->dispense(Medicine::factory()->withStock()->create(['unit_price' => 0]), 2);
         $this->createLabRequest([$this->createTest('Free test', 0)]);
 
         $this->assertSame(0, Charge::count());
@@ -67,7 +67,7 @@ class ChargeTest extends TestCase
 
     public function test_dispensing_charge_keeps_the_price_of_that_day(): void
     {
-        $medicine = Medicine::factory()->create(['name' => 'Paracetamol', 'strength' => '500mg', 'dosage_form' => 'tablet', 'unit_price' => 1.25]);
+        $medicine = Medicine::factory()->withStock()->create(['name' => 'Paracetamol', 'strength' => '500mg', 'dosage_form' => 'tablet', 'unit_price' => 1.25]);
         $dispensing = $this->dispense($medicine, 2.5);
 
         $medicine->update(['unit_price' => 9]);
@@ -129,7 +129,7 @@ class ChargeTest extends TestCase
         Charge::creating(fn () => throw new RuntimeException('Charge failed'));
 
         $this->createConsultationRequest(20)->assertServerError();
-        $this->dispenseRequest(Medicine::factory()->create(['unit_price' => 1]), 1)->assertServerError();
+        $this->dispenseRequest(Medicine::factory()->withStock()->create(['unit_price' => 1]), 1)->assertServerError();
         $this->createLabRequestResponse([$this->createTest('Blood count', 5)])->assertServerError();
 
         $this->assertSame(0, Consultation::count());
@@ -140,7 +140,7 @@ class ChargeTest extends TestCase
     public function test_billing_section_lists_only_the_charges_of_the_patient(): void
     {
         $this->createConsultation(20);
-        $this->dispense(Medicine::factory()->create(['unit_price' => 1.5]), 3);
+        $this->dispense(Medicine::factory()->withStock()->create(['unit_price' => 1.5]), 3);
         $other = Patient::factory()->create();
         Charge::create([
             'patient_id' => $other->id, 'source_type' => 'consultation', 'source_id' => 999,

@@ -53,6 +53,8 @@ export type Permission =
   | 'create_medicine'
   | 'update_medicine'
   | 'delete_medicine'
+  | 'view_stock'
+  | 'adjust_stock'
   | 'view_vaccine'
   | 'create_vaccine'
   | 'update_vaccine'

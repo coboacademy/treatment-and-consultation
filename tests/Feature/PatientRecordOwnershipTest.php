@@ -189,7 +189,7 @@ class PatientRecordOwnershipTest extends TestCase
             'patients.prescriptions.store' => $this->prescriptionPayload($visit),
             'patients.dispensings.store' => [
                 'visit_id' => $visit->id,
-                'items' => [['medicine_id' => Medicine::factory()->create()->id, 'quantity' => 1]],
+                'items' => [['medicine_id' => Medicine::factory()->withStock()->create()->id, 'quantity' => 1]],
             ],
             'patients.surveillance.store' => [...self::SURVEILLANCE, 'visit_id' => $visit->id],
             'patients.attachments.upload' => [

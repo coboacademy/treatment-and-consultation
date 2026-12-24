@@ -38,7 +38,8 @@ export interface IMedicine {
   strength: string | null;
   unit_id: number | null;
   unit_price: number | null;
-  stock_quantity: number;
+  stock_quantity?: number;
+  expired_quantity?: number;
   unit: IUnit | null;
   created_at: string;
   updated_at: string;
@@ -58,8 +59,4 @@ export interface IMedicineFormData {
   strength: string | null;
   unit_id: number | null;
   unit_price: number | null;
-}
-
-export interface IMedicineStockFormData {
-  change: number | null;
 }

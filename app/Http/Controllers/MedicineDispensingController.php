@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMedicineDispensingRequest;
-use App\Models\Medicine;
 use App\Models\MedicineDispensing;
 use App\Models\Patient;
 use App\Services\BillingService;
+use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,22 +14,14 @@ use Illuminate\Validation\ValidationException;
 
 class MedicineDispensingController extends Controller
 {
-    public function __construct(private readonly BillingService $billing) {}
+    public function __construct(private readonly BillingService $billing, private readonly StockService $stock) {}
 
     public function store(StoreMedicineDispensingRequest $request, Patient $patient): RedirectResponse
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated, $patient) {
+        DB::transaction(function () use ($request, $validated, $patient) {
             foreach ($validated['items'] as $index => $item) {
-                $medicine = Medicine::findOrFail($item['medicine_id']);
-
-                if (! $medicine->adjustStock(-$item['quantity'])) {
-                    throw ValidationException::withMessages([
-                        "items.$index.quantity" => "Not enough {$medicine->label} in stock.",
-                    ]);
-                }
-
                 $dispensing = $patient->medicineDispensings()->create([
                     'visit_id' => $validated['visit_id'] ?? null,
                     'medicine_id' => $item['medicine_id'],
@@ -39,6 +31,14 @@ class MedicineDispensingController extends Controller
                     'dispensed_at' => now(),
                     'dispensed_by' => auth()->id(),
                 ]);
+
+                $medicine = $dispensing->medicine()->firstOrFail();
+
+                if (! $this->stock->dispense($dispensing, $request->user())) {
+                    throw ValidationException::withMessages([
+                        "items.$index.quantity" => "Not enough {$medicine->label} in stock.",
+                    ]);
+                }
 
                 $this->billing->syncCharge($dispensing);
             }
@@ -55,7 +55,7 @@ class MedicineDispensingController extends Controller
             $this->billing->removeCharge($medicineDispensing, $request->user());
 
             if (MedicineDispensing::whereKey($medicineDispensing->id)->delete() > 0) {
-                $medicineDispensing->medicine()->withTrashed()->first()?->adjustStock((float) $medicineDispensing->quantity);
+                $this->stock->returnDispensed($medicineDispensing, $request->user());
             }
         });
 

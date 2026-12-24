@@ -45,7 +45,7 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
 
-For billing, visits or vaccine courses, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
+For billing, visits, vaccine courses or medicine stock, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
 
 ## Always / Never
 - Server owns data, validation, authorization and business rules; client checks are UX only.

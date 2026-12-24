@@ -17,7 +17,7 @@ use App\Http\Controllers\MedicationRouteController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\MedicineDispensingController;
 use App\Http\Controllers\MedicineInstructionController;
-use App\Http\Controllers\MedicineStockController;
+use App\Http\Controllers\MedicineOpeningStockController;
 use App\Http\Controllers\ParaClinicRequestController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientSurveillanceController;
@@ -91,12 +91,13 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::resource('medicines', MedicineController::class)
-        ->only(['index', 'store', 'update', 'destroy'])
+        ->only(['index', 'show', 'store', 'update', 'destroy'])
         ->middlewareFor('index', 'can:view_medicine')
+        ->middlewareFor('show', 'can:view_stock')
         ->middlewareFor('store', 'can:create_medicine')
         ->middlewareFor('update', 'can:update_medicine')
         ->middlewareFor('destroy', 'can:delete_medicine');
-    Route::patch('medicines/{medicine}/stock', MedicineStockController::class)->name('medicines.stock')->can('update_medicine');
+    Route::post('medicines/{medicine}/opening-stock', MedicineOpeningStockController::class)->name('medicines.opening-stock.store')->can('adjust_stock');
 
     Route::resource('vaccines', VaccineController::class)
         ->only(['index', 'store', 'update', 'destroy'])
