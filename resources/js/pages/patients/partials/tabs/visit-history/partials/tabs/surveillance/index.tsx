@@ -1,98 +1,85 @@
 import { router, usePage } from '@inertiajs/react';
-import { Delete, Edit, Add } from '@mui/icons-material';
+import { Add, Delete, Edit } from '@mui/icons-material';
 import {
   DataGrid,
   type GridColDef,
-  type GridRenderCellParams,
   GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 
 import { useModal } from '@/components/ui/modal';
-import { type ISurveillance } from '@/interfaces';
+import type { IPagination, ISurveillance } from '@/interfaces';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import { formatCreatedDateTime } from '@/utils/format';
 import { O2_OPTIONS } from '@/utils/constants';
 
+import { renderOptionalText } from '../../render-optional-text';
 import SurveillanceForm from './partials/surveillance-form';
 
-interface PaginatedData<T> {
-  data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number;
-  to: number;
-}
 type Props = {
   patientId: number;
   visitId: number;
 };
+
+const getO2SupplyLabel = (value: string | null) =>
+  O2_OPTIONS.find((option) => option.value === value)?.label;
+
 const SurveillanceTab = ({ patientId, visitId }: Props) => {
-  const { openModal, closeModal, openAlert } = useModal();
+  const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const { surveillance } = usePage<{
-    surveillance: PaginatedData<ISurveillance>;
+    surveillance: IPagination<ISurveillance>;
   }>().props;
   const { data: rows, total, current_page, per_page } = surveillance;
-  const handleCreate = () => {
+
+  const openSurveillanceForm = (record?: ISurveillance) => {
     openModal({
-      title: 'New Surveillance Record',
+      title: record ? 'Edit Surveillance Record' : 'New Surveillance Record',
       content: (
         <SurveillanceForm
           patientId={patientId}
-          defaultVisitId={visitId}
-          onClose={closeModal}
+          visitId={visitId}
+          surveillance={record}
         />
       ),
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
-  const handleEdit = (s: ISurveillance) => {
-    openModal({
-      title: 'Edit Surveillance Record',
-      content: (
-        <SurveillanceForm
-          patientId={patientId}
-          surveillance={s}
-          defaultVisitId={visitId}
-          onClose={closeModal}
-        />
-      ),
-      config: { preventClickAway: true, maxWidth: '2xl' },
-    });
-  };
-  const handleDelete = (s: ISurveillance) => {
+
+  const handleDelete = (record: ISurveillance) => {
     openAlert({
       message: 'Delete this surveillance record?',
       description: 'This action cannot be undone.',
+      details: [
+        { label: 'Date', value: formatCreatedDateTime(record.created_at) },
+        {
+          label: 'Blood pressure',
+          value: `${record.systolic}/${record.diastolic}`,
+        },
+      ],
       variant: 'danger',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Delete record',
       onConfirm: () =>
         router.delete(
-          route('patients.surveillance.destroy', [patientId, s.id]),
+          route('patients.surveillance.destroy', [patientId, record.id]),
         ),
     });
   };
+
   const handlePaginationModelChange = usePagination({
     route: route('patients.show', patientId),
     extraParams: { section: 'visit-history', tab: 'surveillance', visit: visitId },
     only: ['surveillance'],
   });
-  const renderO2Supply = (value: string | null) => {
-    const option = O2_OPTIONS.find((opt) => opt.value == value);
 
-    return option?.label;
-  };
   const columns: GridColDef<ISurveillance>[] = [
     {
       field: 'created_at',
       headerName: 'Date',
       flex: 1,
       minWidth: 150,
-      valueGetter: (_value, row: ISurveillance) =>
+      valueGetter: (_value, row) =>
         formatCreatedDateTime(row.created_at),
     },
     {
@@ -100,7 +87,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       headerName: 'Blood Pressure',
       flex: 1,
       minWidth: 120,
-      valueGetter: (_value, row: ISurveillance) =>
+      valueGetter: (_value, row) =>
         `${row.systolic}/${row.diastolic}`,
     },
     {
@@ -114,7 +101,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       headerName: 'Temperature',
       flex: 1,
       minWidth: 110,
-      valueGetter: (_value, row: ISurveillance) => row.temperature.toFixed(1),
+      valueGetter: (_value, row) => row.temperature.toFixed(1),
     },
     {
       field: 'rr',
@@ -127,67 +114,52 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
       headerName: 'SpO₂',
       flex: 1,
       minWidth: 90,
-      renderCell: (params: GridRenderCellParams<ISurveillance>) =>
-        params.row.spo2 ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: ({ row }) => renderOptionalText(row.spo2),
     },
     {
       field: 'o2_supply',
       headerName: 'O₂ Supply',
       flex: 1,
       minWidth: 250,
-      renderCell: (params: GridRenderCellParams<ISurveillance>) =>
-        renderO2Supply(params.row.o2_supply) ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: ({ row }) =>
+        renderOptionalText(getO2SupplyLabel(row.o2_supply)),
     },
     {
       field: 'note',
       headerName: 'Note',
       flex: 1,
       minWidth: 150,
-      renderCell: (params: GridRenderCellParams<ISurveillance>) =>
-        params.row.note ?? (
-          <Typography component="span" color="text.disabled">
-            &mdash;
-          </Typography>
-        ),
+      renderCell: ({ row }) => renderOptionalText(row.note),
     },
     {
       field: 'created_by',
       headerName: 'Created By',
       flex: 1,
       minWidth: 130,
-      renderCell: (params: GridRenderCellParams<ISurveillance>) =>
-        params.value ?? <Box>&mdash;</Box>,
+      renderCell: ({ row }) => renderOptionalText(row.created_by),
     },
     {
       field: 'actions',
       type: 'actions',
       headerName: 'Actions',
       width: 150,
-      getActions: (params) =>
+      getActions: ({ row }) =>
         [
           can('update_surveillance') && (
             <GridActionsCellItem
-              key={`edit-${params.id}`}
+              key="edit"
               icon={<Edit sx={{ color: 'info.main' }} />}
-              label="Edit surveillance"
-              onClick={() => handleEdit(params.row)}
+              label={`Edit surveillance from ${formatCreatedDateTime(row.created_at)}`}
+              onClick={() => openSurveillanceForm(row)}
               showInMenu={false}
             />
           ),
           can('delete_surveillance') && (
             <GridActionsCellItem
-              key={`delete-${params.id}`}
+              key="delete"
               icon={<Delete sx={{ color: 'error.main' }} />}
-              label="Delete surveillance"
-              onClick={() => handleDelete(params.row)}
+              label={`Delete surveillance from ${formatCreatedDateTime(row.created_at)}`}
+              onClick={() => handleDelete(row)}
               showInMenu={false}
             />
           ),
@@ -212,7 +184,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
           <Button
             variant="contained"
             startIcon={<Add sx={{ fontSize: 16 }} />}
-            onClick={handleCreate}
+            onClick={() => openSurveillanceForm()}
           >
             New Record
           </Button>
