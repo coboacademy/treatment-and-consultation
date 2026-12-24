@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+set -u
+
+max_subject=50
+max_body=72
+errors=()
+
+message=$(sed '/^# -\{8,\} >8 -\{8,\}$/,$d' "$1" | grep -v '^#' | sed -e 's/[[:space:]]*$//' -e '/./,$!d')
+subject=$(printf '%s\n' "$message" | sed -n 1p)
+second_line=$(printf '%s\n' "$message" | sed -n 2p)
+
+[[ -z $subject ]] && exit 0
+[[ $subject =~ ^(Merge\ |Revert\ \"|fixup!\ |squash!\ |amend!\ ) ]] && exit 0
+
+read -r verb rest <<< "$subject"
+lower_verb=${verb,,}
+
+if [[ ! $verb =~ ^[A-Z][a-z]+(-[a-z]+)?$ ]]; then
+  errors+=("Start with a capitalized verb and no tag: 'Add patient search'")
+fi
+
+case $lower_verb in
+  embed | feed | seed | speed | proceed | shed | bring | ping | string | focus | alias) ;;
+  *ed | *ing) errors+=("Use the plain verb form: 'Add', not 'Added' or 'Adding'") ;;
+  *ss) ;;
+  *s) errors+=("Use the plain verb form: 'Fix', not 'Fixes'") ;;
+esac
+
+if [[ -z $rest ]]; then
+  errors+=("Say what changed after the verb")
+elif [[ ${rest,,} =~ ^((the|some|all|more)\ )?(change|changes|code|file|files|stuff|things|bug|bugs|issue|issues|wip|it|update|updates)$ ]]; then
+  errors+=("Name the thing that changed: '$subject' is too vague")
+fi
+
+(( ${#subject} > max_subject )) && errors+=("Keep the subject at $max_subject characters or less (now ${#subject})")
+[[ $subject == *. ]] && errors+=("Remove the period at the end of the subject")
+[[ -n $second_line ]] && errors+=("Leave a blank line between the subject and the body")
+
+while IFS= read -r line; do
+  [[ $line =~ ^[A-Za-z-]+-[Bb]y:\  || $line =~ https?:// ]] && continue
+  (( ${#line} > max_body )) && errors+=("Wrap body lines at $max_body characters: '${line:0:40}...'")
+done < <(printf '%s\n' "$message" | tail -n +2)
+
+(( ${#errors[@]} == 0 )) && exit 0
+
+printf 'Commit message rejected: %s\n' "$subject" >&2
+printf '  - %s\n' "${errors[@]}" >&2
+printf 'Fix the message and commit again. Do not use --no-verify.\n' >&2
+exit 1

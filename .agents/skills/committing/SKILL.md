@@ -1,6 +1,6 @@
 ---
 name: committing
-description: Safe git commit workflow - isolate the task's files, review the staged diff, avoid secrets and unrelated changes, and write a commit message that matches the project's tags. Use only when the user explicitly asks to commit.
+description: Safe git commit workflow - isolate the task's files, review the staged diff, avoid secrets and unrelated changes, and write a short commit message that starts with a verb. Use only when the user explicitly asks to commit.
 ---
 # Committing
 
@@ -45,10 +45,8 @@ Never stage:
 Remove debug code, temporary files and accidental formatting from the staged diff. Never print or commit secret values.
 
 ## 3. Write the commit message
-Follow the repository format:
-
 ```text
-[TAG] Imperative sentence
+Verb what changed
 
 - Change one
 - Change two
@@ -57,14 +55,17 @@ Co-Authored-By: Agent Name <email>
 ```
 
 Subject rules:
-- Use one of these tags only: `[FEATURE]`, `[IMP]`, `[BUGFIX]`, `[RFT]`, `[TASK]`.
-- `[FEATURE]`: new user-facing capability.
-- `[IMP]`: improve an existing feature, UX, validation or behavior.
-- `[BUGFIX]`: fix wrong behavior or a regression.
-- `[RFT]`: refactor, style or cleanup with no intended behavior change.
-- `[TASK]`: docs, skills, config, tooling, maintenance or tests only.
-- Do not use `[FEAT]`, `[FIX]`, `[GENERAL]` or untagged subjects.
-- Use imperative mood, sentence case, no trailing period, and keep the subject at 72 characters or less.
+- Start with a capitalized plain verb: `Add`, `Fix`, `Remove`, `Rename`, `Move`, `Refactor`, `Update`. Not `Added`, `Adds` or `Adding`.
+- No tag or prefix: no `[RFT]`, `[TASK]` or `feat:`. Older commits have tags; do not copy them.
+- At most 50 characters, with no final period.
+- Name the thing that changed, so the subject makes sense without the diff.
+- One topic per commit. If the subject needs "and", consider two commits.
+
+| Avoid | Write |
+|---|---|
+| `Update code` | `Validate patient phone number` |
+| `Fix bug` | `Fix duplicate visit on double click` |
+| `[RFT] Refactored the patient info card component` | `Refactor patient info card` |
 
 Body rules:
 - Omit the body for a small, self-explanatory change.
@@ -73,10 +74,12 @@ Body rules:
 
 ## 4. Commit safely
 ```bash
-git commit -m "[TAG] Imperative sentence" -m "- Change one
+git commit -m "Verb what changed" -m "- Change one
 - Change two"
 ```
-Never bypass hooks with `--no-verify`. If a hook fails, fix the issue, stage only the intended fixes, and create a new commit; do not amend a failed commit. If a hook rewrites files, review the changes and stage only the task's files.
+`.githooks/commit-msg` checks the message without prompting. If `git config core.hooksPath` does not print `.githooks`, tell the user to run `git config core.hooksPath .githooks`.
+
+Never use `--no-verify`. If the user asks for it, explain that the hook no longer prompts, and use it only if they confirm. If a hook fails, fix the issue, stage only the intended fixes, and create a new commit; do not amend a failed commit. If a hook rewrites files, review the changes and stage only the task's files.
 
 Never amend, rebase, reset, cherry-pick, force-push or push unless the user explicitly asks. Follow the repository rule: never commit unless the user asked.
 
