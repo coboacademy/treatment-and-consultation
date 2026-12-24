@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link as InertiaLink, usePage, router } from '@inertiajs/react';
+import clinicLogo from '@/assets/logo-standalone-no-bg.png';
 import { sidebarItems } from '@/config/navigation';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { ISidebarOption } from '@/interfaces';
@@ -226,37 +227,16 @@ const Sidebar = () => {
         }}
       >
         <Box
-          component="span"
-          role="img"
-          aria-label="T&C 7777"
+          component="img"
+          src={clinicLogo}
+          alt="T&C 7777"
           sx={{
             width: 32,
             height: 32,
-            display: 'grid',
-            placeItems: 'center',
             flexShrink: 0,
-            borderRadius: 2,
-            bgcolor: theme.palette.primary.main,
-            color: '#fff',
+            objectFit: 'contain',
           }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            width="32"
-            height="32"
-            style={{ padding: 5 }}
-          >
-            <path
-              d="M2 5l6-3 5 3-6 3zM2 5v13l6 4 14-8V7l-5-3-5 3v6l-5 3V8M7 16l5 3M12 7l5 3 5-3M17 10v6M12 13l5 3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Box>
+        />
         <Box className="sidebar-brand-copy" sx={{ minWidth: 0 }}>
           <Typography
             sx={{

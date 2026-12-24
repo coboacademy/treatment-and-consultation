@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Box } from '@mui/material';
 
+import clinicLogo from '@/assets/logo-standalone-no-bg.png';
 import type { IPatient } from '@/interfaces';
 import ClinicHeading from '@/pages/patients/partials/clinic-heading';
 import PatientField from '@/pages/patients/partials/patient-field';
@@ -37,7 +38,7 @@ const PrescriptionHeader = ({
       <ClinicHeading titleSize="1.3rem" />
       <Box
         component="img"
-        src="/storage/logo-standalone-no-bg.png"
+        src={clinicLogo}
         alt="logo"
         sx={{
           position: 'absolute',

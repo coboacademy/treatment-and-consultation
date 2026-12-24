@@ -1,5 +1,7 @@
 import { Box } from '@mui/material';
 
+import clinicLogo from '@/assets/logo-standalone-no-bg.png';
+
 import ClinicHeading from './clinic-heading';
 
 const PrintHeading = () => {
@@ -7,7 +9,7 @@ const PrintHeading = () => {
     <Box sx={{ position: 'relative' }}>
       <Box
         component="img"
-        src="/storage/logo-standalone-no-bg.png"
+        src={clinicLogo}
         alt="logo"
         sx={{
           position: 'absolute',

@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { useForm, type Path } from 'react-hook-form';
 
+import clinicLogo from '@/assets/logo-standalone-no-bg.png';
 import Checkbox from '@/components/forms/checkbox';
 import Input from '@/components/forms/input';
 
@@ -54,7 +55,7 @@ const Login = ({ status, canResetPassword }: Props) => {
         <Stack spacing={1} sx={{ alignItems: 'center' }}>
           <Box
             component="img"
-            src="/storage/hospital-logo.jpeg"
+            src={clinicLogo}
             alt="Hospital logo"
             sx={{
               width: 150,
