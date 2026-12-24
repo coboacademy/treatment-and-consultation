@@ -50,46 +50,37 @@ const UNIT_COLUMN: GridColDef<IMedicine> = {
   renderCell: renderOptionalText,
 };
 
-const STOCK_COLUMNS: GridColDef<IMedicine>[] = [
-  {
-    field: 'stock_quantity',
-    headerName: 'Stock',
-    flex: 1,
-    minWidth: 105,
-    valueGetter: (_value, row) => getStockLabel(row),
-  },
-  {
-    field: 'expired_quantity',
-    headerName: 'Expired',
-    flex: 1,
-    minWidth: 90,
-    valueGetter: (_value, { expired_quantity, unit }) =>
-      expired_quantity
-        ? getStockLabel({ stock_quantity: expired_quantity, unit })
-        : null,
-    renderCell: renderOptionalText,
-  },
-  {
-    field: 'stock_warnings',
-    headerName: 'Warnings',
-    flex: 1,
-    minWidth: 236,
-    renderCell: ({ row }) => (
-      <Box
-        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, height: '100%' }}
-      >
-        {row.stock_warnings?.map((warning) => (
-          <Chip
-            key={warning}
-            size="small"
-            label={STOCK_WARNING[warning].label}
-            sx={STOCK_WARNING[warning].sx}
-          />
-        ))}
+const STOCK_COLUMN: GridColDef<IMedicine> = {
+  field: 'stock_quantity',
+  headerName: 'Stock',
+  flex: 1.6,
+  minWidth: 160,
+  valueGetter: (_value, row) => getStockLabel(row),
+  renderCell: ({ row, value }) => (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 0.5,
+        py: 1,
+      }}
+    >
+      <Box component="span" sx={{ whiteSpace: 'normal' }}>
+        {value}
       </Box>
-    ),
-  },
-];
+      {row.stock_warnings?.includes('low') && (
+        <Chip
+          size="small"
+          label={STOCK_WARNING.low.label}
+          sx={STOCK_WARNING.low.sx}
+        />
+      )}
+    </Box>
+  ),
+};
+
+const getRowHeight = () => 'auto' as const;
 
 const MedicineList = ({ medicines, units, search, warning }: Props) => {
   const { openModal, openAlert } = useModal();
@@ -141,20 +132,20 @@ const MedicineList = ({ medicines, units, search, warning }: Props) => {
     {
       field: 'name',
       headerName: 'Name',
-      flex: 1,
-      minWidth: 150,
+      flex: 2.2,
+      minWidth: 180,
     },
     {
       field: 'strength',
       headerName: 'Strength',
       flex: 1,
-      minWidth: 85,
+      minWidth: 90,
       renderCell: renderOptionalText,
     },
     {
       field: 'dosage_form',
       headerName: 'Dosage Form',
-      flex: 1,
+      flex: 1.2,
       minWidth: 115,
     },
     ...(can('view_stock') ? [] : [UNIT_COLUMN]),
@@ -167,12 +158,12 @@ const MedicineList = ({ medicines, units, search, warning }: Props) => {
         row.unit_price != null ? `$${Number(row.unit_price).toFixed(2)}` : null,
       renderCell: renderOptionalText,
     },
-    ...(can('view_stock') ? STOCK_COLUMNS : []),
+    ...(can('view_stock') ? [STOCK_COLUMN] : []),
     {
       field: 'created_at',
       headerName: 'Created',
-      flex: 1,
-      minWidth: 146,
+      flex: 1.4,
+      minWidth: 150,
       valueGetter: (_value, row) => formatCreatedDateTime(row.created_at),
     },
     {
@@ -278,6 +269,7 @@ const MedicineList = ({ medicines, units, search, warning }: Props) => {
           <DataGrid
             rows={medicines.data}
             columns={columns}
+            getRowHeight={can('view_stock') ? getRowHeight : undefined}
             rowCount={medicines.total}
             paginationMode="server"
             paginationModel={{
@@ -287,7 +279,14 @@ const MedicineList = ({ medicines, units, search, warning }: Props) => {
             onPaginationModelChange={handlePaginationModelChange}
             pageSizeOptions={[medicines.per_page]}
             disableRowSelectionOnClick
-            sx={{ height: '100%' }}
+            sx={{
+              height: '100%',
+              '& .MuiDataGrid-row--dynamicHeight .MuiDataGrid-cell': {
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: 44,
+              },
+            }}
           />
         </Box>
       </Box>
