@@ -12,17 +12,16 @@ import { useModal } from '@/components/ui/modal';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IPagination, IUnit, IVaccine } from '@/interfaces';
+import type { IPagination, IVaccine } from '@/interfaces';
 import { formatCreatedDateTime, formatPrice } from '@/utils/format';
 import VaccineForm from './partials/create-or-edit';
 
 type Props = {
   vaccines: IPagination<IVaccine>;
   search: string | null;
-  units: Pick<IUnit, 'id' | 'name'>[];
 };
 
-const VaccineList = ({ vaccines, search, units }: Props) => {
+const VaccineList = ({ vaccines, search }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('vaccines.index');
@@ -39,7 +38,7 @@ const VaccineList = ({ vaccines, search, units }: Props) => {
   const openVaccineForm = (vaccine?: IVaccine) => {
     openModal({
       title: vaccine ? `Edit ${vaccine.name}` : 'New Vaccine',
-      content: <VaccineForm vaccine={vaccine} units={units} />,
+      content: <VaccineForm vaccine={vaccine} />,
       config: { preventClickAway: true, maxWidth: '4xl' },
     });
   };
@@ -48,7 +47,7 @@ const VaccineList = ({ vaccines, search, units }: Props) => {
     openAlert({
       message: `Delete ${vaccine.name}?`,
       description:
-        'Patient vaccination records, lots and package items that use this vaccine are deleted too. This action cannot be undone.',
+        'Its age rules and older vaccination records are deleted too. Patient vaccine schedules are kept. This action cannot be undone.',
       variant: 'danger',
       confirmLabel: 'Delete vaccine',
       onConfirm: () =>

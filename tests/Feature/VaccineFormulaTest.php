@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Patient;
-use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
+use App\Services\Vaccination\VaccinationStatusService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,15 +14,12 @@ class VaccineFormulaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private Unit $unit;
-
     private User $user;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->unit = Unit::create(['name' => 'ml']);
         $this->user = User::factory()->admin()->create();
     }
 
@@ -62,15 +59,13 @@ class VaccineFormulaTest extends TestCase
     {
         $vaccine = Vaccine::create(['name' => 'Mixed', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [1, 'month'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
         ]);
         $this->addAgeRule($vaccine, [2, 'month'], [2, 'year'], [
-            ['amount' => 2, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
             [
-                'amount' => 2,
-                'amount_unit_id' => $this->unit->id,
-                'interval_from_previous_dose' => 1,
-                'interval_from_previous_dose_unit' => 'month',
+                'interval' => 1,
+                'interval_unit' => 'month',
             ],
         ]);
 
@@ -89,7 +84,7 @@ class VaccineFormulaTest extends TestCase
     {
         $vaccine = Vaccine::create(['name' => 'Boundary', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [1, 'month'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
         ]);
 
         $onBoundary = $this->makePatient(now()->subDays(30)->toDateString());
@@ -103,12 +98,10 @@ class VaccineFormulaTest extends TestCase
     {
         $vaccine = Vaccine::create(['name' => 'Monthly', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [2, 'year'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
             [
-                'amount' => 1,
-                'amount_unit_id' => $this->unit->id,
-                'interval_from_previous_dose' => 2,
-                'interval_from_previous_dose_unit' => 'month',
+                'interval' => 2,
+                'interval_unit' => 'month',
             ],
         ]);
 
@@ -121,12 +114,39 @@ class VaccineFormulaTest extends TestCase
         $this->assertSame(Carbon::parse('2026-09-01')->addDays(60)->toDateString(), $status['next_dose_due_date']);
     }
 
+    public function test_interval_can_count_from_the_first_or_the_previous_dose(): void
+    {
+        $this->travelTo('2026-12-01');
+        $patient = $this->makePatient('2026-06-01');
+        $expected = [
+            'first' => ['2026-12-31', '2027-05-30', '2027-02-28'],
+            'previous' => ['2026-12-31', '2027-06-29', '2027-04-09'],
+        ];
+
+        foreach ($expected as $start => [$secondDate, $thirdDate, $thirdDueDate]) {
+            $vaccine = Vaccine::create(['name' => $start]);
+            $this->addAgeRule($vaccine, [0, 'day'], [2, 'year'], [
+                ['interval' => null, 'interval_unit' => null, 'interval_from' => 'previous'],
+                ['interval' => 1, 'interval_unit' => 'month', 'interval_from' => 'previous'],
+                ['interval' => 6, 'interval_unit' => 'month', 'interval_from' => $start],
+            ]);
+            $this->giveDose($patient, $vaccine, 1, '2026-09-01');
+            $this->giveDose($patient, $vaccine, 2, '2026-10-11');
+
+            $this->assertSame(
+                ['2026-12-01', $secondDate, $thirdDate],
+                app(VaccinationStatusService::class)->standardDates($patient, $vaccine),
+            );
+            $this->assertSame($thirdDueDate, $patient->nextDoseForVaccine($vaccine)['next_dose_due_date']);
+        }
+    }
+
     public function test_missing_interval_defaults_to_due_date_equal_to_last_dose(): void
     {
         $vaccine = Vaccine::create(['name' => 'NoInterval', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [2, 'year'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
+            ['interval' => null],
         ]);
 
         $patient = $this->makePatient(now()->subMonths(6)->toDateString());
@@ -143,12 +163,10 @@ class VaccineFormulaTest extends TestCase
         $vaccine = Vaccine::create(['name' => 'Penta', 'created_by' => null]);
         $other = Vaccine::create(['name' => 'MR', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [2, 'year'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
             [
-                'amount' => 1,
-                'amount_unit_id' => $this->unit->id,
-                'interval_from_previous_dose' => 30,
-                'interval_from_previous_dose_unit' => 'day',
+                'interval' => 30,
+                'interval_unit' => 'day',
             ],
         ]);
 
@@ -166,12 +184,10 @@ class VaccineFormulaTest extends TestCase
     {
         $vaccine = Vaccine::create(['name' => 'Capped', 'created_by' => null]);
         $this->addAgeRule($vaccine, [0, 'day'], [2, 'year'], [
-            ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+            ['interval' => null],
             [
-                'amount' => 1,
-                'amount_unit_id' => $this->unit->id,
-                'interval_from_previous_dose' => 30,
-                'interval_from_previous_dose_unit' => 'day',
+                'interval' => 30,
+                'interval_unit' => 'day',
             ],
         ]);
 

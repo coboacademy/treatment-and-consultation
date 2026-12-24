@@ -19,7 +19,7 @@ import NumberInput from '@/components/forms/number';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
-import type { IUnit, IVaccine, IVaccineFormData } from '@/interfaces';
+import type { IVaccine, IVaccineFormData } from '@/interfaces';
 import AgeRule from './age-rule';
 import {
   getDefaultAgeRuleValues,
@@ -28,10 +28,9 @@ import {
 
 type Props = {
   vaccine?: IVaccine;
-  units: Pick<IUnit, 'id' | 'name'>[];
 };
 
-const VaccineForm = ({ vaccine, units }: Props) => {
+const VaccineForm = ({ vaccine }: Props) => {
   const { closeModal } = useModal();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -164,7 +163,6 @@ const VaccineForm = ({ vaccine, units }: Props) => {
               key={field.fieldId}
               control={control}
               ageRuleIndex={ageRuleIndex}
-              units={units}
               onRemove={() => remove(ageRuleIndex)}
             />
           ))}

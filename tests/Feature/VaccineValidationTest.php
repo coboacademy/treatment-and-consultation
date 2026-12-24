@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,15 +11,6 @@ use Tests\TestCase;
 class VaccineValidationTest extends TestCase
 {
     use RefreshDatabase;
-
-    private Unit $unit;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->unit = Unit::create(['name' => 'ml']);
-    }
 
     private function validPayload(array $overrides = []): array
     {
@@ -35,7 +25,7 @@ class VaccineValidationTest extends TestCase
                     'max_age' => null,
                     'max_age_unit' => 'day',
                     'dose_rules' => [
-                        ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+                        ['interval' => null, 'interval_unit' => null, 'interval_from' => 'previous'],
                     ],
                 ],
             ],
@@ -81,34 +71,64 @@ class VaccineValidationTest extends TestCase
         $response->assertSessionHasErrors(['name']);
     }
 
-    public function test_store_rejects_non_positive_amount(): void
-    {
-        $response = $this->actingAs(User::factory()->admin()->create())
-            ->post('/vaccines', $this->validPayload([
-                'age_rules' => [
-                    ['dose_rules' => [['amount' => 0]]],
-                ],
-            ]));
-
-        $response->assertSessionHasErrors(['age_rules.0.dose_rules.0.amount']);
-    }
-
     public function test_store_requires_interval_on_follow_up_doses(): void
     {
         $response = $this->actingAs(User::factory()->admin()->create())
             ->post('/vaccines', $this->validPayload([
                 'age_rules' => [
                     ['dose_rules' => [
-                        ['amount' => 1],
-                        ['amount' => 1],
+                        ['interval' => null],
+                        ['interval' => null],
                     ]],
                 ],
             ]));
 
         $response->assertSessionHasErrors([
-            'age_rules.0.dose_rules.1.interval_from_previous_dose',
-            'age_rules.0.dose_rules.1.interval_from_previous_dose_unit',
+            'age_rules.0.dose_rules.1.interval',
+            'age_rules.0.dose_rules.1.interval_unit',
         ]);
+    }
+
+    public static function thirdDoses(): array
+    {
+        return [
+            'first dose, later than dose 2' => [6, 'first', true],
+            'first dose, same day as dose 2' => [2, 'first', true],
+            'first dose, before dose 2' => [1, 'first', false],
+            'previous dose' => [1, 'previous', true],
+        ];
+    }
+
+    #[DataProvider('thirdDoses')]
+    public function test_doses_must_stay_in_order(int $interval, string $from, bool $isValid): void
+    {
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->post(route('vaccines.store'), $this->validPayload([
+                'age_rules' => [['dose_rules' => [
+                    [],
+                    ['interval' => 2, 'interval_unit' => 'month', 'interval_from' => 'previous'],
+                    ['interval' => $interval, 'interval_unit' => 'month', 'interval_from' => $from],
+                ]]],
+            ]));
+
+        if ($isValid) {
+            $response->assertSessionHasNoErrors();
+            $this->assertSame($from, Vaccine::sole()->ageRules()->sole()->dose_rules[2]['interval_from']);
+
+            return;
+        }
+
+        $response->assertSessionHasErrors('age_rules.0.dose_rules.2.interval');
+        $this->assertDatabaseCount('vaccines', 0);
+    }
+
+    public function test_unknown_interval_start_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('vaccines.store'), $this->validPayload([
+                'age_rules' => [['dose_rules' => [['interval_from' => 'birth']]]],
+            ]))
+            ->assertSessionHasErrors('age_rules.0.dose_rules.0.interval_from');
     }
 
     public function test_store_rejects_max_age_below_min_age_across_units(): void
@@ -161,7 +181,7 @@ class VaccineValidationTest extends TestCase
             'min_age_unit' => 'day',
             'max_age' => null,
             'max_age_unit' => 'day',
-            'dose_rules' => [['amount' => 1, 'amount_unit_id' => $this->unit->id]],
+            'dose_rules' => [['interval' => null]],
         ]);
 
         $payload = $this->validPayload([
@@ -185,7 +205,7 @@ class VaccineValidationTest extends TestCase
             'min_age_unit' => 'day',
             'max_age' => null,
             'max_age_unit' => 'day',
-            'dose_rules' => [['amount' => 1, 'amount_unit_id' => $this->unit->id]],
+            'dose_rules' => [['interval' => null]],
         ]);
 
         $payload = $this->validPayload([
@@ -210,19 +230,5 @@ class VaccineValidationTest extends TestCase
             ->put("/vaccines/{$vaccine->id}", $this->validPayload(['name' => 'Taken']));
 
         $response->assertSessionHasErrors(['name']);
-    }
-
-    public function test_update_rejects_zero_amount(): void
-    {
-        $user = User::factory()->admin()->create();
-        $vaccine = Vaccine::create(['name' => 'Mine', 'created_by' => $user->id]);
-
-        $response = $this->actingAs($user)->put("/vaccines/{$vaccine->id}", $this->validPayload([
-            'age_rules' => [
-                ['dose_rules' => [['amount' => 0]]],
-            ],
-        ]));
-
-        $response->assertSessionHasErrors(['age_rules.0.dose_rules.0.amount']);
     }
 }

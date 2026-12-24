@@ -1,10 +1,10 @@
 type AgeUnit = 'day' | 'month' | 'year';
+type IntervalStart = 'previous' | 'first';
 
 export interface IVaccineDoseRule {
-  amount: number;
-  amount_unit_id: number;
-  interval_from_previous_dose?: number | null;
-  interval_from_previous_dose_unit?: AgeUnit | null;
+  interval?: number | null;
+  interval_unit?: AgeUnit | null;
+  interval_from: IntervalStart;
 }
 
 export interface IVaccineAgeRule {
@@ -28,10 +28,9 @@ export interface IVaccine {
 }
 
 export interface IVaccineDoseRuleFormData {
-  amount: number | null;
-  amount_unit_id: number | null;
-  interval_from_previous_dose: number | null;
-  interval_from_previous_dose_unit: AgeUnit | null;
+  interval: number | null;
+  interval_unit: AgeUnit | null;
+  interval_from: IntervalStart;
 }
 
 export interface IVaccineAgeRuleFormData {

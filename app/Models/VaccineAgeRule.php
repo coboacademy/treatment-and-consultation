@@ -37,6 +37,35 @@ class VaccineAgeRule extends Model
         };
     }
 
+    /**
+     * @param  array<int, array<string, mixed>>  $doseRules
+     * @return list<int>|null
+     */
+    public static function doseOffsets(array $doseRules): ?array
+    {
+        $offsets = [];
+
+        foreach (array_values($doseRules) as $index => $dose) {
+            if ($index === 0) {
+                $offsets[] = 0;
+
+                continue;
+            }
+
+            $interval = $dose['interval'] ?? null;
+            $unit = $dose['interval_unit'] ?? null;
+
+            if (! is_numeric($interval) || $interval < 0 || ! in_array($unit, ['day', 'month', 'year'], true)) {
+                return null;
+            }
+
+            $start = ($dose['interval_from'] ?? null) === 'first' ? 0 : $offsets[$index - 1];
+            $offsets[] = $start + (int) self::toDays($interval, $unit);
+        }
+
+        return $offsets;
+    }
+
     public function coversAgeInDays(int|float $ageDays): bool
     {
         if ($ageDays < self::toDays($this->min_age, $this->min_age_unit)) {

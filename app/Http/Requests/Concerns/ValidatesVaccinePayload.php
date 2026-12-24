@@ -22,10 +22,9 @@ trait ValidatesVaccinePayload
             'age_rules.*.max_age' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'age_rules.*.max_age_unit' => ['nullable', 'string', 'in:day,month,year'],
             'age_rules.*.dose_rules' => ['required', 'array', 'min:1', 'max:20'],
-            'age_rules.*.dose_rules.*.amount' => ['required', 'numeric', 'gt:0'],
-            'age_rules.*.dose_rules.*.amount_unit_id' => ['required', 'integer', 'exists:units,id'],
-            'age_rules.*.dose_rules.*.interval_from_previous_dose' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'age_rules.*.dose_rules.*.interval_from_previous_dose_unit' => ['nullable', 'string', 'in:day,month,year'],
+            'age_rules.*.dose_rules.*.interval' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'age_rules.*.dose_rules.*.interval_unit' => ['nullable', 'string', 'in:day,month,year'],
+            'age_rules.*.dose_rules.*.interval_from' => ['required', 'string', 'in:previous,first'],
         ];
     }
 
@@ -92,20 +91,31 @@ trait ValidatesVaccinePayload
                 continue;
             }
 
-            $interval = $doseRule['interval_from_previous_dose'] ?? null;
-            $intervalUnit = $doseRule['interval_from_previous_dose_unit'] ?? null;
+            $interval = $doseRule['interval'] ?? null;
+            $intervalUnit = $doseRule['interval_unit'] ?? null;
 
             if ($interval === null || $interval === '') {
                 $validator->errors()->add(
-                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval_from_previous_dose",
-                    'The interval from previous dose is required.'
+                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval",
+                    'The interval is required.'
                 );
             }
 
             if ($intervalUnit === null || $intervalUnit === '') {
                 $validator->errors()->add(
-                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval_from_previous_dose_unit",
-                    'The interval unit from previous dose is required.'
+                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval_unit",
+                    'The interval unit is required.'
+                );
+            }
+        }
+
+        $offsets = VaccineAgeRule::doseOffsets($doseRules) ?? [];
+
+        foreach ($offsets as $doseIndex => $offset) {
+            if ($doseIndex > 0 && $offset < $offsets[$doseIndex - 1]) {
+                $validator->errors()->add(
+                    "age_rules.$ageIndex.dose_rules.$doseIndex.interval",
+                    'This dose must not be due before the previous dose.'
                 );
             }
         }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,14 +14,11 @@ class VaccineTest extends TestCase
 
     private User $user;
 
-    private Unit $unit;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->user = User::factory()->admin()->create();
-        $this->unit = Unit::create(['name' => 'ml']);
         $this->actingAs($this->user);
     }
 
@@ -34,10 +30,9 @@ class VaccineTest extends TestCase
             'max_age' => null,
             'max_age_unit' => 'day',
             'dose_rules' => [[
-                'amount' => 0.5,
-                'amount_unit_id' => $this->unit->id,
-                'interval_from_previous_dose' => null,
-                'interval_from_previous_dose_unit' => null,
+                'interval' => null,
+                'interval_unit' => null,
+                'interval_from' => 'previous',
             ]],
             ...$overrides,
         ];
@@ -55,8 +50,7 @@ class VaccineTest extends TestCase
                 ->where('vaccines.per_page', 20)
                 ->has('vaccines.data', 1)
                 ->where('vaccines.data.0.name', 'Alpha')
-                ->where('vaccines.data.0.price', 12.5)
-                ->where('units', [['id' => $this->unit->id, 'name' => 'ml']]));
+                ->where('vaccines.data.0.price', 12.5));
     }
 
     public function test_vaccine_can_be_created(): void
@@ -74,7 +68,13 @@ class VaccineTest extends TestCase
 
         $this->assertSame($this->user->id, $vaccine->created_by);
         $this->assertSame(12.5, $vaccine->price);
-        $this->assertSame(0.5, $vaccine->ageRules()->sole()->dose_rules[0]['amount']);
+
+        $rule = $vaccine->ageRules()->sole();
+
+        $this->assertSame(
+            [['interval' => null, 'interval_unit' => null, 'interval_from' => 'previous']],
+            $rule->dose_rules,
+        );
     }
 
     public function test_update_keeps_adds_and_removes_age_rules(): void

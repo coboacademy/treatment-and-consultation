@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Charge;
 use App\Models\Patient;
-use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
 use App\Models\VaccineCourse;
@@ -203,14 +202,12 @@ class VaccineDoseChargeTest extends TestCase
 
     private function setPrice(Vaccine $vaccine, float $price): void
     {
-        $unit = Unit::firstOrCreate(['name' => 'ml']);
-
         $this->actingAs($this->admin)->put(route('vaccines.update', $vaccine), [
             'name' => $vaccine->name,
             'price' => $price,
             'age_rules' => [[
                 'min_age' => 0, 'min_age_unit' => 'day',
-                'dose_rules' => [['amount' => 1, 'amount_unit_id' => $unit->id]],
+                'dose_rules' => [['interval_from' => 'previous']],
             ]],
         ])->assertSessionHasNoErrors();
         $this->actingAs($this->nurse);

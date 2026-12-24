@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Patient;
-use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
 use Carbon\Carbon;
@@ -14,15 +13,6 @@ class PatientVaccinationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private Unit $unit;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->unit = Unit::create(['name' => 'ml']);
-    }
-
     private function makeVaccine(): Vaccine
     {
         $vaccine = Vaccine::create(['name' => 'Penta', 'created_by' => null]);
@@ -32,12 +22,10 @@ class PatientVaccinationTest extends TestCase
             'max_age' => 2,
             'max_age_unit' => 'year',
             'dose_rules' => [
-                ['amount' => 1, 'amount_unit_id' => $this->unit->id],
+                ['interval' => null],
                 [
-                    'amount' => 1,
-                    'amount_unit_id' => $this->unit->id,
-                    'interval_from_previous_dose' => 30,
-                    'interval_from_previous_dose_unit' => 'day',
+                    'interval' => 30,
+                    'interval_unit' => 'day',
                 ],
             ],
         ]);

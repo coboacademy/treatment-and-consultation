@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreVaccineRequest;
 use App\Http\Requests\UpdateVaccineRequest;
-use App\Models\Unit;
 use App\Models\Vaccine;
 use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +25,6 @@ class VaccineController extends Controller
                 ->paginate(20)
                 ->withQueryString(),
             'search' => $search,
-            'units' => Unit::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

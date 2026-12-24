@@ -206,10 +206,14 @@ class Patient extends Model
         if ($dosesCompleted === 0) {
             $dueDate = now();
         } else {
-            $dueDate = Carbon::parse($vaccinations->last()->administered_date)
+            $countsFromFirst = ($nextDoseDef['interval_from'] ?? null) === 'first';
+            $firstDose = $vaccinations->firstWhere('dose_number', 1);
+            $startDose = $countsFromFirst && $firstDose ? $firstDose : $vaccinations->last();
+
+            $dueDate = Carbon::parse($startDose->administered_date)
                 ->addDays((int) round(VaccineAgeRule::toDays(
-                    $nextDoseDef['interval_from_previous_dose'] ?? 0,
-                    $nextDoseDef['interval_from_previous_dose_unit'] ?? null,
+                    $nextDoseDef['interval'] ?? 0,
+                    $nextDoseDef['interval_unit'] ?? null,
                 )));
         }
 

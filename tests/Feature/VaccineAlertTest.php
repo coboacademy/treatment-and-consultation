@@ -183,8 +183,8 @@ class VaccineAlertTest extends TestCase
             'min_age' => 0,
             'min_age_unit' => 'day',
             'dose_rules' => [
-                ['amount' => 0.5],
-                ['amount' => 0.5, 'interval_from_previous_dose' => 1, 'interval_from_previous_dose_unit' => 'month'],
+                ['interval' => null],
+                ['interval' => 1, 'interval_unit' => 'month'],
             ],
         ]);
 

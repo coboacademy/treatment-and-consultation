@@ -10,11 +10,9 @@ import type {
 export const getDefaultDoseRuleValues = (
   doseRule?: IVaccineDoseRule,
 ): IVaccineDoseRuleFormData => ({
-  amount: doseRule?.amount ?? null,
-  amount_unit_id: doseRule?.amount_unit_id ?? null,
-  interval_from_previous_dose: doseRule?.interval_from_previous_dose ?? null,
-  interval_from_previous_dose_unit:
-    doseRule?.interval_from_previous_dose_unit ?? null,
+  interval: doseRule?.interval ?? null,
+  interval_unit: doseRule?.interval_unit ?? null,
+  interval_from: doseRule?.interval_from ?? 'previous',
 });
 
 export const getDefaultAgeRuleValues = (
