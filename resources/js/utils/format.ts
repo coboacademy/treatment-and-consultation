@@ -19,6 +19,13 @@ export const formatCreatedDateTime = (date: string | Date) => {
 export const formatPrice = (price: number | string) =>
   `$${Number(price).toFixed(2)}`;
 
+export const formatUnitCost = (cost: number) =>
+  `$${cost.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+    useGrouping: false,
+  })}`;
+
 export const formatPhoneNumber = (phoneNumber?: string | null): string => {
   const value = phoneNumber?.trim() ?? '';
   const compact = value.replace(/[\s().-]/g, '');

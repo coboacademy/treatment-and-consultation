@@ -7,6 +7,7 @@ use App\Models\MedicineDispensing;
 use App\Models\ParaClinicRequest;
 use App\Models\PatientVaccination;
 use App\Models\PatientVaccinePackage;
+use App\Models\Purchase;
 use App\Models\User;
 use App\Models\VaccinationVisitOutcome;
 use App\Models\VaccineCourseDose;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
             'vaccine_course_dose' => VaccineCourseDose::class,
             'patient_vaccination' => PatientVaccination::class,
             'patient_vaccine_package' => PatientVaccinePackage::class,
+            'purchase' => Purchase::class,
             'vaccination_visit_outcome' => VaccinationVisitOutcome::class,
         ]);
 

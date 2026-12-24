@@ -1,6 +1,7 @@
 import {
   AdminPanelSettingsOutlined,
   LocalShippingOutlined,
+  ShoppingCartOutlined,
   ManageAccountsOutlined,
   Science as FlaskConical,
   DashboardOutlined as Dashboard,
@@ -41,6 +42,12 @@ export const sidebarItems: ISidebarOption[] = [
     icon: Pill,
     path: getPath('medicines.index'),
     permission: 'view_medicine',
+  },
+  {
+    label: 'Purchases',
+    icon: ShoppingCartOutlined,
+    path: getPath('purchases.index'),
+    permission: 'view_stock',
   },
   {
     label: 'Vaccines',

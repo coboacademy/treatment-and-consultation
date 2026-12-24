@@ -7,9 +7,12 @@ use App\Enums\StockMovementType;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
 use App\Models\MedicineDispensing;
+use App\Models\Purchase;
+use App\Models\PurchaseLine;
 use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -22,6 +25,38 @@ class StockService
             $batch = $medicine->batches()->create($details);
 
             $this->move($batch, StockMovementType::Opening, (float) $details['quantity'], $user);
+        });
+    }
+
+    /** @param  array{supplier_id: int, received_date: string, invoice_number?: ?string, notes?: ?string, lines: list<array{medicine_id: int, packs: int, units_per_pack: float|string, cost_per_pack: float|string, expiry_date: string, batch_number?: ?string}>}  $details */
+    public function receivePurchase(array $details, User $user): Purchase
+    {
+        return DB::transaction(function () use ($details, $user) {
+            $lines = collect($details['lines'])->map(fn (array $line) => [
+                'batch' => Arr::only($line, ['medicine_id', 'expiry_date', 'batch_number']),
+                'purchase_line' => new PurchaseLine(Arr::only($line, ['packs', 'units_per_pack', 'cost_per_pack'])),
+            ]);
+
+            $purchase = new Purchase(Arr::except($details, 'lines'));
+            $purchase->total = round($lines->sum(fn (array $line) => $line['purchase_line']->total()), 2);
+            $purchase->createdBy()->associate($user);
+            $purchase->save();
+
+            $medicines = Medicine::findOrFail($lines->pluck('batch.medicine_id')->unique()->all())->keyBy('id');
+
+            foreach ($lines as ['batch' => $batchDetails, 'purchase_line' => $line]) {
+                $batch = $medicines[$batchDetails['medicine_id']]->batches()->create([
+                    ...Arr::except($batchDetails, 'medicine_id'),
+                    'unit_cost' => $line->unitCost(),
+                ]);
+
+                $line->batch()->associate($batch);
+                $purchase->lines()->save($line);
+
+                $this->move($batch, StockMovementType::Purchase, $line->quantity(), $user, $purchase);
+            }
+
+            return $purchase;
         });
     }
 

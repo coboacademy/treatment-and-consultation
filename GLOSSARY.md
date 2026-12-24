@@ -32,6 +32,10 @@ _Avoid_: Write-off, stock edit
 A company or person the clinic buys medicine from.
 _Avoid_: Vendor, provider
 
+**Purchase**:
+Medicine received from one **Supplier** on one date, recorded after it arrives. Each of its lines adds one **Batch** to stock.
+_Avoid_: Purchase order, delivery, receipt
+
 ### Billing
 
 **Charge**:

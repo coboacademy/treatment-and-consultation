@@ -55,6 +55,7 @@ export type Permission =
   | 'delete_medicine'
   | 'view_stock'
   | 'adjust_stock'
+  | 'receive_purchase'
   | 'view_supplier'
   | 'create_supplier'
   | 'update_supplier'

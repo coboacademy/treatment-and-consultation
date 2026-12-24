@@ -45,7 +45,10 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier): RedirectResponse
     {
-        $supplier->delete();
+        if (! $supplier->deleteIfUnused()) {
+            return redirect()->route('settings.suppliers.index')
+                ->with('error', 'This supplier has purchases and cannot be deleted.');
+        }
 
         return redirect()->route('settings.suppliers.index')
             ->with('success', 'Supplier deleted successfully');

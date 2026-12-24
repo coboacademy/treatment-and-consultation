@@ -9,7 +9,7 @@ import { useModal } from '@/components/ui/modal';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IMedicine, IPagination, IMedicineBatch } from '@/interfaces';
-import { getExpiryText, getStockLabel } from '@/utils/format';
+import { formatUnitCost, getExpiryText, getStockLabel } from '@/utils/format';
 import StockAdjustmentForm from './stock-adjustment';
 
 type Props = {
@@ -69,7 +69,7 @@ const BatchList = ({ medicine, batches }: Props) => {
       flex: 1,
       minWidth: 120,
       valueGetter: (_value, row) =>
-        row.unit_cost === null ? null : `$${row.unit_cost}`,
+        row.unit_cost === null ? null : formatUnitCost(row.unit_cost),
     },
     {
       field: 'remaining_quantity',

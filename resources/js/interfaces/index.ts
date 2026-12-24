@@ -19,6 +19,7 @@ export * from './patient-attachment';
 export * from './patient-billing';
 export * from './patient-vaccination';
 export * from './prescription';
+export * from './purchase';
 export * from './role';
 export * from './sidebar';
 export * from './supplier';
