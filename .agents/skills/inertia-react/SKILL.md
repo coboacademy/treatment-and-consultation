@@ -13,7 +13,7 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 | `components/ui/` | generic building blocks with no app knowledge: `modal/`, `toast/`, `table/` |
 | `components/common/` | shared app components: `search-bar.tsx`, `no-print.tsx`, `icons/` |
 | `components/forms/` | React Hook Form fields (see `forms` skill) |
-| `utils/` | `format.ts`, `helpers.ts`, `constants.ts` |
+| `utils/` | `format.ts`, `helpers.ts`, `constants.ts`, `server-errors.ts` |
 | `layouts/` | `app-layout.tsx`, `guest-layout.tsx` (all `auth/` pages), `sidebar.tsx` |
 | `pages/<module>/` | `index.tsx`, `show.tsx`; module-only parts in `partials/` |
 | `types/` | auth/shared Inertia props, `form.ts`, `permission.ts`, `.d.ts` declarations |
@@ -22,6 +22,7 @@ Upgrading v2 code, or an API seems missing? Read `references/v2-to-v3.md`.
 
 - `app.tsx` boots Inertia and assigns layouts; `theme.ts` owns the theme; `resources/css/app.css` owns global/keyframe/print CSS.
 - `Inertia::render('auth/verify-email')` must match the page path exactly.
+- A denied page visit shows `pages/errors/forbidden.tsx`, rendered from `bootstrap/app.php`; pages do not handle 403 themselves.
 - Code used by one module stays in that module's `partials/`; move it to a shared folder when a second module needs it.
 - File and folder names are kebab-case; naming and TSX file order are in `code-style`.
 

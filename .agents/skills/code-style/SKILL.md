@@ -85,7 +85,7 @@ One blank line between groups:
 4. Component as an arrow function: hooks, derived values, handlers, `columns` or other config, then `return`.
 5. `export default`.
 
-Keep exactly one blank line above and one below every component export, both `export default PatientForm;` and inline `export const PatientForm = ...`. When the export is the last line of the file, end with the final newline only, because Prettier removes a trailing blank line.
+Keep exactly one blank line above and one below every component export, both `export default PatientForm;` and inline `export const PatientForm = ...`. When the export is the last line of the file, end with the final newline only.
 
 ```tsx
 const PatientForm = ({ patient }: Props) => {

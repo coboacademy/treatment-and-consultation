@@ -72,7 +72,7 @@ const onSubmit = handleSubmit((data) => {
 Every field in `resources/js/components/forms/`:
 - Uses `useController`, not the `<Controller>` render prop.
 - Is generic over `FieldValues` (`<T extends FieldValues = FieldValues>`) so `control: Control<T>` and `name: Path<T>` stay type-safe; the shared prop shape is `FieldProps<T>` from `@/types/form`.
-- Accepts `control`, `name`, `rules` and `label`; omits `className` from extended HTML attributes because it is managed internally.
+- Accepts `control`, `name`, `rules` and `label`; omits from the MUI props what RHF controls, such as `value`, `defaultValue` and `error`.
 - Shows `*` on the label when `rules.required` is truthy, sets MUI `error` for invalid fields, shows `fieldState.error?.message` as helper text and uses the theme's focus styles.
 
 ## Adding a field type

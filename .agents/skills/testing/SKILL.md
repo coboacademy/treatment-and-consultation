@@ -55,7 +55,8 @@ public function test_name_is_validated(?string $name): void
 
 ## Rules
 - Use the factory when one exists (`User`, `Patient`, `Medicine`); otherwise `Model::create([...])` with the fewest fields, or add a factory when several tests need it. Create only what the assertion needs.
-- `User::factory()->admin()` passes every permission check. A plain `User::factory()` user has no role, so use it to test 403.
+- `User::factory()->admin()` passes every permission check. A plain `User::factory()` user has no role, so use it to test 403. For one role's access: `User::factory()->create()->assignRole('Nurse')`; the starting roles exist in every test database.
+- A new signed-in route needs a permission or an entry in `WITHOUT_PERMISSION` in `tests/Feature/RoutePermissionTest.php`.
 - `Queue::fake()`, `Mail::fake()`, `Storage::fake()`; `Http::preventStrayRequests()` with `Http::fake()`.
 - Freeze time with `$this->travelTo(...)` for date logic.
 - Assert behavior, not internals. Do not mock Eloquent. Never weaken or delete a test to make it pass.

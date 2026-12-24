@@ -20,6 +20,7 @@ php artisan migrate
 npm install
 npm run build
 ```
+There is no registration page. `php artisan db:seed` creates the development admin accounts and the starting settings data; see `database/seeders/DatabaseSeeder.php`. Never run it on a live database.
 
 ## Run
 ```bash
@@ -58,3 +59,5 @@ composer db:restore
 ## Docs
 - Agent rules and skill router: `AGENTS.md`
 - Skills: `.agents/skills/`
+- Clinic terms: `GLOSSARY.md`
+- Design decisions: `docs/adr/`

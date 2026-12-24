@@ -14,13 +14,14 @@ Route (middleware, binding) → Form Request (`authorize`, `rules`) → controll
 - Extra state changes get their own verb: `PATCH projects/{project}/status`. Never change state on GET.
 - Register only routes with a working controller method and page. No `edit` or `create` route when the form is a modal.
 - Named routes and route model binding; no queries in route files.
+- Permission on each route: `->can('update_unit')`; on `Route::resource`, one `->middlewareFor('update', 'can:update_medicine')` per action, as `medicines` does in `routes/web.php`.
 - A nested record must belong to its parent, or the route returns 404: start the method with `abort_unless($consultation->patient_id === $patient->id, 404)`, or use `scopeBindings()` when the parent has the matching relationship. Check ids in the body too: `Rule::exists('visits', 'id')->where('patient_id', $this->route('patient')->id)`. Test: `tests/Feature/PatientRecordOwnershipTest.php`.
 - Throttle login, password, export and mail endpoints.
 
 ## Controllers
 - Seven resource methods; anything else is a new controller or `__invoke`.
 - Return `Inertia\Response` for GET and `RedirectResponse` for writes. JSON only for real API or `useHttp` endpoints.
-- Extract to a class in `app/Services` when a write has several steps or two callers (see `app/Services/Vaccination/`). No repositories or services that only wrap Eloquent, no static utility classes for business logic.
+- Extract to a class in `app/Services` when a write has several steps or two callers (see `app/Services/BillingService.php`). No repositories or services that only wrap Eloquent, no static utility classes for business logic.
 
 ```php
 public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
@@ -35,7 +36,7 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 ## Validation and authorization
 - Write with `$request->validated()` or `safe()`, never `all()`.
 - Authorize in the Form Request: `return $this->user()->can('update', $this->route('project'));`. Without a request class: `Gate::authorize('delete', $project)`.
-- The project has no policies: routes check permissions with `->can('…')`, so existing requests omit `authorize()` unless a record needs an extra rule (`UpdateRoleRequest`).
+- The project has no policies: routes check permissions, so existing requests omit `authorize()` unless a record needs an extra rule (`UpdateRoleRequest`).
 - `auth` middleware is not authorization. Every bound model needs an ownership or role check.
 - Array rules, not pipe strings. `Rule::enum()`, `Rule::unique()->ignore($model)`; `sometimes` only for partial updates.
 - A foreign id from the client must be checked as accessible to the user, not only `exists`.
@@ -64,19 +65,25 @@ public function update(UpdateProjectRequest $request, Project $project): Redirec
 - Preserve existing data; consider locks on large tables.
 
 ## Writes and side effects
-- `DB::transaction()` for multi-write operations; `lockForUpdate()` for balances, stock and counters.
+- `DB::transaction()` for multi-write operations; `lockForUpdate()` for balances and counters. SQLite ignores `lockForUpdate()`, so do not rely on it alone: write the row first inside the transaction (`BillingService::lockInvoice()`), or use a conditional `update()` and check the affected rows (`BillingService::waiveCharge()`).
 - Queue mail, exports and slow HTTP. Jobs idempotent, dispatched `->afterCommit()` when inside a transaction.
 - HTTP client: always `timeout()`, and `throw()` or handle failure.
 - Database constraints guard invariants; validation alone does not.
 - No irreversible external calls inside a transaction: it may retry.
 - Uploads: validate type and size, use `store()` generated names, keep private files off the public disk.
 
+## Billing and dates
+- `app/Services/BillingService.php` owns every money rule. Controllers call it inside the same transaction as the clinical save; do not write charges, invoices or payments elsewhere.
+- A billable model uses the `Billable` trait and has an alias in the morph map in `AppServiceProvider`. Block price changes and deletes with `ensureNotInvoiced()`, and send `invoice_lock` to the page. Vaccine doses are the exception: `chargeDose()` and `moveDoseCharge()` handle them without the trait.
+- Invoices and payments are voided with a reason, never edited or deleted. Status and balance are calculated, not stored.
+- The app timezone is UTC. For a calendar date such as "today", use `now(config('app.clinic_timezone'))`.
+
 ## Spatie Laravel Permission
 - Permission names are snake_case `{action}_{resource}`: `view_patient`, `create_patient`, `update_patient`, `delete_patient`. Never dots, hyphens, spaces or camelCase.
-- Check permissions (`can()`, `->can('…')` on the route), not role names. Roles only group permissions.
+- Check permissions (`can()` in code, `can:` on the route), not role names. Roles only group permissions.
 - For now each user has one role: `role_id` in the user requests, saved with `syncRoles($role)`. The tables still allow several, so do not add a database limit; several roles may come later.
 - Use a Policy when ownership or context matters; it may call `$user->can('update_patient')`.
-- New permission: add a case to `App\Enums\Permission` and its `groups()`, mirror it in `resources/js/types/permission.ts`, run `php artisan db:seed --class=RoleSeeder`, then give it to roles in Settings > Roles. The seeder never changes existing roles.
+- New permission: add a case to `App\Enums\Permission` and its `groups()` (admin-only ones stay out of `groups()`), mirror it in `resources/js/types/permission.ts`, and add a migration that creates it for existing databases, like `database/migrations/2026_12_24_000009_add_void_billing_permission.php`. Then give it to roles in Settings > Roles; `RoleSeeder` never changes existing roles.
 - Admin passes every check through `Gate::before`; the role cannot be edited or deleted, and `User::isLastActiveAdmin()` protects the last one.
 - A page shared by several roles must filter its props in the controller. Hiding a tab or button in React is not enough.
 - `RoutePermissionTest` fails for a signed-in route without a permission. Modal content renders outside the Inertia page: pass it permission results as props.

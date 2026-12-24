@@ -1,7 +1,7 @@
 # Agent Guide: Laravel + Inertia React + MUI Clinic App
 
 ## Stack
-Clinic management app. Laravel 13.8 / PHP 8.4, Inertia 3 + React 19 + TypeScript strict, MUI 9.2 + MUI X DataGrid 9.10, React Hook Form 7.80, Spatie Permission 8, Ziggy 2, maatwebsite/excel, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Setup, run and check commands live in `doc/dev.md`.
+Clinic management app. Laravel 13 / PHP 8.4, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, maatwebsite/excel, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `doc/dev.md`.
 
 ## Precedence
 User request > explicit rules in this file (especially Never) > matched skill > nearest sibling files.
@@ -45,10 +45,12 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
 
+For billing, visits or vaccine courses, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
+
 ## Always / Never
 - Server owns data, validation, authorization and business rules; client checks are UX only.
 - Every write uses a Form Request with `validated()`/`safe()`, authorization, redirect and a feature test.
-- Every signed-in route calls `->can('…')`. Permission cases live in `App\Enums\Permission`, mirrored in `resources/js/types/permission.ts`; UI hides actions with `usePermissions()`; the server filters props per role.
+- Every signed-in route checks a permission: `->can('…')`, or `->middlewareFor('store', 'can:…')` on a resource. The few exceptions are listed in `RoutePermissionTest`. Permission cases live in `App\Enums\Permission`, mirrored in `resources/js/types/permission.ts`; UI hides actions with `usePermissions()`; the server filters props per role.
 - Use named routes through `route()`; never hardcode URLs or edit generated files.
 - Never add comments to code. Only PHPDoc types and tool directives (`@ts-expect-error`, `eslint-disable-next-line`) are allowed. ESLint and `NoCommentsTest` enforce this.
 - Never commit with `--no-verify`. Commit subjects start with a verb, have no tag and are at most 50 characters: `Add patient search`. Rules: `.agents/skills/committing/SKILL.md`.

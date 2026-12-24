@@ -14,7 +14,7 @@ class AgentDocsTest extends TestCase
         $missing = [];
 
         foreach ($this->docs() as $name => $content) {
-            preg_match_all('~(?<![\w/.-])(?:app|bootstrap|config|database|doc|resources|routes|tests|\.agents|\.githooks)/[\w./-]+~', $content, $matches);
+            preg_match_all('~(?<![\w/.-])(?:app|bootstrap|config|database|docs?|resources|routes|tests|\.agents|\.claude|\.githooks)/[\w./-]+~', $content, $matches);
 
             foreach (array_unique($matches[0]) as $path) {
                 if (! file_exists(self::ROOT.'/'.rtrim($path, '.'))) {

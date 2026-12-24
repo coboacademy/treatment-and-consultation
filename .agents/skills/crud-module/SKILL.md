@@ -32,11 +32,11 @@ Differ only where the module's data requires it, and say so in the report. Where
 ## Steps
 1. Migration, model, and a factory if tests or seeders use one. Add `HasFactory` only when the factory exists.
 2. `Store<Model>Request` and `Update<Model>Request`.
-3. Controller and named routes inside the `auth` group: `index`, `store`, `update`, `destroy`. Forms open in a modal, so no `create` or `edit` route.
+3. Permissions (`view_`, `create_`, `update_`, `delete_`), then the controller and named routes inside the `auth` group, each with its permission: `index`, `store`, `update`, `destroy`. Forms open in a modal, so no `create` or `edit` route.
 4. Feature test; run it.
 5. `I<Model>` and `I<Model>FormData` in `resources/js/interfaces/<model>.ts`, exported from `interfaces/index.ts`.
 6. `resources/js/pages/<module>/index.tsx`, then `partials/create-or-edit.tsx`.
-7. Sidebar link in `resources/js/config/navigation.ts`, following the existing entries.
+7. Sidebar link with its `permission` in `resources/js/config/navigation.ts`, following the existing entries.
 
 Skip steps the task does not need. For backend rules (authorization, queries, migrations) read the `laravel-backend` skill.
 
@@ -57,7 +57,7 @@ const openPatientForm = (patient?: IPatient) => {
 ```
 
 5. `handleDelete(model)` opens `openAlert` with `variant: 'danger'`, a title that names the record (`Delete ${getKhmerName(patient)}?`) and a verb + noun button (`Delete patient`); wording rules are in `.agents/skills/mui/references/dialogs.md`; `onConfirm` calls `router.delete(route(...))`.
-6. `columns: GridColDef<IPatient>[]`. `valueGetter` for text, `renderCell` for JSX, and `getActions: ({ row }) => [...]` with a stable `key` and a `label` that names the record.
+6. `columns: GridColDef<IPatient>[]`. `valueGetter` for text, `renderCell` for JSX, and `getActions: ({ row }) => [...]` with a stable `key` and a `label` that names the record. Wrap the "New" button and each edit or delete action in `can('…')` from `usePermissions()`, and end the actions with `.filter((action) => action !== false)`.
 7. Markup: `<Head>`, then the title row with `SearchBar` and the "New" button, then the `DataGrid` in a `flex: 1, minHeight: 0` box. `pageSizeOptions={[patients.per_page]}`, not a fixed number.
 
 ## Controller

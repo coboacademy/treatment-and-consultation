@@ -4,7 +4,7 @@ description: MUI v9 usage - imports, sx and styled, theme tokens, layout, page s
 ---
 # MUI 9
 
-Check `package.json` for installed versions (`@mui/material` 9.2, `@mui/x-data-grid` 9.10). A type error on a prop, or old MUI code? Read `references/removed-apis.md`: much v5-v7 syntax is gone. On v5, `Grid` still uses `item xs={12}`; never mix both Grid APIs.
+Check `package-lock.json` for the installed versions of `@mui/material` and `@mui/x-data-grid`. A type error on a prop, or old MUI code? Read `references/removed-apis.md`: much v5-v7 syntax is gone. On v5, `Grid` still uses `item xs={12}`; never mix both Grid APIs.
 
 ## Docs lookup
 - If the `mui-mcp_*` tools are available, call `mui-mcp_useMuiDocs` first (`muiPairing: material v9, muiX v9`), then `mui-mcp_fetchDocs` for specific pages; `mui-mcp_generateReactCode` for codegen.
@@ -34,6 +34,7 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 - Use MUI components and `@mui/icons-material`; palette, spacing and typography come from `theme.ts`. Put shared component defaults and overrides in the theme. Do not modify the theme unless the task requires it.
 - `Button` and `IconButton` are used directly from `@mui/material` with no wrapper components. Their look lives only in `theme.ts`: never set button colors, font size, padding or radius in `sx`.
 - Button variants: `contained` (solid), `outlined`, `subtle` (tinted fill) and `text`; sizes `small`, `medium`, `large`; theme colors. `color="secondary"` is gray: white text when `contained`, gray text and border when `outlined`.
+- Status labels and colors live in `resources/js/config/status-badges.ts` (`ORDER_STATUS`, `PAYMENT_STATUS`, ...). Add or reuse a status there; do not color a status chip in a page.
 - The app is light only: no color schemes, CSS variables or dark mode toggle. Do not add `applyStyles('dark')` or `theme.vars`.
 - Already handled by the theme, so do not repeat in `sx`: button padding and radius, no ripple, focus rings, `small` text fields, label above the field, outlined cards, DataGrid row height and stripes, Tabs look.
 - `CssBaseline` is mounted once in `app.tsx` and supplies the default font stack, including Siemreap for Khmer. Custom tokens: augment the theme types in `@mui/material/styles`.
