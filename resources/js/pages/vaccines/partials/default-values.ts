@@ -35,5 +35,6 @@ export const getDefaultVaccineValues = (
 ): IVaccineFormData => ({
   name: vaccine?.name ?? '',
   description: vaccine?.description ?? '',
+  price: vaccine?.price ?? null,
   age_rules: vaccine?.age_rules.map(getDefaultAgeRuleValues) ?? [],
 });

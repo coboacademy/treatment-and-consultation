@@ -8,12 +8,14 @@ import {
   DialogContent,
   FormHelperText,
   Grid,
+  InputAdornment,
   Stack,
   Typography,
 } from '@mui/material';
 import { useFieldArray, useForm, type Path } from 'react-hook-form';
 
 import Input from '@/components/forms/input';
+import NumberInput from '@/components/forms/number';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
@@ -112,6 +114,24 @@ const VaccineForm = ({ vaccine, units }: Props) => {
                 maxLength: {
                   value: 255,
                   message: 'Name must be at most 255 characters',
+                },
+              }}
+            />
+          </Grid>
+          <Grid size={12}>
+            <NumberInput
+              control={control}
+              name="price"
+              label="Price"
+              rules={{
+                required: 'This field is required',
+                min: { value: 0, message: 'Enter a price of 0 or more' },
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">$</InputAdornment>
+                  ),
                 },
               }}
             />

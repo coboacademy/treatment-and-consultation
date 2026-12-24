@@ -7,6 +7,9 @@ use App\Models\Consultation;
 use App\Models\MedicineDispensing;
 use App\Models\ParaClinicRequest;
 use App\Models\Patient;
+use App\Models\Vaccine;
+use App\Models\VaccineCourse;
+use App\Models\VaccineCourseDose;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -46,6 +49,54 @@ class BillingService
         $this->chargeFor($source)->delete();
     }
 
+    public function chargeDose(VaccineCourse $course, VaccineCourseDose $dose): void
+    {
+        $price = $course->vaccine()->lockForUpdate()->first()?->price;
+        $amount = $price === null ? null : round($price, 2);
+        $isFree = $amount !== null && $amount <= 0;
+
+        if ($isFree) {
+            return;
+        }
+
+        Charge::create([
+            'patient_id' => $course->patient_id,
+            'source_type' => $dose->getMorphClass(),
+            'source_id' => $dose->getKey(),
+            'description' => "{$course->name}, dose {$dose->number}",
+            'amount' => $amount,
+            'date' => $dose->administered,
+        ]);
+    }
+
+    public function moveDoseCharge(VaccineCourseDose $dose): void
+    {
+        $this->chargeFor($dose)->update(['date' => $dose->administered]);
+    }
+
+    public function fillMissingPrices(Vaccine $vaccine): void
+    {
+        if ($vaccine->price === null) {
+            return;
+        }
+
+        $courseIds = VaccineCourse::query()->select('id')->where('vaccine_id', $vaccine->id);
+        $doseIds = VaccineCourseDose::query()->select('id')->whereIn('course_id', $courseIds);
+        $charges = Charge::query()
+            ->whereNull('amount')
+            ->where('source_type', (new VaccineCourseDose)->getMorphClass())
+            ->whereIn('source_id', $doseIds);
+        $amount = round($vaccine->price, 2);
+
+        if ($amount <= 0) {
+            $charges->delete();
+
+            return;
+        }
+
+        $charges->update(['amount' => $amount]);
+    }
+
     /** @return array{not_invoiced_total: float, charges: list<array<string, mixed>>} */
     public function patientSummary(Patient $patient): array
     {
@@ -58,14 +109,14 @@ class BillingService
                 'visit_id' => $charge->visit_id,
                 'source' => $charge->source_type,
                 'description' => $charge->description,
-                'amount' => (float) $charge->amount,
+                'amount' => $charge->amount === null ? null : (float) $charge->amount,
                 'date' => $charge->date->toDateString(),
             ])->all(),
         ];
     }
 
     /** @return Builder<Charge> */
-    private function chargeFor(Consultation|MedicineDispensing|ParaClinicRequest $source): Builder
+    private function chargeFor(Consultation|MedicineDispensing|ParaClinicRequest|VaccineCourseDose $source): Builder
     {
         return Charge::query()
             ->where('source_type', $source->getMorphClass())

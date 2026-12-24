@@ -13,7 +13,7 @@ import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IPagination, IUnit, IVaccine } from '@/interfaces';
-import { formatCreatedDateTime } from '@/utils/format';
+import { formatCreatedDateTime, formatPrice } from '@/utils/format';
 import VaccineForm from './partials/create-or-edit';
 
 type Props = {
@@ -68,6 +68,14 @@ const VaccineList = ({ vaccines, search, units }: Props) => {
       headerName: 'Description',
       flex: 1,
       minWidth: 220,
+    },
+    {
+      field: 'price',
+      headerName: 'Price',
+      flex: 1,
+      minWidth: 120,
+      valueGetter: (_value, row) =>
+        row.price === null ? null : formatPrice(row.price),
     },
     {
       field: 'created_at',

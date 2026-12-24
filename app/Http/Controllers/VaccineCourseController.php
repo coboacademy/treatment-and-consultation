@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateVaccineCourseRequest;
 use App\Models\Patient;
 use App\Models\Vaccine;
 use App\Models\VaccineCourse;
+use App\Services\BillingService;
 use App\Services\Vaccination\VaccinationStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -55,11 +56,11 @@ class VaccineCourseController extends Controller
         return back()->with('success', 'Vaccination schedule added.');
     }
 
-    public function update(UpdateVaccineCourseRequest $request, Patient $patient, int $course): RedirectResponse
+    public function update(UpdateVaccineCourseRequest $request, Patient $patient, int $course, BillingService $billing): RedirectResponse
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($patient, $course, $data, $request) {
+        DB::transaction(function () use ($patient, $course, $data, $request, $billing) {
             $course = VaccineCourse::where('patient_id', $patient->id)->lockForUpdate()->findOrFail($course);
             $userId = $request->user()->id;
             $dose = $course->nextDose();
@@ -90,6 +91,10 @@ class VaccineCourseController extends Controller
             $dose->note = $data['note'] ?? null;
             $dose->recorded_by = $userId;
             $dose->save();
+
+            if ($data['action'] === 'record') {
+                $billing->chargeDose($course, $dose);
+            }
         });
 
         return back()->with('success', 'Vaccination schedule updated.');

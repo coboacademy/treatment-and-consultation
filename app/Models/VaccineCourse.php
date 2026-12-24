@@ -4,11 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['patient_id', 'vaccine_id', 'schedule_type', 'name', 'route', 'created_by'])]
 class VaccineCourse extends Model
 {
+    /** @return BelongsTo<Vaccine, $this> */
+    public function vaccine(): BelongsTo
+    {
+        return $this->belongsTo(Vaccine::class);
+    }
+
     public function doses(): HasMany
     {
         return $this->hasMany(VaccineCourseDose::class, 'course_id')->orderBy('number');

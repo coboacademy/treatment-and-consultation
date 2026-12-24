@@ -5,17 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateVaccineCourseDoseRequest;
 use App\Models\Patient;
 use App\Models\VaccineCourse;
+use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class VaccineCourseDoseController extends Controller
 {
-    public function update(UpdateVaccineCourseDoseRequest $request, Patient $patient, int $course, int $dose): RedirectResponse
+    public function update(UpdateVaccineCourseDoseRequest $request, Patient $patient, int $course, int $dose, BillingService $billing): RedirectResponse
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($patient, $course, $dose, $data, $request) {
+        DB::transaction(function () use ($patient, $course, $dose, $data, $request, $billing) {
             $course = VaccineCourse::where('patient_id', $patient->id)->lockForUpdate()->findOrFail($course);
             $dose = $course->doses()->findOrFail($dose);
 
@@ -41,6 +42,7 @@ class VaccineCourseDoseController extends Controller
                 $dose->corrected_by = $request->user()->id;
                 $dose->corrected_at = now();
                 $dose->save();
+                $billing->moveDoseCharge($dose);
             }
         });
 

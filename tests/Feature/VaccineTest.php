@@ -45,7 +45,7 @@ class VaccineTest extends TestCase
 
     public function test_list_is_filtered_by_search(): void
     {
-        Vaccine::create(['name' => 'Alpha']);
+        Vaccine::create(['name' => 'Alpha', 'price' => 12.5]);
         Vaccine::create(['name' => 'Beta']);
 
         $this->get(route('vaccines.index', ['search' => 'Alp']))
@@ -55,6 +55,7 @@ class VaccineTest extends TestCase
                 ->where('vaccines.per_page', 20)
                 ->has('vaccines.data', 1)
                 ->where('vaccines.data.0.name', 'Alpha')
+                ->where('vaccines.data.0.price', 12.5)
                 ->where('units', [['id' => $this->unit->id, 'name' => 'ml']]));
     }
 
@@ -63,6 +64,7 @@ class VaccineTest extends TestCase
         $this->post(route('vaccines.store'), [
             'name' => 'BCG',
             'description' => '',
+            'price' => 12.5,
             'age_rules' => [$this->ageRule()],
         ])
             ->assertRedirectToRoute('vaccines.index')
@@ -71,6 +73,7 @@ class VaccineTest extends TestCase
         $vaccine = Vaccine::sole();
 
         $this->assertSame($this->user->id, $vaccine->created_by);
+        $this->assertSame(12.5, $vaccine->price);
         $this->assertSame(0.5, $vaccine->ageRules()->sole()->dose_rules[0]['amount']);
     }
 
@@ -83,6 +86,7 @@ class VaccineTest extends TestCase
         $this->put(route('vaccines.update', $vaccine), [
             'name' => 'BCG 2',
             'description' => 'Updated',
+            'price' => 0,
             'age_rules' => [
                 $this->ageRule(['id' => $kept->id, 'min_age' => 1]),
                 $this->ageRule(['min_age' => 9]),

@@ -15,6 +15,7 @@ trait ValidatesVaccinePayload
         return [
             'name' => [...$nameRules],
             'description' => ['nullable', 'string', 'max:2000'],
+            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'age_rules' => ['required', 'array', 'min:1', 'max:20'],
             'age_rules.*.min_age' => ['required', 'integer', 'min:0', 'max:100000'],
             'age_rules.*.min_age_unit' => ['required', 'string', 'in:day,month,year'],

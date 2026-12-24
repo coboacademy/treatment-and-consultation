@@ -20,6 +20,7 @@ export interface IVaccine {
   id: number;
   name: string;
   description: string | null;
+  price: number | null;
   age_rules: IVaccineAgeRule[];
   created_by: number | null;
   created_at: string;
@@ -45,5 +46,6 @@ export interface IVaccineAgeRuleFormData {
 export interface IVaccineFormData {
   name: string;
   description: string;
+  price: number | null;
   age_rules: IVaccineAgeRuleFormData[];
 }

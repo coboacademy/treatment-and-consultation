@@ -6,6 +6,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vaccine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class VaccineValidationTest extends TestCase
@@ -26,6 +27,7 @@ class VaccineValidationTest extends TestCase
         return array_replace_recursive([
             'name' => 'BCG',
             'description' => 'Bacillus Calmette-Guerin',
+            'price' => 10,
             'age_rules' => [
                 [
                     'min_age' => 0,
@@ -49,6 +51,24 @@ class VaccineValidationTest extends TestCase
             ->post('/vaccines', $payload);
 
         $response->assertSessionHasErrors(['age_rules']);
+    }
+
+    public static function invalidPrices(): array
+    {
+        return ['missing' => [null], 'negative' => [-1], 'not a number' => ['free'], 'too large' => [100000000]];
+    }
+
+    #[DataProvider('invalidPrices')]
+    public function test_price_is_validated(mixed $price): void
+    {
+        $vaccine = Vaccine::create(['name' => 'Mine', 'price' => 5]);
+        $payload = [...$this->validPayload(), 'price' => $price];
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->post(route('vaccines.store'), $payload)->assertSessionHasErrors('price');
+        $this->put(route('vaccines.update', $vaccine), $payload)->assertSessionHasErrors('price');
+
+        $this->assertSame([5.0], Vaccine::pluck('price')->all());
     }
 
     public function test_store_rejects_duplicate_name(): void

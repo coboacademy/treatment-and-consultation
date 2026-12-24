@@ -6,6 +6,7 @@ use App\Http\Requests\StoreVaccineRequest;
 use App\Http\Requests\UpdateVaccineRequest;
 use App\Models\Unit;
 use App\Models\Vaccine;
+use App\Services\BillingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,11 +41,12 @@ class VaccineController extends Controller
             ->with('success', 'Vaccine created successfully');
     }
 
-    public function update(UpdateVaccineRequest $request, Vaccine $vaccine): RedirectResponse
+    public function update(UpdateVaccineRequest $request, Vaccine $vaccine, BillingService $billing): RedirectResponse
     {
-        DB::transaction(function () use ($request, $vaccine) {
+        DB::transaction(function () use ($request, $vaccine, $billing) {
             $vaccine->update($request->safe()->except('age_rules'));
             $vaccine->syncAgeRules($request->validated('age_rules'));
+            $billing->fillMissingPrices($vaccine);
         });
 
         return redirect()->route('vaccines.index')

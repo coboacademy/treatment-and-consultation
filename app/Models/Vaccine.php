@@ -9,9 +9,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
-#[Fillable(['name', 'description', 'created_by'])]
+#[Fillable(['name', 'description', 'price', 'created_by'])]
 class Vaccine extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'price' => 'float',
+        ];
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { ReceiptLong } from '@mui/icons-material';
 import {
   Button,
+  Chip,
   Stack,
   Table,
   TableBody,
@@ -24,6 +25,7 @@ const CHARGE_SOURCES: Record<ICharge['source'], string> = {
   consultation: 'Consultation',
   medicine_dispensing: 'Dispensing',
   para_clinic_request: 'Para clinic',
+  vaccine_course_dose: 'Vaccination',
 };
 
 const PatientBillingTab = ({ patientId }: Props) => {
@@ -70,7 +72,7 @@ const PatientBillingTab = ({ patientId }: Props) => {
           <Typography variant="body2">No charges to invoice</Typography>
           <Typography variant="caption">
             Charges appear here after a consultation with a fee, a dispensed
-            medicine or a para clinic request.
+            medicine, a para clinic request or an administered vaccine dose.
           </Typography>
         </Stack>
       ) : (
@@ -106,7 +108,11 @@ const PatientBillingTab = ({ patientId }: Props) => {
                     {charge.description}
                   </TableCell>
                   <TableCell align="right">
-                    {formatPrice(charge.amount)}
+                    {charge.amount === null ? (
+                      <Chip label="Price missing" color="warning" size="small" />
+                    ) : (
+                      formatPrice(charge.amount)
+                    )}
                   </TableCell>
                   {canViewVisits && (
                     <TableCell>
