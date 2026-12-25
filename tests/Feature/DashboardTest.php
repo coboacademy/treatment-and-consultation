@@ -144,6 +144,26 @@ class DashboardTest extends TestCase
         }
     }
 
+    public function test_chart_partial_load_skips_worklists(): void
+    {
+        $this->createPayment($this->createInvoice('INV-1', '2026-12-24', 50), 10, date: '2026-12-24');
+        $this->createVisit($this->patient, '2026-12-23 20:00:00');
+        $response = $this->get(route('dashboard', ['period' => '7']));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly(['period', 'visitTrend', 'dailyPayments'], fn (Assert $partial) => $partial
+                ->where('period', '7')->has('visitTrend', 7)->has('dailyPayments', 7)
+                ->where('visitTrend.6.opd', 1)->where('dailyPayments.6.total', 10)
+                ->missing('unpaidInvoices')->missing('summaries')));
+        DB::disableQueryLog();
+
+        $sql = implode("\n", array_column(DB::getQueryLog(), 'query'));
+        $this->assertStringNotContainsString('from "invoices"', $sql);
+        $this->assertStringNotContainsString('from "appointments"', $sql);
+    }
+
     public function test_patient_count_and_link_include_distinct_patients_with_visits_started_today(): void
     {
         $this->createVisit($this->patient, '2026-12-23 17:00:00', 'closed');
@@ -189,6 +209,34 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('page', 2)->has('unpaidInvoices', 1)
                 ->where('unpaidInvoices.0.number', 'INV-16')->where('summaries.unpaidInvoices.detail', 168));
+    }
+
+    public function test_panel_partial_load_clamps_the_active_page_and_restores_the_other_preview(): void
+    {
+        foreach (range(1, 16) as $number) {
+            $this->createInvoice("INV-$number", '2026-12-20', 10);
+            $this->createAppointment('2026-12-24', '09:00');
+        }
+
+        $response = $this->get(route('dashboard', ['section' => 'unpaidInvoices', 'page' => 99]));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->reloadOnly([
+                'expanded', 'page', 'appointments', 'unpaidInvoices',
+                'summaries.appointments', 'summaries.unpaidInvoices',
+            ], fn (Assert $partial) => $partial
+                ->where('expanded', 'unpaidInvoices')->where('page', 2)
+                ->has('unpaidInvoices', 1)->where('unpaidInvoices.0.number', 'INV-16')
+                ->has('appointments', 5)->where('summaries.appointments.count', 16)
+                ->where('summaries.unpaidInvoices.detail', 160)
+                ->missing('summaries.stockWarnings')->missing('visitTrend')));
+        DB::disableQueryLog();
+
+        $sql = implode("\n", array_column(DB::getQueryLog(), 'query'));
+        $this->assertStringNotContainsString('from "visits"', $sql);
+        $this->assertStringNotContainsString('from "medicines"', $sql);
     }
 
     public function test_appointments_are_todays_in_the_clinic_in_time_order_without_cancelled(): void

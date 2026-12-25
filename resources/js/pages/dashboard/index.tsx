@@ -66,11 +66,10 @@ const Dashboard = (props: DashboardData) => {
 
   visible.sort((a, b) => priority(a) - priority(b));
 
-  const filter = (changes: {
-    period?: string;
-    section?: SectionKey | null;
-    page?: number;
-  }) => {
+  const filter = (
+    changes: { period?: string; section?: SectionKey | null; page?: number },
+    only: string[],
+  ) => {
     const params = {
       period,
       section: expanded,
@@ -81,11 +80,26 @@ const Dashboard = (props: DashboardData) => {
       route('dashboard'),
       Object.fromEntries(Object.entries(params).filter(([, value]) => value)),
       {
+        only,
         preserveScroll: true,
         preserveState: true,
         replace: true,
       },
     );
+  };
+
+  const changePanelPage = (section: SectionKey, nextPage: number | null) => {
+    const nextSection = nextPage === null ? null : section;
+    const affectedSections = new Set([expanded, nextSection]);
+    const only = ['expanded', 'page'];
+
+    for (const key of affectedSections) {
+      if (key !== null) {
+        only.push(key, `summaries.${key}`);
+      }
+    }
+
+    filter({ section: nextSection, page: nextPage ?? 1 }, only);
   };
 
   return (
@@ -144,12 +158,7 @@ const Dashboard = (props: DashboardData) => {
                   section={section}
                   page={expanded === section.key ? page : null}
                   pageSize={pageSize}
-                  onPage={(next) =>
-                    filter({
-                      section: next ? section.key : null,
-                      page: next ?? 1,
-                    })
-                  }
+                  onPage={(next) => changePanelPage(section.key, next)}
                 />
               </Grid>
             ))}
@@ -173,7 +182,13 @@ const Dashboard = (props: DashboardData) => {
                 label="Chart period"
                 size="small"
                 value={period}
-                onChange={(event) => filter({ period: event.target.value })}
+                onChange={(event) =>
+                  filter({ period: event.target.value }, [
+                    'period',
+                    'visitTrend',
+                    'dailyPayments',
+                  ])
+                }
               >
                 {Object.entries(PERIODS).map(([value, label]) => (
                   <MenuItem key={value} value={value}>

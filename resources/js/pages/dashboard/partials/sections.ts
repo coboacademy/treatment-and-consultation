@@ -177,7 +177,7 @@ export const getDashboardSections = (data: DashboardData): Section[] => {
   for (const key of Object.keys(data.summaries) as SectionKey[]) {
     const summary = data.summaries[key];
 
-    if (!summary) {
+    if (!summary || data[key] === null) {
       continue;
     }
 

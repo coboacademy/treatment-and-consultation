@@ -51,50 +51,57 @@ class DashboardController extends Controller
             Permission::ViewAppointment, Permission::CreateVisit, Permission::ViewConsultation,
             Permission::ViewMedicationOrder, Permission::ViewSurveillance, Permission::ViewBilling,
         ]);
-        $sections = [
-            'appointments' => $canViewAppointments ? $this->todaysAppointments() : null,
-            'openVisits' => $showVisits ? $this->openVisits() : null,
-            'dosesDue' => $canViewDoses ? $this->dosesDue() : null,
-            'vaccinationDueAlerts' => $canViewVaccinations ? $this->vaccinationDueAlerts() : null,
-            'unpaidInvoices' => $canViewInvoices ? $billing->unpaidInvoices() : null,
-            'stockWarnings' => $canViewStock ? $this->stockWarnings() : null,
+        $sectionQueries = [
+            'appointments' => $canViewAppointments ? fn () => $this->todaysAppointments() : null,
+            'openVisits' => $showVisits ? fn () => $this->openVisits() : null,
+            'dosesDue' => $canViewDoses ? fn () => $this->dosesDue() : null,
+            'vaccinationDueAlerts' => $canViewVaccinations ? fn () => $this->vaccinationDueAlerts() : null,
+            'unpaidInvoices' => $canViewInvoices ? fn () => $billing->unpaidInvoices() : null,
+            'stockWarnings' => $canViewStock ? fn () => $this->stockWarnings() : null,
         ];
+        $requestedSection = $request->query('section');
 
-        $summaries = $this->summaries($sections);
-        $expanded = $request->query('section');
-        $page = 1;
-
-        if (! is_string($expanded) || empty($sections[$expanded])) {
-            $expanded = null;
+        if (! is_string($requestedSection) || ! isset($sectionQueries[$requestedSection])) {
+            $requestedSection = null;
         }
 
-        foreach ($sections as $key => $rows) {
-            if ($rows === null) {
+        $loadedRows = [];
+        $loadRows = function (string $key) use ($sectionQueries, &$loadedRows): array {
+            return $loadedRows[$key] ??= $sectionQueries[$key]();
+        };
+
+        $expanded = fn (): ?string => $requestedSection !== null && $loadRows($requestedSection) !== []
+            ? $requestedSection : null;
+        $page = fn (): int => $expanded() === null
+            ? 1
+            : min(max(1, $request->integer('page')), (int) ceil(count($loadRows($requestedSection)) / self::PAGE_SIZE));
+
+        $sections = [];
+        $summaries = [];
+
+        foreach ($sectionQueries as $key => $query) {
+            $sections[$key] = null;
+
+            if ($query === null) {
                 continue;
             }
 
-            if ($key === $expanded) {
-                $page = min(max(1, $request->integer('page')), (int) ceil(count($rows) / self::PAGE_SIZE));
-                $sections[$key] = array_slice($rows, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
-            } else {
-                $sections[$key] = array_slice($rows, 0, self::PREVIEW_SIZE);
-            }
+            $sections[$key] = function () use ($key, $loadRows, $requestedSection, $page): array {
+                $rows = $loadRows($key);
+
+                return $key === $requestedSection
+                    ? array_slice($rows, ($page() - 1) * self::PAGE_SIZE, self::PAGE_SIZE)
+                    : array_slice($rows, 0, self::PREVIEW_SIZE);
+            };
+
+            $summaries[$key] = fn () => $this->sectionSummary($key, $loadRows($key));
         }
 
-        $payments = null;
-        $paymentSummary = null;
-
-        if ($user->can(Permission::ViewFinancialSummary)) {
-            $payments = $billing->dailyPayments($firstDay->min($today->copy()->subDay()), $today);
-            $paymentSummary = [
-                'today' => $payments[count($payments) - 1]['total'],
-                'yesterday' => $payments[count($payments) - 2]['total'],
-            ];
-
-            if ($firstDay->isSameDay($today)) {
-                array_shift($payments);
-            }
-        }
+        $canViewPayments = $user->can(Permission::ViewFinancialSummary);
+        $paymentData = null;
+        $loadPayments = function () use ($billing, $firstDay, $today, &$paymentData): array {
+            return $paymentData ??= $this->paymentData($billing, $firstDay, $today);
+        };
 
         return Inertia::render('dashboard/index', [
             ...$sections,
@@ -106,39 +113,45 @@ class DashboardController extends Controller
             'today' => $today->toDateString(),
             'updatedAt' => $now->format('H:i:s'),
             'doctors' => $canViewPatients && $user->can(Permission::CreateAppointment)
-                ? User::query()->doctors()->orderBy('name')->get(['id', 'name']) : null,
-            'patientSummary' => $showVisits ? $this->patientSummary($now) : null,
-            'visitTrend' => $showVisits ? $this->visitTrend($firstDay, $now) : null,
-            'paymentSummary' => $paymentSummary,
-            'dailyPayments' => $payments,
+                ? fn () => User::query()->doctors()->orderBy('name')->get(['id', 'name']) : null,
+            'patientSummary' => $showVisits ? fn () => $this->patientSummary($now) : null,
+            'visitTrend' => $showVisits ? fn () => $this->visitTrend($firstDay, $now) : null,
+            'paymentSummary' => $canViewPayments ? fn () => $loadPayments()['summary'] : null,
+            'dailyPayments' => $canViewPayments ? fn () => $loadPayments()['days'] : null,
         ]);
     }
 
     /**
-     * @param  array<string, list<array<string, mixed>>|null>  $sections
-     * @return array<string, array{count: int, detail: int|float}>
+     * @param  list<array<string, mixed>>  $rows
+     * @return array{count: int, detail: int|float}
      */
-    private function summaries(array $sections): array
+    private function sectionSummary(string $key, array $rows): array
     {
-        $summaries = [];
+        $detail = match ($key) {
+            'appointments' => collect($rows)->whereStrict('status', AppointmentStatus::Scheduled->value)->count(),
+            'openVisits' => collect($rows)->where('type', 'OPD')->where('days_open', '>', 0)->count(),
+            'dosesDue', 'vaccinationDueAlerts' => collect($rows)->where('is_overdue', true)->count(),
+            'unpaidInvoices' => round(array_sum(array_column($rows, 'balance')), 2),
+            'stockWarnings' => count(array_filter($rows, fn ($row) => in_array(StockWarning::Expired, $row['stock_warnings'], true))),
+        };
 
-        foreach ($sections as $key => $rows) {
-            if ($rows === null) {
-                continue;
-            }
+        return ['count' => count($rows), 'detail' => $detail];
+    }
 
-            $detail = match ($key) {
-                'appointments' => collect($rows)->whereStrict('status', AppointmentStatus::Scheduled->value)->count(),
-                'openVisits' => collect($rows)->where('type', 'OPD')->where('days_open', '>', 0)->count(),
-                'dosesDue', 'vaccinationDueAlerts' => collect($rows)->where('is_overdue', true)->count(),
-                'unpaidInvoices' => round(array_sum(array_column($rows, 'balance')), 2),
-                'stockWarnings' => count(array_filter($rows, fn ($row) => in_array(StockWarning::Expired, $row['stock_warnings'], true))),
-            };
+    /** @return array{summary: array{today: float, yesterday: float}, days: list<array{date: string, total: float}>} */
+    private function paymentData(BillingService $billing, Carbon $firstDay, Carbon $today): array
+    {
+        $days = $billing->dailyPayments($firstDay->min($today->copy()->subDay()), $today);
+        $summary = [
+            'today' => $days[count($days) - 1]['total'],
+            'yesterday' => $days[count($days) - 2]['total'],
+        ];
 
-            $summaries[$key] = ['count' => count($rows), 'detail' => $detail];
+        if ($firstDay->isSameDay($today)) {
+            array_shift($days);
         }
 
-        return $summaries;
+        return ['summary' => $summary, 'days' => $days];
     }
 
     /** @return array{today: int, yesterday: int} */
