@@ -5,12 +5,9 @@ namespace Database\Seeders;
 use App\Models\DiagnosticTest;
 use App\Models\MedicationRoute;
 use App\Models\MedicineInstruction;
-use App\Models\Role;
 use App\Models\Unit;
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,25 +15,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-
-        $this->call(RoleSeeder::class);
-
-        $users = [
-            ['email' => 'test@example.com', 'name' => 'Test User'],
-            ['email' => 'longheng@gmail.com', 'name' => 'Longheng'],
-            ['email' => 'phandy@gmail.com', 'name' => 'Phandy'],
-        ];
-
-        foreach ($users as $attributes) {
-            $user = User::firstOrCreate(
-                ['email' => $attributes['email']],
-                ['name' => $attributes['name'], 'password' => 'password']
-            );
-
-            if ($user->wasRecentlyCreated) {
-                $user->assignRole(Role::ADMIN);
-            }
-        }
+        $this->call([RoleSeeder::class, DefaultAdminSeeder::class, GazetteerSeeder::class]);
 
         $routes = [
             ['name' => 'PO (Oral)'],
@@ -106,13 +85,6 @@ class DatabaseSeeder extends Seeder
                 ['name' => $diagnosticTest['name']],
                 $diagnosticTest + ['description' => null]
             );
-        }
-
-        foreach (DiagnosticTest::all() as $diagnosticTest) {
-            DB::table('para_clinic_request_tests')
-                ->where('test_name', $diagnosticTest->name)
-                ->whereNull('diagnostic_test_id')
-                ->update(['diagnostic_test_id' => $diagnosticTest->id]);
         }
 
         $units = [

@@ -35,7 +35,13 @@ Development data:
 php artisan db:seed
 ```
 
-There is no registration page. `php artisan db:seed` creates development admin accounts and starting settings data. See `database/seeders/DatabaseSeeder.php`. Development accounts use the password `password`; change them before using any shared or production database. Never run the seeder on a live database.
+There is no registration page. The full development seed runs `RoleSeeder`, creates one default admin if there is no active admin and loads medicine instructions, medication routes, units and diagnostic tests. Use the full seed only on development databases. To create just the account after migrating, run:
+
+```bash
+php artisan db:seed --class=DefaultAdminSeeder
+```
+
+The seeder prompts privately for the password for `admin@example.com`. Once an active admin exists, subsequent runs skip account creation.
 
 `DatabaseSeeder` does not call `MedicineSeeder` or `VaccineSeeder`. Run those explicitly only when you need sample medicine or vaccine data:
 
@@ -44,11 +50,7 @@ php artisan db:seed --class=MedicineSeeder
 php artisan db:seed --class=VaccineSeeder
 ```
 
-Patient addresses use the gazetteer. Put headerless `.xlsx` files with columns `type`, `code`, Khmer name and Latin name in `storage/app/gazetteer`, then run:
-
-```bash
-php artisan app:import-gazetteer
-```
+`php artisan db:seed` also imports the gazetteer for patient addresses from `storage/app/gazetteer`. The headerless `.xlsx` workbooks contain the type, code, Khmer name and Latin name.
 
 No registration route is enabled even though `app/Http/Controllers/Auth/RegisteredUserController.php` exists from the Breeze scaffold. Admins create users from Settings > Users.
 
@@ -95,7 +97,6 @@ If shared props change, update `resources/js/types/index.ts` and the declaration
 | `app/Services/` | Domain rules that span several writes: `BillingService`, `StockService`, `AppointmentService`, `PatientMedicalHistory`, `Vaccination/VaccinationStatusService`. |
 | `app/Traits/` | `Billable` links a billable record to its charge; `Autocompletable` exposes search columns and labels. |
 | `app/Helpers/` | Small helpers such as `GazetteerHelper`. Prefer model methods/services for domain logic. |
-| `app/Console/Commands/` | Artisan commands. Currently gazetteer import. |
 | `app/Imports/` | Spreadsheet import logic. |
 | `config/` | Laravel config. The clinic timezone lives in `config/app.php`. |
 | `database/migrations/` | Schema history. Never edit a deployed migration. |
@@ -142,7 +143,7 @@ The patient page is the hub. `resources/js/pages/patients/show.tsx` has sections
 | Purchases and suppliers | `PurchaseController`, `PurchaseVoidController`, `SupplierController`, `StockService` | `resources/js/pages/purchases/`, `resources/js/pages/suppliers/` |
 | Billing | `InvoiceController`, `PaymentController`, `ChargeWaiverController`, `InvoiceVoidController`, `PaymentVoidController`, `BillingService` | Patient Billing tab under `resources/js/pages/patients/partials/tabs/billing/` |
 | Settings | `UnitController`, `MedicationRouteController`, `MedicineInstructionController`, `DiagnosticTestController` | `resources/js/pages/units/`, `resources/js/pages/routes/`, `resources/js/pages/medicine-instructions/`, `resources/js/pages/diagnostic-tests/` |
-| Gazetteer and autocomplete | `GazetteerController`, `AutocompleteController`, `app/Console/Commands/ImportGazetteer.php`, `app/Imports/GazetteerImport.php` | `resources/js/components/forms/server-autocomplete.tsx` and address fields |
+| Gazetteer and autocomplete | `GazetteerController`, `AutocompleteController`, `database/seeders/GazetteerSeeder.php`, `app/Imports/GazetteerImport.php` | `resources/js/components/forms/server-autocomplete.tsx` and address fields |
 | Help and component demo | `HelpController`, inline route for `components/index` | `resources/js/pages/help/`, `resources/js/pages/components/` |
 
 ## 5. Everyday commands
@@ -205,7 +206,7 @@ Permission migrations are extra migrations on existing databases:
 
 Seeders and factories:
 
-- `database/seeders/DatabaseSeeder.php` is the main development seed. It calls `RoleSeeder` and creates dev users, routes, instructions, diagnostic tests and units.
+- `database/seeders/DatabaseSeeder.php` is the main development seed. It calls `RoleSeeder`, `DefaultAdminSeeder` and `GazetteerSeeder` and seeds medicine instructions, medication routes, units and diagnostic tests.
 - Keep seeders idempotent with `firstOrCreate` where rerunning is expected.
 - Factories exist for `User`, `Patient`, `Medicine` and `MedicineBatch` in `database/factories/`.
 - Use `User::factory()->admin()` for an all-permission test user, and plain `User::factory()` for a user with no role and no permissions.
@@ -391,7 +392,7 @@ Read `.agents/skills/inertia-react/SKILL.md` for the exact patient page steps an
 
 ### D. New Artisan command or import
 
-Commands live in `app/Console/Commands/`; parsers live in `app/Imports/`. Follow `ImportGazetteer.php` and `GazetteerImport.php`, use `--no-interaction`, and test the command in `tests/Feature/ImportGazetteerTest.php` style with temporary files or fakes. Update `docs/dev.md` if the command is part of setup or maintenance.
+Place spreadsheet parsers in `app/Imports/`. For an import that runs during setup, follow `database/seeders/GazetteerSeeder.php` and `app/Imports/GazetteerImport.php`. Test with temporary files or fakes as in `tests/Feature/GazetteerSeederTest.php`. Update `docs/dev.md` when the import is part of setup or maintenance.
 
 ## 11. Domain rules not to bypass
 

@@ -2,13 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
+use RuntimeException;
 use Tests\TestCase;
 
-class ImportGazetteerTest extends TestCase
+class GazetteerSeederTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -19,6 +21,7 @@ class ImportGazetteerTest extends TestCase
         $disk = Storage::fake('gazetteer');
         $disk->makeDirectory('app/gazetteer');
         $this->app->useStoragePath($disk->path(''));
+        User::factory()->admin()->create();
     }
 
     public function test_import_preserves_names_and_skips_existing_codes(): void
@@ -30,8 +33,8 @@ class ImportGazetteerTest extends TestCase
         $writer->addRow(Row::fromValues(['Province', 2, 'បាត់ដំបង', 'Battambang']));
         $writer->close();
 
-        $this->artisan('app:import-gazetteer')->assertSuccessful();
-        $this->artisan('app:import-gazetteer')->assertSuccessful();
+        $this->artisan('db:seed')->assertSuccessful();
+        $this->artisan('db:seed')->assertSuccessful();
 
         $this->assertDatabaseCount('gazetteers', 2);
         $this->assertDatabaseHas('gazetteers', [
@@ -51,9 +54,20 @@ class ImportGazetteerTest extends TestCase
         $writer->addRow(Row::fromValues(['Province', 3]));
         $writer->close();
 
-        $this->artisan('app:import-gazetteer')
-            ->expectsOutput('Failed: invalid.xlsx')
-            ->assertFailed();
+        $this->assertThrows(
+            fn () => $this->seed(),
+            RuntimeException::class,
+            'Unable to import gazetteer workbook invalid.xlsx. Invalid gazetteer data on row 2.',
+        );
+
+        $this->assertDatabaseCount('gazetteers', 0);
+    }
+
+    public function test_seeder_warns_when_no_workbooks_are_available(): void
+    {
+        $this->artisan('db:seed')
+            ->expectsOutputToContain('No gazetteer spreadsheets found')
+            ->assertSuccessful();
 
         $this->assertDatabaseCount('gazetteers', 0);
     }
