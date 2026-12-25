@@ -35,7 +35,7 @@ Development data:
 php artisan db:seed
 ```
 
-There is no registration page. The full development seed runs `RoleSeeder`, creates one default admin if there is no active admin and loads medicine instructions, medication routes, units and diagnostic tests. Use the full seed only on development databases. To create just the account after migrating, run:
+There is no registration page. The full development seed runs `RoleSeeder` and loads medicine instructions, medication routes, units and diagnostic tests before creating a default admin if there is no active admin. Use the full seed only on development databases. To create just the account after migrating, run:
 
 ```bash
 php artisan db:seed --class=DefaultAdminSeeder
@@ -206,7 +206,7 @@ Permission migrations are extra migrations on existing databases:
 
 Seeders and factories:
 
-- `database/seeders/DatabaseSeeder.php` is the main development seed. It calls `RoleSeeder`, `DefaultAdminSeeder` and `GazetteerSeeder` and seeds medicine instructions, medication routes, units and diagnostic tests.
+- `database/seeders/DatabaseSeeder.php` is the main development seed. It calls `RoleSeeder` and `GazetteerSeeder`, seeds medicine instructions, medication routes, units and diagnostic tests, then calls `DefaultAdminSeeder`.
 - Keep seeders idempotent with `firstOrCreate` where rerunning is expected.
 - Factories exist for `User`, `Patient`, `Medicine` and `MedicineBatch` in `database/factories/`.
 - Use `User::factory()->admin()` for an all-permission test user, and plain `User::factory()` for a user with no role and no permissions.

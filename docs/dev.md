@@ -20,7 +20,7 @@ php artisan migrate
 npm install
 npm run build
 ```
-There is no registration page. After migrating, run `php artisan db:seed` to seed roles and permissions, the default admin, medicine instructions, medication routes, units and diagnostic tests. To create only the default admin, run `php artisan db:seed --class=DefaultAdminSeeder`. If there is no active admin, the seeder creates `admin@example.com` and asks you to enter its password with input hidden. Use the full seed only on development databases.
+There is no registration page. After migrating, run `php artisan db:seed` to seed roles and permissions, medicine instructions, medication routes, units and diagnostic tests. If there is no active admin, the final step prompts for a password with input hidden and creates `admin@example.com`. To create only the default admin, run `php artisan db:seed --class=DefaultAdminSeeder`. Use the full seed only on development databases.
 
 `php artisan db:seed` also imports the gazetteer for patient addresses from the headerless `.xlsx` files in `storage/app/gazetteer`.
 

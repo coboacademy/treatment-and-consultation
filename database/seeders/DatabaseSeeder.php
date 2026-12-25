@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call([RoleSeeder::class, DefaultAdminSeeder::class, GazetteerSeeder::class]);
+        $this->call([RoleSeeder::class, GazetteerSeeder::class]);
 
         $routes = [
             ['name' => 'PO (Oral)'],
@@ -111,5 +111,7 @@ class DatabaseSeeder extends Seeder
         foreach ($units as $unit) {
             Unit::firstOrCreate(['name' => $unit['name']], $unit);
         }
+
+        $this->call(DefaultAdminSeeder::class);
     }
 }
