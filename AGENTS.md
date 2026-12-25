@@ -18,6 +18,7 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 | Components, theme, `sx`, layout recipes, DataGrid, dialogs, accessibility, MUI docs lookup | `.agents/skills/mui/SKILL.md` |
 | New or edited list page, or list/create/edit/delete module | `.agents/skills/crud-module/SKILL.md` + `laravel-backend` + `forms` + `testing` + `code-style` |
 | Writing, fixing or reviewing tests | `.agents/skills/testing/SKILL.md` |
+| Auditing codebase or feature performance | `.agents/skills/codebase-performance-audit/SKILL.md` |
 | Committing changes when the user explicitly asks | `.agents/skills/committing/SKILL.md` |
 | Choosing a confirmation dialog, its variant or wording | `.agents/skills/mui/references/dialogs.md` |
 
