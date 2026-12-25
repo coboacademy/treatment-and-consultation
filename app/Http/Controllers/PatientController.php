@@ -51,6 +51,7 @@ class PatientController extends Controller
             'visitedToday' => $visitedToday,
             'patients' => Patient::query()
                 ->latest()
+                ->orderByDesc('id')
                 ->when($visitedToday, fn ($query) => $query->withVisitStartedOn(now(config('app.clinic_timezone'))))
                 ->when($search, fn ($query) => $query->where(fn ($query) => $query
                     ->where('khmer_first_name', 'like', "%{$search}%")

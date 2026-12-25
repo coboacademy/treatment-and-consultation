@@ -284,3 +284,28 @@ Ran `vendor/bin/phpunit --do-not-cache-result tests/Feature/DashboardTest.php te
 - The report includes query plans for vaccination, stock, Appointments, and medicine doses. Populated timing comparisons for those sections remain open. The dashboard was measured with the indexes alone. The Visit-first rewrite was measured as a standalone query.
 - Manifest sizes represent generated files and a gzip calculation. HTTP compression, browser scheduling, caching, runtime parsing, chart responsiveness, and production connection management remain unverified. No production profiles or browser traces were collected.
 - Application code, configuration, and the clinic database were left untouched. Candidate indexes were tested only in temporary in-memory databases.
+
+# Patient list performance
+
+The patient list now looks up the day's Visits once per SQL statement and uses an index for newest-first paging. The changes preserve substring search across Khmer and English names and phone numbers, exact totals, 20 patients per page, and the permission and clinic-time window for Today's patients.
+
+## Query changes
+
+- **Today's patients. High impact, measured.** The correlated Visit lookup repeated its date-range search for each candidate patient. The shared scope now selects patient IDs from the existing `visits(created_at, patient_id)` index and uses those IDs to look up patients by primary key. Multiple Visits still produce one patient row, and the outer query still excludes soft-deleted patients. The dashboard's patient counts use the same scope. [Patient scope](app/Models/Patient.php#L100), [Visit index](database/migrations/2026_12_25_154201_add_dashboard_date_index_to_visits_table.php)
+- **Numbered pages. Medium impact, measured.** The page query now reads newest-first from `patients(created_at, id)` instead of sorting matching records in a temporary B-tree. Descending ID resolves ties between equal creation timestamps. Testing a candidate index led by `deleted_at` caused SQLite to scan undeleted patients for Today's patients, so the migration uses only the sort columns. [Patient list query](app/Http/Controllers/PatientController.php#L44), [Patient index](database/migrations/2026_12_25_154203_add_list_order_index_to_patients_table.php)
+
+## SQLite benchmark
+
+Median of seven warm samples on SQLite 3.46.1 with 50,000 synthetic patients and 250,000 closed Visits in memory. Each sample includes the exact count and the 20-row page query.
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| All patients, first page | 11.14 ms | 4.25 ms |
+| All patients, offset 25,000 | 85.68 ms | 11.57 ms |
+| Search matching 500 patients | 31.29 ms | 16.27 ms |
+| Today's patients, 200 matches | 3,787.47 ms | 0.45 ms |
+| Today's patients with search, 100 matches | 69.44 ms | 0.48 ms |
+
+To reproduce, seed five closed Visits per patient and mark every 25th patient as deleted. Use shared patient creation timestamps in 5,000-row batches. Give every patient whose ID ends in `01` the same English first name. Give every 250th patient starting with ID 1 two Visits in the clinic-day window and place all other Visits outside it. Time the count and page queries together on this fixture before and after the changes, and inspect each plan with `EXPLAIN QUERY PLAN`.
+
+The count and result sizes agreed for all workloads. The measurements exclude PHP, network, browser, disk I/O, and concurrent activity. Leading-wildcard search still scans candidate names and numbers, and numbered paging still requires an exact count and an offset. The new index uses disk space and is maintained on patient writes. The migration was exercised on PHPUnit's in-memory database. All 519 PHPUnit tests passed.

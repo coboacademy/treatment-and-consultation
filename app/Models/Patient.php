@@ -99,10 +99,12 @@ class Patient extends Model
 
     public function scopeWithVisitStartedOn(Builder $query, Carbon $until): void
     {
-        $query->whereHas('visits', fn ($visits) => $visits->whereBetween('created_at', [
-            $until->copy()->startOfDay()->setTimezone(config('app.timezone')),
-            $until->copy()->setTimezone(config('app.timezone')),
-        ]));
+        $query->whereIn('patients.id', Visit::query()
+            ->select('patient_id')
+            ->whereBetween('created_at', [
+                $until->copy()->startOfDay()->setTimezone(config('app.timezone')),
+                $until->copy()->setTimezone(config('app.timezone')),
+            ]));
     }
 
     public function visits(): HasMany

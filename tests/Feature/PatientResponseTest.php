@@ -14,6 +14,32 @@ class PatientResponseTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_patient_search_keeps_totals_and_stable_order_across_pages(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->travelTo(now()->startOfSecond());
+        $matching = Patient::factory()->count(21)->create(['first_name' => 'Testneedle']);
+        Patient::factory()->create(['first_name' => 'Testneedle'])->delete();
+        Patient::factory()->create(['first_name' => 'Unrelated']);
+
+        $this->get(route('patients.index', ['search' => 'needle']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('patients/index')
+                ->where('search', 'needle')
+                ->where('patients.total', 21)
+                ->where('patients.current_page', 1)
+                ->has('patients.data', 20)
+                ->where('patients.data.0.id', $matching->last()->id)
+                ->where('patients.data.19.id', $matching[1]->id));
+
+        $this->get(route('patients.index', ['search' => 'needle', 'page' => 2]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('patients.total', 21)
+                ->where('patients.current_page', 2)
+                ->has('patients.data', 1)
+                ->where('patients.data.0.id', $matching->first()->id));
+    }
+
     public function test_prescription_items_require_an_explicit_dose_on_create_and_update(): void
     {
         $user = User::factory()->admin()->create();
