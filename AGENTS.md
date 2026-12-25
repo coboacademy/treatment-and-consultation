@@ -1,7 +1,7 @@
 # Agent Guide: Laravel + Inertia React + MUI Clinic App
 
 ## Stack
-Clinic management app. Laravel 13 / PHP 8.5, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, openspout/openspout, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Setup, run and check commands live in `docs/dev.md`; read `docs/developer-guide.md` for the codebase tour, conventions and workflows.
+Clinic management app. Laravel 13 / PHP 8.5, Inertia 3 + React 19 + TypeScript strict, MUI 9 + MUI X DataGrid 9, React Hook Form 7, Spatie Permission 8, Ziggy 2, openspout/openspout, SQLite, npm, PHPUnit. No Pest, no static analyzer (PHPStan/Larastan), no Wayfinder. Exact versions are in `composer.lock` and `package-lock.json`. Read `docs/developer-guide.md` for setup, run and check commands, the codebase tour, conventions and workflows.
 
 ## Precedence
 User request > explicit rules in this file (especially Never) > matched skill > nearest sibling files.
@@ -46,7 +46,7 @@ Skills are plain files under `.agents/skills/`; the skill tool does not auto-loa
 ## Context defaults
 Default read set: `app/`, `database/`, `resources/`, `routes/`, `config/`, `composer.json`, `package.json`, related files in `tests/`, and matched skill files. Read `storage/` or `public/` only when the task involves files, uploads or served assets. Search large files (`routes/web.php`, migrations) instead of reading them whole. Avoid scanning `vendor/` and `node_modules/`.
 
-Human documentation lives in `docs/`: `docs/dev.md` is the setup, run and check reference, `docs/developer-guide.md` is the full onboarding guide and `docs/adr/` holds architecture decisions. For appointments, visits, vaccine courses, medicine stock or billing, read `GLOSSARY.md` and use its terms in names and UI text; past decisions are in `docs/adr/`. `PLAN.md` is an old design note, not a description of the current code.
+Human documentation lives in `docs/`; `docs/developer-guide.md` is the full onboarding guide covering setup, commands, architecture and conventions.
 
 ## Always / Never
 - Server owns data, validation, authorization and business rules; client checks are UX only.

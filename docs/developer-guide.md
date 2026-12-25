@@ -1,6 +1,6 @@
 # Developer Guide
 
-New here? Start with this guide, then read `AGENTS.md`, the matching files in `.agents/skills/`, `GLOSSARY.md` and the decisions in `docs/adr/`. This project is a single Laravel monolith with Inertia pages, not a separate API plus SPA.
+New here? Start with this guide, then read `AGENTS.md` and the matching files in `.agents/skills/`. This project is a single Laravel monolith with Inertia pages, not a separate API plus SPA.
 
 ## 1. First-time setup
 
@@ -121,7 +121,7 @@ If shared props change, update `resources/js/types/index.ts` and the declaration
 | `resources/views/app.blade.php` | Root Blade template for Inertia. |
 | `tests/Feature/` | HTTP feature tests, one file usually named after the module or rule. |
 | `tests/Unit/` | Guardrail tests including `NoCommentsTest` and `AgentDocsTest`. |
-| `docs/` | Human documentation: setup reference, developer guide and architecture decision records in `docs/adr/`. |
+| `docs/` | Human documentation: setup, commands, architecture and conventions. |
 | `.agents/skills/` | Detailed conventions for agents and humans; plain Markdown files. |
 | `.githooks/` | Commit message hook and any repository hooks. |
 
@@ -392,11 +392,11 @@ Read `.agents/skills/inertia-react/SKILL.md` for the exact patient page steps an
 
 ### D. New Artisan command or import
 
-Place spreadsheet parsers in `app/Imports/`. For an import that runs during setup, follow `database/seeders/GazetteerSeeder.php` and `app/Imports/GazetteerImport.php`. Test with temporary files or fakes as in `tests/Feature/GazetteerSeederTest.php`. Update `docs/dev.md` when the import is part of setup or maintenance.
+Place spreadsheet parsers in `app/Imports/`. For an import that runs during setup, follow `database/seeders/GazetteerSeeder.php` and `app/Imports/GazetteerImport.php`. Test with temporary files or fakes as in `tests/Feature/GazetteerSeederTest.php`. Update `docs/developer-guide.md` when the import is part of setup or maintenance.
 
 ## 11. Domain rules not to bypass
 
-Read `GLOSSARY.md` and `docs/adr/` before changing appointments, visits, vaccine courses, medicine stock or billing. Use glossary terms in names and UI text.
+Follow the domain rules below before changing appointments, visits, vaccine courses, medicine stock or billing.
 
 - Billing: `app/Services/BillingService.php` owns every money rule. Consultations, medicine dispensings, para clinic requests and vaccine doses create charges; controllers call the service inside the same transaction as the clinical save. Do not write charges, invoices, payments or discounts elsewhere. Invoices and payments are never edited or deleted, only voided with a reason. Status and balance are calculated, not stored. Services on an active invoice cannot change price or be deleted until the invoice is voided; send `invoice_lock` to the page and block changes server-side with `ensureNotInvoiced()`.
 - Stock: `app/Services/StockService.php` owns every stock change. Batches carry expiry dates; stock movements are permanent records and are never edited or deleted. `dispense()` takes from the batch that expires first and returns `false` when stock is too low. Stock warnings are calculated through `Medicine::withStockWarnings()`, `whereStockWarning()` and the `StockWarning` enum. Medicines with stock history cannot be deleted, change unit or lose their unit. Stock adjustment reasons live in `App\Enums\StockAdjustmentReason` and are mirrored in `resources/js/interfaces/medicine-batch.ts`. Show medicine labels with the `label` attribute, which includes name, strength and dosage form. A new table with `medicine_id` must be added to `Medicine::REFERENCING_TABLES`.
@@ -481,7 +481,7 @@ Based on the repository shape and git history, these areas take the most work. U
 | `bootstrap/app.php` | Middleware registration and exception rendering changes. |
 | `composer.json` / `package.json` | Only with approval for a new dependency or script change; lockfiles only when dependencies intentionally change. |
 | `tests/Feature/MedicineSettingsTest.php` | Adding another small settings CRUD module to the shared data provider. |
-| `docs/dev.md`, `docs/developer-guide.md` | Setup, commands, workflow or architecture guidance changes. |
+| `docs/developer-guide.md` | Setup, commands, workflow or architecture guidance changes. |
 
 ### Cold: rarely or never touch
 
@@ -499,8 +499,7 @@ Based on the repository shape and git history, these areas take the most work. U
 | `database/database.sqlite`, `database/backup.sql`, `storage/`, `public/build/`, `public/hot` | Local runtime/build data; do not edit or commit. Use `composer db:dump` / `composer db:restore` for deliberate snapshots. |
 | `vendor/`, `node_modules/` | Never edit or commit. Install through Composer/npm. |
 | `.env`, keys, tokens, IDE files (`.idea/`, `.vscode/`), `.phpunit.result.cache` | Local only; never commit secrets or local state. |
-| `PLAN.md` | Old design note, not a description of current code. Read `GLOSSARY.md` and `docs/adr/` instead. |
-| `start-server.bat`, `start-server-hidden.vbs`, `tailLogs.ps1` | Legacy local helper scripts; do not treat as the project run workflow. |
+| `start-server.bat`, `start-server-hidden.vbs` | Legacy local helper scripts; do not treat as the project run workflow. |
 
 ## 14. Finishing checklist
 
@@ -541,7 +540,6 @@ git config core.hooksPath .githooks
 ## 16. Further reading
 
 - `AGENTS.md`: project rules, skill router and workflow.
-- `docs/dev.md`: short setup, run and check reference.
 - `.agents/skills/code-style/SKILL.md`: detailed PHP/TS/React formatting and naming.
 - `.agents/skills/laravel-backend/SKILL.md`: routes, controllers, requests, models, migrations, authorization, caching, security and domain-specific backend rules.
 - `.agents/skills/inertia-react/SKILL.md`: pages, props, shared data, navigation, deferred props, layouts, flash and Ziggy.
@@ -550,7 +548,3 @@ git config core.hooksPath .githooks
 - `.agents/skills/crud-module/SKILL.md`: CRUD module checklist and patient consistency rules.
 - `.agents/skills/testing/SKILL.md`: PHPUnit patterns and guardrail tests.
 - `.agents/skills/committing/SKILL.md`: safe staging and commit message rules.
-- `GLOSSARY.md`: clinic terms to use in names and UI.
-- `docs/adr/0001-invoices-for-patient-billing.md`: why billing is patient-level with numbered invoices.
-- `docs/adr/0002-stock-in-batches-with-permanent-records.md`: why stock uses batches and permanent movements.
-- `PLAN.md`: historical design note only; do not rely on it for current behavior.
