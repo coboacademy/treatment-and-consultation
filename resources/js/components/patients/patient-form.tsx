@@ -18,6 +18,7 @@ import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
 import { useModal } from '@/components/ui/modal';
 import type { IGazetteer, IPatient, IPatientFormData } from '@/interfaces';
+import { KHMER_TEXT_PATTERN } from '@/utils/constants';
 import { getGazetteerInfo } from '@/utils/helpers';
 
 type Props = {
@@ -214,7 +215,7 @@ const PatientForm = ({ patient }: Props) => {
               rules={{
                 required: 'This field is required',
                 pattern: {
-                  value: /^[\u1780-\u17FF\s]+$/,
+                  value: KHMER_TEXT_PATTERN,
                   message: 'Only Khmer characters allowed',
                 },
               }}
@@ -229,7 +230,7 @@ const PatientForm = ({ patient }: Props) => {
               rules={{
                 required: 'This field is required',
                 pattern: {
-                  value: /^[\u1780-\u17FF\s]+$/,
+                  value: KHMER_TEXT_PATTERN,
                   message: 'Only Khmer characters allowed',
                 },
               }}

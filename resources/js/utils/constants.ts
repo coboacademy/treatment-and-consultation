@@ -1,5 +1,7 @@
 import type { IOption } from '@/interfaces';
 
+export const KHMER_TEXT_PATTERN = /^[\u1780-\u17FF\s]+$/;
+
 export const O2_OPTIONS: IOption<string>[] = [
   { value: 'ROOM_AIR', label: 'Room Air' },
   { value: 'NASAL_CANNULA', label: 'Nasal Cannula' },
