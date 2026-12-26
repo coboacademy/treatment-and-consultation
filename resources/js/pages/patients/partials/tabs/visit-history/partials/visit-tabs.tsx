@@ -240,7 +240,9 @@ const VisitTabs = ({ patient, visit }: Props) => {
         id="visit-tab-panel"
         aria-labelledby={`visit-${activeTab}-tab`}
         sx={{
-          p: { xs: 2, md: 3 },
+          py: { xs: 2, md: 3 },
+          pl: { xs: 2, md: 3 },
+          pr: 1.5,
           minWidth: 0,
           minHeight: 0,
           overflow: 'auto',

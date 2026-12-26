@@ -161,8 +161,6 @@ const PatientShow = ({ patient, latestWeight, activeAllergies }: Props) => {
               borderTopLeftRadius: 0,
               borderTopRightRadius: 0,
               overflow: 'auto',
-              scrollbarGutter:
-                activeSection === 'visit-history' ? 'auto' : 'stable',
             }}
           >
             {activeSection ? (
