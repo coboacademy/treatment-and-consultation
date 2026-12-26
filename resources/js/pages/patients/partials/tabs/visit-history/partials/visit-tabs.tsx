@@ -63,18 +63,6 @@ const VISIT_TABS: VisitTabDefinition[] = [
     icon: ConsultationIcon,
   },
   {
-    key: 'prescription',
-    permission: 'view_prescription',
-    label: 'Prescription',
-    icon: Assignment,
-  },
-  {
-    key: 'dispensing',
-    permission: 'view_dispensing',
-    label: 'Dispensing',
-    icon: LocalPharmacy,
-  },
-  {
     key: 'para-clinic',
     permission: 'view_para_clinic_request',
     label: 'Para Clinic',
@@ -85,6 +73,18 @@ const VISIT_TABS: VisitTabDefinition[] = [
     permission: 'view_attachment',
     label: 'Attachment',
     icon: AttachFile,
+  },
+  {
+    key: 'prescription',
+    permission: 'view_prescription',
+    label: 'Prescription',
+    icon: Assignment,
+  },
+  {
+    key: 'dispensing',
+    permission: 'view_dispensing',
+    label: 'Dispensing',
+    icon: LocalPharmacy,
   },
   {
     key: 'medication-orders',

@@ -127,7 +127,7 @@ If shared props change, update `resources/js/types/index.ts` and the declaration
 
 ## 4. Domain modules
 
-The patient page is the hub. `resources/js/pages/patients/show.tsx` has sections: Medical History, Visit History, Vaccination, Appointments and Billing. Visit History has tabs for Consultation, Prescription, Dispensing, Para Clinic, Attachment, Medication Orders, Medication Administration and Surveillance. Medication Orders, Medication Administration and Surveillance require an IPD visit.
+The patient page is the hub. `resources/js/pages/patients/show.tsx` has sections: Medical History, Visit History, Vaccination, Appointments and Billing. Visit History has tabs for Consultation, Para Clinic, Attachment, Prescription, Dispensing, Medication Orders, Medication Administration and Surveillance. Medication Orders, Medication Administration and Surveillance require an IPD visit.
 
 | Area | Backend highlights | Frontend highlights |
 |---|---|---|
