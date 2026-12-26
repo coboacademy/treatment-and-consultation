@@ -52,7 +52,6 @@ const getDefaultPatientValues = (patient?: IPatient): IPatientFormData => {
       phone_number: '',
       gender: 'male',
       allergy: '',
-      national_id: '',
     };
   }
 
@@ -83,7 +82,6 @@ const getDefaultPatientValues = (patient?: IPatient): IPatientFormData => {
     phone_number: patient.phone_number,
     gender: patient.gender,
     allergy: patient.allergy,
-    national_id: patient.national_id,
   };
 };
 
@@ -289,9 +287,6 @@ const PatientForm = ({ patient }: Props) => {
               options={BLOOD_GROUPS}
               clearable
             />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Input control={control} name="national_id" label="National ID" />
           </Grid>
           <Grid size={{ md: 12 }}>
             <Input control={control} name="allergy" label="Allergy" />

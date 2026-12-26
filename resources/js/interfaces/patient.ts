@@ -32,7 +32,6 @@ export interface IPatient {
   allergy: string | null;
   created_by: number | null;
   last_modifier: number | null;
-  national_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -52,5 +51,4 @@ export interface IPatientFormData {
   phone_number: string;
   gender: string;
   allergy: string | null;
-  national_id: string | null;
 }

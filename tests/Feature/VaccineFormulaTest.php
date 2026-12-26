@@ -25,13 +25,7 @@ class VaccineFormulaTest extends TestCase
 
     private function makePatient(string $dateOfBirth): Patient
     {
-        return Patient::create([
-            'khmer_first_name' => 'សុខ',
-            'khmer_last_name' => 'ចាន់',
-            'date_of_birth' => $dateOfBirth,
-            'phone_number' => '0123456789',
-            'gender' => 'male',
-        ]);
+        return Patient::factory()->create(['date_of_birth' => $dateOfBirth]);
     }
 
     private function addAgeRule(Vaccine $vaccine, array $minAge, ?array $maxAge, array $doseRules): void

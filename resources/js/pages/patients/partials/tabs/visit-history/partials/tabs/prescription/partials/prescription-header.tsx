@@ -28,7 +28,6 @@ const PrescriptionHeader = ({
     { label: 'Name', value: `${patient.last_name} ${patient.first_name}` },
     { label: 'Phone', value: formatPhoneNumber(patient.phone_number) },
     { label: 'Blood Group', value: patient.blood_group },
-    { label: 'National ID', value: patient.national_id },
     { label: 'Date', value: formatDob(prescribedAt ?? new Date()) },
     { label: 'Diagnosis', value: diagnoses.join(', ') },
   ];

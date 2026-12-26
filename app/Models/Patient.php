@@ -27,7 +27,6 @@ use Illuminate\Support\Facades\Auth;
     'allergy',
     'created_by',
     'last_modifier',
-    'national_id',
 ])]
 class Patient extends Model
 {

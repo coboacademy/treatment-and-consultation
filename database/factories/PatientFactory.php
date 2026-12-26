@@ -33,7 +33,6 @@ class PatientFactory extends Factory
             'phone_number' => fake()->unique()->numerify('0########'),
             'gender' => fake()->randomElement(['male', 'female']),
             'allergy' => fake()->optional()->randomElement(['Penicillin', 'Peanuts', 'Latex', 'Sulfa', null, null]),
-            'national_id' => fake()->optional()->numerify('##########'),
             'created_by' => User::inRandomOrder()->first()?->id,
         ];
     }
