@@ -56,8 +56,10 @@ const getAddress = (patient: IPatient) =>
     .join(', ');
 
 const getAllergies = (patient: IPatient, activeAllergies: string[]) =>
-  [patient.allergy, ...activeAllergies].filter(Boolean).join(' · ') ||
-  'No allergy recorded';
+  [patient.allergy, ...activeAllergies]
+    .map((allergy) => allergy?.trim())
+    .filter(Boolean)
+    .join(' · ');
 
 const PhoneNumberField = ({ phoneNumber }: PhoneNumberFieldProps) => {
   const [isPhoneCopied, setPhoneCopied] = useState(false);
@@ -181,12 +183,14 @@ const PatientDetails = ({
             </Stack>
           )}
         </Stack>
-        <Alert severity="warning">
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-            <Box component="span">Allergies:</Box>
-            <Box component="span">{allergies}</Box>
-          </Box>
-        </Alert>
+        {allergies && (
+          <Alert severity="warning">
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+              <Box component="span">Allergies:</Box>
+              <Box component="span">{allergies}</Box>
+            </Box>
+          </Alert>
+        )}
       </Stack>
     </Grid>
   );
