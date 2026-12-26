@@ -1,9 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import { PlayArrow, ViewSidebarOutlined } from '@mui/icons-material';
 import {
+  EventNoteOutlined,
+  PlayArrow,
+  ViewSidebarOutlined,
+} from '@mui/icons-material';
+import {
+  Avatar,
   Box,
   Button,
-  Divider,
   IconButton,
   Paper,
   Stack,
@@ -126,8 +130,9 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
           variant="contained"
           startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
           onClick={handleStartNewVisit}
-          disabled={!canStartVisit || isStartingVisit}
-          sx={{ mb: 1 }}
+          disabled={!canStartVisit}
+          loading={isStartingVisit}
+          sx={{ mb: 1.5, flexShrink: 0 }}
         >
           Start New Visit
         </Button>
@@ -144,46 +149,63 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
 
   if (!selectedVisit) {
     return (
-      <Paper
+      <Stack
         className="no-print"
-        variant="outlined"
         sx={{
-          px: 4,
-          py: 2.5,
-          display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'center',
+          minHeight: '100%',
+          px: 2,
+          py: { xs: 4, sm: 6 },
+          gap: 2,
+          textAlign: 'center',
         }}
       >
-        <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
-          No visits yet
-        </Typography>
+        <Avatar
+          variant="rounded"
+          sx={{
+            width: 56,
+            height: 56,
+            bgcolor: 'action.selected',
+            color: 'primary.main',
+          }}
+        >
+          <EventNoteOutlined />
+        </Avatar>
+        <Stack spacing={0.5}>
+          <Typography variant="h6" component="h2">
+            No visits yet
+          </Typography>
+          {canStartVisit && (
+            <Typography variant="body2" color="text.secondary">
+              Start an OPD visit to begin documenting care.
+            </Typography>
+          )}
+        </Stack>
         {canStartVisit && (
           <Button
             variant="contained"
-            size="small"
             startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
             onClick={handleStartNewVisit}
-            disabled={isStartingVisit}
+            loading={isStartingVisit}
           >
-            Start New Visit
+            Start First Visit
           </Button>
         )}
-      </Paper>
+      </Stack>
     );
   }
 
   return (
     <>
       <Paper
+        elevation={0}
         sx={{
           display: 'flex',
           height: '100%',
           minHeight: 320,
           overflow: 'hidden',
-          borderRadius: 3,
-          boxShadow: 'none',
-          bgcolor: 'background.paper',
+          borderRadius: 0,
         }}
       >
         <VisitHistoryPanel
@@ -203,7 +225,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
           <Box
             sx={{
               px: { xs: 1.5, md: 2.5 },
-              py: 1.5,
+              py: 1,
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -240,16 +262,6 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
                   <ViewSidebarOutlined sx={{ fontSize: 19 }} />
                 </IconButton>
               </Tooltip>
-              <Divider
-                orientation="vertical"
-                flexItem
-                sx={{
-                  display: {
-                    xs: 'block',
-                    md: isPanelOpen ? 'none' : 'block',
-                  },
-                }}
-              />
               <VisitSummary visit={selectedVisit} />
             </Stack>
             {canStartVisit && (
@@ -264,7 +276,7 @@ const VisitHistory = ({ patient, isPanelOpen, onPanelOpenChange }: Props) => {
                 size="small"
                 startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
                 onClick={handleStartNewVisit}
-                disabled={isStartingVisit}
+                loading={isStartingVisit}
               >
                 Start New Visit
               </Button>

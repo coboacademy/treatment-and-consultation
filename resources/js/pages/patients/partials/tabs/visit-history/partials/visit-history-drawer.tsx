@@ -1,5 +1,5 @@
-import { History } from '@mui/icons-material';
-import { Box, Divider, Drawer, Typography } from '@mui/material';
+import { Close, History } from '@mui/icons-material';
+import { Box, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
 type Props = {
@@ -16,8 +16,11 @@ const VisitHistoryDrawer = ({ isOpen, onClose, children }: Props) => (
     onClose={onClose}
     slotProps={{
       paper: {
+        'aria-labelledby': 'visit-history-drawer-title',
         sx: {
           width: 380,
+          maxWidth: '100%',
+          bgcolor: 'background.default',
         },
       },
     }}
@@ -27,16 +30,25 @@ const VisitHistoryDrawer = ({ isOpen, onClose, children }: Props) => (
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: 2,
+          justifyContent: 'space-between',
+          gap: 1,
+          px: 2,
+          py: 1,
+          borderBottom: 1,
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       >
-        <History />
-        <Typography variant="h6" sx={{ textAlign: 'center', py: 1 }}>
-          Visit History
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+          <History color="action" fontSize="small" />
+          <Typography id="visit-history-drawer-title" variant="subtitle1" component="h2">
+            Visit History
+          </Typography>
+        </Stack>
+        <IconButton aria-label="Close visit history" onClick={onClose}>
+          <Close fontSize="small" />
+        </IconButton>
       </Box>
-      <Divider />
       <Box
         sx={{
           display: 'flex',

@@ -4,12 +4,17 @@ import {
   Chip,
   List,
   ListItemButton,
+  Paper,
+  Stack,
   Typography,
 } from '@mui/material';
 
-import type { IVisit, IVisitWithMetaData } from '@/interfaces';
+import { VISIT_STATUS } from '@/config/status-badges';
 import { usePermissions } from '@/hooks/use-permissions';
+import type { IVisit, IVisitWithMetaData } from '@/interfaces';
 import { formatCreatedDateTime } from '@/utils/format';
+
+import VisitTypeChip from './visit-type-chip';
 
 type Props = {
   allVisits: IVisit[];
@@ -42,17 +47,11 @@ const VisitList = ({
   onClose,
 }: Props) => {
   const { can } = usePermissions();
+  const canUpdateVisit = can('update_visit');
 
   if (allVisits.length === 0) {
     return (
-      <Typography
-        sx={{
-          py: 4,
-          textAlign: 'center',
-          color: 'text.disabled',
-          fontSize: 14,
-        }}
-      >
+      <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
         No visits yet
       </Typography>
     );
@@ -60,10 +59,16 @@ const VisitList = ({
 
   return (
     <List
+      aria-label="Patient visits"
       disablePadding
       sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative',
         flex: 1,
+        gap: 1,
         minHeight: 0,
+        p: 0.5,
         overflowY: 'auto',
         overscrollBehaviorY: 'contain',
       }}
@@ -71,105 +76,86 @@ const VisitList = ({
       {allVisits.map((visit) => {
         const isSelected = selectedVisit?.id === visit.id;
         const isActive = visit.status === 'active';
+        const status = isActive ? VISIT_STATUS.active : VISIT_STATUS.closed;
 
         return (
-          <ListItemButton
+          <Paper
             key={visit.id}
+            component="li"
+            variant="outlined"
             ref={isSelected ? revealSelectedVisit : undefined}
-            onClick={() => onVisitSelect(visit.id)}
-            selected={isSelected}
             sx={{
-              mt: 1,
-              px: 1.5,
-              py: 1.25,
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 0.75,
-              borderRadius: 1,
-              border: 1,
+              flexShrink: 0,
               borderColor: isSelected ? 'primary.main' : 'divider',
-              borderLeftWidth: 3,
-              bgcolor: isSelected ? 'action.selected' : 'background.paper',
-              transition:
-                'background-color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out',
-              '&:hover': {
-                bgcolor: 'action.hover',
-                boxShadow: 1,
-              },
+              borderRadius: 2,
             }}
           >
-            <Box
+            <ListItemButton
+              component="button"
+              type="button"
+              aria-current={isSelected ? 'true' : undefined}
+              selected={isSelected}
+              onClick={() => onVisitSelect(visit.id)}
               sx={{
                 width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
+                textAlign: 'left',
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                borderRadius: 2,
+                px: 1.5,
+                py: 1.25,
+                gap: 0.75,
               }}
             >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  sx={{
-                    fontSize: 14,
-                    fontWeight: isSelected ? 600 : 500,
-                    color: isSelected ? 'text.primary' : 'text.secondary',
-                  }}
-                >
+              <Stack
+                component="span"
+                direction="row"
+                sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 0.75 }}
+              >
+                <Typography component="span" variant="subtitle2">
+                  {`Visit #${visit.id}`}
+                </Typography>
+                <Stack component="span" direction="row" sx={{ gap: 0.5 }}>
+                  <VisitTypeChip type={visit.type} />
+                  <Chip component="span" label={status.label} size="small" sx={status.sx} />
+                </Stack>
+              </Stack>
+
+              <Stack component="span" sx={{ gap: 0.25 }}>
+                <Typography component="span" variant="caption" color="text.secondary">
                   {`Started ${formatCreatedDateTime(visit.created_at)}`}
                 </Typography>
                 {!isActive && (
-                  <Typography
-                    sx={{
-                      mt: 0.25,
-                      fontSize: 12,
-                      color: 'text.secondary',
-                    }}
-                  >
+                  <Typography component="span" variant="caption" color="text.secondary">
                     {`Ended ${formatCreatedDateTime(visit.closed_at ?? visit.updated_at)}`}
                   </Typography>
                 )}
-              </Box>
-              <Chip
-                label={visit.type}
-                size="small"
-                color={visit.type === 'IPD' ? 'warning' : 'info'}
-                sx={{ fontWeight: 500 }}
-              />
-            </Box>
+              </Stack>
+            </ListItemButton>
 
-            {isActive && can('update_visit') && (
+            {isActive && canUpdateVisit && (
               <Box
                 sx={{
-                  width: '100%',
                   display: 'flex',
+                  flexWrap: 'wrap',
                   gap: 1,
+                  px: 1.5,
+                  py: 1,
+                  borderTop: 1,
+                  borderColor: 'divider',
                 }}
               >
                 {visit.type === 'OPD' && (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onAdmit(visit.id);
-                    }}
-                  >
+                  <Button size="small" variant="outlined" onClick={() => onAdmit(visit.id)}>
                     Admit
                   </Button>
                 )}
-                <Button
-                  size="small"
-                  color="warning"
-                  variant="outlined"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onClose(visit.id);
-                  }}
-                >
+                <Button size="small" color="warning" variant="outlined" onClick={() => onClose(visit.id)}>
                   Close
                 </Button>
               </Box>
             )}
-          </ListItemButton>
+          </Paper>
         );
       })}
     </List>

@@ -1,5 +1,5 @@
-import { ViewSidebarOutlined } from '@mui/icons-material';
-import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { History, ViewSidebarOutlined } from '@mui/icons-material';
+import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
 type Props = {
@@ -26,7 +26,7 @@ const VisitHistoryPanel = ({ isOpen, onCollapse, children }: Props) => (
       overflow: 'hidden',
       borderRight: isOpen ? 1 : 0,
       borderColor: 'divider',
-      bgcolor: 'background.paper',
+      bgcolor: 'background.default',
     }}
   >
     <Box
@@ -45,10 +45,15 @@ const VisitHistoryPanel = ({ isOpen, onCollapse, children }: Props) => (
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 1,
-          mb: 0.5,
+          mb: 1.5,
         }}
       >
-        <Typography sx={{ fontSize: 18, fontWeight: 650 }}>Visits</Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+          <History color="action" fontSize="small" />
+          <Typography variant="subtitle1" component="h2">
+            Visit History
+          </Typography>
+        </Stack>
         <Tooltip title="Collapse visit history">
           <IconButton
             aria-label="Collapse visit history"
