@@ -11,15 +11,17 @@ import {
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 
+import DateInput from '@/components/forms/date';
 import Input from '@/components/forms/input';
 import Select from '@/components/forms/select';
+import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import { setServerErrors } from '@/utils/server-errors';
 
 import {
   getHistoryLabel,
   getSectionFields,
-  SECTION_STATUSES,
+  HISTORY_SECTIONS,
   type HistoryFormData,
   type HistoryRecord,
   type Section,
@@ -32,14 +34,14 @@ type Props = {
   suggestions: string[];
 };
 
-const SEVERITIES = ['mild', 'moderate', 'severe', 'critical'];
-
-const SOURCES = ['external', 'reported', 'clinic'];
-
 const REQUIRED = { required: 'This field is required' };
 
 const getOptions = (values: readonly string[]) =>
   values.map((value) => ({ value, label: getHistoryLabel(value) }));
+
+const SEVERITY_OPTIONS = getOptions(['mild', 'moderate', 'severe', 'critical']);
+
+const SOURCE_OPTIONS = getOptions(['external', 'reported', 'clinic']);
 
 const getDefaultHistoryValues = (
   section: Section,
@@ -47,7 +49,7 @@ const getDefaultHistoryValues = (
 ): HistoryFormData => ({
   name: record?.name ?? '',
   date: record?.date ?? '',
-  status: record?.status ?? SECTION_STATUSES[section][0],
+  status: record?.status ?? HISTORY_SECTIONS[section].statuses[0],
   severity: record?.severity ?? '',
   clinician: record?.clinician ?? '',
   source: record?.source ?? 'external',
@@ -105,7 +107,12 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
   });
 
   return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      noValidate
+      sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+    >
       <DialogContent dividers>
         {errors.root?.message && (
           <Alert severity="error" sx={{ mb: 3 }}>
@@ -119,7 +126,6 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
               name="name"
               label={nameLabel}
               rules={REQUIRED}
-              variant="outlined"
               slotProps={{
                 htmlInput: { maxLength: 255, list: 'history-suggestions' },
               }}
@@ -131,24 +137,21 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
             </datalist>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Input
+            <DateInput
               control={control}
               name="date"
-              type="date"
-              variant="outlined"
               label={dateLabel}
+              valueFormat="YYYY-MM-DD"
               rules={requiresDate ? REQUIRED : undefined}
-              slotProps={{ inputLabel: { shrink: true } }}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Select
               control={control}
               name="status"
-              variant="outlined"
               label="Status"
               rules={REQUIRED}
-              options={getOptions(SECTION_STATUSES[section])}
+              options={getOptions(HISTORY_SECTIONS[section].statuses)}
             />
           </Grid>
           {hasSeverity && (
@@ -156,10 +159,9 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
               <Select
                 control={control}
                 name="severity"
-                variant="outlined"
                 clearable
                 label="Severity"
-                options={getOptions(SEVERITIES)}
+                options={SEVERITY_OPTIONS}
               />
             </Grid>
           )}
@@ -168,7 +170,6 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
               <Input
                 control={control}
                 name="clinician"
-                variant="outlined"
                 label={clinicianLabel}
                 slotProps={{ htmlInput: { maxLength: 255 } }}
               />
@@ -178,20 +179,16 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
             <Select
               control={control}
               name="source"
-              variant="outlined"
               label="Source"
               rules={REQUIRED}
-              options={getOptions(SOURCES)}
+              options={SOURCE_OPTIONS}
             />
           </Grid>
           <Grid size={12}>
-            <Input
+            <Textarea
               control={control}
               name="notes"
-              variant="outlined"
               label="Clinical Notes"
-              multiline
-              rows={4}
               slotProps={{ htmlInput: { maxLength: 5000 } }}
             />
           </Grid>
@@ -202,7 +199,7 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
           type="button"
           variant="outlined"
           color="secondary"
-          onClick={() => closeModal()}
+          onClick={closeModal}
         >
           Cancel
         </Button>
@@ -212,7 +209,7 @@ const HistoryDialog = ({ patientId, section, record, suggestions }: Props) => {
           variant="contained"
           startIcon={<Save sx={{ fontSize: 16 }} />}
         >
-          {section === 'conditions' ? 'Save Condition' : 'Save'}
+          {record ? 'Save' : 'Create'}
         </Button>
       </DialogActions>
     </Box>

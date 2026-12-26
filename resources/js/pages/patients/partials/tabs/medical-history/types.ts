@@ -1,35 +1,49 @@
-export const SECTION_STATUSES = {
-  conditions: ['active', 'resolved', 'recorded'],
-  surgeries: ['completed'],
-  allergies: ['active', 'resolved', 'recorded'],
-  medications: ['active', 'stopped', 'completed', 'recorded'],
-  vaccinations: ['recorded'],
-  family: ['recorded'],
-  social: ['recorded', 'active', 'stopped'],
+export const HISTORY_SECTIONS = {
+  conditions: {
+    label: 'Medical Conditions',
+    entryLabel: 'Condition',
+    nameLabel: 'Condition Name',
+    statuses: ['active', 'resolved', 'recorded'],
+  },
+  surgeries: {
+    label: 'Surgical History',
+    entryLabel: 'Surgery',
+    nameLabel: 'Procedure',
+    statuses: ['completed'],
+  },
+  allergies: {
+    label: 'Allergy History',
+    entryLabel: 'Allergy',
+    nameLabel: 'Allergen',
+    statuses: ['active', 'resolved', 'recorded'],
+  },
+  medications: {
+    label: 'Medication History',
+    entryLabel: 'Medication',
+    nameLabel: 'Medication and strength',
+    statuses: ['active', 'stopped', 'completed', 'recorded'],
+  },
+  vaccinations: {
+    label: 'Vaccination History',
+    entryLabel: 'Vaccination',
+    nameLabel: 'Vaccine and dose',
+    statuses: ['recorded'],
+  },
+  family: {
+    label: 'Family Medical History',
+    entryLabel: 'Family History',
+    nameLabel: 'Relative and condition',
+    statuses: ['recorded'],
+  },
+  social: {
+    label: 'Social History',
+    entryLabel: 'Social History',
+    nameLabel: 'Social factor or habit',
+    statuses: ['recorded', 'active', 'stopped'],
+  },
 } as const;
 
-export type Section = keyof typeof SECTION_STATUSES;
-
-export const SECTION_LABELS: Record<Section | 'overview', string> = {
-  overview: 'Overview',
-  conditions: 'Medical Conditions',
-  surgeries: 'Surgical History',
-  allergies: 'Allergy History',
-  medications: 'Medication History',
-  vaccinations: 'Vaccination History',
-  family: 'Family Medical History',
-  social: 'Social History',
-};
-
-export const FIELD_LABELS: Record<Section, string> = {
-  conditions: 'Condition Name',
-  surgeries: 'Procedure',
-  allergies: 'Allergen',
-  medications: 'Medication and strength',
-  vaccinations: 'Vaccine and dose',
-  family: 'Relative and condition',
-  social: 'Social factor or habit',
-};
+export type Section = keyof typeof HISTORY_SECTIONS;
 
 export const STATUS_LABELS: Record<string, string> = {
   active: 'Active',
@@ -50,26 +64,6 @@ export const STATUS_LABELS: Record<string, string> = {
   order: 'Medication Order',
   dispensing: 'Dispensing',
   vaccination: 'Vaccination',
-};
-
-export const ADD_LABELS: Record<Section, string> = {
-  conditions: 'Add Condition',
-  surgeries: 'Add Surgery',
-  allergies: 'Add Allergy',
-  medications: 'Add Medication',
-  vaccinations: 'Add Vaccination',
-  family: 'Add Family History',
-  social: 'Add Social History',
-};
-
-export const EDIT_LABELS: Record<Section, string> = {
-  conditions: 'Edit Condition',
-  surgeries: 'Edit Surgery',
-  allergies: 'Edit Allergy',
-  medications: 'Edit Medication',
-  vaccinations: 'Edit Vaccination',
-  family: 'Edit Family History',
-  social: 'Edit Social History',
 };
 
 export type HistoryRecord = {
@@ -104,7 +98,7 @@ export const getSectionFields = (section: Section) => {
   const isCondition = section === 'conditions';
 
   return {
-    nameLabel: FIELD_LABELS[section],
+    nameLabel: HISTORY_SECTIONS[section].nameLabel,
     dateLabel: isCondition ? 'Diagnosis Date' : 'Date',
     clinicianLabel: isCondition ? 'Diagnosed By' : 'Clinician',
     hasSeverity: isCondition || section === 'allergies',

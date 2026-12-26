@@ -1,21 +1,16 @@
 import {
-  HealthAndSafetyOutlined,
   MedicalServicesOutlined,
   MedicationOutlined,
   MonitorHeartOutlined,
   VaccinesOutlined,
   WarningAmberOutlined,
 } from '@mui/icons-material';
-import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 
 import { formatDate } from '@/utils/format';
 
-import {
-  getHistoryLabel,
-  SECTION_LABELS,
-  type HistoryRecord,
-  type Section,
-} from './types';
+import ClinicalAlerts from './partials/clinical-alerts';
+import { getHistoryLabel, type HistoryRecord, type Section } from './types';
 
 type Props = {
   records: HistoryRecord[];
@@ -34,9 +29,6 @@ const panel = {
 const secondary = { typography: 'body2', color: 'text.secondary' };
 
 const isActive = (record: HistoryRecord) => record.status === 'active';
-
-const isHighSeverity = (record: HistoryRecord) =>
-  record.severity === 'severe' || record.severity === 'critical';
 
 const getLatestDate = (records: HistoryRecord[]) => {
   const latest = records.reduce(
@@ -57,15 +49,6 @@ const Overview = ({ records, onManage }: Props) => {
   const surgeries = sectionRecords('surgeries');
   const activeConditions = conditions.filter(isActive);
   const currentMedications = medications.filter(isActive);
-  const alerts = records.filter((record) => {
-    const isAllergy = record.section === 'allergies';
-
-    if (isAllergy && record.source === 'profile') {
-      return true;
-    }
-
-    return isActive(record) && (isAllergy || isHighSeverity(record));
-  });
   const summary = [
     {
       label: 'Active Conditions',
@@ -183,50 +166,7 @@ const Overview = ({ records, onManage }: Props) => {
         ))}
       </Box>
       <Box component="section" sx={panel}>
-        <Stack direction="row" sx={{ gap: 1, alignItems: 'center', mb: 1.5 }}>
-          <HealthAndSafetyOutlined color="info" fontSize="small" />
-          <Typography component="h3" variant="subtitle1">
-            Important Clinical Alerts
-          </Typography>
-        </Stack>
-        {!alerts.length && (
-          <Typography sx={secondary}>No alerts recorded</Typography>
-        )}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-            gap: 1.5,
-          }}
-        >
-          {alerts.map((record) => {
-            const highSeverity = isHighSeverity(record);
-            const status =
-              record.source === 'profile' ? 'recorded' : record.status;
-
-            return (
-              <Alert
-                key={record.id}
-                role="note"
-                severity={highSeverity ? 'error' : 'warning'}
-              >
-                <Typography variant="subtitle2">{record.name}</Typography>
-                <Typography variant="body2">
-                  <Box component="span" sx={{ mr: 0.5 }}>
-                    {SECTION_LABELS[record.section]} ·
-                  </Box>
-                  {getHistoryLabel(status)}
-                  {record.severity &&
-                    ` · ${getHistoryLabel(record.severity)}`}
-                </Typography>
-                {record.notes && record.notes !== record.name && (
-                  <Typography variant="body2">{record.notes}</Typography>
-                )}
-              </Alert>
-            );
-          })}
-        </Box>
+        <ClinicalAlerts records={records} />
       </Box>
       <Box
         sx={{

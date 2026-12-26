@@ -15,7 +15,7 @@ import {
 import {
   getHistoryLabel,
   getSectionFields,
-  SECTION_LABELS,
+  HISTORY_SECTIONS,
   type HistoryRecord,
   type Section,
 } from '../types';
@@ -64,7 +64,7 @@ const HistoryTable = ({
     <TableContainer>
       <Table
         size="small"
-        aria-label={SECTION_LABELS[section]}
+        aria-label={HISTORY_SECTIONS[section].label}
         sx={{
           '& .MuiTableCell-root': {
             px: 2,

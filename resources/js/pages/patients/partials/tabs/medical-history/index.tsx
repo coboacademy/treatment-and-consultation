@@ -21,9 +21,7 @@ import Overview from './overview';
 import HistoryDetails from './partials/history-details';
 import HistoryTable from './partials/history-table';
 import {
-  ADD_LABELS,
-  EDIT_LABELS,
-  SECTION_LABELS,
+  HISTORY_SECTIONS,
   type HistoryRecord,
   type Section,
 } from './types';
@@ -62,13 +60,19 @@ const MedicalHistory = ({ patientId }: Props) => {
     });
   };
 
-  const openHistoryForm = (section: Section, record?: HistoryRecord) => {
+  const openHistoryForm = (record?: HistoryRecord) => {
+    if (activeTab === 'overview') {
+      return;
+    }
+
+    const { entryLabel } = HISTORY_SECTIONS[activeTab];
+
     openModal({
-      title: record ? EDIT_LABELS[section] : ADD_LABELS[section],
+      title: `${record ? 'Edit' : 'Add'} ${entryLabel}`,
       content: (
         <HistoryDialog
           patientId={patientId}
-          section={section}
+          section={activeTab}
           record={record}
           suggestions={[...new Set(sectionRecords.map(({ name }) => name))]}
         />
@@ -95,7 +99,7 @@ const MedicalHistory = ({ patientId }: Props) => {
             iconPosition="start"
             icon={<Icon sx={{ fontSize: 16 }} />}
             value={key}
-            label={SECTION_LABELS[key]}
+            label={key === 'overview' ? 'Overview' : HISTORY_SECTIONS[key].label}
           />
         ))}
       </Tabs>
@@ -120,7 +124,7 @@ const MedicalHistory = ({ patientId }: Props) => {
             >
               <Box>
                 <Typography component="h2" variant="h6">
-                  {SECTION_LABELS[activeTab]}
+                  {HISTORY_SECTIONS[activeTab].label}
                 </Typography>
                 {activeTab === 'conditions' && (
                   <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -132,9 +136,9 @@ const MedicalHistory = ({ patientId }: Props) => {
                 <Button
                   variant="contained"
                   startIcon={<Add sx={{ fontSize: 16 }} />}
-                  onClick={() => openHistoryForm(activeTab)}
+                  onClick={() => openHistoryForm()}
                 >
-                  {ADD_LABELS[activeTab]}
+                  {`Add ${HISTORY_SECTIONS[activeTab].entryLabel}`}
                 </Button>
               )}
             </Stack>
@@ -144,7 +148,7 @@ const MedicalHistory = ({ patientId }: Props) => {
               records={sectionRecords}
               canUpdate={can('update_medical_history')}
               onView={openHistoryDetails}
-              onEdit={(record) => openHistoryForm(activeTab, record)}
+              onEdit={openHistoryForm}
             />
           </>
         )}
