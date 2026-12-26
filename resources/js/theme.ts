@@ -513,7 +513,7 @@ const theme = createTheme({
     MuiCard: {
       defaultProps: { variant: 'outlined' },
       styleOverrides: {
-        root: { border: translucentBorder },
+        root: ({ theme }) => ({ border: `1px solid ${theme.palette.divider}` }),
       },
     },
 

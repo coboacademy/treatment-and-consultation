@@ -23,7 +23,7 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 3. Theme `components.MuiX` (`defaultProps`, `styleOverrides`, `variants`) for app-wide rules.
 4. `styled()` for a reused styled element.
 
-- Use theme tokens: `color: 'text.secondary'`, `bgcolor: 'background.paper'`, `borderColor: 'divider'` (`'border.translucent'` to match a card's outer border), `p: 2`, `borderRadius: 1`. No raw hex values or pixel spacing.
+- Use theme tokens: `color: 'text.secondary'`, `bgcolor: 'background.paper'`, `borderColor: 'divider'` (also used for card borders), `p: 2`, `borderRadius: 1`. No raw hex values or pixel spacing.
 - Style props go in `sx`: `<Stack sx={{ alignItems: 'center' }}>`, never `<Box mt={2}>`.
 - Responsive: `sx={{ p: { xs: 2, md: 3 } }}`, not `useMediaQuery`, unless the rendered tree differs.
 - Inner parts: `slotProps={{ htmlInput: { maxLength: 80 } }}`; swap with `slots`.
