@@ -325,7 +325,7 @@ Forms, modals and dialogs:
 
 - Data entry uses React Hook Form and shared fields from `resources/js/components/forms/`: `input`, `number`, `select`, `textarea`, `date`, `date-time`, `password`, `checkbox`, `checkbox-group`, `autocomplete`, `multi-autocomplete`, `server-autocomplete`. Never repeat `useController` + `TextField` in a page.
 - Every field has a default value: `''`, `false`, `null` or `[]`, never `undefined`. Use `getDefault<Model>Values(model?)` for create and edit.
-- Client rules cover required and format only; Laravel validates everything again. `date` shows and submits `DD-MM-YYYY`; pass `valueFormat="YYYY-MM-DD"` when the server expects `Y-m-d`, without changing the visible format.
+- Client rules cover required and format only; Laravel validates everything again. Display dates as `DD/MM/YYYY` and date-times as `DD/MM/YYYY HH:mm`. Pass `valueFormat` to the shared `date` and `date-time` fields when Laravel expects a different submission format, such as `YYYY-MM-DD`.
 - Use an `isProcessing` state, not RHF `isSubmitting`, because Inertia visits do not return a promise. Disable submit while processing.
 - Server errors for visible fields go through `setError`. Server errors for keys not present in the form go to `root` and show in an `Alert`; use `setServerErrors` from `resources/js/utils/server-errors.ts`.
 - Open forms with `openModal` and confirmations with `openAlert` from `useModal()`. `openModal` supplies the title and close button, so the form renders only its content and actions. Shared modal sets `preventClickAway: true`; modal width is `sm` for a few fields and `4xl` for a wide two-column form.

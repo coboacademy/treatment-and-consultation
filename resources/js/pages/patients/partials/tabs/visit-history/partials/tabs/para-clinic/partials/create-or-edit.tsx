@@ -29,6 +29,7 @@ import { setServerErrors } from '@/utils/server-errors';
 import DiagnosisField from './diagnosis-field';
 import { fetchParaClinicRequest } from './fetch-para-clinic-request';
 import InvoicedTests from './invoiced-tests';
+import { REQUEST_DATE_VALUE_FORMAT } from './request-date';
 
 type Props = {
   requestId?: number;
@@ -40,7 +41,7 @@ type Props = {
 const getDefaultParaClinicValues = (
   request?: IParaClinicRequest,
 ): IParaClinicRequestFormData => ({
-  request_date: request?.request_date ?? dayjs().format('DD-MM-YYYY HH:mm'),
+  request_date: request?.request_date ?? dayjs().format(REQUEST_DATE_VALUE_FORMAT),
   clinical_reason: request?.clinical_reason ?? '',
   provisional_diagnosis: request?.provisional_diagnosis ?? '',
   notes: request?.notes ?? '',
@@ -192,6 +193,7 @@ const ParaClinicForm = ({
             control={control}
             name="request_date"
             label="Request Date & Time"
+            valueFormat={REQUEST_DATE_VALUE_FORMAT}
             rules={{ required: 'Request date is required' }}
           />
           <DiagnosisField control={control} options={consultationDiagnoses} />

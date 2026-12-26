@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 
 import { VACCINATION_STATUS } from '@/config/status-badges';
-import { formatVaccinationDate } from '@/utils/format';
+import { formatDate } from '@/utils/format';
 
 import type { CourseDose, DoseAction, VaccineCourse } from './types';
 
@@ -168,11 +168,11 @@ const CourseSection = ({
                   Dose {dose.number}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  {formatVaccinationDate(dose.scheduled)}
+                  {formatDate(dose.scheduled)}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   {dose.administered
-                    ? formatVaccinationDate(dose.administered)
+                    ? formatDate(dose.administered)
                     : '–'}
                 </TableCell>
                 <TableCell>{renderStatus(dose.status)}</TableCell>

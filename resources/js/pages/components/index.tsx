@@ -16,6 +16,8 @@ import {
 } from '@mui/material';
 import { ExpandMore as ChevronDown, ChevronRight } from '@mui/icons-material';
 
+import { formatCreatedDateTime } from '@/utils/format';
+
 type FakeAdmin = {
   id: number;
   administration_no: number;
@@ -290,12 +292,7 @@ const OrderRow = ({ order }: { order: Order }) => {
                           component="td"
                           sx={{ p: 1, fontSize: 12, color: '#475569' }}
                         >
-                          {new Date(d.scheduled_at).toLocaleString('en-US', {
-                            month: 'short',
-                            day: '2-digit',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                          {formatCreatedDateTime(d.scheduled_at)}
                         </Box>
                         <Box component="td" sx={{ p: 1 }}>
                           <Box

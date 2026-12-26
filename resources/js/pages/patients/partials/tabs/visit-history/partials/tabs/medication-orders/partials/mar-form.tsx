@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import Autocomplete from '@/components/forms/autocomplete';
+import DateTimeField from '@/components/forms/date-time';
 import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import Textarea from '@/components/forms/textarea';
@@ -42,6 +43,8 @@ const INTERVAL_OPTIONS = [
   { value: 'PRN', label: 'PRN (as needed)' },
 ];
 
+const STARTS_AT_VALUE_FORMAT = 'YYYY-MM-DDTHH:mm';
+
 const getDefaultMedicationOrderValues = (
   order?: IMedicationOrder,
 ): IMedicationOrderFormData => ({
@@ -51,7 +54,7 @@ const getDefaultMedicationOrderValues = (
   unit: order?.unit ?? '',
   interval: order?.interval ?? '',
   duration: order?.duration ?? null,
-  starts_at: dayjs(order?.starts_at ?? undefined).format('YYYY-MM-DDTHH:mm'),
+  starts_at: dayjs(order?.starts_at ?? undefined).format(STARTS_AT_VALUE_FORMAT),
   notes: order?.notes ?? '',
 });
 
@@ -178,11 +181,11 @@ const MarForm = ({ patientId, visitId, medicines, routes, order }: Props) => {
             />
           </Grid>
           <Grid size={{ md: 6 }}>
-            <Input
+            <DateTimeField
               label="Starts At"
               control={control}
-              type="datetime-local"
               name="starts_at"
+              valueFormat={STARTS_AT_VALUE_FORMAT}
               rules={{ required: 'This field is required' }}
             />
           </Grid>

@@ -2,6 +2,8 @@ import type { ChipProps } from '@mui/material';
 import type { AlertDetail, AlertProps } from '@/components/ui/modal/alert';
 import type { IParaClinicRequest } from '@/interfaces';
 
+import { formatRequestDate } from './request-date';
+
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Pending',
   requested: 'Requested',
@@ -38,7 +40,7 @@ export const getPrimaryNextStatus = (status: string): string | null =>
 export const getRequestDetails = (
   request: IParaClinicRequest,
 ): AlertDetail[] => [
-  { label: 'Date', value: request.request_date || '—' },
+  { label: 'Date', value: formatRequestDate(request.request_date) },
   { label: 'Clinical reason', value: request.clinical_reason || '—' },
 ];
 

@@ -12,6 +12,8 @@ import {
   type ChipProps,
 } from '@mui/material';
 
+import { formatDate } from '@/utils/format';
+
 import {
   getHistoryLabel,
   getSectionFields,
@@ -111,7 +113,7 @@ const HistoryTable = ({
                 )}
               </TableCell>
               <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                {record.date || '—'}
+                {record.date ? formatDate(record.date) : '—'}
               </TableCell>
               <TableCell>{renderBadge(record.status)}</TableCell>
               {hasSeverity && (

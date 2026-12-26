@@ -96,7 +96,7 @@ const PaymentsChart = ({ days, period }: Props) => {
             variant="caption"
             sx={{ color: 'text.secondary' }}
           >
-            {formatDate(date).slice(0, 5)}
+            {formatDate(date)}
           </Typography>
         ))}
       </Stack>

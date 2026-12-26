@@ -17,6 +17,7 @@ import type { IParaClinicRequest } from '@/interfaces';
 import { formatPrice } from '@/utils/format';
 
 import { fetchParaClinicRequest } from './fetch-para-clinic-request';
+import { formatRequestDate } from './request-date';
 import {
   getPrimaryNextStatus,
   getStatusColor,
@@ -169,7 +170,7 @@ const ParaClinicView = ({ requestId, canUpdate }: Props) => {
 
         <Stack spacing={1}>
           {[
-            ['Request Date & Time', data.request_date],
+            ['Request Date & Time', formatRequestDate(data.request_date)],
             ['Diagnosis', data.provisional_diagnosis],
             ['Clinical Reason', data.clinical_reason],
             ['Notes', data.notes],

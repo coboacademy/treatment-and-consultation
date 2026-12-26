@@ -267,7 +267,7 @@ const VisitTrendChart = ({ days, period }: Props) => {
                 variant="caption"
                 sx={{ color: 'text.secondary' }}
               >
-                {formatDate(day.date).slice(0, 5)}
+                {formatDate(day.date)}
               </Typography>
             ),
         )}

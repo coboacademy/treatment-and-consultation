@@ -20,6 +20,7 @@ import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
 import type { IAppointment, IDoctor, IPagination } from '@/interfaces';
+import { DATE_DISPLAY_FORMAT } from '@/utils/format';
 
 type Props = {
   appointments: IPagination<IAppointment>;
@@ -154,7 +155,7 @@ const AppointmentList = ({
           </IconButton>
           <DatePicker
             value={date ? dayjs(date) : null}
-            format="DD/MM/YYYY"
+            format={DATE_DISPLAY_FORMAT}
             onAccept={(value) =>
               applyFilters({
                 date: value?.isValid() ? value.format('YYYY-MM-DD') : ALL_DATES,

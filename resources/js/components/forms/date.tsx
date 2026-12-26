@@ -5,6 +5,7 @@ import {
 import type { FieldValues } from 'react-hook-form';
 import type { FieldProps } from '@/types/form';
 import { useDateField } from '@/hooks/use-date-field';
+import { DATE_DISPLAY_FORMAT } from '@/utils/format';
 
 type Props<T extends FieldValues = FieldValues> = FieldProps<T> &
   Omit<
@@ -19,7 +20,7 @@ const DatePicker = <T extends FieldValues = FieldValues>({
   control,
   name,
   rules,
-  format = 'DD-MM-YYYY',
+  format = DATE_DISPLAY_FORMAT,
   valueFormat,
   disabled,
   onChange,

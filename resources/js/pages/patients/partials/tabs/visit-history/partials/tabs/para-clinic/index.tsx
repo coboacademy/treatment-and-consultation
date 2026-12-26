@@ -18,6 +18,7 @@ import { formatPrice } from '@/utils/format';
 import { renderInvoiceLock } from '../../render-invoice-lock';
 import { renderOptionalText } from '../../render-optional-text';
 import ParaClinicForm from './partials/create-or-edit';
+import { formatRequestDate } from './partials/request-date';
 import { getRequestDetails, getStatusConfirmation } from './partials/status';
 import StatusCell from './partials/status-cell';
 import ParaClinicView from './partials/view';
@@ -132,6 +133,7 @@ const ParaClinicTab = ({ patientId, selectedVisitId }: Props) => {
       headerName: 'Date',
       flex: 1,
       minWidth: 160,
+      valueFormatter: (value: string | null) => formatRequestDate(value),
     },
     {
       field: 'clinical_reason',

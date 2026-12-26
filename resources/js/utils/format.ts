@@ -2,20 +2,17 @@ import dayjs from 'dayjs';
 
 import type { IDecision } from '@/interfaces';
 
-export const formatDob = (date: string | Date) => {
-  return dayjs(date).format('DD/MM/YYYY');
-};
+export const DATE_DISPLAY_FORMAT = 'DD/MM/YYYY';
+export const DATE_TIME_DISPLAY_FORMAT = `${DATE_DISPLAY_FORMAT} HH:mm`;
 
 export const formatDate = (date: string | Date) => {
-  return dayjs(date).format('DD/MM/YYYY');
+  return dayjs(date).format(DATE_DISPLAY_FORMAT);
 };
 
-export const formatVaccinationDate = (date: string | Date) => {
-  return dayjs(date).format('DD-MM-YYYY');
-};
+export const formatDob = formatDate;
 
 export const formatCreatedDateTime = (date: string | Date) => {
-  return dayjs(date).format('DD/MM/YYYY HH:mm');
+  return dayjs(date).format(DATE_TIME_DISPLAY_FORMAT);
 };
 
 export const getVoidText = ({ by, at, reason }: IDecision) =>

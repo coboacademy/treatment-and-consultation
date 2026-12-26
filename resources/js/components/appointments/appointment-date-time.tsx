@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useController, type Control } from 'react-hook-form';
 
 import type { IAppointmentFormData } from '@/interfaces';
+import { formatDate } from '@/utils/format';
 
 type Props = {
   control: Control<IAppointmentFormData>;
@@ -24,7 +25,7 @@ const formatDateTime = (date: string, time: string) => {
     return 'No date selected';
   }
 
-  const formattedDate = dayjs(date).format('dddd, MMMM D, YYYY');
+  const formattedDate = formatDate(date);
 
   return time
     ? `${formattedDate} at ${parseTime(time).format('hh:mm A')}`

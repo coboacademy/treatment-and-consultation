@@ -257,6 +257,7 @@ const PatientForm = ({ patient }: Props) => {
               control={control}
               name="date_of_birth"
               label="Date of Birth"
+              valueFormat="DD-MM-YYYY"
               rules={{ required: 'This field is required' }}
             />
           </Grid>

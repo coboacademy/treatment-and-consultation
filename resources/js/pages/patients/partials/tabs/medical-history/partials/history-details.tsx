@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 
 import { useModal } from '@/components/ui/modal';
+import { formatDate } from '@/utils/format';
 
 import { getHistoryLabel, getSectionFields, type HistoryRecord } from '../types';
 
@@ -21,7 +22,7 @@ const HistoryDetails = ({ record }: Props) => {
   );
   const details = [
     { label: nameLabel, value: record.name, isWide: true },
-    { label: dateLabel, value: record.date },
+    { label: dateLabel, value: record.date && formatDate(record.date) },
     { label: 'Status', value: getHistoryLabel(record.status) },
     {
       label: 'Severity',
