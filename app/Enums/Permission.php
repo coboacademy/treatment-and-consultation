@@ -147,6 +147,7 @@ enum Permission: string
             'Units' => [self::ViewUnit, self::CreateUnit, self::UpdateUnit, self::DeleteUnit],
             'Medication routes' => [self::ViewMedicationRoute, self::CreateMedicationRoute, self::UpdateMedicationRoute, self::DeleteMedicationRoute],
             'Medicine instructions' => [self::ViewMedicineInstruction, self::CreateMedicineInstruction, self::UpdateMedicineInstruction, self::DeleteMedicineInstruction],
+            'Dosage forms' => [self::ViewDosageForm, self::CreateDosageForm, self::UpdateDosageForm, self::DeleteDosageForm],
             'Diagnostic tests' => [self::ViewDiagnosticTest, self::CreateDiagnosticTest, self::UpdateDiagnosticTest, self::DeleteDiagnosticTest],
         ];
     }
