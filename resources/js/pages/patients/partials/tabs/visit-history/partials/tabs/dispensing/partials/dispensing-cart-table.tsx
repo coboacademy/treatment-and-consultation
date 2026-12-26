@@ -29,10 +29,24 @@ const DispensingCartTable = ({ items, onRemove }: Props) => {
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell>Medicine</TableCell>
-            <TableCell>Quantity</TableCell>
-            <TableCell>Unit</TableCell>
-            <TableCell align="right">Actions</TableCell>
+            <TableCell sx={{ fontWeight: 600, bgcolor: 'action.hover' }}>
+              Medicine
+            </TableCell>
+            <TableCell
+              align="right"
+              sx={{ fontWeight: 600, bgcolor: 'action.hover' }}
+            >
+              Quantity
+            </TableCell>
+            <TableCell sx={{ fontWeight: 600, bgcolor: 'action.hover' }}>
+              Unit
+            </TableCell>
+            <TableCell
+              align="right"
+              sx={{ fontWeight: 600, bgcolor: 'action.hover' }}
+            >
+              Actions
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -51,7 +65,7 @@ const DispensingCartTable = ({ items, onRemove }: Props) => {
           {items.map((item) => (
             <TableRow key={item.medicine_id}>
               <TableCell>{item.name}</TableCell>
-              <TableCell>{item.quantity}</TableCell>
+              <TableCell align="right">{item.quantity}</TableCell>
               <TableCell>{item.unit_name ?? '—'}</TableCell>
               <TableCell align="right">
                 <IconButton

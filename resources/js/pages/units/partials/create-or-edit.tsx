@@ -5,20 +5,23 @@ import { Box, Button, DialogActions, DialogContent, Grid } from '@mui/material';
 import { useForm, type Path } from 'react-hook-form';
 
 import Input from '@/components/forms/input';
+import MultiAutocomplete from '@/components/forms/multi-autocomplete';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import type { IUnit, IUnitFormData } from '@/interfaces';
 
 type Props = {
   unit?: IUnit;
+  dosageForms: Array<{ id: number; name: string }>;
 };
 
 const getDefaultUnitValues = (unit?: IUnit): IUnitFormData => ({
   name: unit?.name ?? '',
   description: unit?.description ?? '',
+  dosage_form_ids: unit?.dosage_forms.map((dosageForm) => dosageForm.id) ?? [],
 });
 
-const UnitForm = ({ unit }: Props) => {
+const UnitForm = ({ unit, dosageForms }: Props) => {
   const { closeModal } = useModal();
   const [isProcessing, setIsProcessing] = useState(false);
   const { control, handleSubmit, setError } = useForm<IUnitFormData>({
@@ -70,10 +73,27 @@ const UnitForm = ({ unit }: Props) => {
               label="Description"
             />
           </Grid>
+          <Grid size={12}>
+            <MultiAutocomplete
+              control={control}
+              name="dosage_form_ids"
+              label="Related dosage forms (optional)"
+              options={dosageForms.map(({ id, name }) => ({
+                label: name,
+                value: id,
+              }))}
+              placeholder="Select dosage forms"
+            />
+          </Grid>
         </Grid>
       </DialogContent>
       <DialogActions>
-        <Button type="button" onClick={() => closeModal()} variant="outlined" color="secondary">
+        <Button
+          type="button"
+          onClick={() => closeModal()}
+          variant="outlined"
+          color="secondary"
+        >
           Cancel
         </Button>
         <Button

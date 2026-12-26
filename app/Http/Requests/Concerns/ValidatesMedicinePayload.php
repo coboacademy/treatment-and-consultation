@@ -21,7 +21,7 @@ trait ValidatesMedicinePayload
                     ->ignore($medicine),
             ],
             'strength' => ['nullable', 'string', 'max:255'],
-            'dosage_form' => ['required', 'string', 'max:255'],
+            'dosage_form' => ['required', 'string', 'max:255', 'exists:dosage_forms,name'],
             'unit_id' => ['required', 'integer', 'exists:units,id'],
             'unit_price' => ['required', 'numeric', 'min:0'],
             'low_stock_at' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999'],

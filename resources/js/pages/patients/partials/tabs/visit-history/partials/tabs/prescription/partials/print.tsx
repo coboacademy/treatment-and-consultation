@@ -40,34 +40,31 @@ const PrescriptionPrint = ({
 
         <div className="patient-info" style={{ marginTop: '1rem' }}>
           <PatientField
-            label="Khmer Name"
+            label="ឈ្មោះជាភាសាខ្មែរ"
             value={getKhmerName(patient)}
           />
           <PatientField
-            label="Full Name"
+            label="ឈ្មោះពេញ"
             value={`${patient.first_name} ${patient.last_name}`}
           />
           <PatientField
-            label="Age"
+            label="អាយុ"
             value={`${calculateAge(patient.date_of_birth)} years old`}
           />
           <PatientField
-            label="Gender"
+            label="ភេទ"
             value={patient.gender === 'male' ? 'Male' : 'Female'}
           />
           <PatientField
-            label="Phone"
+            label="លេខទូរស័ព្ទ"
             value={formatPhoneNumber(patient.phone_number)}
           />
+          <PatientField label="ក្រុមឈាម" value={patient.blood_group} />
           <PatientField
-            label="Blood Group"
-            value={patient.blood_group}
-          />
-          <PatientField
-            label="Date"
+            label="កាលបរិច្ឆេទ"
             value={formatDob(prescription.created_at)}
           />
-          <PatientField label="Diagnosis" value={diagnoses.join(', ')} />
+          <PatientField label="រោគវិនិច្ឆ័យ" value={diagnoses.join(', ')} />
         </div>
 
         <TableContainer sx={{ mt: 1 }}>
@@ -86,13 +83,13 @@ const PrescriptionPrint = ({
             <TableHead>
               <TableRow>
                 <TableCell width="5%" align="center">
-                  No.
+                  ល.រ
                 </TableCell>
-                <TableCell width="30%">Medicine Name</TableCell>
-                <TableCell width="10%">Quantity</TableCell>
-                <TableCell width="40%">Usage</TableCell>
+                <TableCell width="30%">ឈ្មោះថ្នាំ</TableCell>
+                <TableCell width="10%">បរិមាណ</TableCell>
+                <TableCell width="40%">របៀបប្រើប្រាស់</TableCell>
                 <TableCell width="10%" align="center">
-                  Days
+                  ចំនួនថ្ងៃ
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -101,7 +98,9 @@ const PrescriptionPrint = ({
                 <TableRow key={item.id}>
                   <TableCell align="center">{index + 1}</TableCell>
                   <TableCell>{item.medicine?.name}</TableCell>
-                  <TableCell>{item.quantity}</TableCell>
+                  <TableCell>
+                    {item.quantity} {item.unit?.name}
+                  </TableCell>
                   <TableCell>
                     <PrescriptionUsage
                       doses={item}

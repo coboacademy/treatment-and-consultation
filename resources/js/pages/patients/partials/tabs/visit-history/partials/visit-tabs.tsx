@@ -53,6 +53,7 @@ type Props = {
 type VisitTabContentProps = Props & {
   tab: VisitTab;
   prescription: IPrescription | null;
+  canViewPrescription: boolean;
 };
 
 const VISIT_TABS: VisitTabDefinition[] = [
@@ -114,6 +115,7 @@ const VisitTabContent = ({
   patient,
   visit,
   prescription,
+  canViewPrescription,
 }: VisitTabContentProps) => {
   switch (tab) {
     case 'consultation':
@@ -152,8 +154,17 @@ const VisitTabContent = ({
       );
     case 'dispensing':
       return (
-        <Deferred data={['dispensings', 'medicines']} fallback={<TabLoading />}>
-          <DispensingTab patientId={patient.id} visitId={visit.id} />
+        <Deferred
+          data={canViewPrescription
+            ? ['dispensings', 'medicines', 'prescription']
+            : ['dispensings', 'medicines']}
+          fallback={<TabLoading />}
+        >
+          <DispensingTab
+            patientId={patient.id}
+            visitId={visit.id}
+            prescription={prescription}
+          />
         </Deferred>
       );
     case 'para-clinic':
@@ -244,6 +255,7 @@ const VisitTabs = ({ patient, visit }: Props) => {
             patient={patient}
             visit={visit}
             prescription={prescription}
+            canViewPrescription={can('view_prescription')}
           />
         ) : (
           <Typography color="text.secondary">

@@ -29,12 +29,12 @@ const PrescriptionItemsTable = ({ items, isEditing, onEditItem }: Props) => {
         <TableHead>
           <TableRow>
             <TableCell width="5%" align="center">
-              No.
+              ល.រ
             </TableCell>
-            <TableCell width="30%">Medicine Name</TableCell>
-            <TableCell width="10%">Quantity</TableCell>
-            <TableCell width="40%">Usage</TableCell>
-            <TableCell width="10%">Days</TableCell>
+            <TableCell width="30%">ឈ្មោះថ្នាំ</TableCell>
+            <TableCell width="10%">បរិមាណ</TableCell>
+            <TableCell width="40%">របៀបប្រើប្រាស់</TableCell>
+            <TableCell width="10%">ចំនួនថ្ងៃ</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

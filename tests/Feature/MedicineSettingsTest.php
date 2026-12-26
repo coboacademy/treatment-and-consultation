@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DosageForm;
 use App\Models\MedicationRoute;
 use App\Models\MedicineInstruction;
 use App\Models\Unit;
@@ -21,6 +22,7 @@ class MedicineSettingsTest extends TestCase
             'units' => [Unit::class, 'settings.units', 'units/index', 'units', 'Unit'],
             'routes' => [MedicationRoute::class, 'routes', 'routes/index', 'medicationRoutes', 'Route'],
             'medicine instructions' => [MedicineInstruction::class, 'medicine-instructions', 'medicine-instructions/index', 'medicineInstructions', 'Medicine instruction'],
+            'dosage forms' => [DosageForm::class, 'dosage-forms', 'dosage-forms/index', 'dosageForms', 'Dosage form'],
         ];
     }
 
@@ -28,6 +30,7 @@ class MedicineSettingsTest extends TestCase
     public function test_list_is_filtered_by_search(string $model, string $routeName, string $page, string $prop): void
     {
         $this->actingAs(User::factory()->admin()->create());
+        $model::query()->delete();
         $model::create(['name' => 'Alpha']);
         $model::create(['name' => 'Beta']);
 
@@ -43,6 +46,7 @@ class MedicineSettingsTest extends TestCase
     public function test_changes_redirect_to_the_list_with_success_messages(string $model, string $routeName, string $page, string $prop, string $label): void
     {
         $this->actingAs(User::factory()->admin()->create());
+        $model::query()->delete();
 
         $this->post(route("{$routeName}.store"), ['name' => 'Alpha', 'description' => ''])
             ->assertRedirectToRoute("{$routeName}.index")
@@ -67,6 +71,7 @@ class MedicineSettingsTest extends TestCase
     public function test_name_is_required(string $model, string $routeName): void
     {
         $this->actingAs(User::factory()->admin()->create());
+        $model::query()->delete();
 
         $this->post(route("{$routeName}.store"), ['name' => ''])
             ->assertSessionHasErrors('name');

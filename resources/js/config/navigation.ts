@@ -96,6 +96,12 @@ export const sidebarItems: ISidebarOption[] = [
         permission: 'view_medicine_instruction',
       },
       {
+        label: 'Dosage Forms',
+        icon: FlaskConical,
+        path: getPath('dosage-forms.index'),
+        permission: 'view_dosage_form',
+      },
+      {
         label: 'Diagnostic Test',
         icon: FlaskConical,
         path: getPath('diagnostic-tests.index'),

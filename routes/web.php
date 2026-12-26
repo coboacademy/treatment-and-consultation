@@ -6,6 +6,7 @@ use App\Http\Controllers\ChargeWaiverController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosticTestController;
+use App\Http\Controllers\DosageFormController;
 use App\Http\Controllers\GazetteerController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\InvoiceController;
@@ -84,6 +85,14 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor('update', 'can:update_medicine_instruction')
         ->middlewareFor('destroy', 'can:delete_medicine_instruction')
         ->parameters(['medicine-instructions' => 'medicineInstruction']);
+
+    Route::resource('settings/dosage-forms', DosageFormController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->middlewareFor('index', 'can:view_dosage_form')
+        ->middlewareFor('store', 'can:create_dosage_form')
+        ->middlewareFor('update', 'can:update_dosage_form')
+        ->middlewareFor('destroy', 'can:delete_dosage_form')
+        ->parameters(['dosage-forms' => 'dosageForm']);
 
     Route::get('settings/roles', [RoleController::class, 'index'])->name('settings.roles.index')->can('manage_role');
     Route::post('settings/roles', [RoleController::class, 'store'])->name('settings.roles.store')->can('manage_role');

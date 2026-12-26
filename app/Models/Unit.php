@@ -4,10 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name', 'description'])]
 class Unit extends Model
 {
+    public function dosageForms(): BelongsToMany
+    {
+        return $this->belongsToMany(DosageForm::class);
+    }
+
     public function deleteIfNotInStock(): bool
     {
         return self::query()

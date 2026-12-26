@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Enums\StockWarning;
 use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Requests\UpdateMedicineRequest;
+use App\Models\DosageForm;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
 use App\Models\MedicineDispensing;
@@ -41,6 +42,7 @@ class MedicineController extends Controller
                 ->withQueryString()
                 ->through(fn (Medicine $medicine) => $medicine->append($canViewStock ? ['label', 'stock_warnings'] : 'label')),
             'units' => Unit::orderBy('name')->get(['id', 'name']),
+            'dosageForms' => DosageForm::orderBy('name')->get(['id', 'name']),
             'search' => $search,
             'warning' => $warning,
         ]);

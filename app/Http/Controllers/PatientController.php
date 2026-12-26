@@ -128,7 +128,7 @@ class PatientController extends Controller
             ] : []),
             ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing]) ? [
                 'medicines' => Inertia::defer(fn () => $this->getMedicines()),
-                'units' => Inertia::defer(fn () => Unit::orderBy('name')->get(['id', 'name'])),
+                'units' => Inertia::defer(fn () => Unit::with('dosageForms:id,name')->orderBy('name')->get(['id', 'name'])),
                 'medicineInstructions' => Inertia::defer(fn () => MedicineInstruction::orderBy('name')->get(['id', 'name'])),
             ] : []),
             ...($user->canAny([Permission::ViewMedicationOrder, Permission::ViewPrescription, Permission::ViewDispensing, Permission::ViewVaccination]) ? [
@@ -465,6 +465,7 @@ class PatientController extends Controller
             ->map(fn (Medicine $medicine) => [
                 'id' => $medicine->id,
                 'name' => $medicine->label,
+                'dosage_form' => $medicine->dosage_form,
                 'unit_id' => $medicine->unit_id,
                 'stock_quantity' => $medicine->stock_quantity,
                 'unit' => $medicine->unit ? ['id' => $medicine->unit->id, 'name' => $medicine->unit->name] : null,

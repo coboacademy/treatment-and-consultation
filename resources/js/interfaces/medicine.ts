@@ -53,6 +53,7 @@ export interface IMedicine {
 export interface IMedicineOption {
   id: number;
   name: string;
+  dosage_form?: string;
   unit_id?: number | null;
   stock_quantity?: number;
   unit?: Pick<IUnit, 'id' | 'name'> | null;

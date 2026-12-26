@@ -15,6 +15,7 @@ import type {
   IMedicineDispensing,
   IMedicineOption,
   IPagination,
+  IPrescription,
 } from '@/interfaces';
 import { formatCreatedDateTime, formatDate } from '@/utils/format';
 
@@ -24,6 +25,7 @@ import MedicineDispensingForm from './partials/medicine-dispensing-form';
 type Props = {
   patientId: number;
   visitId: number;
+  prescription: IPrescription | null;
 };
 
 const getQuantityLabel = ({ quantity, unit }: IMedicineDispensing) =>
@@ -36,7 +38,7 @@ const renderOptionalText = (value: string | null) =>
     </Typography>
   );
 
-const DispensingTab = ({ patientId, visitId }: Props) => {
+const DispensingTab = ({ patientId, visitId, prescription }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const { toast } = useToast();
@@ -54,6 +56,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
           patientId={patientId}
           visitId={visitId}
           medicines={medicines}
+          prescription={prescription}
         />
       ),
       config: { preventClickAway: true, maxWidth: 'xl' },

@@ -10,9 +10,9 @@ import {
 import { useForm, useWatch } from 'react-hook-form';
 
 import Autocomplete from '@/components/forms/autocomplete';
-import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import Select from '@/components/forms/select';
+import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import type {
   IMedicationRoute,
@@ -28,6 +28,11 @@ type Props = {
   medicines: IMedicineOption[];
   routes: Pick<IMedicationRoute, 'id' | 'name'>[];
   instructions: IOption<number>[];
+  units?: Array<{
+    id: number;
+    name: string;
+    dosage_forms?: Array<{ id: number; name: string }>;
+  }>;
   onSave: (item: IPrescriptionItemFormData) => void;
 };
 
@@ -37,6 +42,7 @@ type PrescriptionItemFormValues = Omit<
 > & {
   medicine: number | '';
   instruction: number | null;
+  unit_id: number | '';
 };
 
 const toNullableNumber = (value: unknown): number | null => {
@@ -63,6 +69,7 @@ const getDefaultPrescriptionItemValues = (
   ...item,
   medicine: item?.medicine?.id ?? '',
   instruction: item?.instruction?.value ?? null,
+  unit_id: item?.unit?.id ?? '',
 });
 
 const PrescriptionItemForm = ({
@@ -70,15 +77,38 @@ const PrescriptionItemForm = ({
   medicines,
   routes,
   instructions,
+  units,
   onSave,
 }: Props) => {
+  const availableUnits = units ?? [];
   const { closeModal } = useModal();
   const { control, handleSubmit, setValue, setError } =
     useForm<PrescriptionItemFormValues>({
       defaultValues: getDefaultPrescriptionItemValues(item),
     });
   const medicineId = useWatch({ control, name: 'medicine' });
+  const morning = useWatch({ control, name: 'morning' });
+  const afternoon = useWatch({ control, name: 'afternoon' });
+  const evening = useWatch({ control, name: 'evening' });
+  const night = useWatch({ control, name: 'night' });
+  const numberOfDay = useWatch({ control, name: 'numberOfDay' });
+  const unit_id = useWatch({ control, name: 'unit_id' });
+  const unit = availableUnits.find(({ id }) => id === Number(unit_id));
+  const dailyDose = [morning, afternoon, evening, night].reduce<number>(
+    (total, dose) => total + (toNullableNumber(dose) ?? 0),
+    0,
+  );
+  const calculatedQuantity = dailyDose * (toNullableNumber(numberOfDay) ?? 0);
   const selectedMedicine = medicines.find(({ id }) => id === medicineId);
+  const relatedUnits = availableUnits.filter((unit) =>
+    unit.dosage_forms?.some(
+      ({ name }) =>
+        name.toLowerCase() === selectedMedicine?.dosage_form?.toLowerCase(),
+    ),
+  );
+  const otherUnits = availableUnits.filter(
+    (unit) => !relatedUnits.some(({ id }) => id === unit.id),
+  );
 
   const onSubmit = handleSubmit((values) => {
     const medicine = medicines.find((option) => option.id === values.medicine);
@@ -102,9 +132,11 @@ const PrescriptionItemForm = ({
     onSave({
       ...values,
       medicine,
-      unit: medicine.unit ?? { id: 0, name: '' },
+      unit: availableUnits.find(({ id }) => id === Number(values.unit_id)) ??
+        medicine.unit ?? { id: 0, name: '' },
       instruction,
-      quantity: toNullableNumber(values.quantity),
+      notes: values.notes,
+      quantity: calculatedQuantity,
       morning: toNullableNumber(values.morning),
       afternoon: toNullableNumber(values.afternoon),
       evening: toNullableNumber(values.evening),
@@ -133,6 +165,27 @@ const PrescriptionItemForm = ({
             />
           </Grid>
           <Grid size={{ md: 6 }}>
+            <Autocomplete
+              control={control}
+              name="unit_id"
+              label="Unit"
+              groupBy={(option) => String(option.group ?? '')}
+              placeholder="Search units"
+              options={[
+                ...relatedUnits.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                  group: 'Suggested for this dosage form',
+                })),
+                ...otherUnits.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                  group: 'Other units',
+                })),
+              ]}
+            />
+          </Grid>
+          <Grid size={{ md: 6 }}>
             <Select
               control={control}
               name="route_id"
@@ -144,50 +197,37 @@ const PrescriptionItemForm = ({
               rules={{ required: 'Route is required' }}
             />
           </Grid>
-          <Grid size={{ md: 6 }}>
-            <NumberInput
-              control={control}
-              name="quantity"
-              label="Quantity"
-              rules={{
-                required: 'Quantity is required',
-                min: {
-                  value: 1,
-                  message: 'Min 1',
-                },
-              }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-              Unit
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {selectedMedicine?.unit?.name || '—'}
-            </Typography>
-          </Grid>
           {DOSE_SLOTS.map(({ name, label }) => (
             <Grid key={name} size={{ md: 6 }}>
-              <NumberInput control={control} name={name} label={label} />
+              <NumberInput
+                control={control}
+                name={name}
+                label={`${label} dose`}
+              />
             </Grid>
           ))}
           <Grid size={{ md: 6 }}>
             <NumberInput
               control={control}
               name="numberOfDay"
-              label="Number of Days"
+              label="Duration in days"
             />
+          </Grid>
+          <Grid size={{ md: 6 }} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography>Total Quantity:</Typography>
+            <Typography sx={{ fontWeight: "bold" }}>{calculatedQuantity} {unit?.name}</Typography>
           </Grid>
           <Grid size={{ md: 6 }}>
             <Autocomplete
               control={control}
               name="instruction"
               label="Instruction"
+              placeholder="Search instructions"
               options={instructions}
             />
           </Grid>
           <Grid size={{ md: 12 }}>
-            <Input control={control} name="notes" label="Notes" />
+            <Textarea control={control} name="notes" label="Notes" />
           </Grid>
         </Grid>
       </DialogContent>

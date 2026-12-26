@@ -41,11 +41,17 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
     medicines,
     medicationRoutes,
     medicineInstructions,
+    units,
     consultationDiagnoses,
   } = usePage<{
     medicines: IMedicineOption[];
     medicationRoutes: Pick<IMedicationRoute, 'id' | 'name'>[];
     medicineInstructions: Pick<IMedicineInstruction, 'id' | 'name'>[];
+    units: Array<{
+      id: number;
+      name: string;
+      dosage_forms: Array<{ id: number; name: string }>;
+    }>;
     consultationDiagnoses: string[];
   }>().props;
 
@@ -95,13 +101,14 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           medicines={medicines.filter(({ id }) => !usedMedicineIds.has(id))}
           routes={medicationRoutes}
           instructions={instructionOptions}
+          units={units ?? []}
           onSave={(item) => {
             append(item);
             closeModal();
           }}
         />
       ),
-      config: { preventClickAway: true, maxWidth: '2xl' },
+      config: { preventClickAway: true, maxWidth: '5xl' },
     });
   };
 
@@ -117,6 +124,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           medicines={medicines}
           routes={medicationRoutes}
           instructions={instructionOptions}
+          units={units ?? []}
           item={fields[index]}
           onSave={(item) => {
             update(index, item);
@@ -124,7 +132,7 @@ const PrescriptionTab = ({ patient, selectedVisit, prescription }: Props) => {
           }}
         />
       ),
-      config: { preventClickAway: true, maxWidth: '2xl' },
+      config: { preventClickAway: true, maxWidth: '5xl' },
     });
   };
 

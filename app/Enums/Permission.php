@@ -108,6 +108,11 @@ enum Permission: string
     case UpdateMedicineInstruction = 'update_medicine_instruction';
     case DeleteMedicineInstruction = 'delete_medicine_instruction';
 
+    case ViewDosageForm = 'view_dosage_form';
+    case CreateDosageForm = 'create_dosage_form';
+    case UpdateDosageForm = 'update_dosage_form';
+    case DeleteDosageForm = 'delete_dosage_form';
+
     case ViewDiagnosticTest = 'view_diagnostic_test';
     case CreateDiagnosticTest = 'create_diagnostic_test';
     case UpdateDiagnosticTest = 'update_diagnostic_test';

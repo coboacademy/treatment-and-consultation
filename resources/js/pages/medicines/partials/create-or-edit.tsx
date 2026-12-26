@@ -16,7 +16,7 @@ import Input from '@/components/forms/input';
 import NumberInput from '@/components/forms/number';
 import { useModal } from '@/components/ui/modal';
 import {
-  DOSAGE_FORMS,
+  type IDosageForm,
   type IMedicine,
   type IMedicineFormData,
   type IUnit,
@@ -25,6 +25,7 @@ import {
 type Props = {
   medicine?: IMedicine;
   units: Pick<IUnit, 'id' | 'name'>[];
+  dosageForms: Pick<IDosageForm, 'id' | 'name'>[];
 };
 
 const getDefaultMedicineValues = (medicine?: IMedicine): IMedicineFormData => ({
@@ -36,7 +37,7 @@ const getDefaultMedicineValues = (medicine?: IMedicine): IMedicineFormData => ({
   low_stock_at: medicine?.low_stock_at ?? null,
 });
 
-const MedicineForm = ({ medicine, units }: Props) => {
+const MedicineForm = ({ medicine, units, dosageForms }: Props) => {
   const { closeModal } = useModal();
   const isUnitLocked = !!medicine?.has_stock_history && !!medicine.unit_id;
   const [isProcessing, setIsProcessing] = useState(false);
@@ -98,7 +99,10 @@ const MedicineForm = ({ medicine, units }: Props) => {
               control={control}
               name="dosage_form"
               label="Dosage Form"
-              options={DOSAGE_FORMS}
+              options={dosageForms.map(({ name }) => ({
+                value: name,
+                label: name,
+              }))}
               rules={{ required: 'This field is required' }}
             />
           </Grid>

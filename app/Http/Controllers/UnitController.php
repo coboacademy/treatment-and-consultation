@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUnitRequest;
 use App\Http\Requests\UpdateUnitRequest;
+use App\Models\DosageForm;
 use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,16 +19,22 @@ class UnitController extends Controller
 
         return Inertia::render('units/index', [
             'units' => Unit::latest()
+                ->with('dosageForms:id,name')
                 ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
                 ->paginate(20)
                 ->withQueryString(),
+            'dosageForms' => DosageForm::orderBy('name')->get(['id', 'name']),
             'search' => $search,
         ]);
     }
 
     public function store(StoreUnitRequest $request): RedirectResponse
     {
-        Unit::create($request->validated());
+        $data = $request->validated();
+        $dosageFormIds = $data['dosage_form_ids'] ?? [];
+        unset($data['dosage_form_ids']);
+        $unit = Unit::create($data);
+        $unit->dosageForms()->sync($dosageFormIds);
 
         return redirect()->route('settings.units.index')
             ->with('success', 'Unit created successfully');
@@ -35,7 +42,11 @@ class UnitController extends Controller
 
     public function update(UpdateUnitRequest $request, Unit $unit): RedirectResponse
     {
-        $unit->update($request->validated());
+        $data = $request->validated();
+        $dosageFormIds = $data['dosage_form_ids'] ?? [];
+        unset($data['dosage_form_ids']);
+        $unit->update($data);
+        $unit->dosageForms()->sync($dosageFormIds);
 
         return redirect()->route('settings.units.index')
             ->with('success', 'Unit updated successfully');

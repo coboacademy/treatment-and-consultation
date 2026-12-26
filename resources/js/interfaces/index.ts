@@ -5,6 +5,7 @@ export * from './consultation-medication';
 export * from './dashboard';
 export * from './decision';
 export * from './diagnostic-test';
+export * from './dosage-form';
 export * from './gazetteer';
 export * from './medication-administration';
 export * from './medication-order';

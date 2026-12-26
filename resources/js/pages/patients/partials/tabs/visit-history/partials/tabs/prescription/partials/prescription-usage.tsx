@@ -2,6 +2,13 @@ import { Box } from '@mui/material';
 
 import { DOSE_SLOTS, type DoseSlots } from './dose-slots';
 
+const DOSE_SLOT_LABELS: Record<string, string> = {
+  Morning: 'ព្រឹក',
+  Afternoon: 'រសៀល',
+  Evening: 'ល្ងាច',
+  Night: 'យប់',
+};
+
 type Props = {
   doses: DoseSlots;
   unitName?: string;
@@ -21,11 +28,18 @@ const PrescriptionUsage = ({
       {DOSE_SLOTS.filter(({ name }) => Boolean(doses[name])).map(
         ({ name, label }) => (
           <Box key={name} component="span">
-            {`${label} ${doses[name]} ${unitName}`}
+            {`${DOSE_SLOT_LABELS[label] ?? label} ${doses[name]} ${unitName}`}
           </Box>
         ),
       )}
-      {notes && <Box component="span">{notes}</Box>}
+      {notes && (
+        <Box component="span">
+          {instruction || DOSE_SLOTS.some(({ name }) => Boolean(doses[name]))
+            ? ', '
+            : ''}
+          {notes}
+        </Box>
+      )}
     </Box>
   );
 };

@@ -11,6 +11,8 @@ class StoreUnitRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', 'unique:units,name'],
             'description' => ['nullable', 'string'],
+            'dosage_form_ids' => ['sometimes', 'array'],
+            'dosage_form_ids.*' => ['integer', 'distinct', 'exists:dosage_forms,id'],
         ];
     }
 }

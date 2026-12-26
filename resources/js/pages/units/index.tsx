@@ -18,10 +18,11 @@ import UnitForm from './partials/create-or-edit';
 
 type Props = {
   units: IPagination<IUnit>;
+  dosageForms: Array<{ id: number; name: string }>;
   search: string | null;
 };
 
-const UnitList = ({ units, search }: Props) => {
+const UnitList = ({ units, dosageForms, search }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('settings.units.index');
@@ -38,7 +39,7 @@ const UnitList = ({ units, search }: Props) => {
   const openUnitForm = (unit?: IUnit) => {
     openModal({
       title: unit ? `Edit ${unit.name}` : 'New Unit',
-      content: <UnitForm unit={unit} />,
+      content: <UnitForm unit={unit} dosageForms={dosageForms} />,
       config: { preventClickAway: true, maxWidth: 'sm' },
     });
   };

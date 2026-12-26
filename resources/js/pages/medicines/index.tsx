@@ -21,13 +21,20 @@ import { STOCK_WARNING } from '@/config/status-badges';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePermissions } from '@/hooks/use-permissions';
-import type { IMedicine, IPagination, IUnit, StockWarning } from '@/interfaces';
+import type {
+  IDosageForm,
+  IMedicine,
+  IPagination,
+  IUnit,
+  StockWarning,
+} from '@/interfaces';
 import { formatCreatedDateTime, getStockLabel } from '@/utils/format';
 import MedicineForm from './partials/create-or-edit';
 
 type Props = {
   medicines: IPagination<IMedicine>;
   units: Pick<IUnit, 'id' | 'name'>[];
+  dosageForms: Pick<IDosageForm, 'id' | 'name'>[];
   search: string | null;
   warning: StockWarning | null;
 };
@@ -82,7 +89,13 @@ const STOCK_COLUMN: GridColDef<IMedicine> = {
 
 const getRowHeight = () => 'auto' as const;
 
-const MedicineList = ({ medicines, units, search, warning }: Props) => {
+const MedicineList = ({
+  medicines,
+  units,
+  dosageForms,
+  search,
+  warning,
+}: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
   const indexUrl = route('medicines.index');
@@ -113,7 +126,13 @@ const MedicineList = ({ medicines, units, search, warning }: Props) => {
   const openMedicineForm = (medicine?: IMedicine) => {
     openModal({
       title: medicine ? `Edit ${medicine.label}` : 'New Medicine',
-      content: <MedicineForm medicine={medicine} units={units} />,
+      content: (
+        <MedicineForm
+          medicine={medicine}
+          units={units}
+          dosageForms={dosageForms}
+        />
+      ),
       config: { preventClickAway: true, maxWidth: '2xl' },
     });
   };
