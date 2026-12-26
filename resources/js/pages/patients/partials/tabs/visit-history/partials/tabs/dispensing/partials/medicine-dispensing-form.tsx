@@ -1,19 +1,17 @@
 import { router } from '@inertiajs/react';
-import { PlaylistAdd } from '@mui/icons-material';
+import { AddShoppingCart, PlaylistAdd } from '@mui/icons-material';
 import {
   Alert,
   Box,
   Button,
-  Chip,
   DialogActions,
   DialogContent,
-  Divider,
   Grid,
   Paper,
   Stack,
   Typography,
 } from '@mui/material';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import Autocomplete from '@/components/forms/autocomplete';
@@ -48,7 +46,7 @@ type DispensingItemFormData = {
 const EMPTY_ITEM: DispensingItemFormData = {
   medicine_id: null,
   unit_name: '',
-  quantity: null,
+  quantity: 1,
 };
 
 const MedicineDispensingForm = ({
@@ -59,6 +57,7 @@ const MedicineDispensingForm = ({
 }: Props) => {
   const { closeModal } = useModal();
   const { toast } = useToast();
+  const dispensingFormId = useId();
   const [isProcessing, setIsProcessing] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const {
@@ -79,6 +78,8 @@ const MedicineDispensingForm = ({
 
   const findMedicine = (medicineId?: number | null) =>
     medicines.find(({ id }) => id === medicineId);
+
+  const hasPrescription = Boolean(prescription?.items.length);
 
   const handleAdd = handleItemSubmit(({ medicine_id, quantity }) => {
     const medicine = findMedicine(medicine_id);
@@ -130,6 +131,24 @@ const MedicineDispensingForm = ({
   const handleRemove = (medicineId: number) => {
     setCart((current) =>
       current.filter((item) => item.medicine_id !== medicineId),
+    );
+  };
+
+  const handleQuantityChange = (medicineId: number, quantity: number) => {
+    const medicine = findMedicine(medicineId);
+
+    if (
+      !medicine ||
+      quantity <= 0 ||
+      quantity > (medicine.stock_quantity ?? 0)
+    ) {
+      return;
+    }
+
+    setCart((current) =>
+      current.map((item) =>
+        item.medicine_id === medicineId ? { ...item, quantity } : item,
+      ),
     );
   };
 
@@ -235,145 +254,206 @@ const MedicineDispensingForm = ({
   });
 
   return (
-    <Box component="form" onSubmit={onSubmit} noValidate>
-      <DialogContent dividers>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <DialogContent dividers sx={{ p: { xs: 2, sm: 3 } }}>
         {errors.root?.message && (
           <Alert severity="error" sx={{ mb: 3 }}>
             {errors.root.message}
           </Alert>
         )}
-        <Stack spacing={2.5}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: { xs: 'flex-start', sm: 'center' },
-              justifyContent: 'space-between',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 2,
-            }}
-          >
-            <Box>
-              <Typography variant="h6">Add medicines</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Search for a medicine or load the current prescription.
-              </Typography>
-            </Box>
-            {prescription && (
-              <Button
-                type="button"
-                variant="outlined"
-                startIcon={<PlaylistAdd />}
-                onClick={handleAddPrescription}
-                disabled={prescription.items.length === 0}
-              >
-                Load prescription
-              </Button>
-            )}
-          </Box>
-
-          <Paper variant="outlined" sx={{ p: 2 }}>
-            <Grid container spacing={2} sx={{ alignItems: 'center' }}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Autocomplete
-                  control={itemControl}
-                  name="medicine_id"
-                  label="Medicine"
-                  placeholder="Search medicine"
-                  options={medicines.map((medicine) => ({
-                    label: `${medicine.name}: ${getStockLabel(medicine)} in stock`,
-                    value: medicine.id,
-                  }))}
-                  onChange={(option) =>
-                    setItemValue(
-                      'unit_name',
-                      findMedicine(option?.value)?.unit?.name ?? '',
-                    )
-                  }
-                  rules={{ required: 'This field is required' }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, md: 2 }}>
-                <Input
-                  control={itemControl}
-                  name="unit_name"
-                  label="Unit"
-                  slotProps={{ htmlInput: { readOnly: true } }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, md: 2 }}>
-                <NumberInput
-                  control={itemControl}
-                  name="quantity"
-                  label="Quantity"
-                  placeholder="e.g. 10"
-                  slotProps={{ htmlInput: { min: 0.01, step: '0.01' } }}
-                  rules={{
-                    required: 'This field is required',
-                    min: {
-                      value: 0.01,
-                      message: 'Min 0.01',
-                    },
-                  }}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 2 }}>
+        <Stack spacing={3}>
+          <Stack component="section" spacing={1.5}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <Box>
+                <Typography
+                  variant="h6"
+                  component="h3"
+                  sx={{ fontWeight: 600 }}
+                >
+                  Add medicines
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 0.5, color: 'text.secondary' }}
+                >
+                  {hasPrescription
+                    ? 'Search for a medicine or load the current prescription.'
+                    : 'Search for a medicine to add to the dispensing list.'}
+                </Typography>
+              </Box>
+              {prescription && (
                 <Button
                   type="button"
-                  variant="contained"
-                  onClick={handleAdd}
-                  fullWidth
+                  variant="outlined"
+                  startIcon={<PlaylistAdd fontSize="small" />}
+                  onClick={handleAddPrescription}
+                  disabled={isProcessing || !hasPrescription}
                 >
-                  Add medicine
+                  Load prescription
                 </Button>
+              )}
+            </Stack>
+            <Paper
+              component="form"
+              onSubmit={handleAdd}
+              noValidate
+              variant="outlined"
+              sx={{ p: 2, bgcolor: 'action.hover' }}
+            >
+              <Grid container spacing={1.5}>
+                <Grid size={{ xs: 12, md: 6 }} sx={{ position: 'relative' }}>
+                  <Autocomplete
+                    control={itemControl}
+                    name="medicine_id"
+                    label="Medicine"
+                    placeholder="Search medicine"
+                    disabled={isProcessing}
+                    options={medicines.map((medicine) => ({
+                      label: medicine.name,
+                      value: medicine.id,
+                    }))}
+                    onChange={(option) =>
+                      setItemValue(
+                        'unit_name',
+                        findMedicine(option?.value)?.unit?.name ?? '',
+                      )
+                    }
+                    rules={{ required: 'This field is required' }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 6, md: 2 }}>
+                  <Input
+                    control={itemControl}
+                    name="unit_name"
+                    label="Unit"
+                    slotProps={{
+                      input: {
+                        readOnly: true,
+                        sx: { bgcolor: 'action.selected' },
+                      },
+                    }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 6, md: 2 }}>
+                  <NumberInput
+                    control={itemControl}
+                    name="quantity"
+                    label="Quantity"
+                    disabled={isProcessing}
+                    slotProps={{ htmlInput: { min: 0.01, step: '0.01' } }}
+                    rules={{
+                      required: 'This field is required',
+                      min: {
+                        value: 0.01,
+                        message: 'Min 0.01',
+                      },
+                    }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 2 }} sx={{ mt: { md: 3.125 } }}>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    startIcon={<AddShoppingCart fontSize="small" />}
+                    disabled={isProcessing}
+                    fullWidth
+                  >
+                    Add
+                  </Button>
+                </Grid>
               </Grid>
-            </Grid>
-          </Paper>
+            </Paper>
+          </Stack>
 
-          <Divider />
-
-          <Box>
+          <Stack component="section" spacing={1.5}>
             <Stack
               direction="row"
               sx={{
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                mb: 1.5,
+                gap: 1,
               }}
             >
               <Box>
-                <Typography variant="h6">Dispensing list</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  id={`${dispensingFormId}-list`}
+                  variant="h6"
+                  component="h3"
+                  sx={{ fontWeight: 600 }}
+                >
+                  Dispensing list
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 0.5, color: 'text.secondary' }}
+                >
                   Review quantities before confirming.
                 </Typography>
               </Box>
-              <Chip
-                label={`${cart.length} ${cart.length === 1 ? 'item' : 'items'}`}
-                size="small"
-                color={cart.length > 0 ? 'primary' : 'default'}
-                variant="outlined"
-              />
+              <Box
+                component="span"
+                aria-live="polite"
+                sx={{
+                  bgcolor: 'secondary.main',
+                  color: 'secondary.contrastText',
+                  borderRadius: 4,
+                  px: 1.25,
+                  py: 0.375,
+                  typography: 'caption',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {`${cart.length} ${cart.length === 1 ? 'item' : 'items'}`}
+              </Box>
             </Stack>
-            <DispensingCartTable items={cart} onRemove={handleRemove} />
-          </Box>
+            <DispensingCartTable
+              labelledBy={`${dispensingFormId}-list`}
+              items={cart}
+              isProcessing={isProcessing}
+              getStockQuantity={(medicineId) =>
+                findMedicine(medicineId)?.stock_quantity ?? 0
+              }
+              onQuantityChange={handleQuantityChange}
+              onRemove={handleRemove}
+            />
+          </Stack>
 
-          <Textarea
-            control={control}
-            name="notes"
-            label="Note"
-            placeholder="Enter any additional notes"
-            rules={{
-              maxLength: {
-                value: 1000,
-                message: 'Note must not exceed 1000 characters',
-              },
-            }}
-          />
+          <Box
+            component="form"
+            id={dispensingFormId}
+            onSubmit={onSubmit}
+            noValidate
+          >
+            <Textarea
+              control={control}
+              name="notes"
+              label="Note"
+              placeholder="Enter any additional notes"
+              disabled={isProcessing}
+              rules={{
+                maxLength: {
+                  value: 1000,
+                  message: 'Note must not exceed 1000 characters',
+                },
+              }}
+            />
+          </Box>
         </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogActions
+        sx={{ bgcolor: 'action.hover', px: { xs: 2, sm: 3 }, py: 2 }}
+      >
         <Button
           type="button"
-          variant="outlined"
+          variant="contained"
           color="secondary"
           onClick={() => closeModal()}
         >
@@ -381,6 +461,7 @@ const MedicineDispensingForm = ({
         </Button>
         <Button
           type="submit"
+          form={dispensingFormId}
           variant="contained"
           disabled={isProcessing || cart.length === 0}
         >

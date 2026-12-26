@@ -1,10 +1,14 @@
-import { Save } from '@mui/icons-material';
+import { AddShoppingCart, Save } from '@mui/icons-material';
 import {
   Box,
   Button,
+  Chip,
   DialogActions,
   DialogContent,
+  Divider,
   Grid,
+  Paper,
+  Stack,
   Typography,
 } from '@mui/material';
 import { useForm, useWatch } from 'react-hook-form';
@@ -20,6 +24,7 @@ import type {
   IOption,
   IPrescriptionItemFormData,
 } from '@/interfaces';
+import { getStockLabel } from '@/utils/format';
 
 import { DOSE_SLOTS } from './dose-slots';
 
@@ -148,88 +153,160 @@ const PrescriptionItemForm = ({
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Grid container spacing={3}>
-          <Grid size={{ md: 6 }}>
-            <Autocomplete
-              control={control}
-              name="medicine"
-              label="Medicine"
-              onChange={() =>
-                DOSE_SLOTS.forEach(({ name }) => setValue(name, null))
-              }
-              options={medicines.map((medicine) => ({
-                label: medicine.name,
-                value: medicine.id,
-              }))}
-              rules={{ required: 'Medicine is required' }}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Autocomplete
-              control={control}
-              name="unit_id"
-              label="Unit"
-              groupBy={(option) => String(option.group ?? '')}
-              placeholder="Search units"
-              options={[
-                ...relatedUnits.map(({ id, name }) => ({
-                  value: id,
-                  label: name,
-                  group: 'Suggested for this dosage form',
-                })),
-                ...otherUnits.map(({ id, name }) => ({
-                  value: id,
-                  label: name,
-                  group: 'Other units',
-                })),
-              ]}
-            />
-          </Grid>
-          <Grid size={{ md: 6 }}>
-            <Select
-              control={control}
-              name="route_id"
-              label="Route"
-              options={routes.map((route) => ({
-                value: route.id,
-                label: route.name,
-              }))}
-              rules={{ required: 'Route is required' }}
-            />
-          </Grid>
-          {DOSE_SLOTS.map(({ name, label }) => (
-            <Grid key={name} size={{ md: 6 }}>
+        <Stack spacing={3}>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Stack
+              direction="row"
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                mb: 2,
+                gap: 2,
+              }}
+            >
+              <Typography variant="subtitle1">Medicine details</Typography>
+              {selectedMedicine && (
+                <Chip
+                  size="small"
+                  color="success"
+                  label={`${getStockLabel(selectedMedicine)} in stock`}
+                />
+              )}
+            </Stack>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Autocomplete
+                  control={control}
+                  name="medicine"
+                  label="Medicine"
+                  placeholder="Search medicine"
+                  onChange={(option) => {
+                    DOSE_SLOTS.forEach(({ name }) => setValue(name, null));
+                    const medicine = medicines.find(
+                      ({ id }) => id === option?.value,
+                    );
+                    setValue('unit_id', medicine?.unit_id ?? '');
+                  }}
+                  options={medicines.map((medicine) => ({
+                    label: medicine.name,
+                    value: medicine.id,
+                  }))}
+                  rules={{ required: 'Medicine is required' }}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, md: 3 }}>
+                <Autocomplete
+                  control={control}
+                  name="unit_id"
+                  label="Unit"
+                  groupBy={(option) => String(option.group ?? '')}
+                  placeholder="Search units"
+                  options={[
+                    ...relatedUnits.map(({ id, name }) => ({
+                      value: id,
+                      label: name,
+                      group: 'Suggested for this dosage form',
+                    })),
+                    ...otherUnits.map(({ id, name }) => ({
+                      value: id,
+                      label: name,
+                      group: 'Other units',
+                    })),
+                  ]}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, md: 3 }}>
+                <Select
+                  control={control}
+                  name="route_id"
+                  label="Route"
+                  options={routes.map((route) => ({
+                    value: route.id,
+                    label: route.name,
+                  }))}
+                  rules={{ required: 'Route is required' }}
+                />
+              </Grid>
+            </Grid>
+          </Paper>
+
+          <Box>
+            <Typography variant="subtitle1">Dose schedule</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Enter the amount for each time of day.
+            </Typography>
+            <Grid container spacing={2}>
+              {DOSE_SLOTS.map(({ name, label }) => (
+                <Grid key={name} size={{ xs: 6, md: 3 }}>
+                  <NumberInput
+                    control={control}
+                    name={name}
+                    label={`${label} dose`}
+                    placeholder="0"
+                    slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+
+          <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <NumberInput
                 control={control}
-                name={name}
-                label={`${label} dose`}
+                name="numberOfDay"
+                label="Duration in days"
+                placeholder="Enter number of days"
+                slotProps={{ htmlInput: { min: 1, step: 1 } }}
               />
             </Grid>
-          ))}
-          <Grid size={{ md: 6 }}>
-            <NumberInput
-              control={control}
-              name="numberOfDay"
-              label="Duration in days"
-            />
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Paper
+                variant="outlined"
+                sx={{
+                  height: '100%',
+                  minHeight: 56,
+                  px: 2,
+                  py: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                  bgcolor: 'action.hover',
+                }}
+              >
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Calculated quantity
+                  </Typography>
+                  <Typography variant="h6" component="div">
+                    {calculatedQuantity} {unit?.name}
+                  </Typography>
+                </Box>
+                <Typography variant="caption" color="text.secondary">
+                  Daily doses × days
+                </Typography>
+              </Paper>
+            </Grid>
           </Grid>
-          <Grid size={{ md: 6 }} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography>Total Quantity:</Typography>
-            <Typography sx={{ fontWeight: "bold" }}>{calculatedQuantity} {unit?.name}</Typography>
+
+          <Divider />
+
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Autocomplete
+                control={control}
+                name="instruction"
+                label="Instruction"
+                placeholder="Search instructions"
+                options={instructions}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Textarea control={control} name="notes" label="Notes" />
+            </Grid>
           </Grid>
-          <Grid size={{ md: 6 }}>
-            <Autocomplete
-              control={control}
-              name="instruction"
-              label="Instruction"
-              placeholder="Search instructions"
-              options={instructions}
-            />
-          </Grid>
-          <Grid size={{ md: 12 }}>
-            <Textarea control={control} name="notes" label="Notes" />
-          </Grid>
-        </Grid>
+        </Stack>
       </DialogContent>
       <DialogActions>
         <Button
@@ -243,9 +320,15 @@ const PrescriptionItemForm = ({
         <Button
           type="submit"
           variant="contained"
-          startIcon={<Save sx={{ fontSize: 16 }} />}
+          startIcon={
+            item ? (
+              <Save sx={{ fontSize: 16 }} />
+            ) : (
+              <AddShoppingCart sx={{ fontSize: 16 }} />
+            )
+          }
         >
-          {item ? 'Save' : 'Add'}
+          {item ? 'Save changes' : 'Add medicine'}
         </Button>
       </DialogActions>
     </Box>

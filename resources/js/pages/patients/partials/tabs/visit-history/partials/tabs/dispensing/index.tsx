@@ -31,13 +31,6 @@ type Props = {
 const getQuantityLabel = ({ quantity, unit }: IMedicineDispensing) =>
   unit ? `${quantity} ${unit}` : String(quantity);
 
-const renderOptionalText = (value: string | null) =>
-  value ?? (
-    <Typography component="span" color="text.disabled">
-      &mdash;
-    </Typography>
-  );
-
 const DispensingTab = ({ patientId, visitId, prescription }: Props) => {
   const { openModal, openAlert } = useModal();
   const { can } = usePermissions();
@@ -50,7 +43,11 @@ const DispensingTab = ({ patientId, visitId, prescription }: Props) => {
 
   const openDispensingForm = () => {
     openModal({
-      title: 'Dispense Medicine',
+      title: (
+        <Typography component="span" variant="h5" sx={{ fontWeight: 600 }}>
+          Dispense Medicine
+        </Typography>
+      ),
       content: (
         <MedicineDispensingForm
           patientId={patientId}
@@ -59,7 +56,7 @@ const DispensingTab = ({ patientId, visitId, prescription }: Props) => {
           prescription={prescription}
         />
       ),
-      config: { preventClickAway: true, maxWidth: 'xl' },
+      config: { preventClickAway: true, maxWidth: 'lg' },
     });
   };
 
@@ -134,14 +131,12 @@ const DispensingTab = ({ patientId, visitId, prescription }: Props) => {
       headerName: 'Dispensed By',
       flex: 1,
       minWidth: 140,
-      renderCell: ({ row }) => renderOptionalText(row.dispensed_by),
     },
     {
       field: 'notes',
       headerName: 'Note',
       flex: 1.5,
       minWidth: 180,
-      renderCell: ({ row }) => renderOptionalText(row.notes),
     },
     {
       field: 'actions',
