@@ -14,6 +14,8 @@ composer setup
 
 `composer setup` runs `composer install`, configures the git hooks, creates `.env` from `.env.example` when missing, generates the app key, runs migrations, installs npm packages with `--ignore-scripts`, and builds frontend assets.
 
+For licensed Lightbox.js image previews, set `VITE_LIGHTBOX_LICENSE_KEY` and `VITE_LIGHTBOX_LICENSE_PLAN` (`individual` or `team`) before building. Vite includes these settings in the browser bundle.
+
 Manual equivalent:
 
 ```bash

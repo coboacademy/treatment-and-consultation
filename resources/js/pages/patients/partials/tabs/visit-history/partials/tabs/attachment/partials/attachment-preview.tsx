@@ -1,5 +1,6 @@
 import { Download, InsertDriveFile } from '@mui/icons-material';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
+import { lazy, Suspense, useState } from 'react';
 
 import Modal from '@/components/ui/modal/modal';
 import type { IPatientAttachment } from '@/interfaces';
@@ -9,9 +10,12 @@ type Props = {
   onClose: () => void;
 };
 
+const AttachmentImagePreview = lazy(() => import('./attachment-image-preview'));
+
 const AttachmentPreview = ({ attachment, onClose }: Props) => {
   const { id, file_name, file_type } = attachment;
   const fileUrl = route('patients.attachments.view', id);
+  const [hasImageError, setHasImageError] = useState(false);
 
   if (file_type.includes('pdf')) {
     return (
@@ -26,68 +30,62 @@ const AttachmentPreview = ({ attachment, onClose }: Props) => {
     );
   }
 
+  if (file_type.startsWith('image/') && !hasImageError) {
+    return (
+      <Suspense
+        fallback={
+          <Modal open onClose={onClose} title={file_name}>
+            <CircularProgress aria-label="Loading image preview" sx={{ alignSelf: 'center', my: 3 }} />
+          </Modal>
+        }
+      >
+        <AttachmentImagePreview
+          fileUrl={fileUrl}
+          fileName={file_name}
+          onClose={onClose}
+          onError={() => setHasImageError(true)}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <Modal open onClose={onClose} title={file_name} maxWidth="4xl">
-      {file_type.startsWith('image/') ? (
+      <Box
+        sx={{
+          py: 4,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 2,
+        }}
+      >
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            bgcolor: 'action.hover',
-            borderRadius: 2,
-          }}
-        >
-          <Box
-            component="img"
-            src={`${fileUrl}#view=FitH`}
-            alt={file_name}
-            sx={{
-              maxWidth: '100%',
-              maxHeight: '70vh',
-              objectFit: 'contain',
-              borderRadius: 2,
-            }}
-          />
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            py: 4,
-            display: 'flex',
-            flexDirection: 'column',
             alignItems: 'center',
-            gap: 2,
+            borderRadius: 2,
+            color: 'text.secondary',
+            display: 'flex',
+            height: 64,
+            justifyContent: 'center',
+            width: 64,
           }}
         >
-          <Box
-            sx={{
-              alignItems: 'center',
-              borderRadius: 2,
-              color: 'text.secondary',
-              display: 'flex',
-              height: 64,
-              justifyContent: 'center',
-              width: 64,
-            }}
-          >
-            <InsertDriveFile sx={{ fontSize: 32 }} />
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            Preview not available for this file type, please download file
-            instead.
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<Download sx={{ fontSize: 16 }} />}
-            component="a"
-            href={fileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Download file
-          </Button>
+          <InsertDriveFile sx={{ fontSize: 32 }} />
         </Box>
-      )}
+        <Typography variant="body2" color="text.secondary">
+          Preview unavailable. Download the file to open it.
+        </Typography>
+        <Button
+          variant="outlined"
+          startIcon={<Download sx={{ fontSize: 16 }} />}
+          component="a"
+          href={fileUrl}
+          download={file_name}
+        >
+          Download file
+        </Button>
+      </Box>
     </Modal>
   );
 };
