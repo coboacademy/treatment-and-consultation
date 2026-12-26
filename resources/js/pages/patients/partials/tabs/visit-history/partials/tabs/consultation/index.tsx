@@ -184,7 +184,7 @@ const ConsultationTab = ({ patientId, visitId }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="h6">Consultation List</Typography>
+        <Typography>Consultation list</Typography>
         {can('create_consultation') && (
           <Button
             component={Link as ElementType}

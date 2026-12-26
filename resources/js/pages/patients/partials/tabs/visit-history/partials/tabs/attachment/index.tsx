@@ -153,9 +153,7 @@ const AttachmentsTab = ({ patientId, selectedVisit }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="h6">
-          Attachments for this patient belong to selected visit
-        </Typography>
+        <Typography>Attachments for this patient belong to selected visit</Typography>
         {can('create_attachment') && (
           <AttachmentUploadButton
             patientId={patientId}

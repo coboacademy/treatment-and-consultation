@@ -175,9 +175,7 @@ const DispensingTab = ({ patientId, visitId }: Props) => {
           gap: 2,
         }}
       >
-        <Typography variant="h6">
-          Medicines dispensed during this visit
-        </Typography>
+        <Typography>Medicines dispensed during this visit</Typography>
         {can('create_dispensing') && (
           <Button
             variant="contained"

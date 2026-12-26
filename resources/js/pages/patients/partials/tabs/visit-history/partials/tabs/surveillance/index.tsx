@@ -177,9 +177,7 @@ const SurveillanceTab = ({ patientId, visitId }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="h6">
-          Vital sign records for this patient
-        </Typography>
+        <Typography>Vital sign records</Typography>
         {can('create_surveillance') && (
           <Button
             variant="contained"

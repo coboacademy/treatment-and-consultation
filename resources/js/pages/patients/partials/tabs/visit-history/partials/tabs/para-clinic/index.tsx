@@ -219,9 +219,7 @@ const ParaClinicTab = ({ patientId, selectedVisitId }: Props) => {
           justifyContent: 'space-between',
         }}
       >
-        <Typography variant="h6">
-          Para clinic test requests for this patient
-        </Typography>
+        <Typography>Para clinic test requests</Typography>
         {can('create_para_clinic_request') && (
           <Button
             onClick={() => openRequestForm()}
