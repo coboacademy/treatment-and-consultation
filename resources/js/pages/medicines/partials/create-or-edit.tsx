@@ -8,7 +8,6 @@ import {
   DialogContent,
   Grid,
   InputAdornment,
-  Typography,
 } from '@mui/material';
 import { useForm, type Path } from 'react-hook-form';
 
@@ -76,9 +75,6 @@ const MedicineForm = ({ medicine, units }: Props) => {
   return (
     <Box component="form" onSubmit={onSubmit} noValidate>
       <DialogContent dividers>
-        <Typography variant="h6" component="h3" sx={{ mb: 3 }}>
-          General Information
-        </Typography>
         <Grid container spacing={3}>
           <Grid size={{ md: 6 }}>
             <Input
