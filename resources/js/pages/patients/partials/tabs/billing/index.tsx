@@ -132,10 +132,6 @@ const PatientBillingTab = ({ patient }: Props) => {
         >
           <ReceiptLong color="primary" fontSize="large" />
           <Typography variant="body2">No charges to invoice</Typography>
-          <Typography variant="caption">
-            Charges appear here after a consultation with a fee, a dispensed
-            medicine, a para clinic request or an administered vaccine dose.
-          </Typography>
         </Stack>
       ) : (
         <TableContainer

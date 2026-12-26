@@ -111,8 +111,7 @@ const PatientIdentity = ({ patient }: PatientIdentityProps) => {
       size={{ xs: 12, md: 4 }}
       sx={{
         borderRight: 1,
-        borderColor: 'border.translucent',
-        bgcolor: 'grey.50',
+        borderColor: 'divider',
       }}
     >
       <Stack spacing={1} sx={{ alignItems: 'flex-start', p: 2 }}>
