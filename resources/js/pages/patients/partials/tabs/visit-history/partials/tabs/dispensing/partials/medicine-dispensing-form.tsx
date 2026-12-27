@@ -124,7 +124,6 @@ const MedicineDispensingForm = ({
         },
       ];
     });
-    toast(`${medicine.name} added to cart.`, { variant: 'success' });
     resetItemForm(EMPTY_ITEM);
   });
 
@@ -204,7 +203,7 @@ const MedicineDispensingForm = ({
     setCart(nextCart);
 
     if (added > 0 && skipped === 0) {
-      toast('Prescription items added to cart.', { variant: 'success' });
+      toast('Prescription items added to cart.', { variant: 'info' });
 
       return;
     }
