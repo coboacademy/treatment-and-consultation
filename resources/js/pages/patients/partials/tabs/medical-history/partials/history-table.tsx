@@ -63,7 +63,15 @@ const HistoryTable = ({
     getSectionFields(section);
 
   return (
-    <TableContainer>
+    <TableContainer
+      sx={{
+        borderLeft: 1,
+        borderRight: 1,
+        borderColor: 'divider',
+        borderRadius: 1,
+        overflow: 'hidden',
+      }}
+    >
       <Table
         size="small"
         aria-label={HISTORY_SECTIONS[section].label}

@@ -142,14 +142,16 @@ const MedicalHistory = ({ patientId }: Props) => {
                 </Button>
               )}
             </Stack>
-            <HistoryTable
-              patientId={patientId}
-              section={activeTab}
-              records={sectionRecords}
-              canUpdate={can('update_medical_history')}
-              onView={openHistoryDetails}
-              onEdit={openHistoryForm}
-            />
+            <Box sx={{ px: 3, pb: 3 }}>
+              <HistoryTable
+                patientId={patientId}
+                section={activeTab}
+                records={sectionRecords}
+                canUpdate={can('update_medical_history')}
+                onView={openHistoryDetails}
+                onEdit={openHistoryForm}
+              />
+            </Box>
           </>
         )}
       </Box>
