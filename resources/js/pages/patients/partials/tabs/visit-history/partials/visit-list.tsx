@@ -94,14 +94,14 @@ const VisitList = ({
               component="button"
               type="button"
               aria-current={isSelected ? 'true' : undefined}
-              selected={isSelected}
+              // selected={isSelected}
               onClick={() => onVisitSelect(visit.id)}
               sx={{
                 width: '100%',
                 textAlign: 'left',
                 flexDirection: 'column',
                 alignItems: 'stretch',
-                borderRadius: 2,
+                borderRadius: 0,
                 px: 1.5,
                 py: 1.25,
                 gap: 0.75,
