@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react';
-import { Fragment } from 'react';
 import { ListSubheader, MenuItem } from '@mui/material';
 import type { FieldValues } from 'react-hook-form';
 import type { IOption } from '@/interfaces';
@@ -18,17 +17,29 @@ const Select = <T extends FieldValues = FieldValues>({
   clearable = false,
   ...rest
 }: Props<T>) => {
+  const menuItems = options.flatMap((option, index) => {
+    const item = (
+      <MenuItem key={option.value} value={option.value}>
+        {option.label}
+      </MenuItem>
+    );
+
+    if (option.group && options[index - 1]?.group !== option.group) {
+      return [
+        <ListSubheader key={`group-${option.value}`}>
+          {option.group}
+        </ListSubheader>,
+        item,
+      ];
+    }
+
+    return [item];
+  });
+
   return (
     <Input {...rest} select>
       {clearable && <MenuItem value="">None</MenuItem>}
-      {options.map((option, index) => (
-        <Fragment key={option.value}>
-          {option.group && options[index - 1]?.group !== option.group && (
-            <ListSubheader>{option.group}</ListSubheader>
-          )}
-          <MenuItem value={option.value}>{option.label}</MenuItem>
-        </Fragment>
-      ))}
+      {menuItems}
     </Input>
   );
 };

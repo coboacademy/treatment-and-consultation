@@ -51,7 +51,7 @@ const getDefaultPatientValues = (patient?: IPatient): IPatientFormData => {
       village_code: null,
       blood_group: null,
       phone_number: '',
-      gender: 'male',
+      gender: '',
       allergy: '',
     };
   }
@@ -240,7 +240,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="first_name"
-              label="First Name"
+              label="English First Name (optional)"
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>
@@ -248,7 +248,7 @@ const PatientForm = ({ patient }: Props) => {
             <Input
               control={control}
               name="last_name"
-              label="Last Name"
+              label="English Last Name (optional)"
               slotProps={{ htmlInput: { spellCheck: false } }}
             />
           </Grid>

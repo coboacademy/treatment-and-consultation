@@ -15,7 +15,6 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import Autocomplete from '@/components/forms/autocomplete';
 import NumberInput from '@/components/forms/number';
-import Select from '@/components/forms/select';
 import Textarea from '@/components/forms/textarea';
 import { useModal } from '@/components/ui/modal';
 import type {
@@ -216,13 +215,14 @@ const PrescriptionItemForm = ({
                 />
               </Grid>
               <Grid size={{ xs: 12, md: 3 }}>
-                <Select
+                <Autocomplete
                   control={control}
                   name="route_id"
                   label="Route"
-                  options={routes.map((route) => ({
-                    value: route.id,
-                    label: route.name,
+                  placeholder="Search routes"
+                  options={routes.map(({ id, name }) => ({
+                    value: id,
+                    label: name,
                   }))}
                   rules={{ required: 'Route is required' }}
                 />
@@ -293,7 +293,7 @@ const PrescriptionItemForm = ({
           <Divider />
 
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={12}>
               <Autocomplete
                 control={control}
                 name="instruction"
@@ -302,7 +302,7 @@ const PrescriptionItemForm = ({
                 options={instructions}
               />
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={12}>
               <Textarea control={control} name="notes" label="Notes" />
             </Grid>
           </Grid>

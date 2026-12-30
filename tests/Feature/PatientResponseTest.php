@@ -130,6 +130,34 @@ class PatientResponseTest extends TestCase
         $this->assertDatabaseCount('medicine_dispensings', 0);
     }
 
+    public function test_patient_phone_number_must_be_unique(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $patient = Patient::factory()->create(['phone_number' => '010000101']);
+        $otherPatient = Patient::factory()->create(['phone_number' => '010000102']);
+        $data = [
+            'khmer_first_name' => 'សុខ',
+            'khmer_last_name' => 'សាន',
+            'date_of_birth' => '2000-01-01',
+            'phone_number' => $patient->phone_number,
+            'gender' => 'female',
+        ];
+
+        $this->post(route('patients.store'), $data)
+            ->assertSessionHasErrors('phone_number');
+
+        $this->put(route('patients.update', $otherPatient), $data)
+            ->assertSessionHasErrors('phone_number');
+
+        $this->assertDatabaseCount('patients', 2);
+        $this->assertSame('010000102', $otherPatient->refresh()->phone_number);
+
+        $this->put(route('patients.update', $patient), $data)
+            ->assertRedirectToRoute('patients.index')
+            ->assertSessionHasNoErrors();
+    }
+
     public function test_patient_changes_redirect_to_the_list_with_success_messages(): void
     {
         $this->actingAs(User::factory()->admin()->create());
