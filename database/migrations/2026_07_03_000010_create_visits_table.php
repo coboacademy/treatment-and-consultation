@@ -25,7 +25,7 @@ return new class extends Migration
         $driver = Schema::getConnection()->getDriverName();
 
         if (in_array($driver, ['mysql', 'mariadb'], true)) {
-            DB::statement("ALTER TABLE visits ADD active_patient_id BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status = 'active', patient_id, NULL)) STORED");
+            DB::statement("ALTER TABLE visits ADD active_patient_id BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status = 'active', patient_id, NULL)) VIRTUAL");
             Schema::table('visits', function (Blueprint $table) {
                 $table->unique('active_patient_id', 'visits_one_active_per_patient');
             });

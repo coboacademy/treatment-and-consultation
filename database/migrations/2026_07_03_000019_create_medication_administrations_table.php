@@ -23,7 +23,7 @@ return new class extends Migration
             $table->text('note')->nullable();
             $table->timestamps();
 
-            $table->index(['medication_order_id', 'scheduled_at']);
+            $table->index(['medication_order_id', 'scheduled_at'], 'med_admin_order_scheduled_index');
             $table->index(['status', 'scheduled_at']);
         });
     }

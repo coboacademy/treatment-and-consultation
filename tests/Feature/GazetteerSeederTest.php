@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
@@ -19,8 +20,9 @@ class GazetteerSeederTest extends TestCase
         parent::setUp();
 
         $disk = Storage::fake('gazetteer');
-        $disk->makeDirectory('app/gazetteer');
         $this->app->useStoragePath($disk->path(''));
+        File::cleanDirectory(storage_path('app/gazetteer'));
+        $disk->makeDirectory('app/gazetteer');
         User::factory()->admin()->create();
     }
 
